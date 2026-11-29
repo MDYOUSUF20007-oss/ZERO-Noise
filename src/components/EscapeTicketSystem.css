@@ -1,362 +1,274 @@
-/* ================= BOTTOM DOCK MINIATURE TICKET ================= */
+/* ================= VOID DOCK COMPACT TICKET TRIGGER ================= */
 .zn-dock-ticket-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 148px;
-  height: 60px;
-  padding: 0;
-  background: transparent;
-  border: none;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 16px;
+  background: var(--surface-tonal, rgba(16, 20, 32, 0.86));
+  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
+  color: var(--text-primary, #f8fafc);
   cursor: pointer;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 20px -8px rgba(0, 0, 0, 0.55);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease;
 }
 
 .zn-dock-ticket-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 
-.zn-dock-ticket-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
-}
-
-.zn-dock-wave {
-  animation: znDockWavePulse 3.4s ease-in-out infinite;
-  transform-origin: center;
-}
-
-.zn-dock-sheen {
-  animation: znDockSheenSweep 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-.zn-dock-ticket-badge {
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  min-width: 24px;
-  height: 20px;
-  padding: 0 6px;
+.zn-dock-ticket-btn--material {
   border-radius: 999px;
-  background: var(--accent-hex, #f43f5e);
-  border: 1.25px solid rgba(255, 255, 255, 0.42);
-  color: var(--text-on-accent, #ffffff);
+  padding: 6px 12px 6px 8px;
+  background: var(--md-sys-color-surface-container-high, var(--surface-tonal));
+  border: 1px solid var(--md-sys-color-outline-variant, var(--border-strong));
+  color: var(--md-sys-color-on-surface, var(--text-primary));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.zn-dock-ticket-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.zn-dock-ticket-btn--material .zn-dock-ticket-icon {
+  border-radius: 999px;
+}
+
+.zn-dock-ticket-count {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11px;
   font-weight: 800;
-  line-height: 18px;
-  text-align: center;
-  box-shadow:
-    0 2px 10px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    0 0 12px var(--liquid-accent-glow, rgba(244, 63, 94, 0.4));
-  pointer-events: none;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
 }
 
-@keyframes znDockWavePulse {
-  0%, 100% {
-    opacity: 0.78;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes znDockSheenSweep {
-  0%, 64% {
-    transform: translateX(-140px) skewX(-22deg);
-  }
-  100% {
-    transform: translateX(460px) skewX(-22deg);
-  }
-}
-
-/* ================= FULL-SIZE ESCAPE TICKET MODAL ================= */
-.zn-escape-overlay {
+/* ================= FULL-SCREEN EMERGENCY PASS MODAL ================= */
+.zn-pass-overlay {
   position: fixed;
   inset: 0;
   z-index: 9999;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: max(env(safe-area-inset-top, 20px), 20px) 16px max(env(safe-area-inset-bottom, 28px), 28px);
-  background: radial-gradient(circle at 50% 44%, rgba(10, 15, 28, 0.78) 0%, rgba(2, 3, 7, 0.96) 100%);
-  backdrop-filter: blur(28px) saturate(165%);
-  -webkit-backdrop-filter: blur(28px) saturate(165%);
-  animation: znModalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  justify-content: center;
+  padding: max(env(safe-area-inset-top, 20px), 20px) 18px max(env(safe-area-inset-bottom, 24px), 24px);
+  background: rgba(5, 7, 13, 0.84);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  animation: znPassFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   user-select: none;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
-.zn-escape-overlay--aero {
-  background: radial-gradient(circle at 50% 44%, rgba(246, 241, 236, 0.92) 0%, rgba(235, 228, 220, 0.98) 100%);
+.zn-pass-overlay--light {
+  background: rgba(242, 236, 229, 0.88);
 }
 
-.zn-escape-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 10001;
+.zn-pass-overlay--material-dark {
+  background: rgba(20, 23, 36, 0.88);
 }
 
-.zn-escape-topbar {
+.zn-pass-shell {
   position: relative;
-  z-index: 10002;
   width: 100%;
-  max-width: 620px;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.zn-pass-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 6px;
+  gap: 12px;
+  padding: 0 2px;
 }
 
-.zn-escape-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: rgba(14, 18, 30, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #f8fafc;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  transition: border-color 0.25s ease, color 0.25s ease;
-}
-
-.zn-escape-pill--aero {
-  background: rgba(250, 247, 244, 0.88);
-  border-color: rgba(53, 59, 91, 0.12);
-  color: #353b5b;
-  box-shadow:
-    0 6px 18px rgba(53, 59, 91, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.zn-escape-close {
+.zn-pass-close-btn {
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  background: rgba(14, 18, 30, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: rgba(248, 250, 252, 0.9);
-  font-size: 14px;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background 0.18s ease;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
 }
 
-.zn-escape-close:active {
-  transform: scale(0.91);
-  background: rgba(26, 33, 52, 0.9);
+.zn-pass-close-btn:active {
+  transform: scale(0.92);
 }
 
-.zn-escape-close--aero {
-  background: rgba(250, 247, 244, 0.88);
-  border-color: rgba(53, 59, 91, 0.12);
-  color: #353b5b;
-  box-shadow:
-    0 6px 18px rgba(53, 59, 91, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.zn-ticket-stage {
+/* Pass Stage Wrapper */
+.zn-pass-card-stage {
   position: relative;
-  z-index: 10000;
   width: 100%;
-  max-width: 620px;
-  aspect-ratio: 640 / 320;
-  perspective: 1100px;
-  transform-style: preserve-3d;
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  perspective: 960px;
 }
 
-/* Zero-overhead soft shadow floor + caustic bloom rendered behind the SVG */
-.zn-ticket-shadow-floor {
-  position: absolute;
-  inset: 14px 10px -18px 10px;
-  border-radius: 28px;
-  background: radial-gradient(ellipse at 50% 55%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 58%, transparent 82%);
-  pointer-events: none;
-  z-index: -2;
-  filter: blur(22px);
+.zn-pass-upper {
+  position: relative;
+  border-radius: 24px 24px 12px 12px;
+  padding: 22px 22px 20px;
+  overflow: hidden;
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
 }
 
-.zn-ticket-ambient-glow {
-  position: absolute;
-  inset: -14px -18px;
-  border-radius: 36px;
-  background: radial-gradient(circle at 38% 50%, var(--liquid-accent-soft-glow, rgba(0, 240, 255, 0.2)) 0%, transparent 66%);
-  pointer-events: none;
-  z-index: -1;
-  filter: blur(28px);
-  opacity: 0.78;
-  transition: opacity 0.45s ease;
+.zn-pass-upper--detached {
+  transform: translate3d(0, -4px, 0) scale(1.012);
 }
 
-.zn-ticket-stage--dragging .zn-ticket-ambient-glow {
-  opacity: 1;
+/* Architectural Perforated Tear Seam */
+.zn-pass-seam-wrap {
+  position: relative;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  margin: 0 -2px;
+  z-index: 2;
 }
 
-.zn-ticket-stage--escaped {
-  animation: znTicketPaperSnap 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.zn-pass-notch {
+  width: 18px;
+  height: 22px;
+  border-radius: 999px;
+  flex-shrink: 0;
 }
 
-@keyframes znTicketPaperSnap {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  16% {
-    transform: translate3d(7px, -2px, 0) scale(1.022) rotate(0.45deg);
-  }
-  42% {
-    transform: translate3d(-2px, 1px, 0) scale(1.01) rotate(-0.15deg);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1.014);
-  }
+.zn-pass-notch--left {
+  margin-left: -9px;
 }
 
-.zn-ticket-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+.zn-pass-notch--right {
+  margin-right: -9px;
+}
+
+.zn-pass-seam-track {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  margin: 0 6px;
   overflow: visible;
-  transform: translate3d(0, 0, 0);
 }
 
-.zn-stub-hit-zone {
+.zn-pass-seam-dashed {
+  position: absolute;
+  inset: 0;
+  border-top: 1.5px dashed currentColor;
+  opacity: 0.22;
+}
+
+.zn-pass-seam-fill {
   position: absolute;
   top: 0;
   left: 0;
-  width: 31%;
-  height: 100%;
-  touch-action: none;
-  cursor: grab;
-  z-index: 10003;
+  right: 0;
+  height: 2px;
+  transform-origin: left center;
+  border-radius: 999px;
 }
 
-.zn-stub-hit-zone:active {
+/* Detachable Bottom Stub */
+.zn-pass-stub {
+  position: relative;
+  border-radius: 12px 12px 24px 24px;
+  padding: 16px 18px 18px;
+  transform-origin: top center;
+  will-change: transform, opacity;
+  overflow: hidden;
+}
+
+.zn-pass-stub--detached {
+  transform: translate3d(0, 72px, -24px) rotateX(-24deg) scale(0.95);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.56s cubic-bezier(0.22, 0.9, 0.36, 1),
+    opacity 0.42s cubic-bezier(0.4, 0, 0.9, 1);
+}
+
+/* Full-Width Tactile Slide Track Inside Stub */
+.zn-pass-slide-track {
+  position: relative;
+  height: 52px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  touch-action: none;
+  cursor: grab;
+  overflow: hidden;
+}
+
+.zn-pass-slide-track:active {
   cursor: grabbing;
 }
 
-.zn-stub-chevrons {
-  animation: znChevronBounce 1.6s ease-in-out infinite;
-}
-
-.zn-seam-flash {
-  animation: znSeamFlashBurst 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.zn-escape-footer {
-  position: relative;
-  z-index: 10002;
-  padding-bottom: 6px;
-  text-align: center;
-}
-
-.zn-escape-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 16px;
+.zn-pass-slide-fill {
+  position: absolute;
+  inset: 4px;
   border-radius: 999px;
-  background: rgba(14, 18, 30, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: rgba(226, 232, 240, 0.84);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  transition: color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+  transform-origin: left center;
+  pointer-events: none;
 }
 
-.zn-escape-hint--aero {
-  background: rgba(250, 247, 244, 0.88);
-  border-color: rgba(53, 59, 91, 0.12);
-  color: rgba(53, 59, 91, 0.82);
-  box-shadow:
-    0 6px 18px rgba(53, 59, 91, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+.zn-pass-slide-thumb {
+  position: relative;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  will-change: transform;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.45);
 }
 
-.zn-escape-hint--ready {
-  color: var(--accent-hex, #00f0ff);
-  border-color: var(--accent-hex, #00f0ff);
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 0 16px var(--liquid-accent-glow, rgba(0, 240, 255, 0.35));
-}
-
-.zn-escape-hint--active {
-  color: var(--accent-hex, #00f0ff);
-  border-color: rgba(255, 255, 255, 0.24);
-  box-shadow:
-    0 8px 28px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 0 18px var(--liquid-accent-glow, rgba(0, 240, 255, 0.4));
-}
-
-@keyframes znModalFadeIn {
+@keyframes znPassFadeIn {
   from {
     opacity: 0;
-    transform: scale(0.965);
+    transform: translate3d(0, 8px, 0) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-@keyframes znChevronBounce {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(5px);
-  }
+html[data-gpu-safeguard="true"] .zn-pass-overlay {
+  animation: none !important;
 }
 
-@keyframes znSeamFlashBurst {
-  0% {
-    opacity: 1;
-    stroke-width: 3.6px;
-  }
-  45% {
-    opacity: 0.85;
-    stroke-width: 2.2px;
-  }
-  100% {
-    opacity: 0.42;
-    stroke-width: 1.4px;
+@media (prefers-reduced-motion: reduce) {
+  .zn-pass-overlay {
+    animation: none !important;
   }
 }

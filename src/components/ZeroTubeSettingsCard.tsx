@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Play,
   Plus,
   Trash2,
   CheckCircle2,
   AlertCircle,
   ShieldCheck,
   Video,
+  BookOpen,
+  LayoutGrid,
   Loader2,
 } from 'lucide-react';
+import { ZeroSuiteAppBadge } from './zerosuite/ZeroSuiteAppBadge';
+import type { ZeroTubeStudyTab } from './ZeroTubeModal';
 import { haptics } from '../utils/haptics';
 import { ObsidianCard } from './ObsidianCard';
 import { OfficialYouTubeGuardCard } from './OfficialYouTubeGuardCard';
@@ -31,7 +34,7 @@ interface ZeroTubeSettingsCardProps {
   isBespoke?: boolean;
   isFluentGlass?: boolean;
   isModernFont?: boolean;
-  onOpenZeroTubePlayer: (videoId?: string) => void;
+  onOpenZeroTubePlayer: (videoId?: string, initialTab?: ZeroTubeStudyTab) => void;
 }
 
 export const ZeroTubeSettingsCard: React.FC<ZeroTubeSettingsCardProps> = ({
@@ -146,24 +149,13 @@ export const ZeroTubeSettingsCard: React.FC<ZeroTubeSettingsCardProps> = ({
           {/* Header Row */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div
-                className={
-                  isFluentGlass
-                    ? 'liquid-squircle shrink-0'
-                    : `w-9 h-9 obsidian-icon-box flex items-center justify-center shrink-0 ${
-                        isBespoke ? 'rounded-md' : 'rounded-xl'
-                      }`
-                }
-                style={{ color: 'var(--accent-primary)' }}
-              >
-                <Play size={16} fill="currentColor" strokeWidth={1.75} />
-              </div>
+              <ZeroSuiteAppBadge appId="suite" size="md" />
               <div className="min-w-0">
                 <div
                   className="text-xs font-semibold tracking-wider flex items-center gap-1.5 flex-wrap"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  <span>ZeroTube // Study Channel Whitelist</span>
+                  <span>ZERO Studio // Unified Study Suite</span>
                   <span
                     className="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold inline-flex items-center gap-1 shrink-0"
                     style={{
@@ -180,31 +172,67 @@ export const ZeroTubeSettingsCard: React.FC<ZeroTubeSettingsCardProps> = ({
                   className="text-[11px] truncate mt-0.5"
                   style={{ color: 'var(--text-secondary)' }}
                 >
-                  Exact UC... ID &amp; @handle lock • Local ad-free stream playback
+                  ZeroTube (Zt) + ZeroDocs (Zd) + ZeroNotes (Zn)
                 </div>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                haptics.tick(600);
-                onOpenZeroTubePlayer();
-              }}
-              className={`px-3 py-1.5 text-[11px] font-bold tracking-wider flex items-center gap-1.5 shrink-0 cursor-pointer transition-all ${
-                isFluentGlass
-                  ? 'liquid-pill-active rounded-full'
-                  : `obsidian-pill-active ${isBespoke ? 'rounded-sm' : 'rounded-xl'} active:scale-95`
-              }`}
-              style={{
-                backgroundColor: 'var(--accent-soft)',
-                border: '1px solid var(--accent-border)',
-                color: 'var(--accent-primary)',
-              }}
-            >
-              <Video size={13} />
-              <span>Open Player</span>
-            </button>
+            <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tick(580);
+                  onOpenZeroTubePlayer(undefined, 'suite');
+                }}
+                className={`px-3 py-1.5 text-[11px] font-bold tracking-wider flex items-center gap-1.5 shrink-0 cursor-pointer transition-all ${
+                  isFluentGlass
+                    ? 'liquid-pill-active rounded-full'
+                    : `obsidian-pill-active ${isBespoke ? 'rounded-sm' : 'rounded-xl'} active:scale-95`
+                }`}
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  border: '1px solid var(--accent-border)',
+                  color: 'var(--accent-primary)',
+                }}
+              >
+                <LayoutGrid size={13} />
+                <span>Studio</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tick(600);
+                  onOpenZeroTubePlayer(undefined, 'catalog');
+                }}
+                className={`px-3 py-1.5 text-[11px] font-bold tracking-wider flex items-center gap-1.5 shrink-0 cursor-pointer transition-all ${
+                  isFluentGlass
+                    ? 'liquid-pill-inactive rounded-full'
+                    : `obsidian-inset-neutral ${isBespoke ? 'rounded-sm' : 'rounded-xl'} active:scale-95`
+                }`}
+                style={{ color: 'var(--text-primary)' }}
+              >
+                <Video size={13} />
+                <span>ZeroTube</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tick(620);
+                  onOpenZeroTubePlayer(undefined, 'docs');
+                }}
+                className={`px-3 py-1.5 text-[11px] font-bold tracking-wider flex items-center gap-1.5 shrink-0 cursor-pointer transition-all ${
+                  isFluentGlass
+                    ? 'liquid-pill-inactive rounded-full'
+                    : `obsidian-inset-neutral ${isBespoke ? 'rounded-sm' : 'rounded-xl'} active:scale-95`
+                }`}
+                style={{ color: 'var(--text-primary)' }}
+              >
+                <BookOpen size={13} />
+                <span>ZeroDocs</span>
+              </button>
+            </div>
           </div>
 
           {/* Official YouTube App Guard Card */}

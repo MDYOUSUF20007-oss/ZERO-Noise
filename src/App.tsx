@@ -828,6 +828,7 @@ export function App() {
         {(showZeroTubeModal || activeTab === 'zerotube') && (
           <ZeroTubeModal
             isOpen={showZeroTubeModal || activeTab === 'zerotube'}
+            initialTab={activeTab === 'zerotube' ? 'suite' : 'catalog'}
             onClose={() => {
               setShowZeroTubeModal(false);
               if (activeTab === 'zerotube') {

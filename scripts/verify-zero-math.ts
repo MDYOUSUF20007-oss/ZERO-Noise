@@ -7,6 +7,29 @@
  * 5. Post-Session Tip Prompt Policy (shows on completion, blockable for 5 sessions)
  */
 import {
+  buildZeroDocsId,
+  clampZeroDocsPage,
+  clampZeroDocsScale,
+  formatZeroDocsFileSize,
+  toggleZeroDocsBookmark,
+  upsertZeroDocsRecentList,
+  normalizeZeroDocsPaperMode,
+  formatTimestampTag,
+  extractNoteTimestamps,
+} from '../src/utils/zeroDocsPolicy.ts';
+import {
+  ZERO_SUITE_APPS,
+  getZeroSuiteAppDescriptor,
+  resolveVideoChapters,
+  findActiveChapterIndex,
+  enqueueStudyLecture,
+  dequeueNextStudyLecture,
+  removeStudyQueueItem,
+  filterAndSortFeedVideos,
+  upsertSuitePairedWorkspace,
+  formatFocusCountdown,
+} from '../src/utils/zeroSuitePolicy.ts';
+import {
   TIP_SNOOZE_SESSIONS,
   evaluatePostSessionTipPrompt,
   normalizeTipSkipCount,
@@ -1905,5 +1928,221 @@ failIf(
   'IntegrityEngine.updateSessionReflection must persist flowRating and reflectionNote onto matching session'
 );
 console.log('PASS: Burned Ticket Restore Guard & Session Reflection Persistence Verified');
+
+// =========================================================================
+// TEST 26: ZeroDocs Policy, Bookmarks, Recent Eviction & Timestamp Jump
+// =========================================================================
+console.log('\n=== TEST 26: ZeroDocs Policy, Bookmarks, Recent Eviction & Timestamp Jump ===');
+
+const docIdA = buildZeroDocsId('Linear Algebra Done Right.pdf', 2_450_000);
+const docIdB = buildZeroDocsId('Linear Algebra Done Right.pdf', 2_450_000);
+failIf(
+  docIdA === docIdB &&
+    docIdA.includes('linear_algebra_done_right.pdf') &&
+    formatZeroDocsFileSize(2_450_000) === '2.3 MB' &&
+    formatZeroDocsFileSize(512) === '1 KB',
+  'ZeroDocs ID builder and file size formatting must be deterministic'
+);
+
+failIf(
+  clampZeroDocsPage(0, 120) === 1 &&
+    clampZeroDocsPage(999, 120) === 120 &&
+    clampZeroDocsPage(Number.NaN, 120) === 1 &&
+    clampZeroDocsScale(0.1) === 0.6 &&
+    clampZeroDocsScale(5) === 2.4 &&
+    normalizeZeroDocsPaperMode('dark') === 'dark' &&
+    normalizeZeroDocsPaperMode('unknown') === 'original',
+  'ZeroDocs page/zoom clamps and paper mode normalization must enforce safe bounds'
+);
+
+let docBookmarks = toggleZeroDocsBookmark([], 14, 50);
+docBookmarks = toggleZeroDocsBookmark(docBookmarks, 3, 50);
+docBookmarks = toggleZeroDocsBookmark(docBookmarks, 99, 50); // clamped to 50
+failIf(
+  docBookmarks.length === 3 && docBookmarks[0] === 3 && docBookmarks[1] === 14 && docBookmarks[2] === 50,
+  'ZeroDocs bookmark toggler must deduplicate and sort ascending'
+);
+docBookmarks = toggleZeroDocsBookmark(docBookmarks, 14, 50);
+failIf(
+  docBookmarks.length === 2 && !docBookmarks.includes(14),
+  'Toggling an existing ZeroDocs bookmark page must remove it cleanly'
+);
+
+const recentsInput = Array.from({ length: 6 }, (_, i) => ({
+  docId: `doc-${i + 1}`,
+  name: `Doc ${i + 1}.pdf`,
+  fileSize: 1024 * (i + 1),
+  pageCount: 20,
+  lastPage: i + 1,
+  scale: 1,
+  openedAt: 1_000 + i * 100,
+}));
+let recentsState: typeof recentsInput = [];
+let evicted: string[] = [];
+for (const entry of recentsInput) {
+  const res = upsertZeroDocsRecentList(recentsState, entry, 5);
+  recentsState = res.next;
+  evicted.push(...res.evictedIds);
+}
+failIf(
+  recentsState.length === 5 &&
+    recentsState[0].docId === 'doc-6' &&
+    evicted.includes('doc-1') &&
+    !recentsState.some((r) => r.docId === 'doc-1'),
+  'ZeroDocs recents list must retain top 5 newest PDFs and emit evicted docIds for IDB cleanup'
+);
+
+const sampleNotes = `Lecture notes:\n[04:15] Eigenvalues intro\n[1:02:05] Spectral theorem proof\n[04:15] duplicate`;
+const extractedTs = extractNoteTimestamps(sampleNotes);
+failIf(
+  formatTimestampTag(255) === '04:15' &&
+    formatTimestampTag(3725) === '1:02:05' &&
+    extractedTs.length === 2 &&
+    extractedTs[0].seconds === 255 &&
+    extractedTs[0].title === 'Eigenvalues intro' &&
+    extractedTs[1].seconds === 3725 &&
+    extractedTs[1].title === 'Spectral theorem proof',
+  'ZeroTube note timestamp parser must extract deduplicated [mm:ss] / [h:mm:ss] seek targets'
+);
+console.log('PASS: ZeroDocs Policy, Bookmarks, Recent Eviction & Timestamp Jump Verified');
+
+// =========================================================================
+// TEST 27: ZERO Studio Suite Policy, Chapters, Queue & Paired Workspaces
+// =========================================================================
+console.log('\n=== TEST 27: ZERO Studio Suite Policy, Chapters, Queue & Paired Workspaces ===');
+
+failIf(
+  ZERO_SUITE_APPS.length === 4 &&
+    getZeroSuiteAppDescriptor('catalog').monogram === 'Zt' &&
+    getZeroSuiteAppDescriptor('docs').monogram === 'Zd' &&
+    getZeroSuiteAppDescriptor('notes').monogram === 'Zn' &&
+    getZeroSuiteAppDescriptor('suite').monogram === 'Zs',
+  'ZERO Studio apps must preserve Zs/Zt/Zd/Zn Creative Cloud-style monograms'
+);
+
+const nativeResolvedChapters = resolveVideoChapters(
+  [
+    { title: 'Matrix Spaces', startTimeSeconds: 420 },
+    { title: 'Introduction', startTimeSeconds: 0 },
+    { title: 'Duplicate Intro', startTimeSeconds: 0 },
+  ],
+  '05:00 Ignored when native chapters present'
+);
+failIf(
+  nativeResolvedChapters.length === 2 &&
+    nativeResolvedChapters[0].title === 'Introduction' &&
+    nativeResolvedChapters[1].label === '07:00' &&
+    findActiveChapterIndex(nativeResolvedChapters, 425) === 1 &&
+    findActiveChapterIndex(nativeResolvedChapters, 100) === 0 &&
+    findActiveChapterIndex([], 10) === -1,
+  'resolveVideoChapters and findActiveChapterIndex must sort, deduplicate, and track active chapter'
+);
+
+const descChapters = resolveVideoChapters([], '00:00 Warmup\n12:30 Spectral Decomposition\ninvalid line');
+failIf(
+  descChapters.length === 2 &&
+    descChapters[1].startTimeSeconds === 750 &&
+    descChapters[1].title === 'Spectral Decomposition',
+  'resolveVideoChapters must fall back to plain description timestamps when native segments are absent'
+);
+
+let suiteQueue = enqueueStudyLecture([], {
+  videoId: 'vid-a',
+  url: 'https://youtube.com/watch?v=vid-a',
+  title: 'Lecture A',
+  uploaderName: 'Prof X',
+  uploaderChannelId: 'UC123',
+  uploaderHandle: '@profx',
+  duration: 1800,
+  thumbnailUrl: '',
+  isLive: false,
+});
+suiteQueue = enqueueStudyLecture(suiteQueue, {
+  videoId: 'vid-b',
+  url: 'https://youtube.com/watch?v=vid-b',
+  title: 'Lecture B',
+  uploaderName: 'Prof Y',
+  uploaderChannelId: 'UC456',
+  uploaderHandle: '@profy',
+  duration: 900,
+  thumbnailUrl: '',
+  isLive: false,
+});
+suiteQueue = enqueueStudyLecture(suiteQueue, {
+  videoId: 'vid-a',
+  url: 'https://youtube.com/watch?v=vid-a',
+  title: 'Lecture A duplicate',
+  uploaderName: 'Prof X',
+  uploaderChannelId: 'UC123',
+  uploaderHandle: '@profx',
+  duration: 1800,
+  thumbnailUrl: '',
+  isLive: false,
+});
+failIf(
+  suiteQueue.length === 2 && suiteQueue[0].videoId === 'vid-a' && suiteQueue[1].videoId === 'vid-b',
+  'enqueueStudyLecture must deduplicate by videoId while preserving FIFO queue order'
+);
+
+const poppedQueue = dequeueNextStudyLecture(suiteQueue);
+failIf(
+  poppedQueue.next?.videoId === 'vid-a' &&
+    poppedQueue.remaining.length === 1 &&
+    removeStudyQueueItem(poppedQueue.remaining, 'vid-b').length === 0,
+  'dequeueNextStudyLecture and removeStudyQueueItem must pop FIFO cleanly'
+);
+
+const feedMock = [
+  { videoId: '1', title: 'Quick Proof', uploaderName: 'Gauss', duration: 480, isLive: false },
+  { videoId: '2', title: 'Deep Topology', uploaderName: 'Euler', duration: 2400, isLive: false },
+  { videoId: '3', title: 'Topology Workshop', uploaderName: 'Noether', duration: 1500, isLive: false },
+];
+const deepTopo = filterAndSortFeedVideos(feedMock, 'topo', 'deep', 'longest');
+const quickOnly = filterAndSortFeedVideos(feedMock, '', 'quick', 'shortest');
+failIf(
+  deepTopo.length === 2 &&
+    deepTopo[0].videoId === '2' &&
+    quickOnly.length === 1 &&
+    quickOnly[0].videoId === '1',
+  'filterAndSortFeedVideos must apply query, duration bucket (<20m vs 20m+), and length sorting'
+);
+
+let pairs = upsertSuitePairedWorkspace([], {
+  label: 'Linear Algebra + Axler',
+  videoId: 'vid-a',
+  videoTitle: 'Lecture A',
+  videoUrl: 'https://youtube.com/watch?v=vid-a',
+  uploaderName: 'Prof X',
+  uploaderChannelId: 'UC123',
+  uploaderHandle: '@profx',
+  videoDuration: 1800,
+  videoThumbnailUrl: '',
+  docId: 'axler.pdf::1000',
+  docName: 'Axler.pdf',
+  docLastPage: 12,
+  updatedAt: 5000,
+});
+pairs = upsertSuitePairedWorkspace(pairs, {
+  label: 'Linear Algebra + Axler Updated',
+  videoId: 'vid-a',
+  videoTitle: 'Lecture A',
+  videoUrl: 'https://youtube.com/watch?v=vid-a',
+  uploaderName: 'Prof X',
+  uploaderChannelId: 'UC123',
+  uploaderHandle: '@profx',
+  videoDuration: 1800,
+  videoThumbnailUrl: '',
+  docId: 'axler.pdf::1000',
+  docName: 'Axler.pdf',
+  docLastPage: 24,
+  updatedAt: 9000,
+});
+failIf(
+  pairs.length === 1 &&
+    pairs[0].docLastPage === 24 &&
+    formatFocusCountdown(95) === '01:35',
+  'upsertSuitePairedWorkspace must deduplicate pairId and formatFocusCountdown must pad mm:ss'
+);
+console.log('PASS: ZERO Studio Suite Policy, Chapters, Queue & Paired Workspaces Verified');
 
 console.log('\n>>> ALL SPECIFICATION AND ANTI-EXPLOIT TESTS PASSED WITH 100% SUCCESS! <<<');

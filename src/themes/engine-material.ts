@@ -417,6 +417,27 @@ export const materialEngine: ThemeEngineDefinition = {
       font-weight: 500 !important;
     }
 
+    html[data-theme="material"] .liquid-pill-inactive:hover,
+    html[data-theme="material"] .obsidian-pill-inactive:hover,
+    html[data-theme="material"] .theme-pill:hover,
+    html[data-theme="aero"] .liquid-pill-inactive:hover,
+    html[data-theme="dusk"] .liquid-pill-inactive:hover {
+      background-color: var(--md-sys-color-surface-container-high) !important;
+      color: var(--md-sys-color-on-surface) !important;
+    }
+
+    html[data-theme="material"] .rounded-full.liquid-pill-active,
+    html[data-theme="material"] .rounded-full.liquid-pill-inactive,
+    html[data-theme="material"] .rounded-full.liquid-pill,
+    html[data-theme="material"] .rounded-full.theme-pill-active,
+    html[data-theme="material"] .rounded-full.theme-pill,
+    html[data-theme="aero"] .rounded-full.liquid-pill-active,
+    html[data-theme="aero"] .rounded-full.liquid-pill-inactive,
+    html[data-theme="dusk"] .rounded-full.liquid-pill-active,
+    html[data-theme="dusk"] .rounded-full.liquid-pill-inactive {
+      border-radius: 9999px !important;
+    }
+
     /* M3 Tonal Insets, List Rows, Inputs & Modals */
     html[data-theme="material"] .obsidian-inset,
     html[data-theme="material"] .liquid-inset,
@@ -534,6 +555,16 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="aero"] .liquid-track,
     html[data-theme="dusk"] .liquid-track {
       background-color: var(--md-sys-color-surface-container-highest) !important;
+      border: 1px solid var(--md-sys-color-outline-variant) !important;
+    }
+
+    html[data-theme="material"] .liquid-mercury-fill,
+    html[data-theme="aero"] .liquid-mercury-fill,
+    html[data-theme="dusk"] .liquid-mercury-fill {
+      background: var(--md-sys-color-primary) !important;
+      box-shadow: none !important;
+      border-radius: 9999px;
+      transition: width 0.28s cubic-bezier(0.05, 0.7, 0.1, 1);
     }
 
     html[data-theme="material"] .liquid-metric,

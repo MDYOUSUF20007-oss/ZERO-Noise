@@ -358,6 +358,21 @@ class ZeroTubePlugin : Plugin() {
                     isShortUrl(rawUrlOrId) ||
                     (!isLive && streamInfo.duration in 0L until MIN_FULL_LENGTH_SECONDS)
 
+                val chaptersArray = JSArray()
+                val segmentsList = runCatching { streamInfo.streamSegments.orEmpty() }.getOrDefault(emptyList())
+                for (segment in segmentsList) {
+                    val segTitle = segment.title?.trim().orEmpty()
+                    if (segTitle.isNotEmpty() && segment.startTimeSeconds >= 0) {
+                        chaptersArray.put(JSObject().apply {
+                            put("title", segTitle)
+                            put("startTimeSeconds", segment.startTimeSeconds)
+                        })
+                    }
+                }
+                val descriptionText = runCatching { streamInfo.description?.content.orEmpty() }
+                    .getOrDefault("")
+                    .take(6000)
+
                 val response = JSObject().apply {
                     put("videoId", streamInfo.id.orEmpty().ifBlank { parsedId.orEmpty() })
                     put("title", streamInfo.name.orEmpty())
@@ -370,6 +385,8 @@ class ZeroTubePlugin : Plugin() {
                     put("isLive", isLive)
                     put("isShort", isShort)
                     put("hlsUrl", streamInfo.hlsUrl.orEmpty())
+                    put("description", descriptionText)
+                    put("chapters", chaptersArray)
                     put("muxedStreams", muxedArray)
                     put("audioStreams", audioArray)
                 }

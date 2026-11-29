@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import {
   X,
   Play,
   Pause,
   Search,
-  FileText,
+  Bookmark,
+  Clock,
   Settings,
   Plus,
   Trash2,
@@ -20,7 +21,6 @@ import {
   Unlock,
   Undo2,
   Loader2,
-  Radio,
   CheckCircle2,
   AlertCircle,
   SlidersHorizontal,
@@ -29,9 +29,44 @@ import {
   RefreshCw,
   ChevronDown,
   Tv,
+  ListOrdered,
+  Timer,
+  Columns2,
 } from 'lucide-react';
 import { haptics } from '../utils/haptics';
+import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { OfficialYouTubeGuardCard } from './OfficialYouTubeGuardCard';
+import { ZeroTubeVideoCard, type ActiveLecturePayload } from './zerotube/ZeroTubeVideoCard';
+import { ZeroTubeFeedSkeleton } from './zerotube/ZeroTubeFeedSkeleton';
+import { ZeroTubeContinueWatching } from './zerotube/ZeroTubeContinueWatching';
+import { ZeroTubeEmptyState } from './zerotube/ZeroTubeEmptyState';
+import { ZeroTubeChaptersBar } from './zerotube/ZeroTubeChaptersBar';
+import { ZeroSuiteAppBadge } from './zerosuite/ZeroSuiteAppBadge';
+import { ZeroSuiteMiniPlayer } from './zerosuite/ZeroSuiteMiniPlayer';
+import { extractNoteTimestamps, formatTimestampTag } from '../utils/zeroDocsPolicy';
+import { getRecentZeroDocs } from '../utils/zeroDocsStorage';
+import {
+  filterAndSortFeedVideos,
+  findActiveChapterIndex,
+  formatFocusCountdown,
+  getZeroSuiteAppDescriptor,
+  resolveVideoChapters,
+  type ZeroSuiteAppId,
+  type ZeroSuitePairedWorkspace,
+  type ZeroTubeDurationFilter,
+  type ZeroTubeQueueItem,
+  type ZeroTubeSortOrder,
+} from '../utils/zeroSuitePolicy';
+import {
+  addLectureToStudyQueue,
+  clearStudyQueue,
+  getStudyQueue,
+  getSuitePairedWorkspaces,
+  popNextStudyQueueLecture,
+  removeFromStudyQueue,
+  removeSuitePairedWorkspace,
+  saveSuitePairedWorkspace,
+} from '../utils/zeroSuiteStorage';
 import {
   ZeroTube,
   isZeroTubeNativeAvailable,
@@ -66,24 +101,30 @@ import {
   type VideoWatchProgress,
 } from '../utils/zeroTubeWhitelist';
 
+const ZeroDocsPanel = lazy(() =>
+  import('./zerodocs/ZeroDocsPanel').then((m) => ({ default: m.ZeroDocsPanel }))
+);
+
+const ZeroSuiteHome = lazy(() =>
+  import('./zerosuite/ZeroSuiteHome').then((m) => ({ default: m.ZeroSuiteHome }))
+);
+
+export type ZeroTubeStudyTab = ZeroSuiteAppId;
+
 interface ZeroTubeModalProps {
   isOpen: boolean;
   onClose: () => void;
   onLaunchMorphApp?: () => void;
   initialVideoId?: string;
+  initialTab?: ZeroTubeStudyTab;
   onOpenSettingsStudio?: () => void;
 }
 
-interface ActiveLectureState {
-  videoId: string;
-  url: string;
-  title: string;
-  uploaderName: string;
-  uploaderChannelId: string;
-  uploaderHandle: string;
-  duration: number;
-  thumbnailUrl: string;
-  isLive: boolean;
+type ActiveLectureState = ActiveLecturePayload;
+
+interface ZeroNativeTubeBridge {
+  launchYouTubeOrMorphApp?: () => boolean;
+  launchBagApp?: (pkg: string) => boolean;
 }
 
 interface BlockedNotice {
@@ -98,22 +139,17 @@ interface BlockedNotice {
 
 type PlayerEngineMode = 'idle' | 'loading' | 'native' | 'fallback_iframe';
 
-const PLAYBACK_SPEEDS = [1, 1.25, 1.5, 1.75, 2] as const;
-
-function formatCompactViews(views?: number): string {
-  if (typeof views !== 'number' || !Number.isFinite(views) || views <= 0) return '';
-  if (views >= 1_000_000) return `${(views / 1_000_000).toFixed(1).replace(/\.0$/, '')}M views`;
-  if (views >= 1_000) return `${(views / 1_000).toFixed(1).replace(/\.0$/, '')}K views`;
-  return `${views} views`;
-}
+const PLAYBACK_SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 
 export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
   isOpen,
   onClose,
   onLaunchMorphApp,
   initialVideoId,
+  initialTab = 'suite',
   onOpenSettingsStudio,
 }) => {
+  const { isMaterial } = useInterfaceStyle();
   const [whitelistedChannels, setWhitelistedChannels] = useState<WhitelistedChannel[]>(() =>
     getWhitelistedChannels()
   );
@@ -147,8 +183,23 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
     text: string;
   } | null>(null);
 
-  // Tabs (Feed vs Study Notes)
-  const [activeTab, setActiveTab] = useState<'catalog' | 'notes'>('catalog');
+  // Suite Navigation & Study Filters (ZERO Studio: Suite | ZeroTube | ZeroDocs | ZeroNotes)
+  const [activeTab, setActiveTab] = useState<ZeroTubeStudyTab>(initialTab);
+  const [durationFilter, setDurationFilter] = useState<ZeroTubeDurationFilter>('all');
+  const [sortOrder, setSortOrder] = useState<ZeroTubeSortOrder>('latest');
+  const [splitViewEnabled, setSplitViewEnabled] = useState<boolean>(false);
+  const [preferredDocId, setPreferredDocId] = useState<string | undefined>(undefined);
+  const [activePdfDoc, setActivePdfDoc] = useState<{ docId: string; name: string; page: number } | null>(null);
+  const [recentDocsList, setRecentDocsList] = useState(() => getRecentZeroDocs());
+  const [studyQueue, setStudyQueue] = useState<ZeroTubeQueueItem[]>(() => getStudyQueue());
+  const [pairedWorkspaces, setPairedWorkspaces] = useState<ZeroSuitePairedWorkspace[]>(() =>
+    getSuitePairedWorkspaces()
+  );
+  const [showSpeedPicker, setShowSpeedPicker] = useState<boolean>(false);
+  const [showQueueDrawer, setShowQueueDrawer] = useState<boolean>(false);
+  const [sleepTimerMode, setSleepTimerMode] = useState<'off' | 'end' | 'countdown'>('off');
+  const [sleepRemainingSec, setSleepRemainingSec] = useState<number>(0);
+  const [pinnedNoteFeedback, setPinnedNoteFeedback] = useState<string>('');
   const [studyNotes, setStudyNotes] = useState<string>(() => {
     try {
       return localStorage.getItem(STORAGE_KEY_STUDY_NOTES) || '';
@@ -712,8 +763,14 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
       setWhitelistedChannels(channels);
       setSavedLectures(lectures);
       setVideoProgressMap(getAllVideoProgress());
+      setRecentDocsList(getRecentZeroDocs());
+      setStudyQueue(getStudyQueue());
+      setPairedWorkspaces(getSuitePairedWorkspaces());
       setBlockedNotice(null);
       setSearchError('');
+      if (initialTab) {
+        setActiveTab(initialTab);
+      }
 
       if (initialVideoId) {
         const existing = lectures.find((l) => l.videoId === initialVideoId);
@@ -1266,14 +1323,14 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
     setSavedLectures(removeSavedZeroTubeLecture(videoId));
   };
 
-  const handleSaveNotes = (text: string) => {
+  const handleSaveNotes = useCallback((text: string) => {
     setStudyNotes(text);
     try {
       localStorage.setItem(STORAGE_KEY_STUDY_NOTES, text);
     } catch {
       // Ignore
     }
-  };
+  }, []);
 
   const handleLaunchExternalApp = () => {
     haptics.tick(700);
@@ -1282,13 +1339,197 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
       return;
     }
     const pkg = 'app.morphe.android.youtube';
-    if (typeof window !== 'undefined' && (window.ZeroNative as any)?.launchYouTubeOrMorphApp) {
-      if ((window.ZeroNative as any).launchYouTubeOrMorphApp()) return;
+    const nativeBridge =
+      typeof window !== 'undefined' ? (window.ZeroNative as ZeroNativeTubeBridge | undefined) : undefined;
+    if (nativeBridge?.launchYouTubeOrMorphApp?.()) {
+      return;
     }
-    if (typeof window !== 'undefined' && (window.ZeroNative as any)?.launchBagApp) {
-      if ((window.ZeroNative as any).launchBagApp(pkg)) return;
-    }
+    nativeBridge?.launchBagApp?.(pkg);
   };
+
+  const handlePinTimestampNote = useCallback(() => {
+    if (!activeLecture) return;
+    haptics.tick(650);
+    const stamp = formatTimestampTag(currentTimeRef.current);
+    const prefix = studyNotes && !studyNotes.endsWith('\n') ? '\n' : '';
+    const line = `${prefix}[${stamp}] ${activeLecture.title}: `;
+    const updated = `${studyNotes}${line}`;
+    handleSaveNotes(updated);
+    setPinnedNoteFeedback(`Pinned @${stamp}`);
+    window.setTimeout(() => setPinnedNoteFeedback(''), 2200);
+  }, [activeLecture, studyNotes, handleSaveNotes]);
+
+  const handleSeekToTimestamp = useCallback(
+    (seconds: number, switchToVideo = false) => {
+      if (!activeLecture) return;
+      haptics.tick(520);
+      if (engineMode === 'native' && mediaRef.current) {
+        const maxDur = Number.isFinite(mediaRef.current.duration)
+          ? mediaRef.current.duration
+          : mediaDuration || seconds;
+        const clamped = Math.max(0, Math.min(maxDur > 0 ? maxDur : seconds, seconds));
+        mediaRef.current.currentTime = clamped;
+        setCurrentTime(clamped);
+        persistCurrentWatchProgress(true);
+      } else if (engineMode === 'fallback_iframe') {
+        setIframeStartSeconds(Math.floor(seconds));
+        setCurrentTime(seconds);
+      }
+      if (switchToVideo) {
+        setActiveTab('catalog');
+      }
+    },
+    [activeLecture, engineMode, mediaDuration, persistCurrentWatchProgress]
+  );
+
+  // Lecture Focus Sleep / Stop Countdown Timer
+  useEffect(() => {
+    if (sleepTimerMode !== 'countdown' || !isPlaying || sleepRemainingSec <= 0) return;
+    const id = window.setInterval(() => {
+      setSleepRemainingSec((prev) => {
+        if (prev <= 1) {
+          if (mediaRef.current && !mediaRef.current.paused) {
+            mediaRef.current.pause();
+          }
+          persistCurrentWatchProgress(true);
+          haptics.thud();
+          setSleepTimerMode('off');
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [sleepTimerMode, isPlaying, sleepRemainingSec, persistCurrentWatchProgress]);
+
+  const handleCycleSleepTimer = useCallback(() => {
+    haptics.tick(550);
+    if (sleepTimerMode === 'off') {
+      setSleepTimerMode('countdown');
+      setSleepRemainingSec(15 * 60);
+    } else if (sleepTimerMode === 'countdown' && sleepRemainingSec > 35 * 60) {
+      setSleepTimerMode('end');
+      setSleepRemainingSec(0);
+    } else if (sleepTimerMode === 'countdown' && sleepRemainingSec > 20 * 60) {
+      setSleepRemainingSec(45 * 60);
+    } else if (sleepTimerMode === 'countdown') {
+      setSleepRemainingSec(30 * 60);
+    } else {
+      setSleepTimerMode('off');
+      setSleepRemainingSec(0);
+    }
+  }, [sleepTimerMode, sleepRemainingSec]);
+
+  const handleEnqueueLecture = useCallback((lecture: ActiveLecturePayload) => {
+    haptics.tick(580);
+    setStudyQueue(addLectureToStudyQueue(lecture));
+  }, []);
+
+  const handleRemoveQueuedLecture = useCallback((videoId: string) => {
+    haptics.tick(450);
+    setStudyQueue(removeFromStudyQueue(videoId));
+  }, []);
+
+  const handleClearQueue = useCallback(() => {
+    haptics.thud();
+    setStudyQueue(clearStudyQueue());
+  }, []);
+
+  const handleAdvanceQueuedOrFinish = useCallback(() => {
+    setIsPlaying(false);
+    if (activeLecture) {
+      setVideoProgressMap(clearVideoProgress(activeLecture.videoId));
+    }
+    if (sleepTimerMode === 'end') {
+      setSleepTimerMode('off');
+      haptics.thud();
+      return;
+    }
+    const popped = popNextStudyQueueLecture();
+    setStudyQueue(popped.remaining);
+    if (popped.next) {
+      haptics.tick(650);
+      void loadLectureIntoPlayer(popped.next);
+    }
+  }, [activeLecture, sleepTimerMode, loadLectureIntoPlayer]);
+
+  const handlePairActiveWithPdf = useCallback(() => {
+    const lecture = activeLecture || savedLectures[0] || null;
+    const targetDoc = activePdfDoc
+      ? { docId: activePdfDoc.docId, name: activePdfDoc.name, lastPage: activePdfDoc.page }
+      : recentDocsList[0]
+      ? { docId: recentDocsList[0].docId, name: recentDocsList[0].name, lastPage: recentDocsList[0].lastPage }
+      : null;
+    if (!lecture || !targetDoc) return;
+    haptics.tick(720);
+    const updated = saveSuitePairedWorkspace({
+      label: `${lecture.title} + ${targetDoc.name}`,
+      videoId: lecture.videoId,
+      videoTitle: lecture.title,
+      videoUrl: lecture.url,
+      uploaderName: lecture.uploaderName,
+      uploaderChannelId: lecture.uploaderChannelId,
+      uploaderHandle: lecture.uploaderHandle,
+      videoDuration: lecture.duration,
+      videoThumbnailUrl: lecture.thumbnailUrl,
+      docId: targetDoc.docId,
+      docName: targetDoc.name,
+      docLastPage: targetDoc.lastPage,
+      updatedAt: Date.now(),
+    });
+    setPairedWorkspaces(updated);
+  }, [activeLecture, savedLectures, activePdfDoc, recentDocsList]);
+
+  const handleOpenPairedWorkspace = useCallback(
+    (pair: ZeroSuitePairedWorkspace) => {
+      haptics.tick(700);
+      setPreferredDocId(pair.docId);
+      setSplitViewEnabled(true);
+      setActiveTab('docs');
+      void loadLectureIntoPlayer({
+        videoId: pair.videoId,
+        url: pair.videoUrl,
+        title: pair.videoTitle,
+        uploaderName: pair.uploaderName,
+        uploaderChannelId: pair.uploaderChannelId,
+        uploaderHandle: pair.uploaderHandle,
+        duration: pair.videoDuration,
+        thumbnailUrl: pair.videoThumbnailUrl,
+        isLive: false,
+      });
+    },
+    [loadLectureIntoPlayer]
+  );
+
+  const handleRemovePairedWorkspace = useCallback((pairId: string) => {
+    haptics.thud();
+    setPairedWorkspaces(removeSuitePairedWorkspace(pairId));
+  }, []);
+
+  const handleActiveDocChange = useCallback(
+    (doc: { docId: string; name: string; page: number } | null) => {
+      setActivePdfDoc(doc);
+      setRecentDocsList(getRecentZeroDocs());
+    },
+    []
+  );
+
+  const videoChapters = useMemo(
+    () => resolveVideoChapters(streamData?.chapters, streamData?.description),
+    [streamData?.chapters, streamData?.description]
+  );
+
+  const activeChapterTitle = useMemo(() => {
+    const idx = findActiveChapterIndex(videoChapters, currentTime);
+    return idx >= 0 ? videoChapters[idx]?.title : undefined;
+  }, [videoChapters, currentTime]);
+
+  const queuedIdSet = useMemo(
+    () => new Set(studyQueue.map((item) => item.videoId)),
+    [studyQueue]
+  );
+
+  const noteTimestamps = useMemo(() => extractNoteTimestamps(studyNotes), [studyNotes]);
 
   const selectedChannelObj = useMemo(
     () =>
@@ -1355,169 +1596,70 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
     );
   }, [savedLectures, selectedChannelObj]);
 
-  const renderVideoCard = (vid: ZeroTubeSearchVideo) => {
-    const isCurrent = activeLecture?.videoId === vid.videoId;
-    const savedProg = !vid.isLive ? videoProgressMap[vid.videoId] : undefined;
-    const progressPct =
-      savedProg && savedProg.currentTime >= 3 && (savedProg.duration || vid.duration) > 0
-        ? Math.min(100, Math.round((savedProg.currentTime / (savedProg.duration || vid.duration)) * 100))
-        : 0;
-    const viewsText = formatCompactViews(vid.viewCount);
-    const metaParts = [vid.uploaderName, viewsText, vid.textualUploadDate].filter(Boolean);
-    const chInitial = (vid.uploaderName || 'Z').charAt(0).toUpperCase();
-    const matchedCh = whitelistedChannels.find(
-      (c) =>
-        (c.id && c.id === vid.uploaderChannelId) ||
-        (c.name && c.name.toLowerCase() === vid.uploaderName.toLowerCase())
-    );
-    const avatarSrc =
-      matchedCh?.avatarUrl ||
-      (matchedCh ? channelAvatars[getChannelKey(matchedCh)] : undefined);
+  const filteredFeedVideos = useMemo(
+    () =>
+      filterAndSortFeedVideos(
+        feedVideos,
+        hasSearched ? '' : searchOrUrlInput,
+        durationFilter,
+        sortOrder
+      ),
+    [feedVideos, hasSearched, searchOrUrlInput, durationFilter, sortOrder]
+  );
 
-    return (
-      <button
-        key={vid.videoId}
-        type="button"
-        onClick={() => {
-          requestLectureSwitch({
-            videoId: vid.videoId,
-            url: vid.url,
-            title: vid.title,
-            uploaderName: vid.uploaderName,
-            uploaderChannelId: vid.uploaderChannelId,
-            uploaderHandle: vid.uploaderHandle,
-            duration: vid.duration,
-            thumbnailUrl: vid.thumbnailUrl,
-            isLive: vid.isLive,
-          });
-        }}
-        className={`w-full rounded-2xl overflow-hidden text-left cursor-pointer liquid-spring flex flex-col ${
-          isCurrent ? 'liquid-inset shadow-[0_0_16px_var(--liquid-accent-soft-glow)]' : 'liquid-glass'
-        }`}
-        style={
-          isCurrent ? { borderColor: 'var(--accent-border)' } : undefined
-        }
-      >
-        {/* 16:9 YouTube-Style Thumbnail */}
-        <div
-          className="w-full aspect-video relative overflow-hidden flex items-center justify-center"
-          style={{ backgroundColor: 'var(--bg-primary)' }}
-        >
-          {vid.thumbnailUrl ? (
-            <img
-              src={vid.thumbnailUrl}
-              alt={vid.title}
-              className="w-full h-full object-cover"
-              loading="lazy"
-            />
-          ) : (
-            <Play size={28} style={{ color: 'var(--accent-primary)' }} />
-          )}
+  const avatarLookupMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const ch of whitelistedChannels) {
+      const key = getChannelKey(ch);
+      const url = ch.avatarUrl || channelAvatars[key];
+      if (url) {
+        if (ch.id) map[ch.id] = url;
+        if (ch.name) map[ch.name.toLowerCase()] = url;
+      }
+    }
+    return map;
+  }, [whitelistedChannels, channelAvatars]);
 
-          {isCurrent ? (
-            <span
-              className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold"
-              style={{
-                backgroundColor: 'var(--accent-primary)',
-                color: 'var(--text-on-accent)',
-              }}
-            >
-              PLAYING
-            </span>
-          ) : (
-            savedProg &&
-            savedProg.currentTime >= 3 && (
-              <span
-                className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold"
-                style={{
-                  backgroundColor: 'var(--bg-primary)',
-                  color: 'var(--accent-primary)',
-                  border: '1px solid var(--accent-border)',
-                }}
-              >
-                RESUME {formatDurationSeconds(savedProg.currentTime)}
-              </span>
-            )
-          )}
-
-          {progressPct > 0 && (
-            <div
-              className="absolute bottom-0 left-0 right-0 h-1"
-              style={{ backgroundColor: 'var(--border-subtle)' }}
-            >
-              <div
-                className="h-full"
-                style={{
-                  width: `${progressPct}%`,
-                  backgroundColor: 'var(--accent-primary)',
-                }}
-              />
-            </div>
-          )}
-
-          <span
-            className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold"
-            style={{
-              backgroundColor: 'var(--bg-primary)',
-              color: vid.isLive ? 'var(--status-danger)' : 'var(--text-primary)',
-              border: '1px solid var(--border-subtle)',
-            }}
-          >
-            {vid.isLive ? (
-              <span className="inline-flex items-center gap-1">
-                <Radio size={9} /> LIVE
-              </span>
-            ) : (
-              formatDurationSeconds(vid.duration)
-            )}
-          </span>
-        </div>
-
-        {/* Video Info Row (YouTube Feed Style) */}
-        <div className="p-3 flex items-start gap-2.5">
-          <div
-            className="w-8 h-8 rounded-full overflow-hidden shrink-0 flex items-center justify-center text-xs font-bold mt-0.5"
-            style={{
-              backgroundColor: 'var(--accent-soft)',
-              border: '1px solid var(--accent-border)',
-              color: 'var(--accent-primary)',
-            }}
-          >
-            {avatarSrc ? (
-              <img src={avatarSrc} alt={vid.uploaderName} className="w-full h-full object-cover" />
-            ) : (
-              chInitial
-            )}
-          </div>
-
-          <div className="min-w-0 flex-1 space-y-1">
-            <h4
-              className="text-[13px] font-semibold leading-snug line-clamp-2"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {vid.title}
-            </h4>
-            <p
-              className="text-[11px] truncate"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              {metaParts.join(' • ')}
-            </p>
-          </div>
-        </div>
-      </button>
-    );
-  };
+  const renderVideoCard = useCallback(
+    (vid: ZeroTubeSearchVideo, idx: number) => {
+      const avatarSrc =
+        avatarLookupMap[vid.uploaderChannelId] ||
+        avatarLookupMap[vid.uploaderName.toLowerCase()];
+      return (
+        <ZeroTubeVideoCard
+          key={vid.videoId}
+          video={vid}
+          isCurrent={activeLecture?.videoId === vid.videoId}
+          isQueued={queuedIdSet.has(vid.videoId)}
+          savedProgress={!vid.isLive ? videoProgressMap[vid.videoId] : undefined}
+          avatarUrl={avatarSrc}
+          staggerIndex={idx}
+          onSelect={requestLectureSwitch}
+          onEnqueue={handleEnqueueLecture}
+        />
+      );
+    },
+    [avatarLookupMap, activeLecture?.videoId, queuedIdSet, videoProgressMap, requestLectureSwitch, handleEnqueueLecture]
+  );
 
   if (!isOpen) return null;
 
-  const isPlayerVisible = engineMode !== 'idle' && Boolean(activeLecture || engineMode === 'loading');
+  const hasLoadedLecture =
+    engineMode !== 'idle' && Boolean(activeLecture || engineMode === 'loading');
+  const showExpandedPlayer =
+    hasLoadedLecture && (activeTab === 'catalog' || splitViewEnabled || isVideoFullscreen);
+  const showSuiteMiniBar =
+    hasLoadedLecture &&
+    !showExpandedPlayer &&
+    Boolean(activeLecture) &&
+    (activeTab === 'suite' || activeTab === 'docs' || activeTab === 'notes');
+  const activeDescriptor = getZeroSuiteAppDescriptor(activeTab);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="ZeroTube Study Feed"
+      aria-label={`${activeDescriptor.name} — ZERO Studio`}
       className="fixed inset-0 z-[120] flex flex-col select-none font-sans overflow-hidden animate-fadeIn"
       style={{
         backgroundColor: 'var(--bg-primary)',
@@ -1526,113 +1668,187 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
         paddingBottom: 'var(--zero-safe-bottom, 0px)',
       }}
     >
-      {/* Top YouTube-Style App Header */}
+      {/* Top ZERO Studio Unified App Header */}
       <div
-        className="px-4 py-2.5 flex items-center justify-between gap-2 shrink-0 backdrop-blur-md"
+        className={`px-3.5 sm:px-4 py-2.5 flex flex-col gap-2 shrink-0 ${
+          isMaterial ? '' : 'backdrop-blur-md'
+        }`}
         style={{
           borderBottom: '1px solid var(--border-subtle)',
-          backgroundColor: 'var(--glass-dock-bg, var(--surface-tonal))',
+          backgroundColor: isMaterial
+            ? 'var(--md-sys-color-surface-container)'
+            : 'var(--glass-dock-bg, var(--surface-tonal))',
         }}
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <div
-            className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-            style={{
-              backgroundColor: 'var(--accent-soft)',
-              border: '1px solid var(--accent-border)',
-              color: 'var(--accent-primary)',
-            }}
-          >
-            <Play size={15} fill="currentColor" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <ZeroSuiteAppBadge appId={activeTab} size="md" />
+            <div className="min-w-0 flex items-center gap-1.5 flex-wrap">
               <span
-                className="text-sm font-bold tracking-tight truncate"
+                className="text-sm font-display font-bold tracking-tight truncate"
                 style={{ color: 'var(--text-primary)' }}
               >
-                ZeroTube
+                {activeTab === 'suite' ? 'ZERO Studio' : activeDescriptor.name}
               </span>
-              <span className="liquid-pill-active px-2 py-0.5 text-[9px] font-mono font-bold inline-flex items-center gap-1 shrink-0">
+              <span
+                className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold inline-flex items-center gap-1 shrink-0"
+                style={{
+                  backgroundColor: activeDescriptor.softBg,
+                  color: activeDescriptor.accentHex,
+                  border: `1px solid ${activeDescriptor.borderHex}`,
+                }}
+              >
                 <ShieldCheck size={9} />
-                Study Feed
+                {activeTab === 'suite' ? 'Suite' : activeTab === 'docs' ? 'PDF Engine' : activeTab === 'notes' ? 'Scratchpad' : 'Study Feed'}
               </span>
             </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              haptics.tick(500);
-              setShowAppGuardPanel((prev) => !prev);
-            }}
-            className={`px-2.5 py-1.5 text-[10px] font-bold flex items-center gap-1 cursor-pointer shrink-0 liquid-spring ${
-              showAppGuardPanel ? 'liquid-pill-active' : 'liquid-pill-inactive'
-            }`}
-          >
-            <Shield size={11} />
-            <span>Guard</span>
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {studyQueue.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tick(500);
+                  setShowQueueDrawer((prev) => !prev);
+                  if (activeTab !== 'catalog') setActiveTab('catalog');
+                }}
+                aria-label="Toggle Study Queue"
+                className={`min-h-[34px] px-2.5 py-1 text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer shrink-0 liquid-spring ${
+                  showQueueDrawer ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                }`}
+              >
+                <ListOrdered size={11} />
+                <span>{studyQueue.length}</span>
+              </button>
+            )}
 
-          <button
-            type="button"
-            onClick={() => {
-              haptics.tick(500);
-              setActiveTab(activeTab === 'catalog' ? 'notes' : 'catalog');
-            }}
-            className={`px-2.5 py-1.5 text-[10px] font-bold flex items-center gap-1 cursor-pointer shrink-0 liquid-spring ${
-              activeTab === 'notes' ? 'liquid-pill-active' : 'liquid-pill-inactive'
-            }`}
-          >
-            <FileText size={11} />
-            <span>{activeTab === 'notes' ? 'Feed' : 'Notes'}</span>
-          </button>
-
-          {onOpenSettingsStudio && (
             <button
               type="button"
-              aria-label="Open Studio Settings"
               onClick={() => {
-                haptics.tick(600);
-                onOpenSettingsStudio();
+                haptics.tick(500);
+                setShowAppGuardPanel((prev) => !prev);
+              }}
+              aria-label="Toggle YouTube App Guard"
+              className={`min-h-[34px] px-2.5 py-1 text-[10px] font-bold flex items-center gap-1 cursor-pointer shrink-0 liquid-spring ${
+                showAppGuardPanel ? 'liquid-pill-active' : 'liquid-pill-inactive'
+              }`}
+            >
+              <Shield size={11} />
+              <span>Guard</span>
+            </button>
+
+            {onOpenSettingsStudio && (
+              <button
+                type="button"
+                aria-label="Open Studio Settings"
+                onClick={() => {
+                  haptics.tick(600);
+                  onOpenSettingsStudio();
+                }}
+                className="w-8 h-8 rounded-full liquid-pill-inactive liquid-spring flex items-center justify-center shrink-0 cursor-pointer"
+              >
+                <Settings size={14} />
+              </button>
+            )}
+
+            <button
+              type="button"
+              aria-label="Close ZERO Studio"
+              onClick={() => {
+                haptics.thud();
+                persistCurrentWatchProgress(true);
+                if (isVideoFullscreen) {
+                  exitVideoFullscreen();
+                }
+                onClose();
               }}
               className="w-8 h-8 rounded-full liquid-pill-inactive liquid-spring flex items-center justify-center shrink-0 cursor-pointer"
             >
-              <Settings size={14} />
+              <X size={15} />
             </button>
-          )}
+          </div>
+        </div>
 
-          <button
-            type="button"
-            aria-label="Close ZeroTube"
-            onClick={() => {
-              haptics.thud();
-              persistCurrentWatchProgress(true);
-              if (isVideoFullscreen) {
-                exitVideoFullscreen();
-              }
-              onClose();
-            }}
-            className="w-8 h-8 rounded-full liquid-pill-inactive liquid-spring flex items-center justify-center shrink-0 cursor-pointer"
-          >
-            <X size={15} />
-          </button>
+        {/* Creative Cloud-Style Suite App Switcher: Studio | ZeroTube | ZeroDocs | Notes */}
+        <div
+          role="tablist"
+          aria-label="ZERO Studio Suite Apps"
+          className="grid grid-cols-4 gap-1.5 w-full max-w-2xl"
+        >
+          {(['suite', 'catalog', 'docs', 'notes'] as ZeroSuiteAppId[]).map((tabId) => {
+            const appMeta = getZeroSuiteAppDescriptor(tabId);
+            const isSel = activeTab === tabId;
+            return (
+              <button
+                key={tabId}
+                type="button"
+                role="tab"
+                aria-selected={isSel}
+                onClick={() => {
+                  haptics.tick(tabId === 'docs' ? 520 : 500);
+                  if (tabId === 'suite') {
+                    setRecentDocsList(getRecentZeroDocs());
+                  }
+                  setActiveTab(tabId);
+                }}
+                className={`min-h-[36px] px-2 py-1 text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring ${
+                  isSel ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                }`}
+              >
+                <ZeroSuiteAppBadge appId={tabId} size="xs" active={isSel} />
+                <span className="truncate">
+                  {tabId === 'notes' && noteTimestamps.length > 0
+                    ? `Notes (${noteTimestamps.length})`
+                    : appMeta.shortName}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Collapsible Dual-Engine Video Player (supports full landscape native fullscreen + touch lock) */}
-      {isPlayerVisible && (
+      {/* Persistent Suite Mini-Player Bar when reading ZeroDocs, taking Notes, or viewing Studio Home */}
+      {showSuiteMiniBar && activeLecture && (
+        <ZeroSuiteMiniPlayer
+          lecture={activeLecture}
+          isNative={engineMode === 'native'}
+          isPlaying={isPlaying}
+          audioOnlyMode={audioOnlyMode}
+          currentTime={currentTime}
+          mediaDuration={mediaDuration}
+          activeChapterTitle={activeChapterTitle}
+          splitViewEnabled={splitViewEnabled}
+          pinnedFeedback={pinnedNoteFeedback}
+          onTogglePlayPause={handleTogglePlayPause}
+          onSkipSeconds={handleSkipSeconds}
+          onPinTimestamp={handlePinTimestampNote}
+          onToggleSplitView={() => {
+            haptics.tick(550);
+            setSplitViewEnabled((prev) => !prev);
+          }}
+          onExpandToZeroTube={() => {
+            haptics.tick(500);
+            setSplitViewEnabled(false);
+            setActiveTab('catalog');
+          }}
+          onClosePlayer={handleClosePlayer}
+        />
+      )}
+
+      {/* Mounted Dual-Engine Video Player (stays alive across Suite tabs; supports Split Mode & Fullscreen) */}
+      {hasLoadedLecture && (
         <div
           ref={playerContainerRef}
           className={
-            isVideoFullscreen
+            !showExpandedPlayer
+              ? 'hidden'
+              : isVideoFullscreen
               ? 'fixed inset-0 z-[200] flex flex-col justify-center bg-black'
               : 'w-full shrink-0'
           }
           style={
-            isVideoFullscreen
+            isVideoFullscreen || !showExpandedPlayer
               ? undefined
               : {
                   backgroundColor: 'var(--bg-primary)',
@@ -1645,6 +1861,8 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
               className={
                 isVideoFullscreen
                   ? 'w-full h-full relative overflow-hidden flex items-center justify-center bg-black'
+                  : splitViewEnabled && (activeTab === 'docs' || activeTab === 'notes')
+                  ? 'w-full aspect-video max-h-[28vh] relative overflow-hidden flex items-center justify-center'
                   : 'w-full aspect-video relative overflow-hidden flex items-center justify-center'
               }
               onClick={() => {
@@ -1693,12 +1911,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                       setIsPlaying(false);
                       persistCurrentWatchProgress(true);
                     }}
-                    onEnded={() => {
-                      setIsPlaying(false);
-                      if (activeLecture) {
-                        setVideoProgressMap(clearVideoProgress(activeLecture.videoId));
-                      }
-                    }}
+                    onEnded={handleAdvanceQueuedOrFinish}
                     onError={handleMediaError}
                     onClick={(e) => {
                       if (isVideoFullscreen) {
@@ -2071,17 +2284,44 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <button
                       type="button"
-                      onClick={handleCycleSpeed}
+                      onClick={() => {
+                        haptics.tick(500);
+                        setShowSpeedPicker((prev) => !prev);
+                      }}
+                      title="Playback speed selector"
                       className="px-2.5 py-1.5 rounded-lg text-[10px] font-mono font-bold cursor-pointer shrink-0"
                       style={{
                         backgroundColor:
-                          playbackSpeed !== 1 ? 'var(--accent-soft)' : 'var(--bg-surface)',
-                        border: `1px solid ${playbackSpeed !== 1 ? 'var(--accent-border)' : 'var(--border-subtle)'}`,
+                          playbackSpeed !== 1 || showSpeedPicker ? 'var(--accent-soft)' : 'var(--bg-surface)',
+                        border: `1px solid ${playbackSpeed !== 1 || showSpeedPicker ? 'var(--accent-border)' : 'var(--border-subtle)'}`,
                         color:
-                          playbackSpeed !== 1 ? 'var(--accent-primary)' : 'var(--text-primary)',
+                          playbackSpeed !== 1 || showSpeedPicker ? 'var(--accent-primary)' : 'var(--text-primary)',
                       }}
                     >
                       {playbackSpeed}x
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleCycleSleepTimer}
+                      title="Lecture auto-stop focus timer"
+                      className="px-2 py-1.5 rounded-lg text-[10px] font-mono font-semibold flex items-center gap-1 cursor-pointer shrink-0"
+                      style={{
+                        backgroundColor:
+                          sleepTimerMode !== 'off' ? 'var(--accent-soft)' : 'var(--bg-surface)',
+                        border: `1px solid ${sleepTimerMode !== 'off' ? 'var(--accent-border)' : 'var(--border-subtle)'}`,
+                        color:
+                          sleepTimerMode !== 'off' ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                      }}
+                    >
+                      <Timer size={11} />
+                      <span>
+                        {sleepTimerMode === 'countdown'
+                          ? formatFocusCountdown(sleepRemainingSec)
+                          : sleepTimerMode === 'end'
+                          ? 'End Stop'
+                          : 'Timer'}
+                      </span>
                     </button>
 
                     {!audioOnlyMode && streamData && streamData.muxedStreams.length > 0 && (
@@ -2138,11 +2378,32 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                     )}
                   </div>
                 </div>
+
+                {showSpeedPicker && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+                    {PLAYBACK_SPEEDS.map((spd) => (
+                      <button
+                        key={spd}
+                        type="button"
+                        onClick={() => {
+                          haptics.tick(520);
+                          setPlaybackSpeed(spd);
+                          setShowSpeedPicker(false);
+                        }}
+                        className={`px-2.5 py-1 text-[10px] font-mono font-bold cursor-pointer shrink-0 ${
+                          playbackSpeed === spd ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                        }`}
+                      >
+                        {spd}x
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
-            {/* Active Lecture Title Strip with Previous-Video Return & Minimize Player */}
-            {!isVideoFullscreen && activeLecture && (
+            {/* Active Lecture Title Strip, Chapters & Split Mode Controls */}
+            {!isVideoFullscreen && activeLecture && !(splitViewEnabled && (activeTab === 'docs' || activeTab === 'notes')) && (
               <div
                 className="px-4 py-2 space-y-2"
                 style={{
@@ -2204,6 +2465,35 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
+                    {!activeLecture.isLive && (
+                      <button
+                        type="button"
+                        onClick={handlePinTimestampNote}
+                        title="Pin current timestamp to Study Notes"
+                        className="px-2.5 py-1.5 rounded-xl text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer shrink-0 liquid-spring"
+                        style={{
+                          backgroundColor: 'var(--accent-soft)',
+                          border: '1px solid var(--accent-border)',
+                          color: 'var(--accent-primary)',
+                        }}
+                      >
+                        <Bookmark size={11} />
+                        <span>{pinnedNoteFeedback || `@${formatTimestampTag(currentTime)}`}</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        haptics.tick(550);
+                        setSplitViewEnabled(true);
+                        setActiveTab('docs');
+                      }}
+                      title="Watch lecture alongside ZeroDocs PDF"
+                      className="px-2.5 py-1.5 rounded-xl text-[10px] font-bold flex items-center gap-1 cursor-pointer shrink-0 liquid-pill-inactive"
+                    >
+                      <Columns2 size={11} />
+                      <span>Split PDF</span>
+                    </button>
                     {engineMode === 'fallback_iframe' && (
                       <button
                         type="button"
@@ -2234,6 +2524,14 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                     </button>
                   </div>
                 </div>
+
+                {!activeLecture.isLive && videoChapters.length > 0 && (
+                  <ZeroTubeChaptersBar
+                    chapters={videoChapters}
+                    currentTime={currentTime}
+                    onJumpToChapter={(sec) => handleSeekToTimestamp(sec, false)}
+                  />
+                )}
 
                 {previousLecture && previousLecture.lecture.videoId !== activeLecture.videoId && (
                   <button
@@ -2275,9 +2573,65 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
             </div>
           )}
 
-          {activeTab === 'catalog' ? (
+          {activeTab === 'suite' ? (
+            <Suspense
+              fallback={
+                <div className="liquid-glass py-12 flex flex-col items-center justify-center gap-2.5">
+                  <Loader2 size={24} className="animate-spin" style={{ color: 'var(--accent-primary)' }} />
+                  <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                    Loading ZERO Studio Hub...
+                  </p>
+                </div>
+              }
+            >
+              <ZeroSuiteHome
+                channelCount={whitelistedChannels.length}
+                recentDocs={recentDocsList}
+                savedLectures={savedLectures}
+                progressMap={videoProgressMap}
+                activeLecture={activeLecture}
+                noteTimestampCount={noteTimestamps.length}
+                queueCount={studyQueue.length}
+                pairedWorkspaces={pairedWorkspaces}
+                onSelectApp={(appId) => {
+                  haptics.tick(520);
+                  if (appId !== 'docs' && appId !== 'notes') {
+                    setSplitViewEnabled(false);
+                  }
+                  setActiveTab(appId);
+                }}
+                onLaunchSplitStudy={(target = 'docs') => {
+                  haptics.tick(650);
+                  setSplitViewEnabled(true);
+                  setActiveTab(target);
+                  if (!activeLecture && savedLectures[0]) {
+                    const lec = savedLectures[0];
+                    void loadLectureIntoPlayer({
+                      videoId: lec.videoId,
+                      url: lec.url,
+                      title: lec.title,
+                      uploaderName: lec.uploaderName,
+                      uploaderChannelId: lec.uploaderChannelId,
+                      uploaderHandle: lec.uploaderHandle,
+                      duration: lec.duration,
+                      thumbnailUrl: lec.thumbnailUrl,
+                      isLive: Boolean(lec.isLive),
+                    });
+                  }
+                }}
+                onResumeLecture={(lec) => {
+                  haptics.tick(600);
+                  setActiveTab('catalog');
+                  void loadLectureIntoPlayer(lec);
+                }}
+                onPairActiveWithRecentPdf={handlePairActiveWithPdf}
+                onOpenPairedWorkspace={handleOpenPairedWorkspace}
+                onRemovePairedWorkspace={handleRemovePairedWorkspace}
+              />
+            </Suspense>
+          ) : activeTab === 'catalog' ? (
             <>
-              {/* Search & Paste Bar */}
+              {/* Search & Paste Bar with Clear Button */}
               <form onSubmit={handleSearchOrPasteSubmit} className="flex gap-2">
                 <div className="relative flex-1 min-w-0">
                   <Search
@@ -2291,16 +2645,33 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                     onChange={(e) => setSearchOrUrlInput(e.target.value)}
                     placeholder={
                       selectedChannelObj
-                        ? `Search ${selectedChannelObj.name} or paste video URL...`
-                        : 'Search whitelisted topics or paste YouTube URL...'
+                        ? `Filter or search ${selectedChannelObj.name} / paste URL...`
+                        : 'Filter feed, search topics, or paste YouTube URL...'
                     }
-                    className="w-full obsidian-input pl-9 pr-3 py-2.5 rounded-xl text-xs focus:outline-none"
+                    className="w-full obsidian-input pl-9 pr-8 py-2.5 rounded-xl text-xs focus:outline-none"
                     style={{
                       backgroundColor: 'var(--bg-input)',
                       border: '1px solid var(--border-strong)',
                       color: 'var(--text-primary)',
                     }}
                   />
+                  {searchOrUrlInput && (
+                    <button
+                      type="button"
+                      aria-label="Clear search query"
+                      onClick={() => {
+                        setSearchOrUrlInput('');
+                        if (hasSearched) {
+                          setHasSearched(false);
+                          setSearchResults([]);
+                        }
+                      }}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full cursor-pointer opacity-70 hover:opacity-100"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      <X size={12} />
+                    </button>
+                  )}
                 </div>
                 <button
                   type="submit"
@@ -2661,6 +3032,16 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                 </div>
               )}
 
+              {/* Continue Watching Horizontal Carousel */}
+              {!hasSearched && (
+                <ZeroTubeContinueWatching
+                  savedLectures={visibleSavedLectures}
+                  progressMap={videoProgressMap}
+                  activeVideoId={activeLecture?.videoId}
+                  onResume={requestLectureSwitch}
+                />
+              )}
+
               {/* Search Results OR YouTube-Style Channel Videos Feed */}
               {hasSearched ? (
                 <div className="space-y-3">
@@ -2712,7 +3093,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                 </div>
               ) : whitelistedChannels.length > 0 ? (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between px-0.5">
+                  <div className="flex items-center justify-between px-0.5 gap-2 flex-wrap">
                     <span
                       className="text-[10px] font-mono tracking-wider flex items-center gap-1.5"
                       style={{ color: 'var(--text-muted)' }}
@@ -2724,42 +3105,68 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                           : 'WHITELISTED STUDY FEED'}
                       </span>
                     </span>
-                    {!selectedChannelObj && (
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       <button
                         type="button"
-                        disabled={isLoadingFeed}
                         onClick={() => {
-                          haptics.tick(500);
-                          void fetchChannelVideosFeed('all', whitelistedChannels, true);
+                          haptics.tick(450);
+                          setDurationFilter((prev) =>
+                            prev === 'all' ? 'deep' : prev === 'deep' ? 'quick' : 'all'
+                          );
                         }}
-                        className="text-[10px] font-mono flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                        style={{ color: 'var(--accent-primary)' }}
+                        className={`px-2 py-0.5 text-[10px] font-mono font-semibold inline-flex items-center gap-1 cursor-pointer ${
+                          durationFilter !== 'all' ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                        }`}
                       >
-                        <RefreshCw size={10} className={isLoadingFeed ? 'animate-spin' : ''} />
-                        <span>Refresh</span>
+                        <Clock size={10} />
+                        <span>
+                          {durationFilter === 'deep'
+                            ? '20m+ Deep'
+                            : durationFilter === 'quick'
+                            ? '<20m Quick'
+                            : 'All Lengths'}
+                        </span>
                       </button>
-                    )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          haptics.tick(450);
+                          setSortOrder((prev) =>
+                            prev === 'latest' ? 'longest' : prev === 'longest' ? 'shortest' : 'latest'
+                          );
+                        }}
+                        className={`px-2 py-0.5 text-[10px] font-mono font-semibold inline-flex items-center gap-1 cursor-pointer ${
+                          sortOrder !== 'latest' ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                        }`}
+                      >
+                        <span>
+                          {sortOrder === 'longest'
+                            ? 'Sort: Longest'
+                            : sortOrder === 'shortest'
+                            ? 'Sort: Shortest'
+                            : 'Sort: Latest'}
+                        </span>
+                      </button>
+                      {!selectedChannelObj && (
+                        <button
+                          type="button"
+                          disabled={isLoadingFeed}
+                          onClick={() => {
+                            haptics.tick(500);
+                            void fetchChannelVideosFeed('all', whitelistedChannels, true);
+                          }}
+                          className="text-[10px] font-mono flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                          style={{ color: 'var(--accent-primary)' }}
+                        >
+                          <RefreshCw size={10} className={isLoadingFeed ? 'animate-spin' : ''} />
+                          <span>Refresh</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {isLoadingFeed && feedVideos.length === 0 ? (
-                    <div
-                      className="py-12 px-4 rounded-2xl flex flex-col items-center justify-center gap-2.5 text-center"
-                      style={{
-                        backgroundColor: 'var(--surface-tonal)',
-                        border: '1px solid var(--border-subtle)',
-                      }}
-                    >
-                      <Loader2
-                        size={24}
-                        className="animate-spin"
-                        style={{ color: 'var(--accent-primary)' }}
-                      />
-                      <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-                        Loading full-length lectures from{' '}
-                        {selectedChannelObj ? selectedChannelObj.name : 'your whitelisted channels'}
-                        ...
-                      </p>
-                    </div>
+                    <ZeroTubeFeedSkeleton count={4} />
                   ) : feedError && feedVideos.length === 0 ? (
                     <div
                       className="p-5 rounded-2xl text-center space-y-2.5"
@@ -2797,9 +3204,9 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                         Retry
                       </button>
                     </div>
-                  ) : feedVideos.length > 0 ? (
+                  ) : filteredFeedVideos.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {feedVideos.map(renderVideoCard)}
+                      {filteredFeedVideos.map(renderVideoCard)}
                     </div>
                   ) : (
                     <div
@@ -2810,111 +3217,98 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                       }}
                     >
                       <p className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
-                        {isZeroTubeNativeAvailable()
+                        {durationFilter !== 'all' && feedVideos.length > 0
+                          ? `No ${durationFilter === 'deep' ? '20m+ deep' : '<20m quick'} lectures match filter`
+                          : searchOrUrlInput.trim() && feedVideos.length > 0
+                          ? `No loaded feed titles match "${searchOrUrlInput.trim()}"`
+                          : isZeroTubeNativeAvailable()
                           ? 'No full-length videos returned for this channel'
                           : 'Channel videos load natively on Android'}
                       </p>
                       <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                        Tap Refresh above or search a specific topic in the search bar.
+                        {durationFilter !== 'all' && feedVideos.length > 0
+                          ? 'Cycle the duration pill above back to All Lengths.'
+                          : searchOrUrlInput.trim() && feedVideos.length > 0
+                          ? 'Tap Go to search across YouTube or clear filter.'
+                          : 'Tap Refresh above or search a specific topic in the search bar.'}
                       </p>
                     </div>
                   )}
                 </div>
               ) : (
                 !showQuickAddChannel && (
-                  <div className="liquid-glass py-8 px-5 text-center space-y-4">
-                    {/* Custom minimalist vector spot illustration */}
-                    <svg
-                      width="112"
-                      height="76"
-                      viewBox="0 0 112 76"
-                      fill="none"
-                      aria-hidden="true"
-                      className="mx-auto"
+                  <ZeroTubeEmptyState onAddChannel={() => setShowQuickAddChannel(true)} />
+                )
+              )}
+
+              {/* Up Next Study Queue Drawer */}
+              {showQueueDrawer && studyQueue.length > 0 && !hasSearched && (
+                <div className="liquid-inset rounded-2xl p-3 space-y-2 animate-fadeIn">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="text-[10px] font-mono font-bold tracking-wider uppercase flex items-center gap-1.5"
+                      style={{ color: 'var(--accent-primary)' }}
                     >
-                      <rect
-                        x="10"
-                        y="10"
-                        width="92"
-                        height="56"
-                        rx="10"
-                        stroke="rgba(255,255,255,0.16)"
-                        strokeWidth="1.5"
-                      />
-                      <rect
-                        x="18"
-                        y="18"
-                        width="76"
-                        height="40"
-                        rx="6"
-                        fill="rgba(255,255,255,0.03)"
-                        stroke="rgba(255,255,255,0.09)"
-                        strokeWidth="1"
-                      />
-                      <circle cx="24" cy="24" r="1.5" fill="rgba(255,255,255,0.28)" />
-                      <circle cx="30" cy="24" r="1.5" fill="rgba(255,255,255,0.18)" />
-                      <path
-                        d="M50 31.5L65 39L50 46.5V31.5Z"
-                        fill="var(--accent-primary, #f43f5e)"
-                      />
-                      <line
-                        x1="28"
-                        y1="52"
-                        x2="84"
-                        y2="52"
-                        stroke="rgba(255,255,255,0.12)"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                      <line
-                        x1="28"
-                        y1="52"
-                        x2="52"
-                        y2="52"
-                        stroke="var(--accent-primary, #f43f5e)"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <div className="space-y-1.5">
-                      <h3 className="text-base font-display font-bold" style={{ color: 'var(--text-primary)' }}>
-                        Build your distraction-free study feed
-                      </h3>
-                      <p
-                        className="text-xs max-w-sm mx-auto leading-relaxed"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        Whitelist trusted study channels by @handle, channel link, or video URL. Shorts, ads, and recommendations stay blocked.
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
-                      <span className="px-2 py-1 rounded-md text-[10px] font-mono border border-white/10 text-zinc-300 bg-white/[0.03]">
-                        @handle
-                      </span>
-                      <span className="px-2 py-1 rounded-md text-[10px] font-mono border border-white/10 text-zinc-300 bg-white/[0.03]">
-                        youtube.com/@channel
-                      </span>
-                      <span className="px-2 py-1 rounded-md text-[10px] font-mono border border-white/10 text-zinc-300 bg-white/[0.03]">
-                        Lecture URL
-                      </span>
-                    </div>
+                      <ListOrdered size={11} />
+                      <span>Up Next Study Queue ({studyQueue.length})</span>
+                    </span>
                     <button
                       type="button"
-                      onClick={() => {
-                        haptics.tick(820);
-                        setShowQuickAddChannel(true);
-                      }}
-                      className="px-4 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer liquid-spring"
-                      style={{
-                        backgroundColor: 'var(--accent-primary)',
-                        color: 'var(--text-on-accent)',
-                      }}
+                      onClick={handleClearQueue}
+                      className="text-[10px] font-mono cursor-pointer opacity-80 hover:opacity-100"
+                      style={{ color: 'var(--status-danger)' }}
                     >
-                      <Plus size={14} />
-                      <span>Add First Study Channel</span>
+                      Clear Queue
                     </button>
                   </div>
-                )
+                  <div className="space-y-1.5">
+                    {studyQueue.map((item, idx) => (
+                      <div
+                        key={item.videoId}
+                        className="liquid-row p-2 flex items-center justify-between gap-2"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setStudyQueue(removeFromStudyQueue(item.videoId));
+                            void loadLectureIntoPlayer(item);
+                          }}
+                          className="min-w-0 flex-1 text-left cursor-pointer flex items-center gap-2"
+                        >
+                          <span
+                            className="text-[10px] font-mono font-bold shrink-0"
+                            style={{ color: 'var(--accent-primary)' }}
+                          >
+                            {idx + 1}.
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p
+                              className="text-xs font-semibold truncate"
+                              style={{ color: 'var(--text-primary)' }}
+                            >
+                              {item.title}
+                            </p>
+                            <p
+                              className="text-[10px] font-mono truncate"
+                              style={{ color: 'var(--text-secondary)' }}
+                            >
+                              {item.uploaderName} • {formatDurationSeconds(item.duration, item.isLive)}
+                            </p>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Remove from queue"
+                          onClick={() => handleRemoveQueuedLecture(item.videoId)}
+                          className="p-1 cursor-pointer opacity-70 hover:opacity-100 shrink-0"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               )}
 
               {/* Recently Watched Lectures Strip */}
@@ -3000,17 +3394,72 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                 </div>
               )}
             </>
+          ) : activeTab === 'docs' ? (
+            /* ZeroDocs Built-In Offline PDF Reader */
+            <Suspense
+              fallback={
+                <div className="liquid-glass py-12 flex flex-col items-center justify-center gap-2.5">
+                  <Loader2 size={24} className="animate-spin" style={{ color: 'var(--accent-primary)' }} />
+                  <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                    Loading ZeroDocs PDF Engine...
+                  </p>
+                </div>
+              }
+            >
+              <ZeroDocsPanel
+                preferredDocId={preferredDocId}
+                onActiveDocChange={handleActiveDocChange}
+              />
+            </Suspense>
           ) : (
-            /* Study Notes Tab */
-            <div className="flex flex-col space-y-2 min-h-[60vh]">
+            /* ZeroNotes Tab with Clickable Lecture Timestamp Jump Chips */
+            <div className="flex flex-col space-y-2.5 min-h-[60vh]">
               <div className="flex items-center justify-between text-[10px] font-mono tracking-wider px-0.5">
                 <span style={{ color: 'var(--text-secondary)' }}>LECTURE SCRATCHPAD</span>
-                <span style={{ color: 'var(--accent-primary)' }}>Auto-Saved Locally</span>
+                <div className="flex items-center gap-2">
+                  {activeLecture && !activeLecture.isLive && (
+                    <button
+                      type="button"
+                      onClick={handlePinTimestampNote}
+                      className="px-2 py-0.5 rounded-md font-bold cursor-pointer"
+                      style={{
+                        backgroundColor: 'var(--accent-soft)',
+                        color: 'var(--accent-primary)',
+                        border: '1px solid var(--accent-border)',
+                      }}
+                    >
+                      + Pin @{formatTimestampTag(currentTime)}
+                    </button>
+                  )}
+                  <span style={{ color: 'var(--accent-primary)' }}>Auto-Saved Locally</span>
+                </div>
               </div>
+
+              {noteTimestamps.length > 0 && (
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                  {noteTimestamps.map((ts) => (
+                    <button
+                      key={`${ts.seconds}-${ts.label}`}
+                      type="button"
+                      disabled={!activeLecture}
+                      onClick={() => handleSeekToTimestamp(ts.seconds, !splitViewEnabled)}
+                      title={activeLecture ? `Jump lecture to ${ts.label}` : 'Play a lecture to seek to timestamp'}
+                      className="px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold whitespace-nowrap shrink-0 cursor-pointer liquid-pill-inactive disabled:opacity-50 inline-flex items-center gap-1"
+                    >
+                      <Clock size={10} />
+                      <span>
+                        {ts.label}
+                        {ts.title ? ` • ${ts.title}` : ''}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <textarea
                 value={studyNotes}
                 onChange={(e) => handleSaveNotes(e.target.value)}
-                placeholder="Write formulas, code snippets, or lecture timestamps while studying..."
+                placeholder="Write formulas, code snippets, or lecture timestamps like [12:34] while studying..."
                 className="w-full min-h-[320px] flex-1 p-3.5 rounded-2xl text-xs focus:outline-none resize-none font-mono leading-relaxed"
                 style={{
                   backgroundColor: 'var(--bg-input)',

@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+﻿import React, { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import type {
   SessionTag,
   SessionRecord,
@@ -20,7 +20,10 @@ import { ObsidianCard } from './ObsidianCard';
 import { getZeroRankFromHours } from '../utils/parachuteRewardsPolicy';
 import { evaluateBadges } from '../utils/achievements';
 import { ZeroSupporterGoldenBadge } from './AchievementBadgeChip';
-import { IntentionRitualModal } from './IntentionRitualModal';
+
+const IntentionRitualModal = lazy(() =>
+  import('./IntentionRitualModal').then((m) => ({ default: m.IntentionRitualModal }))
+);
 import {
   ShieldAlert,
   Clock,
@@ -528,11 +531,13 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
   const [isAddingTag, setIsAddingTag] = useState(false);
   const [localExtraTags, setLocalExtraTags] = useState<string[]>([]);
 
-  // Hold-to-lock states
-  const [holdProgress, setHoldProgress] = useState<number>(0);
+  // Hold-to-lock states (GPU scaleX driven by ref — zero per-frame React re-renders)
+  const [holdSecondsLeft, setHoldSecondsLeft] = useState<number>(3);
   const [isHolding, setIsHolding] = useState<boolean>(false);
+  const holdBarRef = useRef<HTMLDivElement | null>(null);
   const holdStartTimeRef = useRef<number | null>(null);
   const holdAnimFrameRef = useRef<number | null>(null);
+  const lastHoldSecondRef = useRef<number>(3);
 
   // 5-Second Intention Ritual state
   const [intentionRitualEnabled, setIntentionRitualEnabled] = useState<boolean>(() => {
@@ -584,7 +589,11 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
 
   const triggerIgnition = useCallback(() => {
     setIsHolding(false);
-    setHoldProgress(0);
+    setHoldSecondsLeft(3);
+    lastHoldSecondRef.current = 3;
+    if (holdBarRef.current) {
+      holdBarRef.current.style.transform = 'scaleX(0)';
+    }
     holdStartTimeRef.current = null;
     if (holdAnimFrameRef.current) cancelAnimationFrame(holdAnimFrameRef.current);
 
@@ -606,19 +615,38 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
   }, [durationSeconds, selectedTag, burnTheBoatsEnabled, onIgnite, permissions.isNativeAndroid, permissions.strictReady, onOpenPermissionGate]);
 
   useEffect(() => {
-    if (!isHolding) return;
+    if (!isHolding) {
+      if (holdBarRef.current) {
+        holdBarRef.current.style.transform = 'scaleX(0)';
+      }
+      return;
+    }
     const startMs = holdStartTimeRef.current ?? Date.now();
     holdStartTimeRef.current = startMs;
+    lastHoldSecondRef.current = 3;
 
     let frameId = 0;
     const tick = () => {
       const elapsed = Date.now() - startMs;
       const prog = Math.min(1, elapsed / HOLD_DURATION_MS);
-      setHoldProgress(prog);
+
+      if (holdBarRef.current) {
+        holdBarRef.current.style.transform = `scaleX(${prog})`;
+      }
+
+      const secsRemaining = Math.max(1, Math.ceil((1 - prog) * 3));
+      if (secsRemaining !== lastHoldSecondRef.current) {
+        lastHoldSecondRef.current = secsRemaining;
+        setHoldSecondsLeft(secsRemaining);
+      }
 
       if (prog >= 1) {
         setIsHolding(false);
-        setHoldProgress(0);
+        setHoldSecondsLeft(3);
+        lastHoldSecondRef.current = 3;
+        if (holdBarRef.current) {
+          holdBarRef.current.style.transform = 'scaleX(0)';
+        }
         holdStartTimeRef.current = null;
         holdAnimFrameRef.current = null;
         haptics.stopHoldCharge();
@@ -662,7 +690,11 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
       return;
     }
     holdStartTimeRef.current = Date.now();
-    setHoldProgress(0);
+    lastHoldSecondRef.current = 3;
+    setHoldSecondsLeft(3);
+    if (holdBarRef.current) {
+      holdBarRef.current.style.transform = 'scaleX(0)';
+    }
     setIsHolding(true);
     haptics.startHoldCharge();
   };
@@ -670,7 +702,11 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
   const cancelHold = () => {
     if (isHolding) {
       setIsHolding(false);
-      setHoldProgress(0);
+      setHoldSecondsLeft(3);
+      lastHoldSecondRef.current = 3;
+      if (holdBarRef.current) {
+        holdBarRef.current.style.transform = 'scaleX(0)';
+      }
       holdStartTimeRef.current = null;
       haptics.stopHoldCharge();
       if (holdAnimFrameRef.current) {
@@ -1550,9 +1586,11 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
             }
           >
             <div
-              className="absolute left-0 top-0 bottom-0 pointer-events-none overflow-hidden"
+              ref={holdBarRef}
+              className="absolute inset-0 origin-left pointer-events-none overflow-hidden"
               style={{
-                width: `${holdProgress * 100}%`,
+                transform: 'scaleX(0)',
+                willChange: isHolding ? 'transform' : 'auto',
                 opacity: isHolding ? 0.98 : 0,
                 background: isMaterial
                   ? 'rgba(255, 255, 255, 0.22)'
@@ -1582,7 +1620,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                   <span>
                     Arming...{' '}
                     <span className="font-mono tabular-nums">
-                      {Math.ceil((1 - holdProgress) * 3)}s
+                      {holdSecondsLeft}s
                     </span>
                   </span>
                 </>
@@ -1738,18 +1776,20 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
 
       {/* 5-Second Intention Ritual Modal */}
       {showIntentionRitual && (
-        <IntentionRitualModal
-          tag={selectedTag}
-          durationFormatted={formatDialTime(durationSeconds)}
-          onComplete={() => {
-            setShowIntentionRitual(false);
-            triggerIgnition();
-          }}
-          onSkip={() => {
-            setShowIntentionRitual(false);
-            triggerIgnition();
-          }}
-        />
+        <Suspense fallback={null}>
+          <IntentionRitualModal
+            tag={selectedTag}
+            durationFormatted={formatDialTime(durationSeconds)}
+            onComplete={() => {
+              setShowIntentionRitual(false);
+              triggerIgnition();
+            }}
+            onSkip={() => {
+              setShowIntentionRitual(false);
+              triggerIgnition();
+            }}
+          />
+        </Suspense>
       )}
     </div>
   );

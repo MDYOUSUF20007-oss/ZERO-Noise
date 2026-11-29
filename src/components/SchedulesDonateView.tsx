@@ -33,6 +33,7 @@ import { ZeroSupporterGoldenBadge } from './AchievementBadgeChip';
 import { DonorPerksBadgesCard } from './DonorPerksBadgesCard';
 import { ObsidianCard } from './ObsidianCard';
 import { ZeroTubeSettingsCard } from './ZeroTubeSettingsCard';
+import type { ZeroTubeStudyTab } from './ZeroTubeModal';
 import { CompulsoryStudyAppsCard } from './CompulsoryStudyAppsCard';
 import { ActionRemindersSettingsCard } from './ActionRemindersSettingsCard';
 import { isOvernightSchedule, getScheduleDurationMinutes } from '../utils/routineEngine';
@@ -269,6 +270,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
   const [showCreditsModal, setShowCreditsModal] = useState(false);
   const [showZeroTubeModal, setShowZeroTubeModal] = useState(false);
   const [selectedZeroTubeVideoId, setSelectedZeroTubeVideoId] = useState<string | undefined>(undefined);
+  const [selectedZeroTubeTab, setSelectedZeroTubeTab] = useState<ZeroTubeStudyTab>('suite');
 
   const currentOverrideKey = sectionOverride?.key;
   const activeSection =
@@ -2661,13 +2663,14 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
           {/* CARD #6.4: COMPULSORY STUDY & ONLINE CLASS APPS (TOGGLEABLE, AUTO-SCAN + MANUAL VERIFY) */}
           <CompulsoryStudyAppsCard />
 
-          {/* CARD #6.5: ZEROTUBE STUDY PLAYER & DETERMINISTIC CHANNEL WHITELIST STUDIO */}
+          {/* CARD #6.5: ZEROTUBE & ZERODOCS STUDY SUITE */}
           <ZeroTubeSettingsCard
             isBespoke={isBespoke}
             isFluentGlass={isFluentGlass}
             isModernFont={isModernFont}
-            onOpenZeroTubePlayer={(videoId) => {
+            onOpenZeroTubePlayer={(videoId, initialTab) => {
               setSelectedZeroTubeVideoId(videoId);
+              setSelectedZeroTubeTab(initialTab ?? 'catalog');
               setShowZeroTubeModal(true);
             }}
           />
@@ -4314,8 +4317,10 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
             onClose={() => {
               setShowZeroTubeModal(false);
               setSelectedZeroTubeVideoId(undefined);
+              setSelectedZeroTubeTab('catalog');
             }}
             initialVideoId={selectedZeroTubeVideoId}
+            initialTab={selectedZeroTubeTab}
           />
         )}
       </Suspense>

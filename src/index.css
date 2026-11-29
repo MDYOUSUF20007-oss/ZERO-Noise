@@ -191,6 +191,9 @@ textarea:focus-visible {
 }
 
 html[data-gpu-safeguard="true"] .animate-fadeIn,
+html[data-gpu-safeguard="true"] .animate-ping,
+html[data-gpu-safeguard="true"] .animate-pulse,
+html[data-gpu-safeguard="true"] .animate-bounce,
 html[data-gpu-safeguard="true"] .zn-view-enter,
 html[data-gpu-safeguard="true"] .zn-stagger-item,
 html[data-gpu-safeguard="true"] .zn-dial-enter,

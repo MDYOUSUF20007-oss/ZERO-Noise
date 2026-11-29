@@ -32,3 +32,7 @@ dist-ssr
 *.key
 keystore.properties
 *.apk
+
+# Local agent skills & lockfile
+.agents/
+skills-lock.json

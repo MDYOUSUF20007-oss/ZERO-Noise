@@ -32,6 +32,8 @@ import {
   Flame,
   AlertTriangle,
   Moon,
+  BookOpen,
+  LayoutGrid,
 } from 'lucide-react';
 
 interface AetherialVoidViewProps {
@@ -78,7 +80,7 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showEmergencyModal, setShowEmergencyModal] = useState(false);
   const [showEscapeTicketModal, setShowEscapeTicketModal] = useState(false);
-  const [showZeroTube, setShowZeroTube] = useState(false);
+  const [studyHubTab, setStudyHubTab] = useState<'closed' | 'suite' | 'catalog' | 'docs'>('closed');
   const [tamperWarning, setTamperWarning] = useState<string | null>(null);
 
   // AOD Glanceable Clock Mode
@@ -780,12 +782,31 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
             <span className="text-[10px] font-medium text-[#4edea3]">Pay</span>
           </button>
 
-          {/* 5. ZeroTube Study Player */}
+          {/* 5. ZERO Studio Suite Hub */}
+          <button
+            type="button"
+            onClick={() => {
+              haptics.tick(580);
+              setStudyHubTab('suite');
+            }}
+            aria-label="Open ZERO Studio Study Suite"
+            className="flex flex-col items-center gap-1 p-1 rounded-xl hover:scale-105 active:scale-95 cursor-pointer shrink-0 transition-transform"
+          >
+            <div
+              className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md bg-gradient-to-br from-[#1e293b] to-[#0f172a] text-white border"
+              style={{ borderColor: `${activeAccent}66` }}
+            >
+              <LayoutGrid size={18} style={{ color: activeAccent }} />
+            </div>
+            <span className="text-[10px] font-medium" style={{ color: activeAccent }}>Studio</span>
+          </button>
+
+          {/* 5b. ZeroTube Study Player */}
           <button
             type="button"
             onClick={() => {
               haptics.tick(600);
-              setShowZeroTube(true);
+              setStudyHubTab('catalog');
             }}
             aria-label="Open ZeroTube Distraction-Free Study Player"
             className="flex flex-col items-center gap-1 p-1 rounded-xl hover:scale-105 active:scale-95 cursor-pointer shrink-0 transition-transform"
@@ -797,6 +818,25 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
               <Play size={18} fill="currentColor" style={{ color: activeAccent }} />
             </div>
             <span className="text-[10px] font-medium" style={{ color: activeAccent }}>ZeroTube</span>
+          </button>
+
+          {/* 5b. ZeroDocs Offline PDF Reader */}
+          <button
+            type="button"
+            onClick={() => {
+              haptics.tick(620);
+              setStudyHubTab('docs');
+            }}
+            aria-label="Open ZeroDocs Built-In Study PDF Reader"
+            className="flex flex-col items-center gap-1 p-1 rounded-xl hover:scale-105 active:scale-95 cursor-pointer shrink-0 transition-transform"
+          >
+            <div
+              className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md bg-gradient-to-br from-[#1e293b] to-[#0f172a] text-white border"
+              style={{ borderColor: `${activeAccent}50` }}
+            >
+              <BookOpen size={18} style={{ color: activeAccent }} />
+            </div>
+            <span className="text-[10px] font-medium" style={{ color: activeAccent }}>ZeroDocs</span>
           </button>
 
           {/* 6. Compulsory Verified Study Apps (Toggleable — no Bag required) */}
@@ -1131,14 +1171,15 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
         </div>
       )}
 
-      {/* ZEROTUBE DISTRACTION-FREE STUDY PLAYER MODAL */}
+      {/* ZEROTUBE & ZERODOCS DISTRACTION-FREE STUDY HUB MODAL */}
       <Suspense fallback={null}>
-        {showZeroTube && (
+        {studyHubTab !== 'closed' && (
           <ZeroTubeModal
-            isOpen={showZeroTube}
-            onClose={() => setShowZeroTube(false)}
+            isOpen
+            initialTab={studyHubTab}
+            onClose={() => setStudyHubTab('closed')}
             onLaunchMorphApp={() => {
-              setShowZeroTube(false);
+              setStudyHubTab('closed');
               const pkg = 'app.morphe.android.youtube';
               if (typeof window !== 'undefined' && (window.ZeroNative as any)?.launchYouTubeOrMorphApp) {
                 const launched = (window.ZeroNative as any).launchYouTubeOrMorphApp();

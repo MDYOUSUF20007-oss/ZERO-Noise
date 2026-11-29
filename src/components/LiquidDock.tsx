@@ -1,5 +1,5 @@
 ﻿import React from 'react';
-import { Clock, Heart, Settings, BarChart3, Play } from 'lucide-react';
+import { Clock, Heart, Settings, BarChart3, LayoutGrid } from 'lucide-react';
 import { haptics } from '../utils/haptics';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 
@@ -14,7 +14,7 @@ interface LiquidDockProps {
 const TABS: Array<{ id: ZeroNavTab; label: string }> = [
   { id: 'dial', label: 'Focus' },
   { id: 'dashboard', label: 'Insights' },
-  { id: 'zerotube', label: 'ZeroTube' },
+  { id: 'zerotube', label: 'Zero Studio' },
   { id: 'schedules', label: 'Settings & OS' },
   { id: 'support', label: 'Support' },
 ];
@@ -153,10 +153,9 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
                     />
                   )}
                   {tab.id === 'zerotube' && (
-                    <Play
+                    <LayoutGrid
                       size={18}
                       strokeWidth={active ? 2.25 : 1.85}
-                      fill={active ? 'currentColor' : 'none'}
                     />
                   )}
                   {tab.id === 'schedules' && (

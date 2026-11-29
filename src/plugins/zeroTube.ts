@@ -60,6 +60,11 @@ export interface ZeroTubeAudioStream {
   quality: string;
 }
 
+export interface ZeroTubeChapter {
+  title: string;
+  startTimeSeconds: number;
+}
+
 export interface ZeroTubeStreamResult {
   videoId: string;
   title: string;
@@ -72,6 +77,8 @@ export interface ZeroTubeStreamResult {
   isLive: boolean;
   isShort: boolean;
   hlsUrl: string;
+  description?: string;
+  chapters?: ZeroTubeChapter[];
   muxedStreams: ZeroTubeMuxedStream[];
   audioStreams: ZeroTubeAudioStream[];
 }

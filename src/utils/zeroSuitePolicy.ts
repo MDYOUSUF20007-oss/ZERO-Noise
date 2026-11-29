@@ -1,0 +1,295 @@
+/**
+ * ZERO Studio Suite Policy & Pure Functional Utilities
+ *
+ * Unifies ZeroTube (Zt), ZeroDocs (Zd), and ZeroNotes (Zn) under the
+ * ZERO Studio creative & study suite umbrella with deterministic state helpers.
+ */
+
+import { extractNoteTimestamps, formatTimestampTag } from './zeroDocsPolicy';
+
+export type ZeroSuiteAppId = 'suite' | 'catalog' | 'docs' | 'notes';
+export type ZeroTubeDurationFilter = 'all' | 'quick' | 'deep';
+export type ZeroTubeSortOrder = 'latest' | 'longest' | 'shortest';
+
+export interface ZeroSuiteAppDescriptor {
+  id: ZeroSuiteAppId;
+  monogram: 'Zs' | 'Zt' | 'Zd' | 'Zn';
+  name: string;
+  shortName: string;
+  tagline: string;
+  accentHex: string;
+  softBg: string;
+  borderHex: string;
+}
+
+export const ZERO_SUITE_BRAND_NAME = 'ZERO Studio';
+export const ZERO_SUITE_TAGLINE = 'Distraction-Free Study Suite';
+
+export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
+  {
+    id: 'catalog',
+    monogram: 'Zt',
+    name: 'ZeroTube',
+    shortName: 'ZeroTube',
+    tagline: 'Whitelist-locked full-length lectures & chapters',
+    accentHex: '#F43F5E',
+    softBg: 'rgba(244, 63, 94, 0.14)',
+    borderHex: 'rgba(244, 63, 94, 0.42)',
+  },
+  {
+    id: 'docs',
+    monogram: 'Zd',
+    name: 'ZeroDocs',
+    shortName: 'ZeroDocs',
+    tagline: 'Offline PDF textbook reader with outline & search',
+    accentHex: '#0EA5E9',
+    softBg: 'rgba(14, 165, 233, 0.14)',
+    borderHex: 'rgba(14, 165, 233, 0.42)',
+  },
+  {
+    id: 'notes',
+    monogram: 'Zn',
+    name: 'ZeroNotes',
+    shortName: 'Notes',
+    tagline: 'Timestamped formulas & lecture jump pins',
+    accentHex: '#8B5CF6',
+    softBg: 'rgba(139, 92, 246, 0.14)',
+    borderHex: 'rgba(139, 92, 246, 0.42)',
+  },
+  {
+    id: 'suite',
+    monogram: 'Zs',
+    name: 'ZERO Studio',
+    shortName: 'Studio',
+    tagline: 'Unified Creative & Study Hub with split workspaces',
+    accentHex: '#F59E0B',
+    softBg: 'rgba(245, 158, 11, 0.14)',
+    borderHex: 'rgba(245, 158, 11, 0.42)',
+  },
+] as const;
+
+export function getZeroSuiteAppDescriptor(id: ZeroSuiteAppId): ZeroSuiteAppDescriptor {
+  return ZERO_SUITE_APPS.find((app) => app.id === id) || ZERO_SUITE_APPS[3];
+}
+
+export interface ZeroTubeChapterItem {
+  title: string;
+  startTimeSeconds: number;
+  label: string;
+}
+
+/**
+ * Resolves sorted, deduplicated video chapters from native NewPipe StreamSegments first,
+ * falling back to timestamped headings inside the video description if none exist.
+ */
+export function resolveVideoChapters(
+  nativeChapters?: Array<{ title?: string; startTimeSeconds?: number }>,
+  descriptionText?: string
+): ZeroTubeChapterItem[] {
+  const map = new Map<number, ZeroTubeChapterItem>();
+
+  if (Array.isArray(nativeChapters)) {
+    for (const seg of nativeChapters) {
+      const start = Number(seg?.startTimeSeconds);
+      const title = (seg?.title || '').trim();
+      if (!Number.isFinite(start) || start < 0 || !title) continue;
+      const rounded = Math.floor(start);
+      if (!map.has(rounded)) {
+        map.set(rounded, {
+          title: title.slice(0, 72),
+          startTimeSeconds: rounded,
+          label: formatTimestampTag(rounded),
+        });
+      }
+    }
+  }
+
+  // Fallback: parse plain or bracketed description timestamps like "12:34 Fourier Proof"
+  if (map.size === 0 && descriptionText) {
+    const bracketed = extractNoteTimestamps(descriptionText);
+    for (const entry of bracketed) {
+      if (!map.has(entry.seconds)) {
+        map.set(entry.seconds, {
+          title: (entry.title || `Chapter ${entry.label}`).slice(0, 72),
+          startTimeSeconds: entry.seconds,
+          label: entry.label,
+        });
+      }
+    }
+
+    if (map.size === 0) {
+      const plainLineRegex = /^\s*(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\s+[-–—:]?\s*([^\n\r]{2,72})/gm;
+      let match: RegExpExecArray | null;
+      while ((match = plainLineRegex.exec(descriptionText)) !== null) {
+        const hrs = match[1] ? Number(match[1]) : 0;
+        const mins = Number(match[2]);
+        const secs = Number(match[3]);
+        if (mins >= 60 || secs >= 60) continue;
+        const totalSeconds = hrs * 3600 + mins * 60 + secs;
+        const title = (match[4] || '').trim();
+        if (!title || map.has(totalSeconds)) continue;
+        map.set(totalSeconds, {
+          title: title.slice(0, 72),
+          startTimeSeconds: totalSeconds,
+          label: formatTimestampTag(totalSeconds),
+        });
+        if (map.size >= 40) break;
+      }
+    }
+  }
+
+  return Array.from(map.values()).sort((a, b) => a.startTimeSeconds - b.startTimeSeconds);
+}
+
+/**
+ * Returns index of the currently playing chapter at currentTimeSeconds, or -1 if none applies.
+ */
+export function findActiveChapterIndex(
+  chapters: readonly ZeroTubeChapterItem[],
+  currentTimeSeconds: number
+): number {
+  if (!chapters || chapters.length === 0) return -1;
+  const safeTime = Number.isFinite(currentTimeSeconds) ? Math.max(0, currentTimeSeconds) : 0;
+  let active = -1;
+  for (let i = 0; i < chapters.length; i++) {
+    if (chapters[i].startTimeSeconds <= safeTime + 0.5) {
+      active = i;
+    } else {
+      break;
+    }
+  }
+  return active;
+}
+
+export interface ZeroTubeQueueItem {
+  videoId: string;
+  url: string;
+  title: string;
+  uploaderName: string;
+  uploaderChannelId: string;
+  uploaderHandle: string;
+  duration: number;
+  thumbnailUrl: string;
+  isLive: boolean;
+  queuedAt: number;
+}
+
+export const ZEROTUBE_MAX_QUEUE = 25;
+
+export function enqueueStudyLecture(
+  queue: readonly ZeroTubeQueueItem[],
+  lecture: Omit<ZeroTubeQueueItem, 'queuedAt'> & { queuedAt?: number },
+  maxItems = ZEROTUBE_MAX_QUEUE
+): ZeroTubeQueueItem[] {
+  if (!lecture.videoId) return [...queue];
+  const exists = queue.some((item) => item.videoId === lecture.videoId);
+  if (exists) return [...queue];
+  const nextItem: ZeroTubeQueueItem = {
+    ...lecture,
+    queuedAt: lecture.queuedAt ?? Date.now(),
+  };
+  return [...queue, nextItem].slice(0, maxItems);
+}
+
+export function dequeueNextStudyLecture(
+  queue: readonly ZeroTubeQueueItem[]
+): { next: ZeroTubeQueueItem | null; remaining: ZeroTubeQueueItem[] } {
+  if (queue.length === 0) {
+    return { next: null, remaining: [] };
+  }
+  const [next, ...remaining] = queue;
+  return { next, remaining };
+}
+
+export function removeStudyQueueItem(
+  queue: readonly ZeroTubeQueueItem[],
+  videoId: string
+): ZeroTubeQueueItem[] {
+  return queue.filter((item) => item.videoId !== videoId);
+}
+
+export interface FilterableLectureVideo {
+  videoId: string;
+  title: string;
+  uploaderName: string;
+  duration: number;
+  isLive: boolean;
+}
+
+export function filterAndSortFeedVideos<T extends FilterableLectureVideo>(
+  videos: readonly T[],
+  localQuery: string,
+  durationFilter: ZeroTubeDurationFilter,
+  sortOrder: ZeroTubeSortOrder
+): T[] {
+  const needle = localQuery.trim().toLowerCase();
+  const filtered = videos.filter((vid) => {
+    if (durationFilter === 'deep' && !vid.isLive && vid.duration < 1200) {
+      return false;
+    }
+    if (durationFilter === 'quick' && (vid.isLive || vid.duration >= 1200)) {
+      return false;
+    }
+    if (needle) {
+      const hay = `${vid.title} ${vid.uploaderName}`.toLowerCase();
+      if (!hay.includes(needle)) return false;
+    }
+    return true;
+  });
+
+  if (sortOrder === 'latest') {
+    return filtered;
+  }
+
+  return [...filtered].sort((a, b) => {
+    const durA = a.isLive ? Number.MAX_SAFE_INTEGER : Math.max(0, a.duration);
+    const durB = b.isLive ? Number.MAX_SAFE_INTEGER : Math.max(0, b.duration);
+    return sortOrder === 'longest' ? durB - durA : durA - durB;
+  });
+}
+
+export interface ZeroSuitePairedWorkspace {
+  pairId: string;
+  label: string;
+  videoId: string;
+  videoTitle: string;
+  videoUrl: string;
+  uploaderName: string;
+  uploaderChannelId: string;
+  uploaderHandle: string;
+  videoDuration: number;
+  videoThumbnailUrl: string;
+  docId: string;
+  docName: string;
+  docLastPage: number;
+  updatedAt: number;
+}
+
+export const ZERO_SUITE_MAX_WORKSPACES = 8;
+
+export function buildSuitePairId(videoId: string, docId: string): string {
+  return `${(videoId || '').trim()}::${(docId || '').trim()}`;
+}
+
+export function upsertSuitePairedWorkspace(
+  existing: readonly ZeroSuitePairedWorkspace[],
+  candidate: Omit<ZeroSuitePairedWorkspace, 'pairId'>,
+  maxWorkspaces = ZERO_SUITE_MAX_WORKSPACES
+): ZeroSuitePairedWorkspace[] {
+  if (!candidate.videoId || !candidate.docId) return [...existing];
+  const pairId = buildSuitePairId(candidate.videoId, candidate.docId);
+  const entry: ZeroSuitePairedWorkspace = {
+    ...candidate,
+    pairId,
+    label: (candidate.label || `${candidate.videoTitle} + ${candidate.docName}`).trim().slice(0, 96),
+  };
+  const rest = existing.filter((w) => w.pairId !== pairId);
+  return [entry, ...rest].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, maxWorkspaces);
+}
+
+export function formatFocusCountdown(remainingSeconds: number): string {
+  const safe = Math.max(0, Math.floor(remainingSeconds));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}

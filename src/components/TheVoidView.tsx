@@ -60,6 +60,8 @@ import {
   ExternalLink,
   GraduationCap,
   Dumbbell,
+  BookOpen,
+  LayoutGrid,
 } from 'lucide-react';
 
 interface PaymentAppOption {
@@ -167,8 +169,8 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
     visual: AppBrandVisual;
   } | null>(null);
 
-  // ZeroTube Productive Study Player state
-  const [showZeroTube, setShowZeroTube] = useState<boolean>(false);
+  // ZERO Studio (ZeroTube & ZeroDocs) Distraction-Free Study Suite state
+  const [studyHubTab, setStudyHubTab] = useState<'closed' | 'suite' | 'catalog' | 'docs'>('closed');
   const [studyAppsConfig, setStudyAppsConfig] = useState<CompulsoryStudyAppsConfig>(() =>
     getCompulsoryStudyAppsConfig()
   );
@@ -689,7 +691,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
     setFrictionTarget(null);
 
     if (packageName === 'org.zero.tube') {
-      setShowZeroTube(true);
+      setStudyHubTab('catalog');
       return;
     }
 
@@ -1573,12 +1575,28 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             <Lock size={10} className={isMaterial ? 'text-[var(--md-sys-color-primary)]' : 'theme-text-accent'} />
             <span className={isMaterial ? 'font-bold text-[var(--md-sys-color-on-surface)]' : ''}>Bag: {activeBag.name}</span>
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 flex-wrap justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                haptics.tick(580);
+                setStudyHubTab('suite');
+              }}
+              title="Open ZERO Studio Unified Study Suite"
+              className={`px-2 py-0.5 rounded-lg text-[9px] font-mono font-bold flex items-center gap-1 cursor-pointer transition-all ${
+                isMaterial
+                  ? 'bg-[var(--md-sys-color-primary-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-primary-container)]'
+                  : 'liquid-pill-active'
+              }`}
+            >
+              <LayoutGrid size={9} />
+              <span>Studio</span>
+            </button>
             <button
               type="button"
               onClick={() => {
                 haptics.tick(600);
-                setShowZeroTube(true);
+                setStudyHubTab('catalog');
               }}
               title="Open ZeroTube Distraction-Free Study Player"
               className={`px-2 py-0.5 rounded-lg text-[9px] font-mono flex items-center gap-1 cursor-pointer transition-all ${
@@ -1589,6 +1607,22 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             >
               <Play size={9} fill="currentColor" />
               <span>ZeroTube</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                haptics.tick(620);
+                setStudyHubTab('docs');
+              }}
+              title="Open ZeroDocs Built-In Study PDF Reader"
+              className={`px-2 py-0.5 rounded-lg text-[9px] font-mono flex items-center gap-1 cursor-pointer transition-all ${
+                isMaterial
+                  ? 'bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]'
+                  : 'liquid-pill-inactive text-cyan-300 hover:text-white'
+              }`}
+            >
+              <BookOpen size={9} />
+              <span>ZeroDocs</span>
             </button>
             <span className={isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)] font-medium' : 'text-cyan-300'}>
               {pomodoroIsBreak
@@ -2228,14 +2262,15 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
         </div>
       )}
 
-      {/* ZEROTUBE DISTRACTION-FREE PRODUCTIVE STUDY PLAYER */}
+      {/* ZEROTUBE & ZERODOCS DISTRACTION-FREE STUDY HUB */}
       <Suspense fallback={null}>
-        {showZeroTube && (
+        {studyHubTab !== 'closed' && (
           <ZeroTubeModal
-            isOpen={showZeroTube}
-            onClose={() => setShowZeroTube(false)}
+            isOpen
+            initialTab={studyHubTab}
+            onClose={() => setStudyHubTab('closed')}
             onLaunchMorphApp={() => {
-              setShowZeroTube(false);
+              setStudyHubTab('closed');
               const pkg = 'app.morphe.android.youtube';
               if (typeof window !== 'undefined' && (window.ZeroNative as any)?.launchYouTubeOrMorphApp) {
                 const launched = (window.ZeroNative as any).launchYouTubeOrMorphApp();
