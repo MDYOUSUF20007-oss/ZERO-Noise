@@ -29,7 +29,8 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   'data-amoled-banner': dataAmoledBanner,
   'data-restricted-guide': dataRestrictedGuide,
 }) => {
-  const { isMaterial } = useInterfaceStyle();
+  const { isMaterial, isBrutalist } = useInterfaceStyle();
+  const isFlatEngine = isMaterial || isBrutalist;
   const resolvedHeaderClass = headerClassName ?? 'p-4 sm:p-5';
   const resolvedFooterClass = footerClassName ?? 'px-4 sm:px-5 py-3';
   const widthClass = fullWidth ? 'w-full' : '';
@@ -42,7 +43,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   const staggerClass = typeof staggerIndex === 'number' ? 'zn-stagger-item' : '';
 
   const sharedClassName = `relative flex flex-col justify-between ${widthClass} ${
-    isMaterial ? 'rounded-[20px]' : 'rounded-[22px]'
+    isBrutalist ? 'rounded-[12px]' : isMaterial ? 'rounded-[20px]' : 'rounded-[22px]'
   } overflow-hidden liquid-glass font-sans ${staggerClass} ${interactiveClasses} ${className}`;
 
   // Strip opaque classic/bespoke style overrides so active theme surface styling stays clean
@@ -71,7 +72,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   const innerMarkup = (
     <>
       {/* Top Specular Optical Highlight Rim (Fluent Glass only) */}
-      {!isMaterial && (
+      {!isFlatEngine && (
         <>
           <div
             aria-hidden="true"
@@ -103,8 +104,15 @@ export const GlassCard: React.FC<GlassCardProps> = ({
         <div
           className="relative z-10 shrink-0 border-t"
           style={{
-            borderColor: isMaterial ? 'var(--md-sys-color-outline-variant)' : 'rgba(255,255,255,0.08)',
-            backgroundColor: isMaterial
+            borderColor: isBrutalist
+              ? 'var(--nb-border-color, #111111)'
+              : isMaterial
+              ? 'var(--md-sys-color-outline-variant)'
+              : 'rgba(255,255,255,0.08)',
+            borderTopWidth: isBrutalist ? '2px' : undefined,
+            backgroundColor: isBrutalist
+              ? 'var(--nb-surface-alt, #F6ECDA)'
+              : isMaterial
               ? 'var(--md-sys-color-surface-container)'
               : 'var(--glass-row-bg, rgba(0, 0, 0, 0.35))',
           }}

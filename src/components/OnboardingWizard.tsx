@@ -249,30 +249,49 @@ export function OnboardingWizard({
   const docTheme = docEl?.getAttribute('data-theme');
   const docStyle = docEl?.getAttribute('data-interface-style');
   const matMode = docEl?.getAttribute('data-material-mode');
+  const isBrutalist = docTheme === 'brutalist';
+  const isBrutalistNight = isBrutalist && docEl?.getAttribute('data-brutalist-mode') === 'night';
   const isAero =
     (docTheme === 'material' && matMode === 'light') ||
     (_interfaceStyle === 'aero' && docTheme !== 'material') ||
     docTheme === 'aero' ||
     docStyle === 'aero';
 
-  const themeTokens = {
-    canvasBg: isAero ? '#F3EDE8' : '#24283F',
-    textColor: isAero ? '#353B5B' : '#F3EDE8',
-    textMuted: isAero ? 'rgba(53, 59, 91, 0.75)' : 'rgba(243, 237, 232, 0.75)',
-    textSubtle: isAero ? 'rgba(53, 59, 91, 0.55)' : 'rgba(243, 237, 232, 0.55)',
-    cardBg: isAero ? '#F8F4F0' : '#2C314C',
-    cardBorder: isAero ? '1px solid rgba(53, 59, 91, 0.08)' : '1px solid rgba(243, 237, 232, 0.10)',
-    cardShadow: isAero
-      ? '0 18px 40px -12px rgba(53, 59, 91, 0.09), 0 4px 12px -2px rgba(230, 159, 134, 0.12)'
-      : '0 18px 40px -12px rgba(15, 18, 30, 0.45)',
-    insetBg: isAero ? '#EDE6DF' : '#202438',
-    insetBorder: isAero ? '1px solid rgba(53, 59, 91, 0.08)' : '1px solid rgba(243, 237, 232, 0.10)',
-    activeBg: 'rgba(230, 159, 134, 0.18)',
-    activeBorder: '1px solid rgba(230, 159, 134, 0.45)',
-    accent: '#E69F86',
-    pillBg: isAero ? '#353B5B' : '#E69F86',
-    pillText: isAero ? '#F3EDE8' : '#24283F',
-  };
+  const themeTokens = isBrutalist
+    ? {
+        canvasBg: isBrutalistNight ? '#121318' : '#FFF6E5',
+        textColor: isBrutalistNight ? '#F7F4EA' : '#111111',
+        textMuted: isBrutalistNight ? '#E4E1D6' : '#27272A',
+        textSubtle: isBrutalistNight ? '#ACA99E' : '#52525B',
+        cardBg: isBrutalistNight ? '#1C1D24' : '#FFFFFF',
+        cardBorder: isBrutalistNight ? '2.5px solid #F7F4EA' : '2.5px solid #111111',
+        cardShadow: isBrutalistNight ? '5px 5px 0 0 #FFE500' : '5px 5px 0 0 #111111',
+        insetBg: isBrutalistNight ? '#252730' : '#F6ECDA',
+        insetBorder: isBrutalistNight ? '2px solid #F7F4EA' : '2px solid #111111',
+        activeBg: '#FFE500',
+        activeBorder: '2px solid #111111',
+        accent: '#FF4D2E',
+        pillBg: '#FFE500',
+        pillText: '#111111',
+      }
+    : {
+        canvasBg: isAero ? '#F3EDE8' : '#24283F',
+        textColor: isAero ? '#353B5B' : '#F3EDE8',
+        textMuted: isAero ? 'rgba(53, 59, 91, 0.75)' : 'rgba(243, 237, 232, 0.75)',
+        textSubtle: isAero ? 'rgba(53, 59, 91, 0.55)' : 'rgba(243, 237, 232, 0.55)',
+        cardBg: isAero ? '#F8F4F0' : '#2C314C',
+        cardBorder: isAero ? '1px solid rgba(53, 59, 91, 0.08)' : '1px solid rgba(243, 237, 232, 0.10)',
+        cardShadow: isAero
+          ? '0 18px 40px -12px rgba(53, 59, 91, 0.09), 0 4px 12px -2px rgba(230, 159, 134, 0.12)'
+          : '0 18px 40px -12px rgba(15, 18, 30, 0.45)',
+        insetBg: isAero ? '#EDE6DF' : '#202438',
+        insetBorder: isAero ? '1px solid rgba(53, 59, 91, 0.08)' : '1px solid rgba(243, 237, 232, 0.10)',
+        activeBg: 'rgba(230, 159, 134, 0.18)',
+        activeBorder: '1px solid rgba(230, 159, 134, 0.45)',
+        accent: '#E69F86',
+        pillBg: isAero ? '#353B5B' : '#E69F86',
+        pillText: isAero ? '#F3EDE8' : '#24283F',
+      };
 
   return (
     <div

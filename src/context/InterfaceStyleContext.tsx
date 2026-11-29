@@ -8,6 +8,8 @@ import {
 import {
   type CanonicalThemeId,
   type MaterialAppearanceMode,
+  type BrutalistAppearanceMode,
+  type BrutalistPaletteId,
   type AccentColorId,
   type InterfaceStyle,
   type ThemeEngineDefinition,
@@ -30,6 +32,8 @@ import {
 
 export type {
   CanonicalThemeId,
+  BrutalistAppearanceMode,
+  BrutalistPaletteId,
   AccentColorId,
   InterfaceStyle,
   ThemeEngineDefinition,
@@ -41,6 +45,8 @@ export type {
 
 const STORAGE_KEY_THEME = 'zero_isolated_theme_engine_v5';
 const STORAGE_KEY_MATERIAL_MODE = 'zero_material_mode_v1';
+const STORAGE_KEY_BRUTALIST_MODE = 'zero_brutalist_mode_v1';
+const STORAGE_KEY_BRUTALIST_PALETTE = 'zero_brutalist_palette_v1';
 const STORAGE_KEY_ACCENT = 'zero_theme_accent_seed_v5';
 const STORAGE_KEY_AERO_PALETTE = 'zero_aero_palette_v1';
 const STORAGE_KEY_GLOW = 'zero_ambient_glow_intensity_v1';
@@ -91,7 +97,9 @@ function mountIsolatedThemeEngine(
   glowIntensity = 0.35,
   glassStrength = 0.50,
   materialMode: MaterialAppearanceMode = 'dark',
-  aeroPalette: AeroPaletteId = 'orange'
+  aeroPalette: AeroPaletteId = 'orange',
+  brutalistMode: BrutalistAppearanceMode = 'paper',
+  brutalistPalette: BrutalistPaletteId = 'volt'
 ): void {
   if (typeof document === 'undefined') return;
 
@@ -107,6 +115,8 @@ function mountIsolatedThemeEngine(
     body.removeAttribute('data-accent');
     body.removeAttribute('data-style');
     body.removeAttribute('data-material-mode');
+    body.removeAttribute('data-brutalist-mode');
+    body.removeAttribute('data-brutalist-palette');
     body.classList.remove(...LEGACY_CLASSES);
   }
 
@@ -114,10 +124,53 @@ function mountIsolatedThemeEngine(
   root.classList.remove(...LEGACY_CLASSES);
   root.removeAttribute('data-style');
   const isMaterialEngine = themeId === 'material' || themeId === 'aero' || themeId === 'dusk';
+  const isBrutalistEngine = themeId === 'brutalist';
   const resolvedMode: MaterialAppearanceMode =
     themeId === 'aero' ? 'light' : themeId === 'dusk' ? 'dark' : materialMode;
 
-  if (isMaterialEngine) {
+  if (isBrutalistEngine) {
+    root.removeAttribute('data-interface-style');
+    root.removeAttribute('data-material-mode');
+    root.removeAttribute('data-aero-palette');
+    root.setAttribute('data-theme', 'brutalist');
+    root.setAttribute('data-engine', 'brutalist');
+    root.setAttribute('data-brutalist-mode', brutalistMode);
+    root.setAttribute('data-brutalist-palette', brutalistPalette);
+    root.setAttribute('data-accent', accent);
+    if (brutalistMode === 'night') {
+      root.classList.remove('light');
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+      root.classList.add('light');
+    }
+    const paletteTokens: Record<
+      BrutalistPaletteId,
+      { hex: string; rgb: string; secondary: string; soft: string }
+    > = {
+      volt: { hex: '#FFE500', rgb: '255, 229, 0', secondary: '#FF4D2E', soft: '#FFF199' },
+      cobalt: { hex: '#38BDF8', rgb: '56, 189, 248', secondary: '#FF7A00', soft: '#CBEFFD' },
+      rose: { hex: '#FF85B3', rgb: '255, 133, 179', secondary: '#FDE047', soft: '#FFD6E5' },
+    };
+    const cfg = paletteTokens[brutalistPalette] || paletteTokens.volt;
+    root.style.setProperty('--nb-pop', cfg.hex);
+    root.style.setProperty('--nb-pop-secondary', cfg.secondary);
+    root.style.setProperty('--accent-primary', cfg.hex);
+    root.style.setProperty('--accent-secondary', cfg.secondary);
+    root.style.setProperty('--accent-hex', cfg.hex);
+    root.style.setProperty('--accent-rgb', cfg.rgb);
+    root.style.setProperty('--zero-accent', cfg.hex);
+    root.style.setProperty('--zero-dial-stroke', cfg.secondary);
+    try {
+      window.ZeroNative?.setActiveThemeAccent?.(
+        cfg.hex,
+        cfg.rgb,
+        brutalistMode === 'night' ? '#121318' : '#FFF6E5'
+      );
+    } catch {}
+  } else if (isMaterialEngine) {
+    root.removeAttribute('data-brutalist-mode');
+    root.removeAttribute('data-brutalist-palette');
     root.setAttribute('data-theme', 'material');
     root.setAttribute('data-engine', 'material');
     root.setAttribute('data-material-mode', resolvedMode);
@@ -148,6 +201,8 @@ function mountIsolatedThemeEngine(
     root.removeAttribute('data-interface-style');
     root.removeAttribute('data-material-mode');
     root.removeAttribute('data-aero-palette');
+    root.removeAttribute('data-brutalist-mode');
+    root.removeAttribute('data-brutalist-palette');
     root.classList.remove('light');
     root.classList.add('dark');
     root.setAttribute('data-theme', 'fluent');
@@ -222,7 +277,11 @@ function mountIsolatedThemeEngine(
     document.head.appendChild(styleTag);
   }
 
-  const engineKey: CanonicalThemeId = isMaterialEngine ? 'material' : themeId;
+  const engineKey: CanonicalThemeId = isMaterialEngine
+    ? 'material'
+    : isBrutalistEngine
+    ? 'brutalist'
+    : themeId;
   const engine = THEME_ENGINES[engineKey] ?? THEME_ENGINES.material;
   styleTag.textContent = engine.css;
 }
@@ -392,6 +451,24 @@ export function InterfaceStyleProvider({
     return 'dark';
   });
 
+  const [brutalistMode, setBrutalistModeState] = useState<BrutalistAppearanceMode>(() => {
+    if (typeof window === 'undefined') return 'paper';
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY_BRUTALIST_MODE);
+      if (saved === 'paper' || saved === 'night') return saved;
+    } catch {}
+    return 'paper';
+  });
+
+  const [brutalistPalette, setBrutalistPaletteState] = useState<BrutalistPaletteId>(() => {
+    if (typeof window === 'undefined') return 'volt';
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY_BRUTALIST_PALETTE);
+      if (saved === 'volt' || saved === 'cobalt' || saved === 'rose') return saved;
+    } catch {}
+    return 'volt';
+  });
+
   const [theme, setThemeState] = useState<CanonicalThemeId>(() => {
     if (typeof window === 'undefined') return 'fluent';
     try {
@@ -527,18 +604,85 @@ export function InterfaceStyleProvider({
   useEffect(() => {
     const currentGlow = isBespokeActive ? 0 : fluentOrbIntensity;
     const currentGlass = isBespokeActive ? 0.05 : fluentGlassStrength;
-    mountIsolatedThemeEngine(theme, accent, currentGlow, currentGlass, materialMode, aeroPalette);
+    mountIsolatedThemeEngine(
+      theme,
+      accent,
+      currentGlow,
+      currentGlass,
+      materialMode,
+      aeroPalette,
+      brutalistMode,
+      brutalistPalette
+    );
     initActiveThemeMod();
     try {
       window.localStorage.setItem(STORAGE_KEY_THEME, theme);
       window.localStorage.setItem(STORAGE_KEY_MATERIAL_MODE, materialMode);
+      window.localStorage.setItem(STORAGE_KEY_BRUTALIST_MODE, brutalistMode);
+      window.localStorage.setItem(STORAGE_KEY_BRUTALIST_PALETTE, brutalistPalette);
       window.localStorage.setItem(STORAGE_KEY_ACCENT, accent);
       window.localStorage.setItem(STORAGE_KEY_GLOW, fluentOrbIntensity.toString());
       window.localStorage.setItem(STORAGE_KEY_GLASS_STRENGTH, fluentGlassStrength.toString());
     } catch {
       // Ignore storage errors
     }
-  }, [theme, accent, fluentOrbIntensity, fluentGlassStrength, isBespokeActive, materialMode, aeroPalette]);
+  }, [
+    theme,
+    accent,
+    fluentOrbIntensity,
+    fluentGlassStrength,
+    isBespokeActive,
+    materialMode,
+    aeroPalette,
+    brutalistMode,
+    brutalistPalette,
+  ]);
+
+  const setBrutalistMode = useCallback(
+    (nextMode: BrutalistAppearanceMode) => {
+      setBrutalistModeState(nextMode);
+      setThemeState('brutalist');
+      setInterfaceStyleProp?.('brutalist');
+      try {
+        window.localStorage.setItem(STORAGE_KEY_BRUTALIST_MODE, nextMode);
+        window.localStorage.setItem(STORAGE_KEY_THEME, 'brutalist');
+      } catch {}
+      mountIsolatedThemeEngine(
+        'brutalist',
+        accent,
+        0,
+        fluentGlassStrength,
+        materialMode,
+        aeroPalette,
+        nextMode,
+        brutalistPalette
+      );
+    },
+    [accent, fluentGlassStrength, materialMode, aeroPalette, brutalistPalette, setInterfaceStyleProp]
+  );
+
+  const setBrutalistPalette = useCallback(
+    (nextPalette: BrutalistPaletteId) => {
+      setBrutalistPaletteState(nextPalette);
+      setThemeState('brutalist');
+      setInterfaceStyleProp?.('brutalist');
+      try {
+        window.localStorage.setItem(STORAGE_KEY_BRUTALIST_PALETTE, nextPalette);
+        window.localStorage.setItem(STORAGE_KEY_THEME, 'brutalist');
+      } catch {}
+      mountIsolatedThemeEngine(
+        'brutalist',
+        accent,
+        0,
+        fluentGlassStrength,
+        materialMode,
+        aeroPalette,
+        brutalistMode,
+        nextPalette
+      );
+    },
+    [accent, fluentGlassStrength, materialMode, aeroPalette, brutalistMode, setInterfaceStyleProp]
+  );
 
   const setMaterialMode = useCallback(
     (nextMode: MaterialAppearanceMode) => {
@@ -555,10 +699,12 @@ export function InterfaceStyleProvider({
         fluentOrbIntensity,
         fluentGlassStrength,
         nextMode,
-        aeroPalette
+        aeroPalette,
+        brutalistMode,
+        brutalistPalette
       );
     },
-    [accent, fluentOrbIntensity, fluentGlassStrength, aeroPalette, setInterfaceStyleProp]
+    [accent, fluentOrbIntensity, fluentGlassStrength, aeroPalette, brutalistMode, brutalistPalette, setInterfaceStyleProp]
   );
 
   const setInterfaceStyle = useCallback((next: InterfaceStyle) => {
@@ -590,9 +736,11 @@ export function InterfaceStyleProvider({
       isNextBespoke ? 0 : (fluentOrbIntensity > 0 ? fluentOrbIntensity : 0.35),
       isNextBespoke ? 0.05 : fluentGlassStrength,
       nextMode,
-      aeroPalette
+      aeroPalette,
+      brutalistMode,
+      brutalistPalette
     );
-  }, [setInterfaceStyleProp, accent, fluentOrbIntensity, fluentGlassStrength, materialMode, aeroPalette]);
+  }, [setInterfaceStyleProp, accent, fluentOrbIntensity, fluentGlassStrength, materialMode, aeroPalette, brutalistMode, brutalistPalette]);
 
   const restartWithTheme = useCallback((nextTheme: InterfaceStyle) => {
     if (typeof window === 'undefined') return;
@@ -616,7 +764,9 @@ export function InterfaceStyleProvider({
       isBespokeActive ? 0 : fluentOrbIntensity,
       fluentGlassStrength,
       materialMode,
-      aeroPalette
+      aeroPalette,
+      brutalistMode,
+      brutalistPalette
     );
     setAccentState(safeAccent);
     setMaterialYouSeedProp?.(safeAccent);
@@ -625,12 +775,13 @@ export function InterfaceStyleProvider({
     } catch {
       // Ignore storage errors
     }
-  }, [theme, fluentOrbIntensity, fluentGlassStrength, isBespokeActive, setMaterialYouSeedProp, materialMode, aeroPalette]);
+  }, [theme, fluentOrbIntensity, fluentGlassStrength, isBespokeActive, setMaterialYouSeedProp, materialMode, aeroPalette, brutalistMode, brutalistPalette]);
 
   const isMaterialResolved =
     (theme === 'material' || theme === 'aero' || theme === 'dusk') && !isBespokeActive;
   const resolvedMaterialMode: MaterialAppearanceMode =
     theme === 'aero' ? 'light' : theme === 'dusk' ? 'dark' : materialMode;
+  const isBrutalistResolved = theme === 'brutalist' && !isBespokeActive;
 
   const value = useMemo<InterfaceStyleContextValue>(
     () => ({
@@ -666,6 +817,11 @@ export function InterfaceStyleProvider({
       aeroPalette,
       setAeroPalette,
       aeroAccentColor: theme === 'fluent' ? '#00f0ff' : aeroAccentColor,
+      isBrutalist: isBrutalistResolved,
+      brutalistMode,
+      setBrutalistMode,
+      brutalistPalette,
+      setBrutalistPalette,
       isMinimalist: isBespokeActive,
       isBespoke: isBespokeActive,
 
@@ -743,6 +899,11 @@ export function InterfaceStyleProvider({
       aeroPalette,
       setAeroPalette,
       aeroAccentColor,
+      isBrutalistResolved,
+      brutalistMode,
+      setBrutalistMode,
+      brutalistPalette,
+      setBrutalistPalette,
     ]
   );
 

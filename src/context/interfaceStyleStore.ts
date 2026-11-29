@@ -2,6 +2,8 @@ import { createContext, useContext } from 'react';
 import {
   type CanonicalThemeId,
   type MaterialAppearanceMode,
+  type BrutalistAppearanceMode,
+  type BrutalistPaletteId,
   type AccentColorId,
   type InterfaceStyle,
   type ThemeEngineDefinition,
@@ -10,7 +12,15 @@ import {
 } from '../themes';
 import type { ClassicPreset, M3Palette } from '../types';
 
-export type { CanonicalThemeId, MaterialAppearanceMode, AccentColorId, InterfaceStyle, ThemeEngineDefinition };
+export type {
+  CanonicalThemeId,
+  MaterialAppearanceMode,
+  BrutalistAppearanceMode,
+  BrutalistPaletteId,
+  AccentColorId,
+  InterfaceStyle,
+  ThemeEngineDefinition,
+};
 export { AVAILABLE_THEMES, normalizeThemeId };
 export type GlassEngineType = 'acrylic' | 'eco';
 export type AeroPaletteId = 'orange' | 'espresso' | 'terracotta';
@@ -135,6 +145,11 @@ export interface InterfaceStyleContextValue {
   aeroPalette: AeroPaletteId;
   setAeroPalette: (palette: AeroPaletteId) => void;
   aeroAccentColor: string;
+  isBrutalist: boolean;
+  brutalistMode: BrutalistAppearanceMode;
+  setBrutalistMode: (mode: BrutalistAppearanceMode) => void;
+  brutalistPalette: BrutalistPaletteId;
+  setBrutalistPalette: (palette: BrutalistPaletteId) => void;
   isMinimalist: boolean;
   isBespoke: boolean;
 

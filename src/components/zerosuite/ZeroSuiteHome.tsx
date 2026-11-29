@@ -17,6 +17,7 @@ import {
 } from '../../utils/zeroSuitePolicy';
 import type { ZeroDocsRecentItem } from '../../utils/zeroDocsPolicy';
 import { formatDurationSeconds, type SavedZeroTubeLecture, type VideoWatchProgress } from '../../utils/zeroTubeWhitelist';
+import { useInterfaceStyle } from '../../context/interfaceStyleStore';
 
 interface ZeroSuiteHomeProps {
   channelCount: number;
@@ -52,6 +53,7 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
     onOpenPairedWorkspace,
     onRemovePairedWorkspace,
   }) => {
+    const { isBrutalist } = useInterfaceStyle();
     const coreApps = ZERO_SUITE_APPS.filter((a) => a.id !== 'suite');
     const latestDoc = recentDocs[0] || null;
     const latestLecture = activeLecture || savedLectures[0] || null;
@@ -98,12 +100,22 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                     ZERO Studio
                   </h2>
                   <span
-                    className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider inline-flex items-center gap-1"
-                    style={{
-                      backgroundColor: 'var(--accent-soft)',
-                      color: 'var(--accent-primary)',
-                      border: '1px solid var(--accent-border)',
-                    }}
+                    className={`px-2 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider inline-flex items-center gap-1 ${
+                      isBrutalist ? 'rounded-[6px] font-extrabold' : 'rounded-full'
+                    }`}
+                    style={
+                      isBrutalist
+                        ? {
+                            backgroundColor: 'var(--nb-pop)',
+                            color: 'var(--nb-pop-ink)',
+                            border: '1.5px solid var(--nb-border-color)',
+                          }
+                        : {
+                            backgroundColor: 'var(--accent-soft)',
+                            color: 'var(--accent-primary)',
+                            border: '1px solid var(--accent-border)',
+                          }
+                    }
                   >
                     <Sparkles size={9} />
                     Creative &amp; Study Suite
@@ -213,8 +225,8 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
           <div className="liquid-inset rounded-2xl p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span
-                className="text-[10px] font-mono tracking-wider uppercase"
-                style={{ color: 'var(--accent-primary)' }}
+                className="text-[10px] font-mono tracking-wider uppercase font-bold"
+                style={{ color: isBrutalist ? 'var(--nb-pop-secondary)' : 'var(--accent-primary)' }}
               >
                 CURRENT WORKSPACE CONTINUITY
               </span>

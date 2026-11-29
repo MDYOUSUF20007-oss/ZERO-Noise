@@ -13,6 +13,7 @@ import type {
 } from '../types';
 
 export function normalizeInterfaceStyle(value: unknown): InterfaceStyle {
+  if (value === 'brutalist' || value === 'neobrutalism' || value === 'neo_brutalist' || value === 'neo-brutalist') return 'brutalist';
   if (value === 'aero' || value === 'aero_ui' || value === 'aeroui') return 'aero';
   if (value === 'dusk' || value === 'twilight' || value === 'night') return 'dusk';
   if (value === 'fluent' || value === 'fluent_glass' || value === 'fluent-glass' || value === 'liquid_glass' || value === 'aetherial') return 'fluent_glass';

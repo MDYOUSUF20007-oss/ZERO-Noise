@@ -24,7 +24,8 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
   ticketCount: _ticketCount,
   onSelectTab,
 }) => {
-  const { isMaterial } = useInterfaceStyle();
+  const { isMaterial, isBrutalist } = useInterfaceStyle();
+  const isFlatDock = isMaterial || isBrutalist;
   const activeIdx = Math.max(
     0,
     TABS.findIndex((t) => t.id === activeTab)
@@ -39,10 +40,10 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
     >
       <div
         className={`liquid-dock p-1.5 relative overflow-hidden ${
-          isMaterial ? 'rounded-3xl' : 'rounded-[28px]'
+          isBrutalist ? 'rounded-[14px]' : isMaterial ? 'rounded-3xl' : 'rounded-[28px]'
         }`}
       >
-        {!isMaterial && (
+        {!isFlatDock && (
           <div
             aria-hidden="true"
             className="absolute top-0 left-5 right-5 h-[1px] pointer-events-none z-20"
@@ -53,9 +54,9 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
             }}
           />
         )}
-        <div className="grid grid-cols-5 relative">
-          {/* Active Destination Indicator: Floating Liquid Lens Pill in Fluent Glass only; Material uses standard M3 icon pill */}
-          {!isMaterial && (
+        <div className={`grid grid-cols-5 relative ${isBrutalist ? 'gap-1' : ''}`}>
+          {/* Active Destination Indicator: Floating Liquid Lens Pill in Fluent Glass only */}
+          {!isFlatDock && (
             <div
               aria-hidden="true"
               className="absolute top-0 bottom-0 left-0 w-1/5 p-1 pointer-events-none"
@@ -79,14 +80,22 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
 
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
-            const iconColor = isMaterial
+            const iconColor = isBrutalist
+              ? active
+                ? 'var(--nb-pop-ink, #111111)'
+                : 'var(--nb-ink-secondary, #27272A)'
+              : isMaterial
               ? active
                 ? 'var(--md-sys-color-on-primary-container)'
                 : 'var(--md-sys-color-on-surface-variant)'
               : active
               ? 'var(--liquid-accent-tint, var(--accent-primary))'
               : undefined;
-            const labelColor = isMaterial
+            const labelColor = isBrutalist
+              ? active
+                ? 'var(--nb-pop-ink, #111111)'
+                : 'var(--nb-ink-secondary, #27272A)'
+              : isMaterial
               ? active
                 ? 'var(--md-sys-color-on-surface)'
                 : 'var(--md-sys-color-on-surface-variant)'
@@ -102,10 +111,25 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
                 }}
                 aria-current={active ? 'page' : undefined}
                 className={`relative z-10 min-h-[48px] flex flex-col items-center justify-center py-1.5 px-1 cursor-pointer focus-visible:outline-none liquid-spring ${
-                  isMaterial
+                  isBrutalist
+                    ? 'rounded-[9px]'
+                    : isMaterial
                     ? 'rounded-2xl'
                     : `rounded-[20px] ${active ? 'text-white' : 'text-zinc-300/90 hover:text-white'}`
                 }`}
+                style={
+                  isBrutalist && active
+                    ? {
+                        backgroundColor: 'var(--nb-pop, #FFE500)',
+                        border: '2px solid var(--nb-border-color, #111111)',
+                        boxShadow: '2px 2px 0 0 var(--nb-shadow-color, #111111)',
+                      }
+                    : isBrutalist
+                    ? {
+                        border: '2px solid transparent',
+                      }
+                    : undefined
+                }
               >
                 <div
                   className={
@@ -114,7 +138,13 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
                       : 'relative flex items-center justify-center'
                   }
                   style={
-                    isMaterial
+                    isBrutalist
+                      ? {
+                          color: iconColor,
+                          transform: active ? 'translate3d(0, -0.5px, 0)' : 'translate3d(0, 0, 0)',
+                          transition: 'transform 0.14s ease, color 0.14s ease',
+                        }
+                      : isMaterial
                       ? {
                           color: iconColor,
                           transform: active ? 'translate3d(0, -1px, 0) scale(1.06)' : 'translate3d(0, 0, 0) scale(1)',
@@ -143,31 +173,31 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
                   {tab.id === 'dial' && (
                     <Clock
                       size={18}
-                      strokeWidth={active ? 2.25 : 1.85}
+                      strokeWidth={isBrutalist ? 2.35 : active ? 2.25 : 1.85}
                     />
                   )}
                   {tab.id === 'dashboard' && (
                     <BarChart3
                       size={18}
-                      strokeWidth={active ? 2.25 : 1.85}
+                      strokeWidth={isBrutalist ? 2.35 : active ? 2.25 : 1.85}
                     />
                   )}
                   {tab.id === 'zerotube' && (
                     <LayoutGrid
                       size={18}
-                      strokeWidth={active ? 2.25 : 1.85}
+                      strokeWidth={isBrutalist ? 2.35 : active ? 2.25 : 1.85}
                     />
                   )}
                   {tab.id === 'schedules' && (
                     <Settings
                       size={18}
-                      strokeWidth={active ? 2.25 : 1.85}
+                      strokeWidth={isBrutalist ? 2.35 : active ? 2.25 : 1.85}
                     />
                   )}
                   {tab.id === 'support' && (
                     <Heart
                       size={18}
-                      strokeWidth={active ? 2.25 : 1.85}
+                      strokeWidth={isBrutalist ? 2.35 : active ? 2.25 : 1.85}
                       fill={active ? 'currentColor' : 'none'}
                     />
                   )}
@@ -175,7 +205,11 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
                 </div>
                 <span
                   className={`text-[10px] mt-1 tracking-tight whitespace-nowrap font-sans transition-opacity duration-150 ${
-                    isMaterial
+                    isBrutalist
+                      ? active
+                        ? 'font-extrabold opacity-100'
+                        : 'font-bold opacity-90'
+                      : isMaterial
                       ? active
                         ? 'font-bold opacity-100'
                         : 'font-medium opacity-85'

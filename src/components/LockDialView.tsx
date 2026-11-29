@@ -126,9 +126,23 @@ const DIAL_TICKS = Array.from({ length: 60 }, (_, idx) => {
   };
 });
 
-const DialTickRing = React.memo(function DialTickRing({ isMaterial }: { isMaterial?: boolean }) {
-  const majorStroke = isMaterial ? 'var(--md-sys-color-outline)' : 'rgba(255, 255, 255, 0.28)';
-  const minorStroke = isMaterial ? 'var(--md-sys-color-outline-variant)' : 'rgba(255, 255, 255, 0.11)';
+const DialTickRing = React.memo(function DialTickRing({
+  isMaterial,
+  isBrutalist,
+}: {
+  isMaterial?: boolean;
+  isBrutalist?: boolean;
+}) {
+  const majorStroke = isBrutalist
+    ? 'var(--nb-ink, #111111)'
+    : isMaterial
+    ? 'var(--md-sys-color-outline)'
+    : 'rgba(255, 255, 255, 0.28)';
+  const minorStroke = isBrutalist
+    ? 'var(--zero-dial-track, rgba(17, 17, 17, 0.22))'
+    : isMaterial
+    ? 'var(--md-sys-color-outline-variant)'
+    : 'rgba(255, 255, 255, 0.11)';
   return (
     <g>
       {DIAL_TICKS.map((t) => (
@@ -139,8 +153,8 @@ const DialTickRing = React.memo(function DialTickRing({ isMaterial }: { isMateri
           x2={t.x2}
           y2={t.y2}
           stroke={t.isMajor ? majorStroke : minorStroke}
-          strokeWidth={t.isMajor ? '1.8' : '1.1'}
-          strokeLinecap="round"
+          strokeWidth={isBrutalist ? (t.isMajor ? '2.4' : '1.4') : t.isMajor ? '1.8' : '1.1'}
+          strokeLinecap={isBrutalist ? 'square' : 'round'}
         />
       ))}
     </g>
@@ -151,10 +165,12 @@ const DialWheelSection = React.memo(function DialWheelSection({
   durationSeconds,
   onSelectDuration,
   isMaterial = false,
+  isBrutalist = false,
 }: {
   durationSeconds: number;
   onSelectDuration: (secs: number) => void;
   isMaterial?: boolean;
+  isBrutalist?: boolean;
 }) {
   const dialRef = useRef<HTMLDivElement>(null);
   const arcRef = useRef<SVGCircleElement>(null);
@@ -330,12 +346,20 @@ const DialWheelSection = React.memo(function DialWheelSection({
         onMouseDown={handleMouseDown}
         onTouchStart={handleTouchStart}
         className={`zero-dial-surface zero-dial-ring liquid-dial-outer relative w-64 h-64 sm:w-72 sm:h-72 rounded-full flex items-center justify-center cursor-grab active:cursor-grabbing transition-shadow ${
-          isMaterial ? 'border' : 'border border-white/10'
+          isBrutalist ? 'border-[3px]' : isMaterial ? 'border' : 'border border-white/10'
         }`}
         style={{
           touchAction: 'none',
-          backgroundColor: isMaterial ? 'var(--md-sys-color-surface-container-low)' : '#0F1117',
-          borderColor: isMaterial ? 'var(--md-sys-color-outline-variant)' : undefined,
+          backgroundColor: isBrutalist
+            ? 'var(--nb-surface)'
+            : isMaterial
+            ? 'var(--md-sys-color-surface-container-low)'
+            : '#0F1117',
+          borderColor: isBrutalist
+            ? 'var(--nb-border-color)'
+            : isMaterial
+            ? 'var(--md-sys-color-outline-variant)'
+            : undefined,
         }}
       >
         <svg
@@ -348,15 +372,21 @@ const DialWheelSection = React.memo(function DialWheelSection({
               <stop offset="100%" style={{ stopColor: 'var(--accent-secondary, #fb7185)' }} />
             </linearGradient>
           </defs>
-          <DialTickRing isMaterial={isMaterial} />
+          <DialTickRing isMaterial={isMaterial} isBrutalist={isBrutalist} />
           <circle
             ref={arcRef}
             cx="144"
             cy="144"
             r="130"
             fill="none"
-            stroke={isMaterial ? 'var(--accent-hex, #E69F86)' : 'url(#zeroLiquidDialGrad)'}
-            strokeWidth="4.5"
+            stroke={
+              isBrutalist
+                ? 'var(--nb-pop-secondary, #FF4D2E)'
+                : isMaterial
+                ? 'var(--accent-hex, #E69F86)'
+                : 'url(#zeroLiquidDialGrad)'
+            }
+            strokeWidth={isBrutalist ? '6.5' : '4.5'}
             strokeDasharray={`${(initialAngle / 360) * DIAL_ARC_CIRCUMFERENCE} ${DIAL_ARC_CIRCUMFERENCE}`}
             strokeLinecap="round"
             transform="rotate(-90 144 144)"
@@ -372,19 +402,44 @@ const DialWheelSection = React.memo(function DialWheelSection({
           <div
             className="zero-dial-knob-thumb absolute top-[7px] left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full flex items-center justify-center border-2"
             style={{
-              backgroundColor: isMaterial ? 'var(--md-sys-color-surface-container-lowest)' : '#090A0E',
-              borderColor: isMaterial ? 'var(--md-sys-color-primary)' : 'var(--accent-primary, #f43f5e)',
+              backgroundColor: isBrutalist
+                ? 'var(--nb-pop, #FFE500)'
+                : isMaterial
+                ? 'var(--md-sys-color-surface-container-lowest)'
+                : '#090A0E',
+              borderColor: isBrutalist
+                ? 'var(--nb-border-color, #111111)'
+                : isMaterial
+                ? 'var(--md-sys-color-primary)'
+                : 'var(--accent-primary, #f43f5e)',
             }}
           >
             <div
               className="w-1.5 h-1.5 rounded-full"
-              style={{ backgroundColor: isMaterial ? 'var(--md-sys-color-primary)' : 'var(--accent-primary, #f43f5e)' }}
+              style={{
+                backgroundColor: isBrutalist
+                  ? 'var(--nb-pop-ink, #111111)'
+                  : isMaterial
+                  ? 'var(--md-sys-color-primary)'
+                  : 'var(--accent-primary, #f43f5e)',
+              }}
             />
           </div>
         </div>
 
         <div className="flex flex-col items-center justify-center z-10 pointer-events-none">
-          {isMaterial ? (
+          {isBrutalist ? (
+            <span
+              className="px-2.5 py-0.5 rounded-[6px] text-[10px] font-mono mb-1.5 font-extrabold uppercase tracking-wider border-[1.5px]"
+              style={{
+                backgroundColor: 'var(--nb-pop, #FFE500)',
+                borderColor: 'var(--nb-border-color, #111111)',
+                color: 'var(--nb-pop-ink, #111111)',
+              }}
+            >
+              Lock duration
+            </span>
+          ) : isMaterial ? (
             <span
               className="px-2.5 py-0.5 rounded-md text-[11px] font-sans mb-1 font-medium"
               style={{
@@ -402,11 +457,35 @@ const DialWheelSection = React.memo(function DialWheelSection({
           <div
             ref={durationTextRef}
             className="font-display tabular-nums text-4xl font-bold tracking-tight liquid-metric"
-            style={isMaterial ? { color: 'var(--md-sys-color-on-surface)' } : undefined}
+            style={
+              isBrutalist
+                ? { color: 'var(--nb-ink)' }
+                : isMaterial
+                ? { color: 'var(--md-sys-color-on-surface)' }
+                : undefined
+            }
           >
             {formatDialTime(durationSeconds)}
           </div>
-          {isMaterial ? (
+          {isBrutalist ? (
+            <div
+              className="flex items-center gap-1.5 mt-2 px-3 py-1 rounded-[7px] text-xs font-bold border-2"
+              style={{
+                backgroundColor: 'var(--nb-surface-alt)',
+                color: 'var(--nb-ink)',
+                borderColor: 'var(--nb-border-color)',
+                boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+              }}
+            >
+              <Clock size={12} strokeWidth={2.4} style={{ color: 'var(--nb-pop-secondary)' }} />
+              <span>
+                Until{' '}
+                <span ref={untilTextRef} className="font-mono tabular-nums font-extrabold">
+                  {formatUntilTime(durationSeconds)}
+                </span>
+              </span>
+            </div>
+          ) : isMaterial ? (
             <div
               className="flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full text-xs font-medium"
               style={{
@@ -464,7 +543,21 @@ const DialWheelSection = React.memo(function DialWheelSection({
                 onSelectDuration(preset.seconds);
               }}
               style={
-                isMaterial
+                isBrutalist
+                  ? isSelected
+                    ? {
+                        backgroundColor: 'var(--nb-pop)',
+                        color: 'var(--nb-pop-ink)',
+                        borderColor: 'var(--nb-border-color)',
+                        boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+                      }
+                    : {
+                        backgroundColor: 'var(--nb-surface)',
+                        color: 'var(--nb-ink)',
+                        borderColor: 'var(--nb-border-color)',
+                        boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+                      }
+                  : isMaterial
                   ? isSelected
                     ? {
                         backgroundColor: 'var(--md-sys-color-primary-container)',
@@ -478,14 +571,18 @@ const DialWheelSection = React.memo(function DialWheelSection({
                       }
                   : undefined
               }
-              className={`min-h-[36px] px-3.5 py-1.5 text-xs font-sans tabular-nums inline-flex items-center justify-center liquid-spring active:scale-[0.98] cursor-pointer border ${
-                isMaterial
+              className={`min-h-[36px] px-3.5 py-1.5 text-xs font-sans tabular-nums inline-flex items-center justify-center liquid-spring active:scale-[0.98] cursor-pointer ${
+                isBrutalist
                   ? isSelected
-                    ? 'rounded-lg font-semibold'
-                    : 'rounded-lg font-medium'
+                    ? 'rounded-[8px] border-2 font-extrabold'
+                    : 'rounded-[8px] border-2 font-bold'
+                  : isMaterial
+                  ? isSelected
+                    ? 'rounded-lg border font-semibold'
+                    : 'rounded-lg border font-medium'
                   : isSelected
-                  ? 'rounded-full liquid-pill-active font-semibold'
-                  : 'rounded-full liquid-pill-inactive font-medium'
+                  ? 'rounded-full border liquid-pill-active font-semibold'
+                  : 'rounded-full border liquid-pill-inactive font-medium'
               }`}
             >
               {preset.label}
@@ -523,7 +620,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
   onOpenThemes,
   onOpenManualBackup,
 }) => {
-  const { isMaterial } = useInterfaceStyle();
+  const { isMaterial, isBrutalist } = useInterfaceStyle();
   const [cloudBannerMsg, setCloudBannerMsg] = useState<string>('');
   const [durationSeconds, setDurationSeconds] = useState<number>(45 * 60);
   const [selectedTag, setSelectedTag] = useState<SessionTag>('Deep Work');
@@ -1068,6 +1165,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                   />
                   {parachuteMetrics.currentBalance > 0 && (
                     <span
+                      data-force-white="true"
                       className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-0.5 rounded-full bg-[#090A0E] border border-white/25 text-[9px] font-mono font-semibold leading-[13px] text-white text-center flex items-center justify-center"
                     >
                       {parachuteMetrics.currentBalance}
@@ -1082,7 +1180,27 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
           />
         )}
 
-        {isMaterial ? (
+        {isBrutalist ? (
+          <button
+            type="button"
+            onClick={() => {
+              haptics.tick(820);
+              onOpenThemes();
+            }}
+            className="shrink-0 px-3 py-2 rounded-[10px] border-2 flex flex-col items-center justify-center gap-1 cursor-pointer liquid-spring"
+            style={{
+              backgroundColor: 'var(--nb-pop, #FFE500)',
+              borderColor: 'var(--nb-border-color, #111111)',
+              color: 'var(--nb-pop-ink, #111111)',
+              boxShadow: '3px 3px 0 0 var(--nb-shadow-color, #111111)',
+            }}
+            title="Open Theme Studio (Fluent Glass, Material Dusk, Neo-Brutalism)"
+            aria-label="Open Theme Studio"
+          >
+            <Palette size={15} strokeWidth={2.3} />
+            <span className="text-[10px] leading-none font-extrabold">Theme</span>
+          </button>
+        ) : isMaterial ? (
           <button
             type="button"
             onClick={() => {
@@ -1095,7 +1213,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
               borderColor: 'var(--md-sys-color-outline-variant)',
               color: 'var(--md-sys-color-on-primary-container)',
             }}
-            title="Open Theme Studio (Material Dusk, Fluent Glass)"
+            title="Open Theme Studio (Fluent Glass, Material Dusk, Neo-Brutalism)"
             aria-label="Open Theme Studio"
           >
             <Palette size={15} strokeWidth={2} />
@@ -1111,7 +1229,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
             }}
             className="shrink-0"
             headerClassName="flex-1 px-2.5 py-2 flex flex-col items-center justify-center gap-1 font-sans text-zinc-200 hover:text-white transition-colors duration-75"
-            title="Open Theme Studio (Fluent Glass, Material Dusk)"
+            title="Open Theme Studio (Fluent Glass, Material Dusk, Neo-Brutalism)"
             aria-label="Open Theme Studio"
             headerContent={
               <>
@@ -1279,6 +1397,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
         durationSeconds={durationSeconds}
         onSelectDuration={handleSelectDuration}
         isMaterial={isMaterial}
+        isBrutalist={isBrutalist}
       />
 
       {/* Bottom Area: Bag Selector, Tags & Hold to Lock */}
@@ -1291,7 +1410,13 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
           <div className="flex items-center justify-between mb-2">
             <span
               className="text-xs font-sans font-medium"
-              style={isMaterial ? { color: 'var(--md-sys-color-on-surface-variant)' } : { color: '#d4d4d8' }}
+              style={
+                isBrutalist
+                  ? { color: 'var(--nb-ink)', fontWeight: 700 }
+                  : isMaterial
+                  ? { color: 'var(--md-sys-color-on-surface-variant)' }
+                  : { color: '#d4d4d8' }
+              }
             >
               Session focus tag
             </span>
@@ -1299,7 +1424,13 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
               type="button"
               onClick={() => setIsAddingTag(!isAddingTag)}
               className="text-[11px] font-sans cursor-pointer transition-colors duration-75 font-semibold"
-              style={isMaterial ? { color: 'var(--md-sys-color-primary)' } : { color: '#d4d4d8' }}
+              style={
+                isBrutalist
+                  ? { color: 'var(--nb-pop-secondary)', fontWeight: 800 }
+                  : isMaterial
+                  ? { color: 'var(--md-sys-color-primary)' }
+                  : { color: '#d4d4d8' }
+              }
             >
               {isAddingTag ? 'Cancel' : '+ Custom'}
             </button>
@@ -1564,10 +1695,22 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
             className={`relative w-full py-3 font-display font-bold text-[15px] tracking-tight overflow-hidden select-none flex items-center justify-center cursor-pointer liquid-spring ${
               isHolding ? 'scale-[0.98]' : 'active:scale-[0.98]'
             } ${
-              isMaterial ? 'h-13 min-h-[52px] rounded-2xl' : 'h-12 rounded-2xl'
+              isBrutalist
+                ? 'h-13 min-h-[52px] rounded-[10px]'
+                : isMaterial
+                ? 'h-13 min-h-[52px] rounded-2xl'
+                : 'h-12 rounded-2xl'
             }`}
             style={
-              isMaterial
+              isBrutalist
+                ? {
+                    touchAction: 'none',
+                    backgroundColor: 'var(--nb-pop, #FFE500)',
+                    color: 'var(--nb-pop-ink, #111111)',
+                    border: '2.5px solid var(--nb-border-color, #111111)',
+                    boxShadow: '4px 4px 0 0 var(--nb-shadow-color, #111111)',
+                  }
+                : isMaterial
                 ? {
                     touchAction: 'none',
                     backgroundColor: 'var(--md-sys-color-primary)',
@@ -1592,13 +1735,15 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                 transform: 'scaleX(0)',
                 willChange: isHolding ? 'transform' : 'auto',
                 opacity: isHolding ? 0.98 : 0,
-                background: isMaterial
+                background: isBrutalist
+                  ? 'var(--nb-pop-secondary, #FF4D2E)'
+                  : isMaterial
                   ? 'rgba(255, 255, 255, 0.22)'
                   : 'linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.36) 100%)',
                 transition: 'opacity 0.12s ease',
               }}
             >
-              {isHolding && (
+              {isHolding && !isBrutalist && (
                 <div
                   aria-hidden="true"
                   className="zn-hold-sheen absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/45 to-transparent"
@@ -1609,7 +1754,9 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
             <div
               className="relative z-10 flex items-center justify-center gap-2 transition-colors duration-75 font-semibold"
               style={{
-                color: isMaterial
+                color: isBrutalist
+                  ? 'var(--nb-pop-ink, #111111)'
+                  : isMaterial
                   ? 'var(--md-sys-color-on-primary)'
                   : 'var(--text-on-accent, #ffffff)',
               }}
@@ -1666,7 +1813,11 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                   : undefined
               }
               className={`min-h-[36px] flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-sans transition-all cursor-pointer border ${
-                isMaterial
+                isBrutalist
+                  ? intentionRitualEnabled
+                    ? 'rounded-[8px] liquid-pill-active font-extrabold'
+                    : 'rounded-[8px] liquid-pill-inactive font-bold'
+                  : isMaterial
                   ? intentionRitualEnabled
                     ? 'rounded-lg font-semibold'
                     : 'rounded-lg font-medium'
@@ -1703,7 +1854,14 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                   : 'Burn the Boats disables emergency escape tickets for this session (Max 4h)'
               }
               style={
-                isMaterial && durationSeconds <= MAX_BURN_THE_BOATS_SECONDS
+                isBrutalist && durationSeconds <= MAX_BURN_THE_BOATS_SECONDS && burnTheBoatsEnabled
+                  ? {
+                      backgroundColor: 'var(--nb-pop-secondary, #FF4D2E)',
+                      color: '#111111',
+                      borderColor: 'var(--nb-border-color, #111111)',
+                      boxShadow: '2px 2px 0 0 var(--nb-shadow-color, #111111)',
+                    }
+                  : isMaterial && durationSeconds <= MAX_BURN_THE_BOATS_SECONDS
                   ? burnTheBoatsEnabled
                     ? {
                         backgroundColor: 'var(--md-sys-color-tertiary-container)',
@@ -1719,9 +1877,15 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
               }
               className={`min-h-[36px] flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-sans transition-all cursor-pointer border ${
                 durationSeconds > MAX_BURN_THE_BOATS_SECONDS
-                  ? `opacity-40 cursor-not-allowed bg-zinc-900/40 text-zinc-500 border-white/5 ${
-                      isMaterial ? 'rounded-lg' : 'rounded-full'
+                  ? `opacity-40 cursor-not-allowed ${
+                      isBrutalist
+                        ? 'rounded-[8px] border-2 border-[var(--nb-border-color)] bg-[var(--nb-surface-alt)] text-[var(--nb-ink-muted)]'
+                        : `bg-zinc-900/40 text-zinc-500 border-white/5 ${isMaterial ? 'rounded-lg' : 'rounded-full'}`
                     }`
+                  : isBrutalist
+                  ? burnTheBoatsEnabled
+                    ? 'rounded-[8px] border-2 font-extrabold'
+                    : 'rounded-[8px] liquid-pill-inactive font-bold'
                   : isMaterial
                   ? burnTheBoatsEnabled
                     ? 'rounded-lg font-semibold'

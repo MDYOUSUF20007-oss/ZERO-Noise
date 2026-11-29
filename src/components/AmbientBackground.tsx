@@ -8,7 +8,25 @@ import { useInterfaceStyle } from '../context/interfaceStyleStore';
  * - Fluent Glass: Deep obsidian canvas with 2 GPU-optimized radial mesh layers
  */
 export const AmbientBackground: React.FC = memo(() => {
-  const { isMaterial, materialMode, isAero, isDusk } = useInterfaceStyle();
+  const { isMaterial, materialMode, isAero, isDusk, isBrutalist, brutalistMode } = useInterfaceStyle();
+
+  if (isBrutalist) {
+    const isNight = brutalistMode === 'night';
+    return (
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none transition-colors duration-150"
+        style={{
+          backgroundColor: isNight ? '#121318' : '#FFF6E5',
+          backgroundImage: isNight
+            ? 'radial-gradient(rgba(247, 244, 234, 0.12) 1.2px, transparent 1.2px)'
+            : 'radial-gradient(rgba(17, 17, 17, 0.14) 1.2px, transparent 1.2px)',
+          backgroundSize: '22px 22px',
+          contain: 'strict',
+        }}
+      />
+    );
+  }
 
   if (isMaterial || isAero || isDusk) {
     const isLight = isMaterial ? materialMode === 'light' : isAero;

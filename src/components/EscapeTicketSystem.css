@@ -1,61 +1,91 @@
-/* ================= VOID DOCK COMPACT TICKET TRIGGER ================= */
+/* ================= VOID DOCK COMPACT WD-INSPIRED TICKET ================= */
 .zn-dock-ticket-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   min-height: 44px;
-  padding: 6px 10px 6px 8px;
-  border-radius: 16px;
-  background: var(--surface-tonal, rgba(16, 20, 32, 0.86));
-  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14));
-  color: var(--text-primary, #f8fafc);
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  background: transparent;
+  border: none;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 8px 20px -8px rgba(0, 0, 0, 0.55);
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .zn-dock-ticket-btn:active {
   transform: scale(0.96);
 }
 
-.zn-dock-ticket-btn--material {
-  border-radius: 999px;
-  padding: 6px 12px 6px 8px;
-  background: var(--md-sys-color-surface-container-high, var(--surface-tonal));
-  border: 1px solid var(--md-sys-color-outline-variant, var(--border-strong));
-  color: var(--md-sys-color-on-surface, var(--text-primary));
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
+.zn-dock-ticket-shell {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 8px 18px -10px rgba(0, 0, 0, 0.6);
 }
 
-.zn-dock-ticket-icon {
-  width: 28px;
-  height: 28px;
+.zn-dock-ticket-btn--light .zn-dock-ticket-shell {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 6px 14px -8px rgba(35, 40, 63, 0.2);
+}
+
+.zn-dock-ticket-btn--brutalist .zn-dock-ticket-shell {
   border-radius: 10px;
+  box-shadow: 3px 3px 0 0 var(--nb-shadow-color, #111111);
+}
+
+.zn-dock-ticket-btn--brutalist .zn-dock-ticket-stub {
+  border-right: 2px dashed var(--nb-border-color, #111111);
+}
+
+.zn-dock-ticket-stub {
+  width: 30px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 3px;
+  border-right: 1.5px dashed rgba(255, 255, 255, 0.18);
   flex-shrink: 0;
 }
 
-.zn-dock-ticket-btn--material .zn-dock-ticket-icon {
+.zn-dock-ticket-btn--light .zn-dock-ticket-stub {
+  border-right-color: rgba(35, 40, 63, 0.2);
+}
+
+.zn-dock-ticket-rib {
+  width: 11px;
+  height: 2px;
   border-radius: 999px;
 }
 
-.zn-dock-ticket-count {
-  min-width: 24px;
-  height: 22px;
-  padding: 0 7px;
+.zn-dock-ticket-body {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 9px;
+}
+
+.zn-dock-ticket-bar {
+  width: 3px;
+  height: 20px;
   border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.zn-dock-ticket-count {
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -63,12 +93,10 @@
   font-size: 11px;
   font-weight: 800;
   line-height: 1;
-  letter-spacing: 0.02em;
-  flex-shrink: 0;
 }
 
-/* ================= FULL-SCREEN EMERGENCY PASS MODAL ================= */
-.zn-pass-overlay {
+/* ================= SLIM VERTICAL WD SSD TICKET MODAL ================= */
+.zn-wd-overlay {
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -76,186 +104,128 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: max(env(safe-area-inset-top, 20px), 20px) 18px max(env(safe-area-inset-bottom, 24px), 24px);
-  background: rgba(5, 7, 13, 0.84);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  animation: znPassFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  gap: 14px;
+  padding: max(env(safe-area-inset-top, 16px), 16px) 16px max(env(safe-area-inset-bottom, 20px), 20px);
+  background: rgba(5, 7, 12, 0.88);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  animation: znWdFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   user-select: none;
   overflow-y: auto;
 }
 
-.zn-pass-overlay--light {
-  background: rgba(242, 236, 229, 0.88);
+.zn-wd-overlay--light {
+  background: rgba(242, 236, 228, 0.9);
 }
 
-.zn-pass-overlay--material-dark {
-  background: rgba(20, 23, 36, 0.88);
+.zn-wd-overlay--dusk {
+  background: rgba(18, 21, 35, 0.9);
 }
 
-.zn-pass-shell {
-  position: relative;
+.zn-wd-overlay--brutalist-paper {
+  background: rgba(255, 246, 229, 0.92);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.zn-wd-overlay--brutalist-night {
+  background: rgba(18, 19, 24, 0.92);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.zn-wd-close-row {
   width: 100%;
-  max-width: 360px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.zn-pass-topbar {
+  max-width: 262px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 2px;
+  justify-content: flex-end;
 }
 
-.zn-pass-close-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
+.zn-wd-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.zn-pass-close-btn:active {
+.zn-wd-close-btn:active {
   transform: scale(0.92);
 }
 
-/* Pass Stage Wrapper */
-.zn-pass-card-stage {
+/* Slim Vertical WD M.2 Ticket Stage (1 : 1.5 ratio) */
+.zn-wd-stage {
   position: relative;
   width: 100%;
-  perspective: 960px;
+  max-width: 262px;
+  aspect-ratio: 300 / 450;
+  perspective: 1000px;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.56));
 }
 
-.zn-pass-upper {
-  position: relative;
-  border-radius: 24px 24px 12px 12px;
-  padding: 22px 22px 20px;
-  overflow: hidden;
-  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+.zn-wd-stage--light {
+  filter: drop-shadow(0 18px 34px rgba(35, 40, 63, 0.18));
 }
 
-.zn-pass-upper--detached {
-  transform: translate3d(0, -4px, 0) scale(1.012);
+.zn-wd-stage--brutalist {
+  filter: drop-shadow(6px 6px 0 var(--nb-shadow-color, #111111));
 }
 
-/* Architectural Perforated Tear Seam */
-.zn-pass-seam-wrap {
-  position: relative;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  margin: 0 -2px;
-  z-index: 2;
+.zn-wd-stage--escaped {
+  animation: znWdPassSnap 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.zn-pass-notch {
-  width: 18px;
-  height: 22px;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
-
-.zn-pass-notch--left {
-  margin-left: -9px;
-}
-
-.zn-pass-notch--right {
-  margin-right: -9px;
-}
-
-.zn-pass-seam-track {
-  position: relative;
-  flex: 1;
-  height: 2px;
-  margin: 0 6px;
+.zn-wd-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
   overflow: visible;
 }
 
-.zn-pass-seam-dashed {
+/* Full Bottom Stub Vertical Pull Zone */
+.zn-wd-stub-hit {
   position: absolute;
-  inset: 0;
-  border-top: 1.5px dashed currentColor;
-  opacity: 0.22;
-}
-
-.zn-pass-seam-fill {
-  position: absolute;
-  top: 0;
   left: 0;
   right: 0;
-  height: 2px;
-  transform-origin: left center;
-  border-radius: 999px;
-}
-
-/* Detachable Bottom Stub */
-.zn-pass-stub {
-  position: relative;
-  border-radius: 12px 12px 24px 24px;
-  padding: 16px 18px 18px;
-  transform-origin: top center;
-  will-change: transform, opacity;
-  overflow: hidden;
-}
-
-.zn-pass-stub--detached {
-  transform: translate3d(0, 72px, -24px) rotateX(-24deg) scale(0.95);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    transform 0.56s cubic-bezier(0.22, 0.9, 0.36, 1),
-    opacity 0.42s cubic-bezier(0.4, 0, 0.9, 1);
-}
-
-/* Full-Width Tactile Slide Track Inside Stub */
-.zn-pass-slide-track {
-  position: relative;
-  height: 52px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  padding: 4px;
+  bottom: 0;
+  height: 29%;
   touch-action: none;
   cursor: grab;
-  overflow: hidden;
+  z-index: 5;
 }
 
-.zn-pass-slide-track:active {
+.zn-wd-stub-hit:active {
   cursor: grabbing;
 }
 
-.zn-pass-slide-fill {
-  position: absolute;
-  inset: 4px;
-  border-radius: 999px;
-  transform-origin: left center;
-  pointer-events: none;
-}
-
-.zn-pass-slide-thumb {
-  position: relative;
-  z-index: 2;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
+.zn-wd-hint-bar {
+  width: 100%;
+  max-width: 262px;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  will-change: transform;
-  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.45);
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-@keyframes znPassFadeIn {
+.zn-wd-hint-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: color 0.18s ease;
+}
+
+@keyframes znWdFadeIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(0.98);
+    transform: translate3d(0, 6px, 0) scale(0.985);
   }
   to {
     opacity: 1;
@@ -263,12 +233,26 @@
   }
 }
 
-html[data-gpu-safeguard="true"] .zn-pass-overlay {
+@keyframes znWdPassSnap {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  20% {
+    transform: translate3d(0, -4px, 0) scale(1.015);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.006);
+  }
+}
+
+html[data-gpu-safeguard="true"] .zn-wd-overlay,
+html[data-gpu-safeguard="true"] .zn-wd-stage--escaped {
   animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zn-pass-overlay {
+  .zn-wd-overlay,
+  .zn-wd-stage--escaped {
     animation: none !important;
   }
 }

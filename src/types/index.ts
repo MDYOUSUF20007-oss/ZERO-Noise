@@ -370,6 +370,7 @@ export type InterfaceStyle =
   | 'fintech'
   | 'amoled'
   | 'material'
+  | 'brutalist'
   | 'minimal';
 
 export type MaterialYouSeed =

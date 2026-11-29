@@ -94,8 +94,57 @@ function getHeatmapCellStyle(
   isBespoke: boolean = false,
   isFluentGlass: boolean = false,
   isAero: boolean = false,
-  isDusk: boolean = false
+  isDusk: boolean = false,
+  isBrutalist: boolean = false
 ): CSSProperties {
+  if (isBrutalist) {
+    const selectedShadow = isSelected
+      ? '2.5px 2.5px 0 0 var(--nb-shadow-color, #111111)'
+      : isToday
+      ? '0 0 0 2px var(--nb-pop-secondary, #FF4D2E)'
+      : undefined;
+    switch (level) {
+      case 1:
+        return {
+          background: 'var(--nb-pop-soft, #FFF199)',
+          border: '1.5px solid var(--nb-border-color, #111111)',
+          color: 'var(--nb-ink, #111111)',
+          boxShadow: selectedShadow,
+        };
+      case 2:
+        return {
+          background: 'var(--nb-pop, #FFE500)',
+          border: '1.5px solid var(--nb-border-color, #111111)',
+          color: 'var(--nb-pop-ink, #111111)',
+          boxShadow: selectedShadow,
+        };
+      case 3:
+        return {
+          background: 'var(--nb-pop-secondary, #FF4D2E)',
+          border: '1.5px solid var(--nb-border-color, #111111)',
+          color: '#111111',
+          boxShadow: selectedShadow,
+        };
+      case 4:
+        return {
+          background: 'var(--nb-ink, #111111)',
+          border: '1.5px solid var(--nb-border-color, #111111)',
+          color: 'var(--nb-pop, #FFE500)',
+          boxShadow: selectedShadow,
+        };
+      case 0:
+      default:
+        return {
+          background: 'var(--nb-surface-alt, #F6ECDA)',
+          border: isSelected
+            ? '2px solid var(--nb-border-color, #111111)'
+            : '1.5px solid var(--nb-border-color, #111111)',
+          color: 'var(--nb-ink-muted, #52525B)',
+          boxShadow: selectedShadow,
+        };
+    }
+  }
+
   if (isAero) {
     if (isSelected) {
       return {
@@ -341,8 +390,8 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
   onOpenProfileModal,
   onOpenTicketModal,
 }) => {
-  const { isBespoke, isFluentGlass, isMaterial, isAero, isDusk } = useInterfaceStyle();
-  const isModernFont = isBespoke || isFluentGlass || isMaterial;
+  const { isBespoke, isFluentGlass, isMaterial, isAero, isDusk, isBrutalist } = useInterfaceStyle();
+  const isModernFont = isBespoke || isFluentGlass || isMaterial || isBrutalist;
   const [localWidgetsFallback, setLocalWidgetsFallback] = useState<DashboardWidgetsConfig>(
     () => sanitizeWidgetsConfig(widgetsConfig ?? DEFAULT_WIDGETS_CONFIG)
   );
@@ -1137,7 +1186,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                               isSel ? null : { key, detail: cell.detailLabel }
                             );
                           }}
-                          style={getHeatmapCellStyle(cell.level, isSel, false, isBespoke, isFluentGlass, isAero, isDusk)}
+                          style={getHeatmapCellStyle(cell.level, isSel, false, isBespoke, isFluentGlass, isAero, isDusk, isBrutalist)}
                           className={
                             isFluentGlass
                               ? 'h-11 rounded-xl flex flex-col items-center justify-center px-1 liquid-spring font-sans tabular-nums'
@@ -1226,7 +1275,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                             isSel ? null : { key, detail: cell.detailLabel }
                           );
                         }}
-                        style={getHeatmapCellStyle(cell.level, isSel, cell.isToday, isBespoke, isFluentGlass, isAero, isDusk)}
+                        style={getHeatmapCellStyle(cell.level, isSel, cell.isToday, isBespoke, isFluentGlass, isAero, isDusk, isBrutalist)}
                         className={
                           isFluentGlass
                             ? 'h-20 rounded-xl p-1.5 flex flex-col items-center justify-between liquid-spring font-sans tabular-nums'
@@ -1365,7 +1414,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                               isSel ? null : { key, detail: cell.detailLabel }
                             );
                           }}
-                          style={getHeatmapCellStyle(cell.level, isSel, cell.isToday, isBespoke, isFluentGlass, isAero, isDusk)}
+                          style={getHeatmapCellStyle(cell.level, isSel, cell.isToday, isBespoke, isFluentGlass, isAero, isDusk, isBrutalist)}
                           className={
                             isFluentGlass
                               ? `h-9 rounded-lg flex flex-col items-center justify-center liquid-spring font-sans tabular-nums ${
@@ -1574,7 +1623,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                               );
                             }}
                             title={cell.detailLabel}
-                            style={getHeatmapCellStyle(cell.level, isSel, cell.isToday, isBespoke, isFluentGlass, isAero, isDusk)}
+                            style={getHeatmapCellStyle(cell.level, isSel, cell.isToday, isBespoke, isFluentGlass, isAero, isDusk, isBrutalist)}
                             className={
                               isBespoke
                                 ? `w-3 h-3 rounded-none transition-colors duration-75 ${
@@ -1603,7 +1652,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                       {([0, 1, 2, 3, 4] as const).map((lvl) => (
                         <span
                           key={lvl}
-                          style={getHeatmapCellStyle(lvl, false, false, isBespoke, isFluentGlass, isAero, isDusk)}
+                          style={getHeatmapCellStyle(lvl, false, false, isBespoke, isFluentGlass, isAero, isDusk, isBrutalist)}
                           className={`w-2.5 h-2.5 inline-block ${
                             isBespoke ? 'rounded-none' : 'rounded-[2px]'
                           }`}
@@ -1626,7 +1675,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                     {([0, 1, 2, 3, 4] as const).map((lvl) => (
                       <span
                         key={lvl}
-                        style={getHeatmapCellStyle(lvl, false, false, isBespoke, isFluentGlass, isAero, isDusk)}
+                        style={getHeatmapCellStyle(lvl, false, false, isBespoke, isFluentGlass, isAero, isDusk, isBrutalist)}
                         className={`w-2.5 h-2.5 inline-block ${
                           isBespoke ? 'rounded-none' : 'rounded-[2px]'
                         }`}
@@ -2594,7 +2643,9 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                   type="button"
                   onClick={onOpenProfileModal}
                   className={
-                    isMaterial
+                    isBrutalist
+                      ? 'px-3 py-1 rounded-[7px] bg-[var(--nb-pop)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] text-[10px] font-sans font-extrabold text-[var(--nb-pop-ink)] flex items-center gap-1'
+                      : isMaterial
                       ? 'px-3 py-1 rounded-full bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] hover:bg-[var(--md-sys-color-surface-container-high)] text-[11px] font-sans font-semibold text-[var(--md-sys-color-on-surface)] flex items-center gap-1'
                       : isFluentGlass
                       ? 'px-3 py-1 rounded-full liquid-pill text-[10px] font-sans font-semibold flex items-center gap-1'
@@ -2734,7 +2785,9 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
               <div className="flex items-center gap-3">
                 <div
                   className={
-                    isMaterial
+                    isBrutalist
+                      ? 'liquid-squircle w-12 h-12 rounded-[10px]'
+                      : isMaterial
                       ? 'w-12 h-12 rounded-xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] flex items-center justify-center shrink-0'
                       : isFluentGlass
                       ? 'liquid-squircle w-12 h-12 rounded-[14px]'
@@ -2747,10 +2800,18 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                 >
                   <Ticket
                     size={22}
-                    strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
-                    className={isMaterial ? 'text-[var(--md-sys-color-on-primary-container)]' : undefined}
+                    strokeWidth={isBrutalist ? 2.25 : isFluentGlass || isMaterial ? 1.75 : 2}
+                    className={
+                      isBrutalist
+                        ? 'text-[var(--nb-pop-ink)]'
+                        : isMaterial
+                        ? 'text-[var(--md-sys-color-on-primary-container)]'
+                        : undefined
+                    }
                     style={
-                      isFluentGlass
+                      isBrutalist
+                        ? undefined
+                        : isFluentGlass
                         ? { color: 'var(--liquid-accent-tint, var(--accent-primary))' }
                         : isMaterial
                         ? undefined

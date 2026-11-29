@@ -149,7 +149,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
   initialTab = 'suite',
   onOpenSettingsStudio,
 }) => {
-  const { isMaterial } = useInterfaceStyle();
+  const { isMaterial, isBrutalist } = useInterfaceStyle();
   const [whitelistedChannels, setWhitelistedChannels] = useState<WhitelistedChannel[]>(() =>
     getWhitelistedChannels()
   );
@@ -1671,11 +1671,13 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
       {/* Top ZERO Studio Unified App Header */}
       <div
         className={`px-3.5 sm:px-4 py-2.5 flex flex-col gap-2 shrink-0 ${
-          isMaterial ? '' : 'backdrop-blur-md'
+          isMaterial || isBrutalist ? '' : 'backdrop-blur-md'
         }`}
         style={{
-          borderBottom: '1px solid var(--border-subtle)',
-          backgroundColor: isMaterial
+          borderBottom: isBrutalist ? '2.5px solid var(--nb-border-color)' : '1px solid var(--border-subtle)',
+          backgroundColor: isBrutalist
+            ? 'var(--nb-surface)'
+            : isMaterial
             ? 'var(--md-sys-color-surface-container)'
             : 'var(--glass-dock-bg, var(--surface-tonal))',
         }}
@@ -1691,12 +1693,22 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                 {activeTab === 'suite' ? 'ZERO Studio' : activeDescriptor.name}
               </span>
               <span
-                className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold inline-flex items-center gap-1 shrink-0"
-                style={{
-                  backgroundColor: activeDescriptor.softBg,
-                  color: activeDescriptor.accentHex,
-                  border: `1px solid ${activeDescriptor.borderHex}`,
-                }}
+                className={`px-2 py-0.5 text-[9px] font-mono font-bold inline-flex items-center gap-1 shrink-0 ${
+                  isBrutalist ? 'rounded-[6px] font-extrabold' : 'rounded-full'
+                }`}
+                style={
+                  isBrutalist
+                    ? {
+                        backgroundColor: 'var(--nb-pop)',
+                        color: 'var(--nb-pop-ink)',
+                        border: '1.5px solid var(--nb-border-color)',
+                      }
+                    : {
+                        backgroundColor: activeDescriptor.softBg,
+                        color: activeDescriptor.accentHex,
+                        border: `1px solid ${activeDescriptor.borderHex}`,
+                      }
+                }
               >
                 <ShieldCheck size={9} />
                 {activeTab === 'suite' ? 'Suite' : activeTab === 'docs' ? 'PDF Engine' : activeTab === 'notes' ? 'Scratchpad' : 'Study Feed'}

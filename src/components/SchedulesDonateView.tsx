@@ -239,6 +239,11 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
     setMaterialMode,
     aeroPalette,
     setAeroPalette,
+    isBrutalist,
+    brutalistMode,
+    setBrutalistMode,
+    brutalistPalette,
+    setBrutalistPalette,
     materialYouSeed: _ctxMaterialYouSeed,
     setMaterialYouSeed: _ctxSetMaterialYouSeed,
     fluentOrbIntensity,
@@ -254,7 +259,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
     targetFps,
     setTargetFps,
   } = useInterfaceStyle();
-  const isModernFont = isBespoke || isFluentGlass || isMaterialYou || isMaterial;
+  const isModernFont = isBespoke || isFluentGlass || isMaterialYou || isMaterial || isBrutalist;
 
   const [cloudNotice, setCloudNotice] = useState<{ ok: boolean; message: string } | null>(null);
   const supporterBadgeUnlocked = Boolean(isZeroSupporter ?? (hasClaimedFirstDonationParachute || isDeveloper));
@@ -506,7 +511,9 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
           className={`grid ${
             viewMode === 'settings_os' ? 'grid-cols-4' : 'grid-cols-5'
           } gap-1 p-1 ${
-            isMaterial
+            isBrutalist
+              ? 'bg-[var(--nb-surface)] border-[2.5px] border-[var(--nb-border-color)] rounded-[10px] shadow-[3px_3px_0_0_var(--nb-shadow-color)] text-[11px] font-sans'
+              : isMaterial
               ? 'bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-full text-[11px] font-sans'
               : isFluentGlass
               ? 'liquid-track rounded-full text-[11px] font-sans'
@@ -518,7 +525,13 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
           <button
             onClick={() => setActiveSection('schedules')}
             className={`py-2 min-h-[38px] truncate px-1 ${
-              isMaterial
+              isBrutalist
+                ? `rounded-[7px] transition-all cursor-pointer ${
+                    effectiveSection === 'schedules'
+                      ? 'bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] font-extrabold shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                      : 'text-[var(--nb-ink-secondary)] hover:bg-[var(--nb-pop-soft)] border-2 border-transparent font-bold'
+                  }`
+                : isMaterial
                 ? `rounded-full transition-colors ${
                     effectiveSection === 'schedules'
                       ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-semibold'
@@ -548,7 +561,13 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
           <button
             onClick={() => setActiveSection('themes')}
             className={`py-2 min-h-[38px] truncate px-1 ${
-              isMaterial
+              isBrutalist
+                ? `rounded-[7px] transition-all cursor-pointer ${
+                    effectiveSection === 'themes'
+                      ? 'bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] font-extrabold shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                      : 'text-[var(--nb-ink-secondary)] hover:bg-[var(--nb-pop-soft)] border-2 border-transparent font-bold'
+                  }`
+                : isMaterial
                 ? `rounded-full transition-colors ${
                     effectiveSection === 'themes'
                       ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-semibold'
@@ -578,7 +597,13 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
           <button
             onClick={() => setActiveSection('settings')}
             className={`py-2 min-h-[38px] truncate px-1 ${
-              isMaterial
+              isBrutalist
+                ? `rounded-[7px] transition-all cursor-pointer ${
+                    effectiveSection === 'settings'
+                      ? 'bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] font-extrabold shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                      : 'text-[var(--nb-ink-secondary)] hover:bg-[var(--nb-pop-soft)] border-2 border-transparent font-bold'
+                  }`
+                : isMaterial
                 ? `rounded-full transition-colors ${
                     effectiveSection === 'settings'
                       ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-semibold'
@@ -608,7 +633,13 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
           <button
             onClick={() => setActiveSection('os_security')}
             className={`py-2 min-h-[38px] truncate px-1 ${
-              isMaterial
+              isBrutalist
+                ? `rounded-[7px] transition-all cursor-pointer ${
+                    effectiveSection === 'os_security'
+                      ? 'bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] font-extrabold shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                      : 'text-[var(--nb-ink-secondary)] hover:bg-[var(--nb-pop-soft)] border-2 border-transparent font-bold'
+                  }`
+                : isMaterial
                 ? `rounded-full transition-colors ${
                     effectiveSection === 'os_security'
                       ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-semibold'
@@ -639,7 +670,13 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
             <button
               onClick={() => setActiveSection('support')}
               className={`py-2 min-h-[38px] truncate px-1 ${
-                isMaterial
+                isBrutalist
+                  ? `rounded-[7px] transition-all cursor-pointer ${
+                      effectiveSection === 'support'
+                        ? 'bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] font-extrabold shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                        : 'text-[var(--nb-ink-secondary)] hover:bg-[var(--nb-pop-soft)] border-2 border-transparent font-bold'
+                    }`
+                  : isMaterial
                   ? `rounded-full transition-colors ${
                       effectiveSection === 'support'
                         ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-semibold'
@@ -687,7 +724,9 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     Interface Style
                   </h2>
                   <p className="text-[11px] theme-text-muted">
-                    {isMaterial
+                    {isBrutalist
+                      ? `Neo-Brutalism • ${brutalistMode === 'night' ? 'Night (Carbon Ink)' : 'Day (Cream Paper)'}`
+                      : isMaterial
                       ? `Material Dusk • ${materialMode === 'dark' ? 'Night (Twilight)' : 'Day (Porcelain)'}`
                       : 'Fluent Glass • VisionOS Liquid Acrylic'}
                   </p>
@@ -699,7 +738,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
             </div>
 
             {/* Interface Style Choice Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               {availableThemes.map((engineDef) => {
                 const isSelected = engineDef.id === 'material' ? isMaterial : theme === engineDef.id;
                 return (
@@ -710,23 +749,37 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                       haptics.tick(900);
                       setTheme(engineDef.id);
                     }}
-                    className={`w-full p-3.5 text-left rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
+                    className={`w-full p-3.5 text-left border transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
+                      isBrutalist ? 'rounded-[10px] liquid-spring' : 'rounded-2xl'
+                    } ${
                       isSelected
-                        ? isMaterial
+                        ? isBrutalist
+                          ? 'border-[2.5px] border-[var(--nb-border-color)] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] shadow-[3px_3px_0_0_var(--nb-shadow-color)]'
+                          : isMaterial
                           ? 'border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
                           : 'border-[var(--accent-primary,#f43f5e)] bg-[var(--accent-soft,rgba(244,63,94,0.16))] shadow-[0_0_16px_var(--liquid-accent-soft-glow)]'
+                        : isBrutalist
+                        ? 'border-2 border-[var(--nb-border-color)] bg-[var(--nb-surface-alt)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] hover:bg-[var(--nb-pop-soft)]'
                         : 'theme-border theme-bg-secondary/40 hover:theme-bg-secondary/70'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 w-full">
-                      <div className="font-semibold text-xs theme-text-primary flex items-center gap-2 min-w-0">
-                        <span className="truncate">{engineDef.name}</span>
+                      <div
+                        className={`font-semibold text-xs flex items-center gap-2 flex-wrap min-w-0 ${
+                          isSelected && isBrutalist ? 'text-[#111111] font-extrabold' : 'theme-text-primary'
+                        }`}
+                      >
+                        <span className="whitespace-nowrap">{engineDef.name}</span>
                         <span
                           className={`text-[9px] uppercase px-2 py-0.5 rounded-full font-mono border whitespace-nowrap shrink-0 ${
                             isSelected
-                              ? isMaterial
+                              ? isBrutalist
+                                ? 'border-[1.5px] border-[#111111] bg-white text-[#111111] font-bold'
+                                : isMaterial
                                 ? 'border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary-container)]'
                                 : 'border-[var(--accent-primary,#f43f5e)] text-[var(--liquid-accent-tint,var(--accent-primary,#f43f5e))]'
+                              : isBrutalist
+                              ? 'border-[var(--nb-border-color)] bg-[var(--nb-surface)] text-[var(--nb-ink)]'
                               : 'theme-border theme-text-muted'
                           }`}
                         >
@@ -734,7 +787,9 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         </span>
                       </div>
                       {isSelected && (
-                        isMaterial ? (
+                        isBrutalist ? (
+                          <CheckCircle2 size={15} strokeWidth={2.5} className="shrink-0 text-[#111111]" />
+                        ) : isMaterial ? (
                           <CheckCircle2 size={15} className="shrink-0 text-[var(--md-sys-color-primary)]" />
                         ) : (
                           <span className="w-2 h-2 rounded-full bg-[var(--accent-primary,#f43f5e)] shadow-[0_0_8px_var(--accent-primary,#f43f5e)] animate-pulse shrink-0" />
@@ -742,7 +797,11 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                       )}
                     </div>
 
-                    <p className="text-[11px] theme-text-muted leading-relaxed line-clamp-2">
+                    <p
+                      className={`text-[11px] leading-relaxed line-clamp-2 ${
+                        isSelected && isBrutalist ? 'text-[#111111]/85 font-medium' : 'theme-text-muted'
+                      }`}
+                    >
                       {engineDef.description}
                     </p>
 
@@ -770,6 +829,25 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                             title="Active AMOLED Accent"
                           />
                         </>
+                      ) : engineDef.id === 'brutalist' ? (
+                        <>
+                          <div
+                            className="w-3.5 h-3.5 rounded-sm border-[1.5px] border-[#111111] shrink-0 bg-[#FFF6E5]"
+                            title="Cream Paper Print"
+                          />
+                          <div
+                            className="w-3.5 h-3.5 rounded-sm border-[1.5px] border-[#111111] shrink-0 bg-[#FFFFFF]"
+                            title="Poster Card Block"
+                          />
+                          <div
+                            className="w-3.5 h-3.5 rounded-sm border-[1.5px] border-[#111111] shrink-0 bg-[#FFE500]"
+                            title="Acid Volt Primary"
+                          />
+                          <div
+                            className="w-3.5 h-3.5 rounded-sm border-[1.5px] border-[#111111] shrink-0 bg-[#FF4D2E]"
+                            title="Signal Vermilion Accent"
+                          />
+                        </>
                       ) : (
                         <>
                           <div
@@ -790,7 +868,11 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                           />
                         </>
                       )}
-                      <span className="text-[9px] theme-text-muted ml-auto font-mono">
+                      <span
+                        className={`text-[9px] ml-auto font-mono ${
+                          isSelected && isBrutalist ? 'text-[#111111] font-bold' : 'theme-text-muted'
+                        }`}
+                      >
                         {isSelected ? 'ACTIVE' : 'SELECT'}
                       </span>
                     </div>
@@ -799,8 +881,8 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
               })}
             </div>
 
-            {/* Fluent Glass Calibration Controls (Active when not in Material Dusk mode) */}
-            {!isMaterial && (
+            {/* Fluent Glass Calibration Controls (Active only in Fluent Glass mode) */}
+            {!isMaterial && !isBrutalist && (
               <>
                 {/* Premium AMOLED Accent Color Palette */}
                 <div className="pt-3 border-t theme-border space-y-3">
@@ -1191,6 +1273,132 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                   </button>
                 </div>
               </>
+            )}
+
+            {/* Neo-Brutalism Controls (Canvas Mode + Poster Palette) */}
+            {isBrutalist && (
+              <div className="pt-3 border-t-2 border-[var(--nb-border-color)] space-y-4">
+                {/* Canvas Mode Selector (Day Paper vs Night Carbon) */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <label className="text-xs font-extrabold theme-text-primary block">
+                        Canvas Surface
+                      </label>
+                      <p className="text-[11px] theme-text-muted leading-tight">
+                        Switch between Cream Paper Print and Night Carbon Ink poster boards
+                      </p>
+                    </div>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-[6px] uppercase shrink-0 font-extrabold border-2 border-[var(--nb-border-color)] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)]">
+                      {brutalistMode === 'night' ? 'Carbon' : 'Paper'}
+                    </span>
+                  </div>
+
+                  <div
+                    role="group"
+                    aria-label="Neo-Brutalism appearance mode"
+                    className="grid grid-cols-2 gap-2 p-1.5 rounded-[10px] bg-[var(--nb-surface-alt)] border-2 border-[var(--nb-border-color)]"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={brutalistMode === 'paper'}
+                      onClick={() => {
+                        haptics.tick(900);
+                        setBrutalistMode('paper');
+                      }}
+                      className={`min-h-[42px] px-3 py-2 rounded-[7px] flex items-center justify-center gap-2 text-xs font-extrabold transition-all cursor-pointer border-2 ${
+                        brutalistMode === 'paper'
+                          ? 'bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                          : 'border-transparent text-[var(--nb-ink-secondary)] hover:bg-[var(--nb-pop-soft)]'
+                      }`}
+                    >
+                      <Sun size={14} strokeWidth={2.3} />
+                      <span>Day · Paper</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={brutalistMode === 'night'}
+                      onClick={() => {
+                        haptics.tick(900);
+                        setBrutalistMode('night');
+                      }}
+                      className={`min-h-[42px] px-3 py-2 rounded-[7px] flex items-center justify-center gap-2 text-xs font-extrabold transition-all cursor-pointer border-2 ${
+                        brutalistMode === 'night'
+                          ? 'bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                          : 'border-transparent text-[var(--nb-ink-secondary)] hover:bg-[var(--nb-pop-soft)]'
+                      }`}
+                    >
+                      <Moon size={14} strokeWidth={2.3} />
+                      <span>Night · Carbon</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Brutalist Poster Palette */}
+                <div className="space-y-2.5 pt-2 border-t-2 border-[var(--nb-border-color)]">
+                  <div className="flex items-center justify-between">
+                    <div className="min-w-0">
+                      <label className="text-xs font-extrabold theme-text-primary block">
+                        Poster Accent Palette
+                      </label>
+                      <p className="text-[11px] theme-text-muted leading-tight">
+                        High-contrast screenprint accent blocks paired with bold ink borders
+                      </p>
+                    </div>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-[6px] uppercase shrink-0 font-extrabold border-2 border-[var(--nb-border-color)] bg-[var(--nb-surface)] text-[var(--nb-ink)]">
+                      {brutalistPalette === 'cobalt' ? 'Swiss Cobalt' : brutalistPalette === 'rose' ? 'Gumroad Rose' : 'Acid Volt'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {[
+                      { id: 'volt', name: 'Acid Volt', color: '#FFE500', secondary: '#FF4D2E', note: 'Yellow + Vermilion' },
+                      { id: 'cobalt', name: 'Swiss Cobalt', color: '#38BDF8', secondary: '#FF7A00', note: 'Cyan + Tangerine' },
+                      { id: 'rose', name: 'Gumroad Rose', color: '#FF85B3', secondary: '#FDE047', note: 'Flamingo + Canary' },
+                    ].map((p) => {
+                      const isSelected = brutalistPalette === p.id;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => {
+                            haptics.tick(900);
+                            setBrutalistPalette(p.id as any);
+                          }}
+                          className={`p-2.5 rounded-[10px] border-2 border-[var(--nb-border-color)] text-left transition-all cursor-pointer liquid-spring ${
+                            isSelected
+                              ? 'shadow-[3px_3px_0_0_var(--nb-shadow-color)] font-extrabold text-[#111111]'
+                              : 'bg-[var(--nb-surface)] text-[var(--nb-ink)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] hover:bg-[var(--nb-pop-soft)]'
+                          }`}
+                          style={isSelected ? { backgroundColor: p.color } : undefined}
+                        >
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className="w-3.5 h-3.5 rounded-sm shrink-0 border-[1.5px] border-[#111111]"
+                              style={{ backgroundColor: p.color }}
+                            />
+                            <span
+                              className="w-3.5 h-3.5 rounded-sm shrink-0 border-[1.5px] border-[#111111]"
+                              style={{ backgroundColor: p.secondary }}
+                            />
+                            <span className="text-xs font-extrabold truncate">
+                              {p.name}
+                            </span>
+                          </div>
+                          <span
+                            className={`text-[10px] block mt-1 truncate ${
+                              isSelected ? 'text-[#111111]/85 font-semibold' : 'theme-text-muted'
+                            }`}
+                          >
+                            {p.note}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
             )}
 
             {/* Material Dusk Controls (Appearance Mode + Tonal Seed Palette) */}
@@ -2647,12 +2855,16 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
             footerContent={
               <>
                 <span>
-                  {isMaterial
+                  {isBrutalist
+                    ? `Neo-Brutalism (${brutalistMode === 'night' ? 'Carbon' : 'Paper'})`
+                    : isMaterial
                     ? `Material Dusk (${materialMode === 'dark' ? 'Night' : 'Day'})`
                     : 'Fluent Glass'}
                 </span>
                 <strong className="theme-text-primary uppercase font-sans">
-                  {isMaterial
+                  {isBrutalist
+                    ? `${brutalistPalette === 'cobalt' ? 'Swiss Cobalt' : brutalistPalette === 'rose' ? 'Gumroad Rose' : 'Acid Volt'} Block`
+                    : isMaterial
                     ? `${aeroPalette === 'espresso' ? 'Twilight Navy' : aeroPalette === 'terracotta' ? 'Terracotta' : 'Sunset Peach'} Seed`
                     : `${AMOLED_ACCENTS.find((a) => a.id === accent)?.name ?? 'Rose Coral'} AMOLED`}
                 </strong>

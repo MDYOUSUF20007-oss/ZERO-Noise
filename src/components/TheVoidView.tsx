@@ -109,24 +109,46 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
   onDeployParachute,
   onExtendLock,
 }) => {
-  const { fluentOrbIntensity, gpuThermalSafeguard, isMaterial, materialMode, isDusk } = useInterfaceStyle();
+  const {
+    fluentOrbIntensity,
+    gpuThermalSafeguard,
+    isMaterial,
+    materialMode,
+    isDusk,
+    isBrutalist,
+    brutalistMode,
+  } = useInterfaceStyle();
   const isMaterialDark = isMaterial && materialMode === 'dark';
+  const isBrutalistPaper = isBrutalist && brutalistMode !== 'night';
+  const isBrutalistNight = isBrutalist && brutalistMode === 'night';
   const themeRuntime = useMemo(
     () => computeThemeRuntime(themeConfig ?? DEFAULT_THEME_CONFIG),
     [themeConfig]
   );
   const activeAccent = (() => {
     if (typeof document !== 'undefined') {
+      const style = getComputedStyle(document.documentElement);
+      if (isBrutalist) {
+        const nbAccent = isBrutalistPaper
+          ? style.getPropertyValue('--nb-pop-secondary').trim()
+          : style.getPropertyValue('--nb-pop').trim();
+        if (nbAccent && nbAccent.startsWith('#')) return nbAccent;
+      }
       const docAccent = document.documentElement.style.getPropertyValue('--accent-primary')?.trim();
       if (docAccent && docAccent.startsWith('#')) return docAccent;
     }
-    return '#00f0ff';
+    return isBrutalist ? '#FF4D2E' : '#00f0ff';
   })();
 
   const voidBackgroundImage = useMemo(() => {
+    if (isBrutalist) {
+      return isBrutalistNight
+        ? 'radial-gradient(rgba(247, 244, 234, 0.12) 1.2px, transparent 1.2px)'
+        : 'radial-gradient(rgba(17, 17, 17, 0.14) 1.2px, transparent 1.2px)';
+    }
     return 'none';
-  }, []);
-  const isLightMode = themeRuntime.mode === 'light';
+  }, [isBrutalist, isBrutalistNight]);
+  const isLightMode = isBrutalistPaper || (!isBrutalist && themeRuntime.mode === 'light');
   const [clockText, setClockText] = useState<string>(() => format12HourClock(new Date()));
   const [batteryPct, setBatteryPct] = useState<number>(() => {
     if (typeof window !== 'undefined' && window.ZeroNative) {
@@ -721,14 +743,25 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
     <div
       data-void-terminal="true"
       className={`fixed inset-0 z-50 flex flex-col justify-between overflow-x-hidden overflow-y-auto select-none px-4 py-3 sm:px-6 transition-colors duration-300 ${
-        isMaterial
+        isBrutalist
+          ? 'text-[var(--nb-ink)]'
+          : isMaterial
           ? 'text-[var(--md-sys-color-on-surface)]'
           : isLightMode
           ? 'text-stone-900'
           : 'text-white'
       }`}
       style={
-        isMaterial
+        isBrutalist
+          ? {
+              backgroundColor: 'var(--nb-canvas)',
+              backgroundImage: voidBackgroundImage,
+              backgroundSize: '22px 22px',
+              color: 'var(--nb-ink)',
+              paddingTop: 'calc(0.75rem + var(--zero-safe-top))',
+              paddingBottom: 'calc(0.75rem + var(--zero-safe-bottom))',
+            }
+          : isMaterial
           ? {
               backgroundColor: 'var(--md-sys-color-surface)',
               backgroundImage: voidBackgroundImage,
@@ -850,7 +883,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
       )}
 
       {/* Dynamic Sub-Surface Ambient Glow Orbs */}
-      {themeRuntime.family !== 'kindle' && !isMaterial && (
+      {themeRuntime.family !== 'kindle' && !isMaterial && !isBrutalist && (
         <>
           {/* Primary Celestial Anchor Glow (Upper Left) */}
           <div
@@ -876,13 +909,32 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
       {/* TOP STATUS BAR: Live Clock, Status, Battery, Controls */}
       <div className="relative z-10 w-full max-w-md mx-auto flex items-center justify-between text-xs font-sans tabular-nums pt-1 pb-2 shrink-0">
         <div className="flex items-center gap-2">
-          <span className={`font-semibold tracking-wide ${isMaterial ? 'text-[var(--md-sys-color-on-surface)] font-bold' : isLightMode ? 'text-stone-800' : 'text-zinc-200'}`}>
+          <span
+            className={`font-semibold tracking-wide ${
+              isBrutalist
+                ? 'text-[var(--nb-ink)] font-extrabold'
+                : isMaterial
+                ? 'text-[var(--md-sys-color-on-surface)] font-bold'
+                : isLightMode
+                ? 'text-stone-800'
+                : 'text-zinc-200'
+            }`}
+          >
             {clockText}
           </span>
           <div
-            className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider"
+            className={`flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+              isBrutalist ? 'rounded-[7px] font-extrabold' : 'rounded-full'
+            }`}
             style={
-              isMaterial
+              isBrutalist
+                ? {
+                    backgroundColor: 'var(--nb-pop, #FFE500)',
+                    color: 'var(--nb-pop-ink, #111111)',
+                    border: '2px solid var(--nb-border-color, #111111)',
+                    boxShadow: '2px 2px 0 0 var(--nb-shadow-color, #111111)',
+                  }
+                : isMaterial
                 ? {
                     backgroundColor: 'var(--md-sys-color-primary-container)',
                     color: 'var(--md-sys-color-on-primary-container)',
@@ -895,7 +947,16 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                   }
             }
           >
-            <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: isMaterial ? 'var(--md-sys-color-on-primary-container)' : activeAccent }} />
+            <span
+              className="w-1.5 h-1.5 rounded-full animate-pulse"
+              style={{
+                backgroundColor: isBrutalist
+                  ? 'var(--nb-pop-ink, #111111)'
+                  : isMaterial
+                  ? 'var(--md-sys-color-on-primary-container)'
+                  : activeAccent,
+              }}
+            />
             <span>VOID ARMED</span>
           </div>
         </div>
@@ -1120,21 +1181,23 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
         {/* HERO CHRONOMETER CARD */}
         <div
           data-void-inverted-timer="true"
-          className={`relative w-full rounded-[24px] p-5 sm:p-6 text-center overflow-hidden transition-colors duration-200 ${
-            isMaterial
-              ? 'bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)]'
+          className={`relative w-full p-5 sm:p-6 text-center overflow-hidden transition-colors duration-200 ${
+            isBrutalist
+              ? 'rounded-[14px] bg-[var(--nb-surface)] border-[2.5px] border-[var(--nb-border-color)] text-[var(--nb-ink)] shadow-[5px_5px_0_0_var(--nb-shadow-color)]'
+              : isMaterial
+              ? 'rounded-[24px] bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)]'
               : isLightMode
-              ? 'bg-amber-50/70 border border-stone-300 shadow-stone-300/30'
-              : 'liquid-glass border border-white/10 shadow-2xl'
+              ? 'rounded-[24px] bg-amber-50/70 border border-stone-300 shadow-stone-300/30'
+              : 'rounded-[24px] liquid-glass border border-white/10 shadow-2xl'
           }`}
           style={
-            !isMaterial && themeRuntime.family === 'matte'
+            !isMaterial && !isBrutalist && themeRuntime.family === 'matte'
               ? { backgroundColor: themeRuntime.cssVars['--zero-surface-1'] || '#1c1c22' }
               : undefined
           }
         >
           {/* Top specular highlight rim */}
-          {!isMaterial && (
+          {!isMaterial && !isBrutalist && (
             <div
               aria-hidden="true"
               className="absolute top-0 left-6 right-6 h-[1.5px] pointer-events-none z-20"
@@ -1151,13 +1214,15 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             <span
               data-void-work-hashtag="true"
               className={
-                isMaterial
+                isBrutalist
+                  ? 'bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] px-2.5 py-1 rounded-[7px] text-xs font-extrabold tracking-wide flex items-center gap-1.5'
+                  : isMaterial
                   ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] px-3 py-1 rounded-full text-xs font-bold tracking-wide flex items-center gap-1.5'
                   : 'text-xs font-bold uppercase tracking-wider truncate flex items-center gap-1.5'
               }
-              style={isMaterial ? undefined : { color: activeAccent }}
+              style={isMaterial || isBrutalist ? undefined : { color: activeAccent }}
             >
-              <Sparkles size={12} style={{ color: isMaterial ? 'var(--md-sys-color-on-primary-container)' : activeAccent }} />
+              <Sparkles size={12} style={{ color: isBrutalist ? 'var(--nb-pop-ink)' : isMaterial ? 'var(--md-sys-color-on-primary-container)' : activeAccent }} />
               {workBagActive ? `MISSION ${workTagDisplay}` : `LOCKED IN ${workTagDisplay}`}
             </span>
 
@@ -1262,7 +1327,11 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                     <stop
                       offset="0%"
                       stopColor={
-                        isMaterial
+                        isBrutalist
+                          ? isBrutalistNight
+                            ? '#F7F4EA'
+                            : '#111111'
+                          : isMaterial
                           ? isMaterialDark
                             ? '#F3EDE8'
                             : '#353B5B'
@@ -1274,7 +1343,11 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                     <stop
                       offset="100%"
                       stopColor={
-                        isMaterial
+                        isBrutalist
+                          ? isBrutalistNight
+                            ? '#E4E1D6'
+                            : '#27272A'
+                          : isMaterial
                           ? isMaterialDark
                             ? 'rgba(243, 237, 232, 0.72)'
                             : 'rgba(53, 59, 91, 0.72)'
@@ -1300,9 +1373,11 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
 
             {/* Accent Divider */}
             <div
-              className="w-24 h-[1px] mx-auto my-1"
+              className={`w-24 mx-auto my-1 ${isBrutalist ? 'h-[2px]' : 'h-[1px]'}`}
               style={{
-                backgroundColor: isMaterial
+                backgroundColor: isBrutalist
+                  ? 'var(--nb-border-color)'
+                  : isMaterial
                   ? 'var(--md-sys-color-outline)'
                   : activeAccent,
               }}
@@ -1312,11 +1387,15 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             <div className="flex flex-col items-center justify-center pt-2 pb-1">
               <span
                 className={`text-[9.5px] font-mono tracking-widest uppercase mb-1.5 flex items-center gap-1.5 ${
-                  isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)] font-bold' : ''
+                  isBrutalist
+                    ? 'text-[var(--nb-ink-secondary)] font-extrabold'
+                    : isMaterial
+                    ? 'text-[var(--md-sys-color-on-surface-variant)] font-bold'
+                    : ''
                 }`}
-                style={isMaterial ? undefined : { color: activeAccent }}
+                style={isMaterial || isBrutalist ? undefined : { color: activeAccent }}
               >
-                <Lock size={10} style={{ color: isMaterial ? 'var(--md-sys-color-primary)' : activeAccent }} />
+                <Lock size={10} style={{ color: isBrutalist ? 'var(--nb-pop-secondary)' : isMaterial ? 'var(--md-sys-color-primary)' : activeAccent }} />
                 <span>COUNTDOWN TIMER // SEALED</span>
               </span>
               <svg
@@ -1325,7 +1404,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 viewBox={`0 0 ${timerPixelLayout.totalCols} ${timerPixelLayout.totalRows}`}
                 className="h-12 sm:h-14 w-auto max-w-full overflow-visible"
                 style={
-                  isMaterial
+                  isMaterial || isBrutalist
                     ? undefined
                     : {
                         filter: `drop-shadow(0 0 1.5px rgba(255,255,255,0.95)) drop-shadow(0 2px 14px ${activeAccent}88)`,
@@ -1338,7 +1417,11 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                     <stop
                       offset="0%"
                       stopColor={
-                        isMaterial
+                        isBrutalist
+                          ? isBrutalistNight
+                            ? '#F7F4EA'
+                            : '#111111'
+                          : isMaterial
                           ? isMaterialDark
                             ? '#F3EDE8'
                             : '#353B5B'
@@ -1351,7 +1434,11 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                     <stop
                       offset="65%"
                       stopColor={
-                        isMaterial
+                        isBrutalist
+                          ? isBrutalistNight
+                            ? '#F7F4EA'
+                            : '#111111'
+                          : isMaterial
                           ? isMaterialDark
                             ? '#F3EDE8'
                             : '#353B5B'
@@ -1379,7 +1466,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                   />
                 ))}
               </svg>
-              <div className={`flex items-center gap-1.5 text-[10px] uppercase font-semibold tracking-widest mt-2 ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : isLightMode ? 'text-stone-500' : 'text-zinc-400'}`}>
+              <div className={`flex items-center gap-1.5 text-[10px] uppercase font-semibold tracking-widest mt-2 ${isBrutalist ? 'text-[var(--nb-ink-muted)] font-bold' : isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : isLightMode ? 'text-stone-500' : 'text-zinc-400'}`}>
                 <span>Target Finish {targetEndTimeFormatted}</span>
               </div>
 
@@ -1412,9 +1499,13 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                           ? 'Burn the Boats limit is 4 hours'
                           : `Add ${label.replace('+', '')} to current session`
                       }
-                      className={`px-3 py-1 rounded-full text-xs font-mono font-semibold transition-all cursor-pointer ${
+                      className={`px-3 py-1 text-xs font-mono font-semibold transition-all cursor-pointer ${
+                        isBrutalist ? 'rounded-[7px]' : 'rounded-full'
+                      } ${
                         wouldExceedBurnBoats
                           ? 'opacity-35 cursor-not-allowed bg-white/5 text-zinc-600 border border-white/5'
+                          : isBrutalist
+                          ? 'bg-[var(--nb-surface-alt)] border-2 border-[var(--nb-border-color)] text-[var(--nb-ink)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] hover:bg-[var(--nb-pop)] hover:text-[var(--nb-pop-ink)] font-extrabold active:translate-x-[1px] active:translate-y-[1px]'
                           : isMaterial
                           ? 'bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)] active:scale-95'
                           : isLightMode
@@ -1422,7 +1513,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                           : 'bg-white/[0.06] hover:bg-white/[0.12] text-white border transition-colors active:scale-95 shadow-sm'
                       }`}
                       style={
-                        !isMaterial && !isLightMode && !wouldExceedBurnBoats
+                        !isMaterial && !isBrutalist && !isLightMode && !wouldExceedBurnBoats
                           ? { borderColor: `${activeAccent}40`, color: '#FFFFFF' }
                           : undefined
                       }
@@ -1436,17 +1527,23 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
           </div>
 
           {/* Smooth Progress Track */}
-          <div className={`relative z-10 mt-3.5 pt-2 border-t ${isMaterial ? 'border-[var(--md-sys-color-outline-variant)]' : 'border-white/[0.08]'}`}>
-            <div className={`flex items-center justify-between text-[11px] font-sans font-medium mb-1.5 tabular-nums ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : isLightMode ? 'text-stone-600' : 'text-zinc-400'}`}>
+          <div className={`relative z-10 mt-3.5 pt-2 ${isBrutalist ? 'border-t-2 border-[var(--nb-border-color)]' : isMaterial ? 'border-t border-[var(--md-sys-color-outline-variant)]' : 'border-t border-white/[0.08]'}`}>
+            <div className={`flex items-center justify-between text-[11px] font-sans font-medium mb-1.5 tabular-nums ${isBrutalist ? 'text-[var(--nb-ink-secondary)] font-bold' : isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : isLightMode ? 'text-stone-600' : 'text-zinc-400'}`}>
               <span>{Math.floor(activeLock.elapsedSeconds / 60)}m completed</span>
-              <span className={`font-semibold ${isMaterial ? 'text-[var(--md-sys-color-on-surface)]' : isLightMode ? 'text-stone-900' : 'text-zinc-200'}`}>{progressPct}%</span>
+              <span className={`font-semibold ${isBrutalist ? 'text-[var(--nb-ink)] font-extrabold' : isMaterial ? 'text-[var(--md-sys-color-on-surface)]' : isLightMode ? 'text-stone-900' : 'text-zinc-200'}`}>{progressPct}%</span>
               <span>{Math.ceil(activeLock.remainingSeconds / 60)}m left</span>
             </div>
-            <div className={`w-full h-1.5 rounded-full overflow-hidden p-0.5 ${isMaterial ? 'bg-[var(--md-sys-color-surface-container-highest)]' : isLightMode ? 'bg-stone-300/60' : 'bg-white/[0.08]'}`}>
+            <div className={`w-full overflow-hidden ${isBrutalist ? 'h-2.5 rounded-[5px] bg-[var(--nb-surface-alt)] border-2 border-[var(--nb-border-color)]' : `h-1.5 rounded-full p-0.5 ${isMaterial ? 'bg-[var(--md-sys-color-surface-container-highest)]' : isLightMode ? 'bg-stone-300/60' : 'bg-white/[0.08]'}`}`}>
               <div
-                className="h-full rounded-full transition-all duration-1000 ease-out"
+                className={`h-full transition-all duration-1000 ease-out ${isBrutalist ? '' : 'rounded-full'}`}
                 style={
-                  isMaterial
+                  isBrutalist
+                    ? {
+                        width: `${progressPct}%`,
+                        background: 'var(--nb-pop, #FFE500)',
+                        borderRight: progressPct > 0 && progressPct < 100 ? '2px solid var(--nb-border-color)' : undefined,
+                      }
+                    : isMaterial
                     ? {
                         width: `${progressPct}%`,
                         background: 'var(--md-sys-color-primary)',
@@ -1466,23 +1563,31 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
         <div
           onClick={handleNextQuote}
           title="Tap to cycle focus wisdom"
-          className={`relative w-full rounded-2xl px-4 py-3 flex items-start gap-3 cursor-pointer liquid-spring hover:brightness-105 active:scale-[0.99] transition-all border ${
-            isMaterial
-              ? 'bg-[var(--md-sys-color-surface-container-low)] border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)]'
-              : isLightMode
-              ? 'bg-amber-50/70 border-stone-300 text-stone-900'
-              : 'liquid-glass border-white/10 text-white shadow-lg'
+          className={`relative w-full px-4 py-3 flex items-start gap-3 cursor-pointer liquid-spring hover:brightness-105 active:scale-[0.99] transition-all ${
+            isBrutalist
+              ? 'rounded-[12px] bg-[var(--nb-surface)] border-2 border-[var(--nb-border-color)] shadow-[4px_4px_0_0_var(--nb-shadow-color)] text-[var(--nb-ink)]'
+              : `rounded-2xl border ${
+                  isMaterial
+                    ? 'bg-[var(--md-sys-color-surface-container-low)] border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)]'
+                    : isLightMode
+                    ? 'bg-amber-50/70 border-stone-300 text-stone-900'
+                    : 'liquid-glass border-white/10 text-white shadow-lg'
+                }`
           }`}
           style={
-            !isMaterial && themeRuntime.family === 'matte'
+            !isMaterial && !isBrutalist && themeRuntime.family === 'matte'
               ? { backgroundColor: themeRuntime.cssVars['--zero-surface-1'] || '#1c1c22' }
               : undefined
           }
         >
           <div
-            className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
+            className={`w-7 h-7 flex items-center justify-center shrink-0 mt-0.5 ${
+              isBrutalist ? 'rounded-[7px] border-2 border-[var(--nb-border-color)]' : 'rounded-xl'
+            }`}
             style={
-              isMaterial
+              isBrutalist
+                ? { backgroundColor: 'var(--nb-pop)', color: 'var(--nb-pop-ink)' }
+                : isMaterial
                 ? { backgroundColor: 'var(--md-sys-color-surface-container)', color: 'var(--md-sys-color-primary)' }
                 : {
                     backgroundColor: isLightMode ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.06)',
@@ -1490,20 +1595,20 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                   }
             }
           >
-            <Quote size={13} style={{ color: isMaterial ? 'var(--md-sys-color-primary)' : activeAccent }} />
+            <Quote size={13} style={{ color: isBrutalist ? 'var(--nb-pop-ink)' : isMaterial ? 'var(--md-sys-color-primary)' : activeAccent }} />
           </div>
           <div className="min-w-0 flex-1">
-            <p className={`text-[13px] font-medium leading-relaxed line-clamp-3 ${isMaterial ? 'text-[var(--md-sys-color-on-surface)]' : isLightMode ? 'text-stone-800' : 'text-zinc-100'}`}>
+            <p className={`text-[13px] font-medium leading-relaxed line-clamp-3 ${isBrutalist ? 'text-[var(--nb-ink)] font-semibold' : isMaterial ? 'text-[var(--md-sys-color-on-surface)]' : isLightMode ? 'text-stone-800' : 'text-zinc-100'}`}>
               &ldquo;{currentQuote.quote}&rdquo;
             </p>
             <div className="flex items-center justify-between gap-2 mt-1.5">
               <span
-                className={`text-[10px] font-mono font-semibold uppercase tracking-wider ${isMaterial ? 'text-[var(--md-sys-color-primary)]' : ''}`}
-                style={isMaterial ? undefined : { color: activeAccent }}
+                className={`text-[10px] font-mono font-semibold uppercase tracking-wider ${isBrutalist ? 'text-[var(--nb-pop-secondary)] font-extrabold' : isMaterial ? 'text-[var(--md-sys-color-primary)]' : ''}`}
+                style={isMaterial || isBrutalist ? undefined : { color: activeAccent }}
               >
                 — {currentQuote.author}
               </span>
-              <span className={`text-[9px] font-mono uppercase tracking-widest ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : isLightMode ? 'text-stone-500' : 'text-zinc-500'}`}>
+              <span className={`text-[9px] font-mono uppercase tracking-widest ${isBrutalist ? 'text-[var(--nb-ink-muted)] font-bold' : isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : isLightMode ? 'text-stone-500' : 'text-zinc-500'}`}>
                 Tap for next
               </span>
             </div>
@@ -1635,15 +1740,17 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
         </div>
 
         <div
-          className={`w-full rounded-[20px] p-2 border flex items-center justify-center gap-3 overflow-x-auto no-scrollbar ${
-            isMaterial
-              ? 'bg-[var(--md-sys-color-surface-container)] border-[var(--md-sys-color-outline-variant)]'
+          className={`w-full p-2 flex items-center justify-center gap-3 overflow-x-auto no-scrollbar ${
+            isBrutalist
+              ? 'rounded-[12px] bg-[var(--nb-surface)] border-2 border-[var(--nb-border-color)] shadow-[4px_4px_0_0_var(--nb-shadow-color)]'
+              : isMaterial
+              ? 'rounded-[20px] border bg-[var(--md-sys-color-surface-container)] border-[var(--md-sys-color-outline-variant)]'
               : isLightMode
-              ? 'bg-amber-50/80 border-stone-300'
-              : 'liquid-glass border-white/10 shadow-2xl'
+              ? 'rounded-[20px] border bg-amber-50/80 border-stone-300'
+              : 'rounded-[20px] border liquid-glass border-white/10 shadow-2xl'
           }`}
           style={
-            !isMaterial && themeRuntime.family === 'matte'
+            !isMaterial && !isBrutalist && themeRuntime.family === 'matte'
               ? { backgroundColor: themeRuntime.cssVars['--zero-surface-1'] || '#1c1c22' }
               : undefined
           }
@@ -1843,15 +1950,17 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               haptics.thud();
               setShowEmergencyModal(true);
             }}
-            className={`flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs font-sans font-semibold transition-all cursor-pointer active:scale-95 ${
-              isDusk
-                ? 'bg-[#2C314C] border border-[rgba(243,237,232,0.10)] text-[#F3EDE8] hover:bg-[#333957]'
-                : 'liquid-pill text-zinc-300 hover:text-white'
+            className={`flex items-center justify-center gap-2 py-3 px-4 text-xs font-sans font-semibold transition-all cursor-pointer active:scale-95 ${
+              isBrutalist
+                ? 'rounded-[10px] bg-[var(--nb-surface)] border-2 border-[var(--nb-border-color)] text-[var(--nb-ink)] font-extrabold shadow-[3px_3px_0_0_var(--nb-shadow-color)] hover:bg-[var(--nb-pop-soft)]'
+                : isDusk
+                ? 'rounded-2xl bg-[#2C314C] border border-[rgba(243,237,232,0.10)] text-[#F3EDE8] hover:bg-[#333957]'
+                : 'rounded-2xl liquid-pill text-zinc-300 hover:text-white'
             } ${
               effectiveTicketCount > 0 || activeLock.burnTheBoats ? 'flex-1' : 'w-full max-w-xs'
             }`}
           >
-            <Phone size={14} className="text-[#D87255]" />
+            <Phone size={14} className={isBrutalist ? 'text-[var(--nb-pop-secondary)]' : 'text-[#D87255]'} />
             <span>Emergency Call</span>
           </button>
 
@@ -1863,10 +1972,14 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 setTamperWarning('Burn the Boats is active. Escape tickets are strictly disabled for this session.');
                 setTimeout(() => setTamperWarning(null), 3500);
               }}
-              className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs font-sans font-semibold text-amber-300 transition-all cursor-pointer active:scale-95 flex-1"
+              className={`flex items-center justify-center gap-2 py-3 px-4 text-xs font-sans font-semibold transition-all cursor-pointer active:scale-95 flex-1 ${
+                isBrutalist
+                  ? 'rounded-[10px] bg-[var(--nb-pop-secondary)] border-2 border-[var(--nb-border-color)] text-[#111111] font-extrabold shadow-[3px_3px_0_0_var(--nb-shadow-color)]'
+                  : 'rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300'
+              }`}
               title="Burn the Boats is active. Escape tickets are strictly disabled."
             >
-              <Flame size={14} className="text-amber-400" />
+              <Flame size={14} className={isBrutalist ? 'text-[#111111]' : 'text-amber-400'} />
               <span>Boats Burned • Locked</span>
             </button>
           ) : effectiveTicketCount > 0 ? (
