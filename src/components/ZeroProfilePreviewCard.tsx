@@ -31,7 +31,7 @@ export const ZeroProfilePreviewCard: React.FC<ZeroProfilePreviewCardProps> = ({
   rankTitle = 'INITIATE',
   isZeroSupporter = false,
 }) => {
-  const { isBespoke, isFluentGlass, isMaterial } = useInterfaceStyle();
+  const { isBespoke, isFluentGlass, isMaterial, isBrutalist } = useInterfaceStyle();
   const formattedHandle = handle.trim()
     ? handle.trim().startsWith('@')
       ? handle.trim()
@@ -40,6 +40,103 @@ export const ZeroProfilePreviewCard: React.FC<ZeroProfilePreviewCardProps> = ({
   const formattedMission = mission.trim().startsWith('#')
     ? mission.trim()
     : `#${mission.trim() || 'Deep Work'}`;
+
+  if (isBrutalist) {
+    return (
+      <div
+        className="my-3 rounded-[12px] overflow-hidden text-left"
+        style={{
+          backgroundColor: 'var(--nb-surface)',
+          border: '2px solid var(--nb-border-color)',
+          boxShadow: '4px 4px 0 0 var(--nb-shadow-color)',
+        }}
+      >
+        <div className="p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3.5">
+            {/* Left: Brutalist Chosen Emblem Container */}
+            <div
+              className="flex-shrink-0 w-14 h-14 rounded-[10px] flex items-center justify-center"
+              style={{
+                backgroundColor: 'var(--nb-pop)',
+                border: '2px solid var(--nb-border-color)',
+                boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+              }}
+            >
+              <ZeroEmblemIcon emblem={emblem} color="var(--nb-pop-ink)" size={28} isBrutalist />
+            </div>
+
+            {/* Center: Callsign + Rank Pill + Handle & Mission */}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center flex-wrap gap-1.5">
+                <span
+                  className="font-sans font-black text-base tracking-wide uppercase truncate"
+                  style={{ color: 'var(--nb-ink)' }}
+                >
+                  {callsign.trim() || 'ANONYMOUS'}
+                </span>
+                <span
+                  className="px-2 py-0.5 rounded-[8px] font-mono text-[10px] font-extrabold uppercase tracking-wider"
+                  style={{
+                    backgroundColor: 'var(--nb-pop)',
+                    color: 'var(--nb-pop-ink)',
+                    border: '1.5px solid var(--nb-border-color)',
+                  }}
+                >
+                  {rankTitle}
+                </span>
+                {isZeroSupporter && <ZeroSupporterGoldenBadge compact />}
+              </div>
+
+              <p
+                className="mt-1 text-xs font-mono truncate"
+                style={{ color: 'var(--nb-ink-muted)' }}
+              >
+                <span className="font-medium">{formattedHandle}</span>
+                <span className="mx-1.5 opacity-60">•</span>
+                <span className="font-bold" style={{ color: 'var(--nb-text-accent)' }}>
+                  {formattedMission}
+                </span>
+              </p>
+            </div>
+
+            {/* Right: Dynamic Target Box */}
+            <div
+              className="flex-shrink-0 px-3 py-2 rounded-[10px] text-center"
+              style={{
+                backgroundColor: 'var(--nb-surface-alt)',
+                border: '2px solid var(--nb-border-color)',
+              }}
+            >
+              <div
+                className="text-sm font-black font-mono tabular-nums leading-none"
+                style={{ color: 'var(--nb-text-accent)' }}
+              >
+                {dailyGoalHours}h/day
+              </div>
+              <div
+                className="mt-1 text-[9px] font-mono font-extrabold tracking-widest uppercase"
+                style={{ color: 'var(--nb-ink-muted)' }}
+              >
+                TARGET
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          className="px-4 py-2.5 border-t-2 border-[var(--nb-border-color)]"
+          style={{ backgroundColor: 'var(--nb-surface-alt)' }}
+        >
+          <p
+            className="text-xs font-sans italic font-medium leading-relaxed break-words"
+            style={{ color: 'var(--nb-ink)' }}
+          >
+            &ldquo;{pledge.trim() || 'Put your phone facedown. Reclaim your hours.'}&rdquo;
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (isMaterial) {
     return (

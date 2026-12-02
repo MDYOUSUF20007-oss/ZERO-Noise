@@ -927,7 +927,7 @@ export function App() {
       {/* 2-Second Swipe Again to Exit Toast */}
       {exitToast && (
         <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
-          <div className="px-4 py-2 rounded-full bg-zinc-900/95 border border-zinc-700 text-xs font-medium text-white shadow-xl flex items-center gap-2">
+          <div className="px-4 py-2 rounded-full bg-zinc-900/95 border border-zinc-700 text-xs font-medium text-white shadow-xl flex items-center gap-2 zn-modal-enter">
             <span>Swipe back again to exit Zero-Noise</span>
           </div>
         </div>
@@ -935,7 +935,7 @@ export function App() {
 
       {/* 7-Day Recurring Local Backup Reminder Nudge */}
       {backupNudgeVisible && (
-        <div className="fixed bottom-24 right-4 z-40 max-w-sm pointer-events-auto">
+        <div className="fixed bottom-24 right-4 z-40 max-w-sm pointer-events-auto zn-modal-enter">
           <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-700 shadow-2xl space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-white flex items-center gap-1.5">

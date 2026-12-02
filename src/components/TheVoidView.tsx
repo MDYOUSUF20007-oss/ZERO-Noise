@@ -979,15 +979,19 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 ? 'liquid-pill-active'
                 : 'liquid-pill-inactive text-zinc-400 hover:text-white'
             }`}
-            style={!isMaterial && actionReminderConfig.enabled ? { color: activeAccent } : undefined}
+            style={!isMaterial && !isBrutalist && actionReminderConfig.enabled ? { color: activeAccent } : undefined}
           >
-            <Dumbbell size={13} strokeWidth={1.75} />
+            <Dumbbell size={13} strokeWidth={isBrutalist ? 2.4 : 1.75} />
             {actionReminderConfig.enabled && (
               <span
                 className={`absolute -top-1 -right-1 w-2 h-2 rounded-full animate-pulse ${
-                  isMaterial ? 'bg-[var(--md-sys-color-primary)]' : ''
+                  isBrutalist
+                    ? 'bg-[var(--nb-pop-ink)] border border-[var(--nb-border-color)]'
+                    : isMaterial
+                    ? 'bg-[var(--md-sys-color-primary)]'
+                    : ''
                 }`}
-                style={!isMaterial ? { backgroundColor: activeAccent } : undefined}
+                style={!isMaterial && !isBrutalist ? { backgroundColor: activeAccent } : undefined}
               />
             )}
           </button>
@@ -1010,9 +1014,15 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 : 'liquid-pill-inactive text-zinc-400 hover:text-white'
             }`}
           >
-            <Bookmark size={13} strokeWidth={1.75} />
+            <Bookmark size={13} strokeWidth={isBrutalist ? 2.4 : 1.75} />
             {parkedThoughts.length > 0 && (
-              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-500 text-black text-[8px] font-bold flex items-center justify-center shadow">
+              <span
+                className={`absolute -top-1 -right-1 w-3.5 h-3.5 text-[8px] font-bold flex items-center justify-center ${
+                  isBrutalist
+                    ? 'rounded-[4px] bg-[var(--nb-pop-secondary)] text-[#111111] border border-[var(--nb-border-color)]'
+                    : 'rounded-full bg-amber-500 text-black shadow'
+                }`}
+              >
                 {parkedThoughts.length}
               </span>
             )}
@@ -1032,7 +1042,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 : 'liquid-pill-inactive text-zinc-400 hover:text-white'
             }`}
           >
-            <Moon size={13} strokeWidth={1.75} />
+            <Moon size={13} strokeWidth={isBrutalist ? 2.4 : 1.75} />
           </button>
 
           {/* Flip to focus sensor status pill */}
@@ -1052,9 +1062,9 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 ? 'liquid-pill-active'
                 : 'liquid-pill-inactive text-zinc-500'
             }`}
-            style={!isMaterial && flipToFocusEnabled ? { color: activeAccent } : undefined}
+            style={!isMaterial && !isBrutalist && flipToFocusEnabled ? { color: activeAccent } : undefined}
           >
-            <Smartphone size={13} strokeWidth={1.75} />
+            <Smartphone size={13} strokeWidth={isBrutalist ? 2.4 : 1.75} />
           </button>
 
           {/* Sound drawer trigger */}
@@ -1074,16 +1084,16 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 ? 'liquid-pill-active font-semibold'
                 : 'liquid-pill-inactive text-zinc-400'
             }`}
-            style={!isMaterial && activeSound !== 'none' ? { color: activeAccent } : undefined}
+            style={!isMaterial && !isBrutalist && activeSound !== 'none' ? { color: activeAccent } : undefined}
           >
             {activeSound !== 'none' ? (
               <>
-                <Volume2 size={12} className="animate-pulse" />
+                <Volume2 size={12} strokeWidth={isBrutalist ? 2.4 : 2} className="animate-pulse" />
                 <span className="text-[10px] uppercase">{activeSound}</span>
               </>
             ) : (
               <>
-                <VolumeX size={12} />
+                <VolumeX size={12} strokeWidth={isBrutalist ? 2.4 : 2} />
                 <span className="text-[10px] uppercase">Audio</span>
               </>
             )}
@@ -1096,16 +1106,26 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
         <div
           role="alert"
           aria-live="assertive"
-          className="fixed left-4 right-4 sm:left-6 sm:right-6 max-w-md mx-auto z-[80] bg-red-950/95 border border-red-500/70 text-red-100 text-xs px-4 py-3 rounded-2xl font-sans backdrop-blur-xl shadow-[0_12px_36px_rgba(0,0,0,0.70)] flex items-center gap-3 animate-fadeIn pointer-events-auto"
+          className={`fixed left-4 right-4 sm:left-6 sm:right-6 max-w-md mx-auto z-[80] text-xs px-4 py-3 font-sans flex items-center gap-3 animate-fadeIn pointer-events-auto ${
+            isBrutalist
+              ? 'bg-[var(--nb-danger)] border-2 border-[var(--nb-border-color)] text-[#111111] rounded-[12px] shadow-[4px_4px_0_0_var(--nb-shadow-color)] font-bold'
+              : 'bg-red-950/95 border border-red-500/70 text-red-100 rounded-2xl backdrop-blur-xl shadow-[0_12px_36px_rgba(0,0,0,0.70)]'
+          }`}
           style={{
             top: 'calc(var(--zero-safe-top, 0px) + 4.25rem)',
           }}
         >
-          <div className="w-7 h-7 rounded-xl bg-red-500/20 border border-red-500/40 flex items-center justify-center shrink-0 text-red-400">
+          <div
+            className={`w-7 h-7 flex items-center justify-center shrink-0 ${
+              isBrutalist
+                ? 'rounded-[8px] bg-[var(--nb-surface)] border-2 border-[var(--nb-border-color)] text-[var(--nb-ink)]'
+                : 'rounded-xl bg-red-500/20 border border-red-500/40 text-red-400'
+            }`}
+          >
             {tamperWarning.toLowerCase().includes('boat') || tamperWarning.toLowerCase().includes('burn') ? (
-              <Flame size={15} />
+              <Flame size={15} strokeWidth={isBrutalist ? 2.4 : 2} />
             ) : (
-              <AlertTriangle size={15} />
+              <AlertTriangle size={15} strokeWidth={isBrutalist ? 2.4 : 2} />
             )}
           </div>
           <span className="font-medium leading-relaxed flex-1">{tamperWarning}</span>
@@ -1450,7 +1470,15 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                     />
                     <stop
                       offset="100%"
-                      stopColor={isMaterial ? '#E69F86' : activeAccent}
+                      stopColor={
+                        isBrutalist
+                          ? isBrutalistNight
+                            ? '#F7F4EA'
+                            : '#111111'
+                          : isMaterial
+                          ? '#E69F86'
+                          : activeAccent
+                      }
                       stopOpacity={1}
                     />
                   </linearGradient>
@@ -1651,15 +1679,23 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                     ? 'Strict DND Active (Notification shade & rings silenced)'
                     : 'Turn on Optional Strict DND via Android OS'
                 }
-                className={`flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border cursor-pointer transition-colors ${
-                  isDndEnabled
-                    ? 'bg-red-500/20 text-red-400 border-red-500/40 font-semibold'
+                className={`flex items-center gap-1 text-[10px] px-2 py-0.5 cursor-pointer transition-colors ${
+                  isBrutalist
+                    ? isDndEnabled
+                      ? 'rounded-[8px] border-2 bg-[var(--nb-danger)] text-[#111111] border-[var(--nb-border-color)] font-bold shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                      : 'rounded-[8px] border-2 bg-[var(--nb-surface)] text-[var(--nb-ink)] border-[var(--nb-border-color)] font-bold shadow-[2px_2px_0_0_var(--nb-shadow-color)] hover:bg-[var(--nb-pop-soft)]'
+                    : isDndEnabled
+                    ? 'rounded-full border bg-red-500/20 text-red-400 border-red-500/40 font-semibold'
                     : isMaterial
-                    ? 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)] border-[var(--md-sys-color-outline-variant)]'
-                    : 'bg-white/[0.04] text-zinc-500 border-white/5 hover:text-zinc-300'
+                    ? 'rounded-full border bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)] border-[var(--md-sys-color-outline-variant)]'
+                    : 'rounded-full border bg-white/[0.04] text-zinc-500 border-white/5 hover:text-zinc-300'
                 }`}
               >
-                {isDndEnabled ? <BellOff size={10} /> : <Bell size={10} />}
+                {isDndEnabled ? (
+                  <BellOff size={10} strokeWidth={isBrutalist ? 2.4 : 2} />
+                ) : (
+                  <Bell size={10} strokeWidth={isBrutalist ? 2.4 : 2} />
+                )}
                 <span>{isDndEnabled ? 'DND On' : 'DND Off'}</span>
               </button>
             )}
@@ -1763,10 +1799,17 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               title="Open Phone Dialer"
               className="flex flex-col items-center gap-1 p-1 rounded-xl liquid-spring hover:scale-105 active:scale-95 cursor-pointer shrink-0"
             >
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md bg-emerald-600 text-white border border-emerald-400/40">
-                <Phone size={20} strokeWidth={2.2} />
+              <div
+                data-force-white={isBrutalist ? 'true' : undefined}
+                className={`w-12 h-12 flex items-center justify-center bg-emerald-600 text-white ${
+                  isBrutalist
+                    ? 'rounded-[10px] border-2 border-[var(--nb-border-color)] shadow-[3px_3px_0_0_var(--nb-shadow-color)]'
+                    : 'rounded-2xl shadow-md border border-emerald-400/40'
+                }`}
+              >
+                <Phone size={20} strokeWidth={isBrutalist ? 2.5 : 2.2} />
               </div>
-              <span className={`text-[10px] font-sans font-medium max-w-[54px] truncate text-center ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-zinc-300'}`}>
+              <span className={`text-[10px] font-sans font-medium max-w-[54px] truncate text-center ${isBrutalist ? 'text-[var(--nb-ink)] font-bold' : isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-zinc-300'}`}>
                 Phone
               </span>
             </button>
@@ -1798,25 +1841,45 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                       className="flex flex-col items-center gap-1 p-1 rounded-xl liquid-spring hover:scale-105 active:scale-95 cursor-pointer shrink-0"
                     >
                       <div
-                        className="w-12 h-12 rounded-2xl flex items-center justify-center text-base font-bold shadow-md select-none relative"
+                        className={`w-12 h-12 flex items-center justify-center text-base font-bold select-none relative ${
+                          isBrutalist
+                            ? 'rounded-[10px] shadow-[3px_3px_0_0_var(--nb-shadow-color)]'
+                            : 'rounded-2xl shadow-md'
+                        }`}
                         style={{
                           backgroundColor: brand.bgColor,
                           color: brand.textColor,
-                          border: isMaterial ? '1.5px solid var(--md-sys-color-primary)' : '1.5px solid var(--accent-primary, #00f0ff)',
+                          border: isBrutalist
+                            ? '2px solid var(--nb-border-color)'
+                            : isMaterial
+                            ? '1.5px solid var(--md-sys-color-primary)'
+                            : '1.5px solid var(--accent-primary, #00f0ff)',
                         }}
                       >
                         {brand.initial}
                         <span
-                          className="absolute -top-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center"
+                          className={`absolute -top-1 -right-1 w-4 h-4 flex items-center justify-center ${
+                            isBrutalist
+                              ? 'rounded-[4px] border-[1.5px] border-[var(--nb-border-color)]'
+                              : 'rounded-full'
+                          }`}
                           style={{
-                            backgroundColor: isMaterial ? 'var(--md-sys-color-primary)' : 'var(--accent-primary, #00f0ff)',
-                            color: isMaterial ? 'var(--md-sys-color-on-primary)' : '#021a1f',
+                            backgroundColor: isBrutalist
+                              ? 'var(--nb-pop)'
+                              : isMaterial
+                              ? 'var(--md-sys-color-primary)'
+                              : 'var(--accent-primary, #00f0ff)',
+                            color: isBrutalist
+                              ? 'var(--nb-pop-ink)'
+                              : isMaterial
+                              ? 'var(--md-sys-color-on-primary)'
+                              : '#021a1f',
                           }}
                         >
-                          <GraduationCap size={10} />
+                          <GraduationCap size={10} strokeWidth={isBrutalist ? 2.5 : 2} />
                         </span>
                       </div>
-                      <span className={`text-[10px] font-sans font-medium max-w-[54px] truncate text-center ${isMaterial ? 'text-[var(--md-sys-color-on-surface)] font-semibold' : 'text-cyan-200'}`}>
+                      <span className={`text-[10px] font-sans font-medium max-w-[54px] truncate text-center ${isBrutalist ? 'text-[var(--nb-ink)] font-bold' : isMaterial ? 'text-[var(--md-sys-color-on-surface)] font-semibold' : 'text-cyan-200'}`}>
                         {studyApp.appName}
                       </span>
                     </button>
@@ -1834,16 +1897,20 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                   className="flex flex-col items-center gap-1 p-1 rounded-xl liquid-spring hover:scale-105 active:scale-95 cursor-pointer shrink-0"
                 >
                   <div
-                    className="w-12 h-12 rounded-2xl flex items-center justify-center text-base font-bold shadow-md select-none transition-transform"
+                    className={`w-12 h-12 flex items-center justify-center text-base font-bold select-none transition-transform ${
+                      isBrutalist
+                        ? 'rounded-[10px] shadow-[3px_3px_0_0_var(--nb-shadow-color)]'
+                        : 'rounded-2xl shadow-md'
+                    }`}
                     style={{
                       backgroundColor: brand.bgColor,
                       color: brand.textColor,
-                      border: `1px solid ${brand.borderColor}`,
+                      border: isBrutalist ? '2px solid var(--nb-border-color)' : `1px solid ${brand.borderColor}`,
                     }}
                   >
                     {brand.initial}
                   </div>
-                  <span className={`text-[10px] font-sans font-medium max-w-[54px] truncate text-center ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-zinc-300'}`}>
+                  <span className={`text-[10px] font-sans font-medium max-w-[54px] truncate text-center ${isBrutalist ? 'text-[var(--nb-ink)] font-bold' : isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-zinc-300'}`}>
                     {app.appName}
                   </span>
                 </button>
@@ -1864,10 +1931,17 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 }
                 className="flex flex-col items-center gap-1 p-1 rounded-xl liquid-spring hover:scale-105 active:scale-95 cursor-pointer shrink-0"
               >
-                <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-sky-600 text-white border border-sky-400/30 shadow-md">
-                  <MessageSquare size={18} strokeWidth={2} />
+                <div
+                  data-force-white={isBrutalist ? 'true' : undefined}
+                  className={`w-12 h-12 flex items-center justify-center bg-sky-600 text-white ${
+                    isBrutalist
+                      ? 'rounded-[10px] border-2 border-[var(--nb-border-color)] shadow-[3px_3px_0_0_var(--nb-shadow-color)]'
+                      : 'rounded-2xl border border-sky-400/30 shadow-md'
+                  }`}
+                >
+                  <MessageSquare size={18} strokeWidth={isBrutalist ? 2.5 : 2} />
                 </div>
-                <span className={`text-[10px] font-sans font-medium ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-zinc-300'}`}>SMS</span>
+                <span className={`text-[10px] font-sans font-medium ${isBrutalist ? 'text-[var(--nb-ink)] font-bold' : isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-zinc-300'}`}>SMS</span>
               </button>
             )}
 
@@ -1881,10 +1955,17 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               title="Open Payment / UPI Apps"
               className="flex flex-col items-center gap-1 p-1 rounded-xl liquid-spring hover:scale-105 active:scale-95 cursor-pointer shrink-0"
             >
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md bg-gradient-to-br from-emerald-500/90 to-teal-700/90 text-white border border-emerald-300/40">
-                <CreditCard size={20} strokeWidth={2.2} />
+              <div
+                data-force-white={isBrutalist ? 'true' : undefined}
+                className={`w-12 h-12 flex items-center justify-center text-white ${
+                  isBrutalist
+                    ? 'rounded-[10px] bg-emerald-600 border-2 border-[var(--nb-border-color)] shadow-[3px_3px_0_0_var(--nb-shadow-color)]'
+                    : 'rounded-2xl shadow-md bg-gradient-to-br from-emerald-500/90 to-teal-700/90 border border-emerald-300/40'
+                }`}
+              >
+                <CreditCard size={20} strokeWidth={isBrutalist ? 2.5 : 2.2} />
               </div>
-              <span className={`text-[10px] font-sans font-medium max-w-[54px] truncate text-center ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)] font-semibold' : 'text-emerald-300'}`}>
+              <span className={`text-[10px] font-sans font-medium max-w-[54px] truncate text-center ${isBrutalist ? 'text-[var(--nb-ink)] font-bold' : isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)] font-semibold' : 'text-emerald-300'}`}>
                 Pay
               </span>
             </button>
@@ -2007,38 +2088,66 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className={`fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-fadeIn ${
-            isMaterial ? 'bg-black/50' : 'bg-black/85'
+          className={`fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn ${
+            isBrutalist
+              ? 'bg-black/65'
+              : isMaterial
+              ? 'bg-black/50 backdrop-blur-sm'
+              : 'bg-black/85 backdrop-blur-sm'
           }`}
         >
           <div
-            className={`relative w-full max-w-sm rounded-[24px] p-5 shadow-2xl space-y-4 font-sans select-none border ${
-              isMaterial
-                ? 'bg-[var(--md-sys-color-surface-container-low)] border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)]'
-                : 'bg-[#2C314C] border-[rgba(243,237,232,0.10)] text-[#F3EDE8]'
+            className={`relative w-full max-w-sm p-5 space-y-4 font-sans select-none ${
+              isBrutalist
+                ? 'rounded-[14px] bg-[var(--nb-surface)] border-[2.5px] border-[var(--nb-border-color)] shadow-[6px_6px_0_0_var(--nb-shadow-color)] text-[var(--nb-ink)]'
+                : isMaterial
+                ? 'rounded-[24px] shadow-2xl border bg-[var(--md-sys-color-surface-container-low)] border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)]'
+                : 'rounded-[24px] shadow-2xl border bg-[#2C314C] border-[rgba(243,237,232,0.10)] text-[#F3EDE8]'
             }`}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Phone size={16} className="text-[#D87255]" />
-                <h3 className={`text-sm font-bold uppercase tracking-wider ${isMaterial ? 'text-[var(--md-sys-color-on-surface)]' : 'text-[#F3EDE8]'}`}>
+                <Phone
+                  size={16}
+                  strokeWidth={isBrutalist ? 2.4 : 2}
+                  className={isBrutalist ? 'text-[var(--nb-danger)]' : 'text-[#D87255]'}
+                />
+                <h3
+                  className={`text-sm font-bold uppercase tracking-wider ${
+                    isBrutalist
+                      ? 'text-[var(--nb-ink)]'
+                      : isMaterial
+                      ? 'text-[var(--md-sys-color-on-surface)]'
+                      : 'text-[#F3EDE8]'
+                  }`}
+                >
                   Emergency Protocol
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowEmergencyModal(false)}
-                className={`w-7 h-7 rounded-full flex items-center justify-center cursor-pointer transition-colors ${
-                  isMaterial
-                    ? 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]'
-                    : 'bg-[#202438] text-[#F3EDE8] hover:bg-[#282E47]'
+                className={`w-7 h-7 flex items-center justify-center cursor-pointer transition-colors ${
+                  isBrutalist
+                    ? 'rounded-[8px] bg-[var(--nb-surface-alt)] border-2 border-[var(--nb-border-color)] text-[var(--nb-ink)] hover:bg-[var(--nb-pop)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                    : isMaterial
+                    ? 'rounded-full bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]'
+                    : 'rounded-full bg-[#202438] text-[#F3EDE8] hover:bg-[#282E47]'
                 }`}
               >
-                <X size={14} />
+                <X size={14} strokeWidth={isBrutalist ? 2.4 : 2} />
               </button>
             </div>
 
-            <p className={`text-xs leading-relaxed ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-[rgba(243,237,232,0.75)]'}`}>
+            <p
+              className={`text-xs leading-relaxed ${
+                isBrutalist
+                  ? 'text-[var(--nb-ink-secondary)]'
+                  : isMaterial
+                  ? 'text-[var(--md-sys-color-on-surface-variant)]'
+                  : 'text-[rgba(243,237,232,0.75)]'
+              }`}
+            >
               If you are facing an urgent safety situation, you can immediately initiate a call to
               emergency services or your emergency ICE contacts.
             </p>
@@ -2047,21 +2156,37 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleEmergencyCall('911')}
-                className="py-2.5 px-3 rounded-xl bg-[#D87255] hover:bg-[#C85A3F] text-[#F3EDE8] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                className={`py-2.5 px-3 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer ${
+                  isBrutalist
+                    ? 'rounded-[10px] bg-[var(--nb-danger)] hover:opacity-95 text-[#111111] border-2 border-[var(--nb-border-color)] shadow-[3px_3px_0_0_var(--nb-shadow-color)] font-extrabold'
+                    : 'rounded-xl bg-[#D87255] hover:bg-[#C85A3F] text-[#F3EDE8]'
+                }`}
               >
                 Call 911
               </button>
               <button
                 type="button"
                 onClick={() => handleEmergencyCall('112')}
-                className="py-2.5 px-3 rounded-xl bg-[#D87255] hover:bg-[#C85A3F] text-[#F3EDE8] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                className={`py-2.5 px-3 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer ${
+                  isBrutalist
+                    ? 'rounded-[10px] bg-[var(--nb-danger)] hover:opacity-95 text-[#111111] border-2 border-[var(--nb-border-color)] shadow-[3px_3px_0_0_var(--nb-shadow-color)] font-extrabold'
+                    : 'rounded-xl bg-[#D87255] hover:bg-[#C85A3F] text-[#F3EDE8]'
+                }`}
               >
                 Call 112 (EU/Global)
               </button>
             </div>
 
             <div className="pt-1">
-              <div className={`text-[11px] font-semibold mb-1.5 uppercase tracking-wider ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-[rgba(243,237,232,0.60)]'}`}>
+              <div
+                className={`text-[11px] font-semibold mb-1.5 uppercase tracking-wider ${
+                  isBrutalist
+                    ? 'text-[var(--nb-ink-muted)]'
+                    : isMaterial
+                    ? 'text-[var(--md-sys-color-on-surface-variant)]'
+                    : 'text-[rgba(243,237,232,0.60)]'
+                }`}
+              >
                 Or Dial Specific ICE Number:
               </div>
               <div className="flex gap-2">
@@ -2070,17 +2195,23 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                   placeholder="Enter phone number..."
                   value={emergencyNumber}
                   onChange={(e) => setEmergencyNumber(e.target.value)}
-                  className={`flex-1 px-3 py-2 rounded-xl text-xs outline-none focus:ring-1 focus:ring-[#D87255] ${
-                    isMaterial
-                      ? 'bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--md-sys-color-outline)] text-[var(--md-sys-color-on-surface)]'
-                      : 'bg-[#202438] border border-[rgba(243,237,232,0.12)] text-[#F3EDE8] placeholder-[rgba(243,237,232,0.45)]'
+                  className={`flex-1 px-3 py-2 text-xs outline-none ${
+                    isBrutalist
+                      ? 'rounded-[8px] bg-[var(--nb-surface)] border-2 border-[var(--nb-border-color)] text-[var(--nb-ink)] placeholder-[var(--nb-ink-muted)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                      : isMaterial
+                      ? 'rounded-xl focus:ring-1 focus:ring-[#D87255] bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--md-sys-color-outline)] text-[var(--md-sys-color-on-surface)]'
+                      : 'rounded-xl focus:ring-1 focus:ring-[#D87255] bg-[#202438] border border-[rgba(243,237,232,0.12)] text-[#F3EDE8] placeholder-[rgba(243,237,232,0.45)]'
                   }`}
                 />
                 <button
                   type="button"
                   disabled={!emergencyNumber.trim()}
                   onClick={() => handleEmergencyCall(emergencyNumber)}
-                  className="px-4 py-2 rounded-xl bg-[#D87255] hover:bg-[#C85A3F] disabled:opacity-40 text-[#F3EDE8] text-xs font-bold uppercase transition-colors cursor-pointer"
+                  className={`px-4 py-2 disabled:opacity-40 text-xs font-bold uppercase transition-colors cursor-pointer ${
+                    isBrutalist
+                      ? 'rounded-[8px] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] font-extrabold'
+                      : 'rounded-xl bg-[#D87255] hover:bg-[#C85A3F] text-[#F3EDE8]'
+                  }`}
                 >
                   Dial
                 </button>
@@ -2090,10 +2221,12 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             <button
               type="button"
               onClick={() => setShowEmergencyModal(false)}
-              className={`w-full py-2.5 font-medium text-xs rounded-xl cursor-pointer transition-colors ${
-                isMaterial
-                  ? 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]'
-                  : 'bg-[#202438] text-[#F3EDE8] hover:bg-[#282E47]'
+              className={`w-full py-2.5 font-medium text-xs cursor-pointer transition-colors ${
+                isBrutalist
+                  ? 'rounded-[10px] bg-[var(--nb-surface-alt)] text-[var(--nb-ink)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] hover:bg-[var(--nb-pop-soft)] font-bold'
+                  : isMaterial
+                  ? 'rounded-xl bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]'
+                  : 'rounded-xl bg-[#202438] text-[#F3EDE8] hover:bg-[#282E47]'
               }`}
             >
               Dismiss
@@ -2120,12 +2253,18 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-fadeIn"
+          className={`fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn ${
+            isBrutalist ? 'bg-black/65' : 'bg-black/85 backdrop-blur-xl'
+          }`}
         >
           <div className="relative w-full max-w-sm rounded-[24px] modal-glass p-5 shadow-2xl border border-white/10 space-y-3 font-sans select-none">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Bookmark size={16} className="text-cyan-400" />
+                <Bookmark
+                  size={16}
+                  strokeWidth={isBrutalist ? 2.4 : 2}
+                  className={isBrutalist ? 'text-[var(--nb-ink)]' : 'text-cyan-400'}
+                />
                 <div>
                   <h3 className="text-sm font-bold text-white uppercase tracking-wider">
                     Distraction Parking Lot
@@ -2138,7 +2277,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 onClick={() => setShowParkingLot(false)}
                 className="w-7 h-7 rounded-full liquid-pill-inactive flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
               >
-                <X size={14} />
+                <X size={14} strokeWidth={isBrutalist ? 2.4 : 2} />
               </button>
             </div>
 
@@ -2153,7 +2292,11 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 value={newThoughtInput}
                 onChange={(e) => setNewThoughtInput(e.target.value)}
                 maxLength={100}
-                className="flex-1 px-3 py-2 rounded-xl liquid-inset text-xs text-white placeholder-zinc-500 outline-none focus:ring-1 focus:ring-cyan-400"
+                className={`flex-1 px-3 py-2 rounded-xl liquid-inset text-xs outline-none ${
+                  isBrutalist
+                    ? 'text-[var(--nb-ink)] placeholder-[var(--nb-ink-muted)]'
+                    : 'text-white placeholder-zinc-500 focus:ring-1 focus:ring-cyan-400'
+                }`}
                 autoFocus
               />
               <button
@@ -2161,7 +2304,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 disabled={!newThoughtInput.trim()}
                 className="px-3.5 py-2 rounded-xl liquid-pill-active disabled:opacity-40 text-white text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1"
               >
-                <Plus size={13} />
+                <Plus size={13} strokeWidth={isBrutalist ? 2.5 : 2} />
                 <span>Park</span>
               </button>
             </form>
@@ -2176,16 +2319,24 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 parkedThoughts.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.04] border border-white/5 text-xs text-zinc-200"
+                    className={`flex items-center justify-between p-2.5 text-xs ${
+                      isBrutalist
+                        ? 'rounded-[8px] bg-[var(--nb-surface-alt)] border-2 border-[var(--nb-border-color)] text-[var(--nb-ink)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                        : 'rounded-xl bg-white/[0.04] border border-white/5 text-zinc-200'
+                    }`}
                   >
                     <span className="truncate pr-2">{item.text}</span>
                     <button
                       type="button"
                       onClick={() => handleDeleteThought(item.id)}
-                      className="text-zinc-500 hover:text-red-400 p-1 cursor-pointer shrink-0 transition-colors"
+                      className={`p-1 cursor-pointer shrink-0 transition-colors ${
+                        isBrutalist
+                          ? 'text-[var(--nb-ink-muted)] hover:text-[var(--nb-danger)]'
+                          : 'text-zinc-500 hover:text-red-400'
+                      }`}
                       title="Discard thought"
                     >
-                      <Trash2 size={13} />
+                      <Trash2 size={13} strokeWidth={isBrutalist ? 2.3 : 2} />
                     </button>
                   </div>
                 ))
@@ -2227,13 +2378,21 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-fadeIn"
+          className={`fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn ${
+            isBrutalist ? 'bg-black/65' : 'bg-black/85 backdrop-blur-xl'
+          }`}
         >
           <div className="relative w-full max-w-sm rounded-[28px] modal-glass p-5 shadow-2xl border border-white/10 space-y-4 font-sans select-none">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 border border-emerald-500/30">
-                  <CreditCard size={18} />
+                <div
+                  className={`w-9 h-9 flex items-center justify-center ${
+                    isBrutalist
+                      ? 'rounded-[10px] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                      : 'rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                  }`}
+                >
+                  <CreditCard size={18} strokeWidth={isBrutalist ? 2.4 : 2} />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-white tracking-wide">
@@ -2247,7 +2406,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 onClick={() => setShowPaymentModal(false)}
                 className="w-7 h-7 rounded-full liquid-pill-inactive flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
               >
-                <X size={14} />
+                <X size={14} strokeWidth={isBrutalist ? 2.4 : 2} />
               </button>
             </div>
 
@@ -2259,18 +2418,34 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             <button
               type="button"
               onClick={() => handleOpenPaymentApp('', 'Scan & Pay')}
-              className="w-full flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-medium text-xs shadow-lg transition-transform active:scale-95 cursor-pointer"
+              className={`w-full flex items-center justify-between p-3 text-xs transition-transform active:scale-95 cursor-pointer ${
+                isBrutalist
+                  ? 'rounded-[12px] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] shadow-[4px_4px_0_0_var(--nb-shadow-color)] font-bold'
+                  : 'rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-medium shadow-lg'
+              }`}
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-white">
-                  <QrCode size={18} />
+                <div
+                  className={`w-9 h-9 flex items-center justify-center ${
+                    isBrutalist
+                      ? 'rounded-[8px] bg-[var(--nb-surface)] text-[var(--nb-ink)] border-2 border-[var(--nb-border-color)]'
+                      : 'rounded-xl bg-white/20 text-white'
+                  }`}
+                >
+                  <QrCode size={18} strokeWidth={isBrutalist ? 2.4 : 2} />
                 </div>
                 <div className="text-left">
                   <div className="font-bold text-sm">Scan &amp; Pay (Any UPI)</div>
-                  <div className="text-[10px] text-emerald-100">Launches universal UPI scanner</div>
+                  <div className={`text-[10px] ${isBrutalist ? 'text-[var(--nb-ink-secondary)] font-semibold' : 'text-emerald-100'}`}>
+                    Launches universal UPI scanner
+                  </div>
                 </div>
               </div>
-              <ExternalLink size={16} className="text-emerald-200" />
+              <ExternalLink
+                size={16}
+                strokeWidth={isBrutalist ? 2.4 : 2}
+                className={isBrutalist ? 'text-[var(--nb-pop-ink)]' : 'text-emerald-200'}
+              />
             </button>
 
             {/* Specific Payment & Wallet Apps */}
@@ -2286,14 +2461,20 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                       key={opt.packageName}
                       type="button"
                       onClick={() => handleOpenPaymentApp(opt.packageName, opt.appName)}
-                      className="flex items-center gap-2 p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-left transition-colors cursor-pointer active:scale-95"
+                      className={`flex items-center gap-2 p-2 text-left transition-colors cursor-pointer active:scale-95 ${
+                        isBrutalist
+                          ? 'rounded-[10px] bg-[var(--nb-surface-alt)] hover:bg-[var(--nb-pop-soft)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                          : 'rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10'
+                      }`}
                     >
                       <div
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 shadow-sm"
+                        className={`w-8 h-8 flex items-center justify-center text-xs font-bold shrink-0 ${
+                          isBrutalist ? 'rounded-[6px]' : 'rounded-lg shadow-sm'
+                        }`}
                         style={{
                           backgroundColor: brand.bgColor,
                           color: brand.textColor,
-                          border: `1px solid ${brand.borderColor}`,
+                          border: isBrutalist ? '2px solid var(--nb-border-color)' : `1px solid ${brand.borderColor}`,
                         }}
                       >
                         {brand.initial}
@@ -2324,15 +2505,27 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-fadeIn"
+          className={`fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn ${
+            isBrutalist ? 'bg-black/65' : 'bg-black/85 backdrop-blur-xl'
+          }`}
         >
           <div className="relative w-full max-w-sm rounded-[24px] modal-glass p-6 shadow-2xl border border-amber-500/30 space-y-4 font-sans select-none text-center">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-300">
-              <Coffee size={24} />
+            <div
+              className={`w-12 h-12 flex items-center justify-center mx-auto ${
+                isBrutalist
+                  ? 'rounded-[10px] bg-[var(--nb-pop)] border-2 border-[var(--nb-border-color)] text-[var(--nb-pop-ink)] shadow-[3px_3px_0_0_var(--nb-shadow-color)]'
+                  : 'rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300'
+              }`}
+            >
+              <Coffee size={24} strokeWidth={isBrutalist ? 2.4 : 2} />
             </div>
 
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-amber-400 font-bold block mb-1">
+              <span
+                className={`text-[10px] font-mono uppercase tracking-widest font-bold block mb-1 ${
+                  isBrutalist ? 'text-[var(--nb-ink-muted)]' : 'text-amber-400'
+                }`}
+              >
                 Flexible Break Window ({Math.ceil(hourlyBreakBankSecondsLeft / 60)}m Left)
               </span>
               <h3 className="text-3xl font-black font-mono text-white tracking-wider tabular-nums">
@@ -2341,10 +2534,16 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             </div>
 
             <p className="text-xs text-zinc-300 leading-relaxed">
-              Blockade is <strong className="text-amber-200">temporarily paused</strong>. Use any app or home screen freely. When you return, pause the break &mdash; any unused time is preserved for later this hour!
+              Blockade is <strong className={isBrutalist ? 'text-[var(--nb-ink)] underline' : 'text-amber-200'}>temporarily paused</strong>. Use any app or home screen freely. When you return, pause the break &mdash; any unused time is preserved for later this hour!
             </p>
 
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-200 text-left">
+            <div
+              className={`p-3 text-[11px] text-left ${
+                isBrutalist
+                  ? 'rounded-[10px] bg-[var(--nb-surface-alt)] border-2 border-[var(--nb-border-color)] text-[var(--nb-ink)] font-semibold shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                  : 'rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-200'
+              }`}
+            >
               <span>⏱️ Use 1 minute now, 5 minutes later, 3 minutes later &mdash; up to 10 minutes total this hour.</span>
             </div>
 
@@ -2357,16 +2556,22 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                     window.ZeroNative.launchHomeScreen();
                   }
                 }}
-                className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-lg active:scale-95"
+                className={`w-full py-3 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-95 ${
+                  isBrutalist
+                    ? 'rounded-[10px] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] shadow-[3px_3px_0_0_var(--nb-shadow-color)] font-extrabold'
+                    : 'rounded-xl bg-amber-500 hover:bg-amber-400 text-black shadow-lg'
+                }`}
               >
-                <ExternalLink size={14} />
+                <ExternalLink size={14} strokeWidth={isBrutalist ? 2.4 : 2} />
                 <span>Open Any App / Home Screen</span>
               </button>
 
               <button
                 type="button"
                 onClick={handlePausePomodoroBreak}
-                className="w-full py-2.5 rounded-xl liquid-pill text-amber-300 hover:text-white font-semibold text-xs tracking-wider transition-colors cursor-pointer"
+                className={`w-full py-2.5 rounded-xl liquid-pill font-semibold text-xs tracking-wider transition-colors cursor-pointer ${
+                  isBrutalist ? 'text-[var(--nb-ink)]' : 'text-amber-300 hover:text-white'
+                }`}
               >
                 <span>Pause Break &amp; Save Remaining Time</span>
               </button>

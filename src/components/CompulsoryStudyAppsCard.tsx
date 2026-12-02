@@ -41,8 +41,8 @@ interface CompulsoryStudyAppsCardProps {
 export const CompulsoryStudyAppsCard: React.FC<CompulsoryStudyAppsCardProps> = ({
   installedApps: installedAppsProp,
 }) => {
-  const { isBespoke, isFluentGlass } = useInterfaceStyle();
-  const isModernFont = isBespoke || isFluentGlass;
+  const { isBespoke, isFluentGlass, isBrutalist } = useInterfaceStyle();
+  const isModernFont = isBespoke || isFluentGlass || isBrutalist;
   const [nativeInstalledApps, setNativeInstalledApps] = useState<BagApp[]>(() => {
     if (installedAppsProp && installedAppsProp.length > 0) return installedAppsProp;
     try {
@@ -274,14 +274,26 @@ export const CompulsoryStudyAppsCard: React.FC<CompulsoryStudyAppsCardProps> = (
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-2.5 min-w-0">
                 <div
-                  className="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 mt-0.5"
-                  style={{
-                    backgroundColor: 'var(--accent-soft)',
-                    border: '1px solid var(--accent-border)',
-                    color: 'var(--accent-primary)',
-                  }}
+                  className={
+                    isBrutalist
+                      ? 'w-9 h-9 rounded-[10px] border-2 border-[var(--nb-border)] flex items-center justify-center shrink-0 mt-0.5'
+                      : 'w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 mt-0.5'
+                  }
+                  style={
+                    isBrutalist
+                      ? {
+                          backgroundColor: 'var(--nb-pop)',
+                          color: 'var(--nb-pop-ink)',
+                          boxShadow: '2px 2px 0 var(--nb-shadow-color)',
+                        }
+                      : {
+                          backgroundColor: 'var(--accent-soft)',
+                          border: '1px solid var(--accent-border)',
+                          color: 'var(--accent-primary)',
+                        }
+                  }
                 >
-                  <GraduationCap size={18} />
+                  <GraduationCap size={18} strokeWidth={isBrutalist ? 2.4 : 2} />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -659,12 +671,16 @@ export const CompulsoryStudyAppsCard: React.FC<CompulsoryStudyAppsCardProps> = (
           role="dialog"
           aria-modal="true"
           aria-label="Study App Auto-Scanner"
-          className="fixed inset-0 z-[130] flex items-center justify-center p-4 animate-fadeIn bg-black/75 backdrop-blur-md"
+          className={`fixed inset-0 z-[130] flex items-center justify-center p-4 animate-fadeIn ${
+            isBrutalist ? 'bg-black/70' : 'bg-black/75 backdrop-blur-md'
+          }`}
         >
           <div className="w-full max-w-md max-h-[82vh] flex flex-col">
             <ObsidianCard
-              ambientGlow
-              className={`rounded-[26px] shadow-2xl max-h-[82vh] ${isModernFont ? 'font-sans' : 'font-mono'}`}
+              ambientGlow={!isBrutalist}
+              className={`${
+                isBrutalist ? 'rounded-[12px]' : 'rounded-[26px] shadow-2xl'
+              } max-h-[82vh] ${isModernFont ? 'font-sans' : 'font-mono'}`}
               headerClassName="p-5 flex-1 min-h-0 flex flex-col space-y-4 overflow-hidden"
               footerClassName="p-4 flex items-center gap-2"
               headerContent={
@@ -672,14 +688,25 @@ export const CompulsoryStudyAppsCard: React.FC<CompulsoryStudyAppsCardProps> = (
                   <div className="flex items-start justify-between gap-2 shrink-0">
                     <div className="flex items-center gap-2.5">
                       <div
-                        className="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0"
-                        style={{
-                          backgroundColor: 'var(--accent-soft)',
-                          border: '1px solid var(--accent-border)',
-                          color: 'var(--accent-primary)',
-                        }}
+                        className={`w-9 h-9 flex items-center justify-center shrink-0 ${
+                          isBrutalist ? 'rounded-[8px]' : 'rounded-2xl'
+                        }`}
+                        style={
+                          isBrutalist
+                            ? {
+                                backgroundColor: 'var(--nb-pop)',
+                                border: '2px solid var(--nb-border-color)',
+                                color: 'var(--nb-pop-ink)',
+                                boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+                              }
+                            : {
+                                backgroundColor: 'var(--accent-soft)',
+                                border: '1px solid var(--accent-border)',
+                                color: 'var(--accent-primary)',
+                              }
+                        }
                       >
-                        <ScanSearch size={18} />
+                        <ScanSearch size={18} strokeWidth={isBrutalist ? 2.4 : 2} />
                       </div>
                       <div>
                         <h4 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
@@ -694,9 +721,11 @@ export const CompulsoryStudyAppsCard: React.FC<CompulsoryStudyAppsCardProps> = (
                       type="button"
                       aria-label="Close scanner"
                       onClick={() => setShowScanPopup(false)}
-                      className="w-8 h-8 rounded-full liquid-pill-inactive liquid-spring flex items-center justify-center cursor-pointer"
+                      className={`w-8 h-8 liquid-pill-inactive liquid-spring flex items-center justify-center cursor-pointer ${
+                        isBrutalist ? 'rounded-[8px]' : 'rounded-full'
+                      }`}
                     >
-                      <X size={14} />
+                      <X size={14} strokeWidth={isBrutalist ? 2.4 : 2} />
                     </button>
                   </div>
 

@@ -1,5 +1,10 @@
 import React from 'react';
-import { getZeroSuiteAppDescriptor, type ZeroSuiteAppId } from '../../utils/zeroSuitePolicy';
+import {
+  BRUTALIST_SUITE_COLORS,
+  getZeroSuiteAppDescriptor,
+  type ZeroSuiteAppId,
+} from '../../utils/zeroSuitePolicy';
+import { useInterfaceStyle } from '../../context/interfaceStyleStore';
 
 interface ZeroSuiteAppBadgeProps {
   appId: ZeroSuiteAppId;
@@ -14,12 +19,41 @@ const SIZE_CLASSES: Record<NonNullable<ZeroSuiteAppBadgeProps['size']>, string> 
   lg: 'w-11 h-11 rounded-2xl text-[15px]',
 };
 
+const BRUTALIST_SIZE_CLASSES: Record<NonNullable<ZeroSuiteAppBadgeProps['size']>, string> = {
+  xs: 'w-5 h-5 rounded-[5px] text-[9px]',
+  sm: 'w-6 h-6 rounded-[6px] text-[10px]',
+  md: 'w-8 h-8 rounded-[8px] text-[12px]',
+  lg: 'w-11 h-11 rounded-[10px] text-[15px]',
+};
+
 /**
  * Creative Cloud-inspired 2-letter rounded-square suite monogram badge (Zs, Zt, Zd, Zn).
  */
 export const ZeroSuiteAppBadge: React.FC<ZeroSuiteAppBadgeProps> = React.memo(
   ({ appId, size = 'md', active = true }) => {
+    const { isBrutalist } = useInterfaceStyle();
     const app = getZeroSuiteAppDescriptor(appId);
+    const brutalPalette = BRUTALIST_SUITE_COLORS[appId];
+
+    if (isBrutalist) {
+      const useWhite = active && brutalPalette.ink === '#FFFFFF';
+      return (
+        <span
+          aria-hidden="true"
+          data-force-white={useWhite ? 'true' : undefined}
+          className={`inline-flex items-center justify-center font-display font-black tracking-tight shrink-0 select-none ${BRUTALIST_SIZE_CLASSES[size]}`}
+          style={{
+            backgroundColor: active ? brutalPalette.bg : 'var(--nb-surface-alt)',
+            border: '2px solid var(--nb-border-color)',
+            color: active ? brutalPalette.ink : brutalPalette.paperText,
+            boxShadow: active ? '2px 2px 0 0 var(--nb-shadow-color)' : 'none',
+          }}
+        >
+          {app.monogram}
+        </span>
+      );
+    }
+
     return (
       <span
         aria-hidden="true"

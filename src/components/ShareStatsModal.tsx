@@ -758,7 +758,7 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center px-3 sm:px-4 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center px-3 sm:px-4 zn-backdrop-enter ${
         isFluentGlass ? 'bg-black/75 backdrop-blur-sm' : 'bg-black/95'
       }`}
       style={{
@@ -767,7 +767,7 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
       }}
     >
       <div
-        className={`w-full max-w-md h-[90vh] max-h-[780px] flex flex-col gap-2.5 min-h-0 ${
+        className={`w-full max-w-md max-h-[calc(100vh-1.5rem)] flex flex-col gap-2 min-h-0 zn-modal-enter ${
           isModernFont ? 'font-sans' : 'font-mono'
         }`}
       >
@@ -791,8 +791,8 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
         <ObsidianCard
           ambientGlow
           className={`w-full flex-1 min-h-0 ${isModernFont ? 'font-sans' : 'font-mono'}`}
-          headerClassName="p-4 sm:p-5 flex-1 min-h-0 overflow-y-auto space-y-4"
-          footerClassName="p-3.5 sm:p-4 flex items-center gap-2.5 shrink-0 z-30"
+          headerClassName="p-3.5 sm:p-4 flex-1 min-h-0 overflow-y-auto space-y-2.5"
+          footerClassName="p-3 sm:p-3.5 flex items-center gap-2.5 shrink-0 z-30"
           headerContent={
             <>
               {/* Card Title Header */}
@@ -898,10 +898,10 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
               <div
                 className={
                   isFluentGlass
-                    ? 'rounded-xl p-3.5 text-xs liquid-row space-y-2'
+                    ? 'rounded-xl p-2.5 text-xs liquid-row space-y-1.5'
                     : isBespoke
-                    ? 'rounded-md p-3.5 text-xs bg-neutral-950 border border-neutral-800 space-y-2'
-                    : 'rounded-xl p-3.5 text-xs font-mono space-y-2'
+                    ? 'rounded-md p-2.5 text-xs bg-neutral-950 border border-neutral-800 space-y-1.5'
+                    : 'rounded-xl p-2.5 text-xs font-mono space-y-1.5'
                 }
                 style={
                   isModernFont
@@ -1011,7 +1011,7 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
 
                 {/* Tier 1A: Receipt Header & Hero Metric */}
                 <div
-                  className={`relative z-10 p-4 border-b ${
+                  className={`relative z-10 p-3 sm:p-3.5 border-b ${
                     isBespoke ? 'border-neutral-800' : 'border-white/10'
                   }`}
                 >
@@ -1050,7 +1050,7 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
 
                   {/* Period Tag */}
                   <div
-                    className={`mt-3 inline-block px-2.5 py-0.5 text-[10px] tracking-widest uppercase ${
+                    className={`mt-2 inline-block px-2.5 py-0.5 text-[10px] tracking-widest uppercase ${
                       isFluentGlass
                         ? 'rounded-full liquid-pill-active font-sans font-semibold'
                         : isBespoke
@@ -1063,7 +1063,7 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
 
                   {/* Huge Focus Time Display */}
                   <div
-                    className={`mt-2.5 tabular-nums tracking-tight leading-none ${
+                    className={`mt-1.5 tabular-nums tracking-tight leading-none ${
                       isFluentGlass
                         ? 'liquid-metric font-sans font-bold'
                         : isBespoke
@@ -1071,16 +1071,16 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
                         : 'font-mono font-black tracking-tighter text-white'
                     } ${
                       periodStats.formattedTime.length >= 7
-                        ? 'text-4xl'
+                        ? 'text-3xl'
                         : periodStats.formattedTime.length >= 5
-                        ? 'text-[44px]'
-                        : 'text-5xl'
+                        ? 'text-4xl'
+                        : 'text-[40px]'
                     }`}
                   >
                     {periodStats.formattedTime}
                   </div>
                   <div
-                    className={`text-[10px] tracking-[0.18em] uppercase mt-1.5 text-neutral-400 ${
+                    className={`text-[10px] tracking-[0.18em] uppercase mt-1 text-neutral-400 ${
                       isModernFont ? 'font-sans' : 'font-mono tracking-[0.2em]'
                     }`}
                   >
@@ -1090,7 +1090,7 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
 
                 {/* Tier 1B: 2x2 Stats Grid */}
                 <div
-                  className={`relative z-10 grid grid-cols-2 gap-2.5 p-3.5 ${
+                  className={`relative z-10 grid grid-cols-2 gap-2 p-2.5 ${
                     isBespoke ? 'bg-black' : ''
                   }`}
                   style={
@@ -1104,10 +1104,10 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
                   <div
                     className={
                       isFluentGlass
-                        ? 'p-3 rounded-xl liquid-row'
+                        ? 'p-2.5 rounded-xl liquid-row'
                         : isBespoke
-                        ? 'p-3 rounded-md bg-neutral-950 border border-neutral-800'
-                        : 'p-3 rounded-xl border border-white/5'
+                        ? 'p-2.5 rounded-md bg-neutral-950 border border-neutral-800'
+                        : 'p-2.5 rounded-xl border border-white/5'
                     }
                     style={
                       isModernFont
@@ -1133,10 +1133,10 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
                   <div
                     className={
                       isFluentGlass
-                        ? 'p-3 rounded-xl liquid-row'
+                        ? 'p-2.5 rounded-xl liquid-row'
                         : isBespoke
-                        ? 'p-3 rounded-md bg-neutral-950 border border-neutral-800'
-                        : 'p-3 rounded-xl border border-white/5'
+                        ? 'p-2.5 rounded-md bg-neutral-950 border border-neutral-800'
+                        : 'p-2.5 rounded-xl border border-white/5'
                     }
                     style={
                       isModernFont
@@ -1167,10 +1167,10 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
                   <div
                     className={
                       isFluentGlass
-                        ? 'p-3 rounded-xl liquid-row'
+                        ? 'p-2.5 rounded-xl liquid-row'
                         : isBespoke
-                        ? 'p-3 rounded-md bg-neutral-950 border border-neutral-800'
-                        : 'p-3 rounded-xl border border-white/5'
+                        ? 'p-2.5 rounded-md bg-neutral-950 border border-neutral-800'
+                        : 'p-2.5 rounded-xl border border-white/5'
                     }
                     style={
                       isModernFont
@@ -1201,10 +1201,10 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
                   <div
                     className={
                       isFluentGlass
-                        ? 'p-3 rounded-xl liquid-row'
+                        ? 'p-2.5 rounded-xl liquid-row'
                         : isBespoke
-                        ? 'p-3 rounded-md bg-neutral-950 border border-neutral-800'
-                        : 'p-3 rounded-xl border border-white/5'
+                        ? 'p-2.5 rounded-md bg-neutral-950 border border-neutral-800'
+                        : 'p-2.5 rounded-xl border border-white/5'
                     }
                     style={
                       isModernFont

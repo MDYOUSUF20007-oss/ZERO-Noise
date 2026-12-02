@@ -34,8 +34,8 @@ export const ActionReminderModal: React.FC<ActionReminderModalProps> = ({
   onConfigChange,
 }) => {
   const [newReminderText, setNewReminderText] = useState('');
-  const { isMaterial, isBespoke, isFluentGlass } = useInterfaceStyle();
-  const isModernFont = isBespoke || isFluentGlass || isMaterial;
+  const { isMaterial, isBespoke, isFluentGlass, isBrutalist } = useInterfaceStyle();
+  const isModernFont = isBespoke || isFluentGlass || isMaterial || isBrutalist;
 
   if (!isOpen) return null;
 
@@ -117,7 +117,9 @@ export const ActionReminderModal: React.FC<ActionReminderModalProps> = ({
       aria-modal="true"
       aria-label="Action & Movement Reminders"
       className={`fixed inset-0 z-[10020] flex items-center justify-center p-4 animate-fadeIn ${
-        isMaterial
+        isBrutalist
+          ? 'bg-black/70'
+          : isMaterial
           ? 'bg-black/50 backdrop-blur-sm'
           : isFluentGlass
           ? 'bg-black/75 backdrop-blur-md'
@@ -130,10 +132,10 @@ export const ActionReminderModal: React.FC<ActionReminderModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <ObsidianCard
-          ambientGlow
-          className={`w-full max-h-[88vh] rounded-[28px] shadow-2xl select-none ${
-            isModernFont ? 'font-sans' : 'font-mono'
-          }`}
+          ambientGlow={!isBrutalist}
+          className={`w-full max-h-[88vh] select-none ${
+            isBrutalist ? 'rounded-[12px]' : 'rounded-[28px] shadow-2xl'
+          } ${isModernFont ? 'font-sans' : 'font-mono'}`}
           headerClassName="p-5 flex-1 min-h-0 flex flex-col space-y-4 overflow-y-auto"
           footerClassName="p-4 flex items-center gap-2"
           headerContent={
@@ -145,14 +147,25 @@ export const ActionReminderModal: React.FC<ActionReminderModalProps> = ({
               >
                 <div className="flex items-center gap-2.5">
                   <div
-                    className="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0"
-                    style={{
-                      backgroundColor: 'var(--accent-soft)',
-                      border: '1px solid var(--accent-border)',
-                      color: 'var(--accent-primary)',
-                    }}
+                    className={`w-9 h-9 flex items-center justify-center shrink-0 ${
+                      isBrutalist ? 'rounded-[8px]' : 'rounded-2xl'
+                    }`}
+                    style={
+                      isBrutalist
+                        ? {
+                            backgroundColor: 'var(--nb-pop)',
+                            border: '2px solid var(--nb-border-color)',
+                            color: 'var(--nb-pop-ink)',
+                            boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+                          }
+                        : {
+                            backgroundColor: 'var(--accent-soft)',
+                            border: '1px solid var(--accent-border)',
+                            color: 'var(--accent-primary)',
+                          }
+                    }
                   >
-                    <Dumbbell size={18} strokeWidth={2.2} />
+                    <Dumbbell size={18} strokeWidth={isBrutalist ? 2.4 : 2.2} />
                   </div>
                   <div>
                     <h3

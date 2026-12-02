@@ -29,7 +29,7 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
   onRefresh,
   onProceedReady,
 }) => {
-  const { isBespoke, isFluentGlass, isMaterial } = useInterfaceStyle();
+  const { isBespoke, isFluentGlass, isMaterial, isBrutalist } = useInterfaceStyle();
   if (!isOpen) return null;
 
   const priority = evaluatePermissionPriority(permissions);
@@ -53,7 +53,7 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
   if (isFluentGlass || isMaterial) {
     return (
       <div
-        className={`fixed inset-0 z-50 flex items-center justify-center px-4 backdrop-blur-sm ${
+        className={`fixed inset-0 z-50 flex items-center justify-center px-4 backdrop-blur-sm zn-backdrop-enter ${
           isMaterial ? 'bg-black/50' : 'bg-[rgba(36,40,63,0.88)]'
         }`}
         style={{
@@ -63,7 +63,7 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
       >
         <ObsidianCard
           ambientGlow
-          className="w-full max-w-md max-h-full font-sans"
+          className="w-full max-w-md max-h-full font-sans zn-modal-enter"
           headerClassName="p-5 flex-1 min-h-0 overflow-y-auto space-y-4"
           footerClassName="p-4 flex items-center gap-2.5"
           headerContent={
@@ -315,14 +315,14 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
   if (isBespoke) {
     return (
       <div
-        className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center px-4"
+        className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center px-4 zn-backdrop-enter"
         style={{
           paddingTop: 'calc(1rem + var(--zero-safe-top))',
           paddingBottom: 'calc(1rem + var(--zero-safe-bottom))',
         }}
       >
         <ObsidianCard
-          className="w-full max-w-md max-h-full font-sans"
+          className="w-full max-w-md max-h-full font-sans zn-modal-enter"
           headerClassName="p-5 flex-1 min-h-0 overflow-y-auto space-y-4"
           footerClassName="p-5 flex items-center gap-2.5"
           headerContent={
@@ -575,15 +575,17 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center px-4 backdrop-blur-md bg-[rgba(36,40,63,0.88)]"
+      className={`fixed inset-0 z-50 flex items-center justify-center px-4 zn-backdrop-enter ${
+        isBrutalist ? 'bg-black/70' : 'backdrop-blur-md bg-[rgba(36,40,63,0.88)]'
+      }`}
       style={{
         paddingTop: 'calc(1rem + var(--zero-safe-top))',
         paddingBottom: 'calc(1rem + var(--zero-safe-bottom))',
       }}
     >
       <ObsidianCard
-        ambientGlow
-        className="w-full max-w-md max-h-full font-mono"
+        ambientGlow={!isBrutalist}
+        className={`w-full max-w-md max-h-full zn-modal-enter ${isBrutalist ? 'font-sans' : 'font-mono'}`}
         headerClassName="p-3.5 sm:p-4 flex-1 min-h-0 overflow-y-auto space-y-2.5"
         footerClassName="px-3.5 py-3 flex items-center gap-2"
         headerContent={
@@ -591,10 +593,16 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div
-                  className="w-8 h-8 rounded-xl obsidian-icon-box flex items-center justify-center shrink-0"
-                  style={{ color: 'var(--accent-hex, #FFFFFF)' }}
+                  className={`w-8 h-8 obsidian-icon-box flex items-center justify-center shrink-0 ${
+                    isBrutalist ? 'rounded-[8px]' : 'rounded-xl'
+                  }`}
+                  style={isBrutalist ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
                 >
-                  {permissions.strictReady ? <CheckCircle2 size={16} /> : <ShieldAlert size={16} />}
+                  {permissions.strictReady ? (
+                    <CheckCircle2 size={16} strokeWidth={isBrutalist ? 2.4 : 2} />
+                  ) : (
+                    <ShieldAlert size={16} strokeWidth={isBrutalist ? 2.4 : 2} />
+                  )}
                 </div>
                 <div>
                   <h2 className="text-sm font-black uppercase tracking-wider text-white">
@@ -608,10 +616,14 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-xl obsidian-inset-neutral text-zinc-400 hover:text-white"
+                className={`p-1.5 ${
+                  isBrutalist
+                    ? 'rounded-[8px] liquid-pill-inactive'
+                    : 'rounded-xl obsidian-inset-neutral text-zinc-400 hover:text-white'
+                }`}
                 aria-label="Close"
               >
-                <X size={16} />
+                <X size={16} strokeWidth={isBrutalist ? 2.4 : 2} />
               </button>
             </div>
 

@@ -9,8 +9,13 @@
 import {
   buildZeroDocsId,
   clampZeroDocsPage,
+  clampZeroDocsReaderZoom,
   clampZeroDocsScale,
+  computeVirtualPageWindow,
   formatZeroDocsFileSize,
+  normalizePageRotation,
+  parseZeroDocsPageRanges,
+  reorderZeroDocsPages,
   toggleZeroDocsBookmark,
   upsertZeroDocsRecentList,
   normalizeZeroDocsPaperMode,
@@ -2003,6 +2008,29 @@ failIf(
     extractedTs[1].seconds === 3725 &&
     extractedTs[1].title === 'Spectral theorem proof',
   'ZeroTube note timestamp parser must extract deduplicated [mm:ss] / [h:mm:ss] seek targets'
+);
+
+const virtualWin = computeVirtualPageWindow([5, 6], 120, 2);
+failIf(
+  virtualWin.has(3) &&
+    virtualWin.has(5) &&
+    virtualWin.has(8) &&
+    !virtualWin.has(2) &&
+    !virtualWin.has(9),
+  'ZeroDocs canvas virtualization window must include visible pages +/- 2 buffer pages only'
+);
+
+const parsedRanges = parseZeroDocsPageRanges('1-3, 5, 10-8', 12);
+const invalidRange = parseZeroDocsPageRanges('1-99', 12);
+failIf(
+  !parsedRanges.error &&
+    parsedRanges.pages.join(',') === '1,2,3,5,10,9,8' &&
+    Boolean(invalidRange.error) &&
+    clampZeroDocsReaderZoom(0.2) === 1 &&
+    clampZeroDocsReaderZoom(5) === 3 &&
+    normalizePageRotation(450) === 90 &&
+    reorderZeroDocsPages(['a', 'b', 'c'], 2, 0).join(',') === 'c,a,b',
+  'ZeroDocs range parser, reader zoom clamp, rotation normalizer, and reorder helper must behave deterministically'
 );
 console.log('PASS: ZeroDocs Policy, Bookmarks, Recent Eviction & Timestamp Jump Verified');
 

@@ -11,6 +11,7 @@ import {
 import { ZeroSuiteAppBadge } from './ZeroSuiteAppBadge';
 import type { ActiveLecturePayload } from '../zerotube/ZeroTubeVideoCard';
 import {
+  BRUTALIST_SUITE_COLORS,
   ZERO_SUITE_APPS,
   type ZeroSuiteAppId,
   type ZeroSuitePairedWorkspace,
@@ -106,8 +107,8 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                     style={
                       isBrutalist
                         ? {
-                            backgroundColor: 'var(--nb-pop)',
-                            color: 'var(--nb-pop-ink)',
+                            backgroundColor: BRUTALIST_SUITE_COLORS.suite.bg,
+                            color: BRUTALIST_SUITE_COLORS.suite.ink,
                             border: '1.5px solid var(--nb-border-color)',
                           }
                         : {
@@ -117,7 +118,7 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                           }
                     }
                   >
-                    <Sparkles size={9} />
+                    <Sparkles size={9} strokeWidth={isBrutalist ? 2.4 : 2} />
                     Creative &amp; Study Suite
                   </span>
                 </div>
@@ -134,27 +135,50 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
               <button
                 type="button"
                 onClick={() => onLaunchSplitStudy('docs')}
-                className="px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer liquid-spring"
-                style={{
-                  backgroundColor: 'var(--accent-primary)',
-                  color: 'var(--text-on-accent)',
-                  boxShadow: '0 4px 16px -3px var(--liquid-accent-soft-glow)',
-                }}
+                className={`px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer liquid-spring ${
+                  isBrutalist ? 'rounded-[10px] font-extrabold' : 'rounded-full font-bold'
+                }`}
+                style={
+                  isBrutalist
+                    ? {
+                        backgroundColor: 'var(--nb-pop)',
+                        color: 'var(--nb-pop-ink)',
+                        border: '2px solid var(--nb-border-color)',
+                        boxShadow: '3px 3px 0 0 var(--nb-shadow-color)',
+                      }
+                    : {
+                        backgroundColor: 'var(--accent-primary)',
+                        color: 'var(--text-on-accent)',
+                        boxShadow: '0 4px 16px -3px var(--liquid-accent-soft-glow)',
+                      }
+                }
               >
-                <Columns2 size={13} />
+                <Columns2 size={13} strokeWidth={isBrutalist ? 2.4 : 2} />
                 <span>Split Studio: Video + PDF</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => onSelectApp('catalog')}
-                className="px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer liquid-spring"
-                style={{
-                  backgroundColor: 'var(--accent-primary)',
-                  color: 'var(--text-on-accent)',
-                }}
+                data-force-white={isBrutalist ? 'true' : undefined}
+                className={`px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer liquid-spring ${
+                  isBrutalist ? 'rounded-[10px] font-extrabold' : 'rounded-full font-bold'
+                }`}
+                style={
+                  isBrutalist
+                    ? {
+                        backgroundColor: BRUTALIST_SUITE_COLORS.catalog.bg,
+                        color: BRUTALIST_SUITE_COLORS.catalog.ink,
+                        border: '2px solid var(--nb-border-color)',
+                        boxShadow: '3px 3px 0 0 var(--nb-shadow-color)',
+                      }
+                    : {
+                        backgroundColor: 'var(--accent-primary)',
+                        color: 'var(--text-on-accent)',
+                      }
+                }
               >
-                <Play size={13} fill="currentColor" />
+                <Play size={13} fill="currentColor" strokeWidth={isBrutalist ? 2.4 : 2} />
                 <span>Open ZeroTube</span>
               </button>
             )}
@@ -164,7 +188,11 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
               onClick={() => onSelectApp('docs')}
               className="px-3.5 py-2 liquid-pill-inactive liquid-spring text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <BookOpen size={13} />
+              <BookOpen
+                size={13}
+                strokeWidth={isBrutalist ? 2.4 : 2}
+                style={isBrutalist ? { color: BRUTALIST_SUITE_COLORS.docs.paperText } : undefined}
+              />
               <span>{latestDoc ? `Resume ${latestDoc.name.slice(0, 18)}` : 'Open PDF Textbook'}</span>
             </button>
           </div>
@@ -194,7 +222,11 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
               >
                 <div className="flex items-start justify-between gap-2">
                   <ZeroSuiteAppBadge appId={app.id} size="md" />
-                  <ArrowRight size={14} style={{ color: 'var(--text-muted)' }} />
+                  <ArrowRight
+                    size={14}
+                    strokeWidth={isBrutalist ? 2.4 : 2}
+                    style={{ color: isBrutalist ? 'var(--nb-ink)' : 'var(--text-muted)' }}
+                  />
                 </div>
                 <div className="space-y-0.5">
                   <div className="flex items-center justify-between gap-2">
@@ -209,8 +241,10 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                     {app.tagline}
                   </p>
                   <p
-                    className="text-[10px] font-mono pt-1"
-                    style={{ color: app.accentHex }}
+                    className={`text-[10px] font-mono pt-1 ${isBrutalist ? 'font-bold' : ''}`}
+                    style={{
+                      color: isBrutalist ? BRUTALIST_SUITE_COLORS[app.id].paperText : app.accentHex,
+                    }}
                   >
                     {getAppStatusLabel(app.id)}
                   </p>
@@ -234,9 +268,11 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                 <button
                   type="button"
                   onClick={onPairActiveWithRecentPdf}
-                  className="px-2.5 py-1 rounded-full text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer liquid-pill-inactive"
+                  className={`px-2.5 py-1 text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer liquid-pill-inactive ${
+                    isBrutalist ? 'rounded-[8px]' : 'rounded-full'
+                  }`}
                 >
-                  <Link2 size={10} />
+                  <Link2 size={10} strokeWidth={isBrutalist ? 2.4 : 2} />
                   <span>Pin Lecture + PDF Pair</span>
                 </button>
               )}
@@ -349,7 +385,7 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                     className="p-1.5 rounded-lg cursor-pointer opacity-70 hover:opacity-100 shrink-0"
                     style={{ color: 'var(--text-muted)' }}
                   >
-                    <Trash2 size={12} />
+                    <Trash2 size={12} strokeWidth={isBrutalist ? 2.4 : 2} />
                   </button>
                 </div>
               ))}

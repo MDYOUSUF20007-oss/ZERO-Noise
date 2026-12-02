@@ -17,7 +17,7 @@ export default defineConfig({
             },
             {
               name: 'pdf-engine',
-              test: /[\\/]node_modules[\\/]pdfjs-dist[\\/]/,
+              test: /[\\/]node_modules[\\/](pdfjs-dist|pdf-lib)[\\/]/,
             },
           ],
         },

@@ -30,6 +30,8 @@ import {
   ChevronDown,
   Tv,
   ListOrdered,
+  ListVideo,
+  Rss,
   Timer,
   Columns2,
 } from 'lucide-react';
@@ -41,11 +43,22 @@ import { ZeroTubeFeedSkeleton } from './zerotube/ZeroTubeFeedSkeleton';
 import { ZeroTubeContinueWatching } from './zerotube/ZeroTubeContinueWatching';
 import { ZeroTubeEmptyState } from './zerotube/ZeroTubeEmptyState';
 import { ZeroTubeChaptersBar } from './zerotube/ZeroTubeChaptersBar';
+import { ZeroTubePlaylistsPanel } from './zerotube/ZeroTubePlaylistsPanel';
+import {
+  createStudyPlaylist,
+  deleteStudyPlaylist,
+  getStudyPlaylists,
+  removeVideoFromPlaylist,
+  toggleVideoInPlaylist,
+  type StudyPlaylist,
+} from '../utils/zeroTubeLibrary';
+import { fetchWhitelistedRssFeed, type RssFeedVideo } from '../utils/zeroTubeRss';
 import { ZeroSuiteAppBadge } from './zerosuite/ZeroSuiteAppBadge';
 import { ZeroSuiteMiniPlayer } from './zerosuite/ZeroSuiteMiniPlayer';
 import { extractNoteTimestamps, formatTimestampTag } from '../utils/zeroDocsPolicy';
 import { getRecentZeroDocs } from '../utils/zeroDocsStorage';
 import {
+  BRUTALIST_SUITE_COLORS,
   filterAndSortFeedVideos,
   findActiveChapterIndex,
   formatFocusCountdown,
@@ -159,10 +172,18 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
   const [selectedChannelKey, setSelectedChannelKey] = useState<string>('all');
 
   // Channel videos feed cache & loading state
+  const [feedMode, setFeedMode] = useState<'channels' | 'rss'>('channels');
   const [channelVideosCache, setChannelVideosCache] = useState<Record<string, ZeroTubeSearchVideo[]>>({});
   const [channelAvatars, setChannelAvatars] = useState<Record<string, string>>({});
   const [isLoadingFeed, setIsLoadingFeed] = useState(false);
   const [feedError, setFeedError] = useState('');
+  const [rssFeedVideos, setRssFeedVideos] = useState<RssFeedVideo[]>([]);
+  const [isLoadingRss, setIsLoadingRss] = useState(false);
+  const [rssError, setRssError] = useState('');
+
+  // Local Study Playlists (no-login collections)
+  const [studyPlaylists, setStudyPlaylists] = useState<StudyPlaylist[]>(() => getStudyPlaylists());
+  const [showPlaylistsDrawer, setShowPlaylistsDrawer] = useState(false);
 
   // Search & paste bar state
   const [searchOrUrlInput, setSearchOrUrlInput] = useState('');
@@ -753,6 +774,107 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
     },
     []
   );
+
+  // Fetch public YouTube Atom RSS feeds for whitelisted channels
+  const loadRssFeed = useCallback(
+    async (channelsList: WhitelistedChannel[], forceRefresh = false) => {
+      if (channelsList.length === 0) {
+        setRssFeedVideos([]);
+        setRssError('');
+        setIsLoadingRss(false);
+        return;
+      }
+      setIsLoadingRss(true);
+      setRssError('');
+      try {
+        const { videos } = await fetchWhitelistedRssFeed(channelsList, forceRefresh);
+        setRssFeedVideos(videos);
+      } catch (err) {
+        setRssError(err instanceof Error ? err.message : 'Failed to load RSS feeds.');
+      } finally {
+        setIsLoadingRss(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (!isOpen || feedMode !== 'rss') return;
+    const timer = window.setTimeout(() => {
+      void loadRssFeed(whitelistedChannels, false);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, feedMode, whitelistedChannels, loadRssFeed]);
+
+  // Lock-screen & background MediaSession controls for native / audio-only playback
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    const ms = navigator.mediaSession;
+    if (!activeLecture || engineMode !== 'native') {
+      ms.metadata = null;
+      ms.playbackState = 'none';
+      return;
+    }
+
+    try {
+      ms.metadata = new MediaMetadata({
+        title: activeLecture.title,
+        artist: activeLecture.uploaderName || 'ZeroTube Study',
+        album: audioOnlyMode ? 'ZeroTube Audio' : 'ZeroTube Study',
+        artwork: activeLecture.thumbnailUrl
+          ? [{ src: activeLecture.thumbnailUrl, sizes: '512x512', type: 'image/jpeg' }]
+          : [],
+      });
+      ms.playbackState = isPlaying ? 'playing' : 'paused';
+    } catch {
+      // Ignore MediaMetadata errors on older WebViews
+    }
+
+    const safeSetHandler = (
+      action: MediaSessionAction,
+      handler: MediaSessionActionHandler | null
+    ) => {
+      try {
+        ms.setActionHandler(action, handler);
+      } catch {
+        // Ignore unsupported actions
+      }
+    };
+
+    safeSetHandler('play', () => {
+      void mediaRef.current?.play().catch(() => {});
+    });
+    safeSetHandler('pause', () => {
+      mediaRef.current?.pause();
+    });
+    safeSetHandler('seekbackward', (details) => {
+      const el = mediaRef.current;
+      if (el) {
+        el.currentTime = Math.max(0, el.currentTime - (details.seekOffset || 10));
+      }
+    });
+    safeSetHandler('seekforward', (details) => {
+      const el = mediaRef.current;
+      if (el) {
+        const maxDur = Number.isFinite(el.duration) ? el.duration : el.currentTime + 10;
+        el.currentTime = Math.min(maxDur, el.currentTime + (details.seekOffset || 10));
+      }
+    });
+    safeSetHandler('seekto', (details) => {
+      const el = mediaRef.current;
+      if (el && typeof details.seekTime === 'number' && Number.isFinite(details.seekTime)) {
+        el.currentTime = details.seekTime;
+      }
+    });
+
+    return () => {
+      safeSetHandler('play', null);
+      safeSetHandler('pause', null);
+      safeSetHandler('seekbackward', null);
+      safeSetHandler('seekforward', null);
+      safeSetHandler('seekto', null);
+    };
+  }, [activeLecture, engineMode, isPlaying, audioOnlyMode]);
 
   // Sync on modal open & auto-load channel videos feed
   useEffect(() => {
@@ -1539,8 +1661,24 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
     [selectedChannelKey, whitelistedChannels]
   );
 
-  // Merge channel videos for either the selected channel pill OR All Channels (interleaved round-robin)
+  // Merge channel videos for either RSS Latest mode, selected channel pill, OR All Channels
   const feedVideos = useMemo(() => {
+    if (feedMode === 'rss') {
+      if (!selectedChannelObj) return rssFeedVideos;
+      return rssFeedVideos.filter((v) =>
+        Boolean(
+          matchWhitelistedChannel(
+            {
+              channelId: v.uploaderChannelId,
+              handle: v.uploaderHandle,
+              uploaderUrl: v.uploaderUrl,
+              uploaderName: v.uploaderName,
+            },
+            [selectedChannelObj]
+          )
+        )
+      );
+    }
     if (selectedChannelObj) {
       return channelVideosCache[getChannelKey(selectedChannelObj)] || [];
     }
@@ -1561,7 +1699,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
       }
     }
     return merged;
-  }, [selectedChannelObj, whitelistedChannels, channelVideosCache]);
+  }, [feedMode, rssFeedVideos, selectedChannelObj, whitelistedChannels, channelVideosCache]);
 
   const visibleSearchResults = useMemo(() => {
     if (!selectedChannelObj) return searchResults;
@@ -1693,14 +1831,19 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                 {activeTab === 'suite' ? 'ZERO Studio' : activeDescriptor.name}
               </span>
               <span
+                data-force-white={
+                  isBrutalist && BRUTALIST_SUITE_COLORS[activeTab].ink === '#FFFFFF'
+                    ? 'true'
+                    : undefined
+                }
                 className={`px-2 py-0.5 text-[9px] font-mono font-bold inline-flex items-center gap-1 shrink-0 ${
                   isBrutalist ? 'rounded-[6px] font-extrabold' : 'rounded-full'
                 }`}
                 style={
                   isBrutalist
                     ? {
-                        backgroundColor: 'var(--nb-pop)',
-                        color: 'var(--nb-pop-ink)',
+                        backgroundColor: BRUTALIST_SUITE_COLORS[activeTab].bg,
+                        color: BRUTALIST_SUITE_COLORS[activeTab].ink,
                         border: '1.5px solid var(--nb-border-color)',
                       }
                     : {
@@ -1734,6 +1877,22 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                 <span>{studyQueue.length}</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => {
+                haptics.tick(500);
+                setShowPlaylistsDrawer((prev) => !prev);
+                if (activeTab !== 'catalog') setActiveTab('catalog');
+              }}
+              aria-label="Toggle Study Playlists"
+              className={`min-h-[34px] px-2.5 py-1 text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer shrink-0 liquid-spring ${
+                showPlaylistsDrawer ? 'liquid-pill-active' : 'liquid-pill-inactive'
+              }`}
+            >
+              <ListVideo size={11} />
+              <span>{studyPlaylists.length > 0 ? studyPlaylists.length : 'Lists'}</span>
+            </button>
 
             <button
               type="button"
@@ -1791,12 +1950,14 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
           {(['suite', 'catalog', 'docs', 'notes'] as ZeroSuiteAppId[]).map((tabId) => {
             const appMeta = getZeroSuiteAppDescriptor(tabId);
             const isSel = activeTab === tabId;
+            const brutalTab = BRUTALIST_SUITE_COLORS[tabId];
             return (
               <button
                 key={tabId}
                 type="button"
                 role="tab"
                 aria-selected={isSel}
+                data-force-white={isBrutalist && isSel && brutalTab.ink === '#FFFFFF' ? 'true' : undefined}
                 onClick={() => {
                   haptics.tick(tabId === 'docs' ? 520 : 500);
                   if (tabId === 'suite') {
@@ -1804,6 +1965,16 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                   }
                   setActiveTab(tabId);
                 }}
+                style={
+                  isBrutalist && isSel
+                    ? {
+                        backgroundColor: brutalTab.bg,
+                        color: brutalTab.ink,
+                        border: '2px solid var(--nb-border-color)',
+                        boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+                      }
+                    : undefined
+                }
                 className={`min-h-[36px] px-2 py-1 text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring ${
                   isSel ? 'liquid-pill-active' : 'liquid-pill-inactive'
                 }`}
@@ -2643,6 +2814,54 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
             </Suspense>
           ) : activeTab === 'catalog' ? (
             <>
+              {/* Local Study Playlists Panel */}
+              {showPlaylistsDrawer && (
+                <ZeroTubePlaylistsPanel
+                  playlists={studyPlaylists}
+                  activeLecture={activeLecture}
+                  progressMap={videoProgressMap}
+                  onCreatePlaylist={(name) => {
+                    haptics.tick(520);
+                    setStudyPlaylists(createStudyPlaylist(name));
+                  }}
+                  onDeletePlaylist={(id) => {
+                    haptics.thud();
+                    setStudyPlaylists(deleteStudyPlaylist(id));
+                  }}
+                  onToggleLectureInPlaylist={(playlistId, lec) => {
+                    haptics.tick(500);
+                    setStudyPlaylists(toggleVideoInPlaylist(playlistId, lec));
+                  }}
+                  onRemoveFromPlaylist={(playlistId, videoId) => {
+                    haptics.tick(450);
+                    setStudyPlaylists(removeVideoFromPlaylist(playlistId, videoId));
+                  }}
+                  onPlayLecture={(lec) => {
+                    haptics.tick(600);
+                    void loadLectureIntoPlayer(lec);
+                  }}
+                  onEnqueuePlaylist={(playlist) => {
+                    haptics.tick(600);
+                    let nextQ = studyQueue;
+                    for (const item of playlist.items) {
+                      nextQ = addLectureToStudyQueue({
+                        videoId: item.videoId,
+                        url: item.url,
+                        title: item.title,
+                        uploaderName: item.uploaderName,
+                        uploaderChannelId: item.uploaderChannelId,
+                        uploaderHandle: item.uploaderHandle,
+                        duration: item.duration,
+                        thumbnailUrl: item.thumbnailUrl,
+                        isLive: Boolean(item.isLive),
+                      });
+                    }
+                    setStudyQueue(nextQ);
+                    setShowQueueDrawer(true);
+                  }}
+                />
+              )}
+
               {/* Search & Paste Bar with Clear Button */}
               <form onSubmit={handleSearchOrPasteSubmit} className="flex gap-2">
                 <div className="relative flex-1 min-w-0">
@@ -3121,6 +3340,19 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                       <button
                         type="button"
                         onClick={() => {
+                          haptics.tick(480);
+                          setFeedMode((prev) => (prev === 'channels' ? 'rss' : 'channels'));
+                        }}
+                        className={`px-2 py-0.5 text-[10px] font-mono font-semibold inline-flex items-center gap-1 cursor-pointer ${
+                          feedMode === 'rss' ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                        }`}
+                      >
+                        <Rss size={10} />
+                        <span>{feedMode === 'rss' ? 'RSS: Latest' : 'RSS Feed'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
                           haptics.tick(450);
                           setDurationFilter((prev) =>
                             prev === 'all' ? 'deep' : prev === 'deep' ? 'quick' : 'all'
@@ -3162,24 +3394,31 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                       {!selectedChannelObj && (
                         <button
                           type="button"
-                          disabled={isLoadingFeed}
+                          disabled={feedMode === 'rss' ? isLoadingRss : isLoadingFeed}
                           onClick={() => {
                             haptics.tick(500);
-                            void fetchChannelVideosFeed('all', whitelistedChannels, true);
+                            if (feedMode === 'rss') {
+                              void loadRssFeed(whitelistedChannels, true);
+                            } else {
+                              void fetchChannelVideosFeed('all', whitelistedChannels, true);
+                            }
                           }}
                           className="text-[10px] font-mono flex items-center gap-1 cursor-pointer disabled:opacity-50"
                           style={{ color: 'var(--accent-primary)' }}
                         >
-                          <RefreshCw size={10} className={isLoadingFeed ? 'animate-spin' : ''} />
+                          <RefreshCw
+                            size={10}
+                            className={(feedMode === 'rss' ? isLoadingRss : isLoadingFeed) ? 'animate-spin' : ''}
+                          />
                           <span>Refresh</span>
                         </button>
                       )}
                     </div>
                   </div>
 
-                  {isLoadingFeed && feedVideos.length === 0 ? (
+                  {(feedMode === 'rss' ? isLoadingRss : isLoadingFeed) && feedVideos.length === 0 ? (
                     <ZeroTubeFeedSkeleton count={4} />
-                  ) : feedError && feedVideos.length === 0 ? (
+                  ) : (feedMode === 'rss' ? rssError : feedError) && feedVideos.length === 0 ? (
                     <div
                       className="p-5 rounded-2xl text-center space-y-2.5"
                       style={{

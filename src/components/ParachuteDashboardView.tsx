@@ -618,7 +618,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                     >
                       <Clock
                         size={12}
-                        strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
+                        strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2}
                         className={
                           isMaterial ? 'text-[var(--md-sys-color-primary)]' : isBespoke ? 'text-blue-500' : undefined
                         }
@@ -659,7 +659,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                   >
                     <Clock
                       size={isFluentGlass ? 16 : 14}
-                      strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
+                      strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2}
                       className={
                         isMaterial ? 'text-[var(--md-sys-color-primary)]' : isFluentGlass ? 'text-zinc-100' : isBespoke ? 'text-blue-500' : undefined
                       }
@@ -695,7 +695,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                     >
                       <Flame
                         size={12}
-                        strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
+                        strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2}
                         className={
                           isMaterial ? 'text-[var(--md-sys-color-primary)]' : isBespoke ? 'text-blue-500' : undefined
                         }
@@ -736,7 +736,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                   >
                     <Flame
                       size={isFluentGlass ? 16 : 14}
-                      strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
+                      strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2}
                       className={
                         isMaterial ? 'text-[var(--md-sys-color-primary)]' : isFluentGlass ? 'text-zinc-100' : isBespoke ? 'text-blue-500' : undefined
                       }
@@ -770,7 +770,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                     >
                       <TrendingUp
                         size={12}
-                        strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
+                        strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2}
                         className={
                           isMaterial ? 'text-[var(--md-sys-color-primary)]' : isBespoke ? 'text-blue-500' : undefined
                         }
@@ -811,7 +811,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                   >
                     <TrendingUp
                       size={isFluentGlass ? 16 : 14}
-                      strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
+                      strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2}
                       className={
                         isMaterial ? 'text-[var(--md-sys-color-primary)]' : isFluentGlass ? 'text-zinc-100' : isBespoke ? 'text-blue-500' : undefined
                       }
@@ -852,7 +852,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                     >
                       <Award
                         size={12}
-                        strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
+                        strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2}
                         className={
                           isMaterial ? 'text-[var(--md-sys-color-primary)]' : isBespoke ? 'text-blue-500' : undefined
                         }
@@ -893,7 +893,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                   >
                     <Award
                       size={isFluentGlass ? 16 : 14}
-                      strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
+                      strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2}
                       className={
                         isMaterial ? 'text-[var(--md-sys-color-primary)]' : isFluentGlass ? 'text-zinc-100' : isBespoke ? 'text-blue-500' : undefined
                       }
@@ -953,7 +953,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                   >
                     <Calendar
                       size={16}
-                      strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
+                      strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2}
                       className={isMaterial ? 'text-[var(--md-sys-color-on-primary-container)]' : isFluentGlass ? 'text-zinc-100' : undefined}
                       style={isModernFont ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
                     />
@@ -1760,7 +1760,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                   >
                     <Trophy
                       size={isFluentGlass ? 15 : 13}
-                      strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
+                      strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2}
                       className={isMaterial ? 'text-[var(--md-sys-color-on-primary-container)]' : isFluentGlass ? 'text-zinc-100' : undefined}
                       style={isModernFont ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
                     />
@@ -1941,7 +1941,9 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                           ...(isFluentGlass || isMaterial
                             ? {}
                             : {
-                                background: isBespoke
+                                background: isBrutalist
+                                  ? 'var(--nb-pop)'
+                                  : isBespoke
                                   ? '#2563EB'
                                   : 'var(--accent-badge-gradient, linear-gradient(135deg, #FFFFFF 0%, #D4D4D8 100%))',
                               }),
@@ -2046,7 +2048,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
             }
             title="Configure Dashboard Widgets"
           >
-            <LayoutGrid size={13} strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2} />
+            <LayoutGrid size={13} strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2} />
             <span>Widgets</span>
           </button>
 
@@ -2063,7 +2065,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                 : 'px-3 py-2 rounded-xl obsidian-pill-active font-mono font-black text-[11px] uppercase tracking-wider flex items-center gap-1.5 active:scale-95 transition-all'
             }
           >
-            <Share2 size={13} strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2} />
+            <Share2 size={13} strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2} />
             <span>Flex</span>
           </button>
         </div>
@@ -2107,7 +2109,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                   >
                     <LayoutGrid
                       size={isFluentGlass ? 15 : 13}
-                      strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
+                      strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2}
                       className={isMaterial ? 'text-[var(--md-sys-color-on-primary-container)]' : isFluentGlass ? 'text-zinc-100' : undefined}
                       style={isModernFont ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
                     />
@@ -2598,7 +2600,9 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                       ...(isFluentGlass || isMaterial
                         ? {}
                         : {
-                            background: isBespoke
+                            background: isBrutalist
+                              ? 'var(--nb-pop)'
+                              : isBespoke
                               ? '#2563EB'
                               : 'var(--accent-badge-gradient, linear-gradient(135deg, #FFFFFF 0%, #D4D4D8 100%))',
                           }),
@@ -2692,7 +2696,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                   }
                   style={isModernFont ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
                 >
-                  <Gift size={18} strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2} />
+                  <Gift size={18} strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2} />
                 </div>
                 <div className="min-w-0">
                   <div className={`text-xs font-semibold ${isMaterial ? 'text-[var(--md-sys-color-on-surface)]' : 'text-white'}`}>
@@ -2718,7 +2722,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                     : 'px-3 py-2 rounded-xl obsidian-pill-active font-black text-[10px] uppercase tracking-wider flex items-center gap-1 shrink-0 active:scale-95 transition-all'
                 }
               >
-                <Sparkles size={12} strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2} />
+                <Sparkles size={12} strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2} />
                 <span>Create</span>
               </button>
             </>
@@ -2766,7 +2770,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                 className="absolute right-3 bottom-9 opacity-[0.06] pointer-events-none select-none"
                 style={{ color: 'var(--liquid-accent-tint, var(--accent-primary))' }}
               >
-                <Ticket size={72} strokeWidth={1} />
+                <Ticket size={72} strokeWidth={isBrutalist ? 2 : 1} />
               </div>
             </>
           )
@@ -2958,12 +2962,15 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                     ...(isFluentGlass || isMaterial
                       ? {}
                       : {
-                          background: isBespoke
+                          background: isBrutalist
+                            ? 'var(--nb-pop)'
+                            : isBespoke
                             ? '#2563EB'
                             : 'var(--accent-badge-gradient, linear-gradient(135deg, #FFFFFF 0%, #D4D4D8 100%))',
-                          boxShadow: isBespoke
-                            ? 'none'
-                            : '0 0 12px rgba(var(--accent-rgb, 255, 255, 255), 0.45)',
+                          boxShadow:
+                            isBrutalist || isBespoke
+                              ? 'none'
+                              : '0 0 12px rgba(var(--accent-rgb, 255, 255, 255), 0.45)',
                         }),
                   }}
                 />
@@ -2985,7 +2992,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
             <div className={`flex items-center gap-1.5 ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : ''}`}>
               <Moon
                 size={13}
-                strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
+                strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2}
                 className={
                   isMaterial
                     ? 'shrink-0 text-[var(--md-sys-color-primary)]'
@@ -3428,7 +3435,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
                       {sess.status === 'completed' ? (
                         <CheckCircle2
                           size={16}
-                          strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
+                          strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2}
                           className={
                             isMaterial
                               ? 'text-[var(--md-sys-color-primary)] shrink-0'

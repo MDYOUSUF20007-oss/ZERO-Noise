@@ -726,6 +726,59 @@ class ZeroTubePlugin : Plugin() {
         return match?.groupValues?.getOrNull(1)?.let { "@$it" }.orEmpty()
     }
 
+    /**
+     * Method 6: fetchChannelRssFeeds
+     * Fetches official public YouTube Atom RSS XML feeds (youtube.com/feeds/videos.xml?channel_id=...)
+     * for whitelisted UC... channel IDs on Dispatchers.IO without CORS or API-key overhead.
+     */
+    @PluginMethod
+    fun fetchChannelRssFeeds(call: PluginCall) {
+        val rawIds = call.getArray("channelIds")
+        val channelIds = ArrayList<String>()
+        if (rawIds != null) {
+            for (i in 0 until rawIds.length()) {
+                val cid = rawIds.optString(i).trim()
+                if (CHANNEL_ID_EXACT_REGEX.matches(cid) && !channelIds.contains(cid)) {
+                    channelIds.add(cid)
+                }
+                if (channelIds.size >= 15) break
+            }
+        }
+
+        if (channelIds.isEmpty()) {
+            call.resolve(JSObject().apply {
+                put("feeds", JSArray())
+            })
+            return
+        }
+
+        pluginScope.launch {
+            try {
+                val downloader = ZeroTubeDownloader.getInstance()
+                val feedsArray = JSArray()
+                for (cid in channelIds) {
+                    val xml = try {
+                        downloader.fetchText("https://www.youtube.com/feeds/videos.xml?channel_id=$cid")
+                    } catch (_: Throwable) {
+                        null
+                    }
+                    if (!xml.isNullOrBlank()) {
+                        feedsArray.put(JSObject().apply {
+                            put("channelId", cid)
+                            put("xml", xml)
+                        })
+                    }
+                }
+                call.resolve(JSObject().apply {
+                    put("feeds", feedsArray)
+                })
+            } catch (t: Throwable) {
+                Log.e(TAG, "fetchChannelRssFeeds failed", t)
+                call.reject(t.message ?: "Failed to fetch channel RSS feeds.", "RSS_FETCH_FAILED")
+            }
+        }
+    }
+
     private fun normalizeChannelInputToUrl(rawInput: String): String? {
         val trimmed = rawInput.trim()
         if (trimmed.isEmpty()) return null

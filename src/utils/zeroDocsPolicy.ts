@@ -28,6 +28,151 @@ export const ZERODOCS_MAX_RECENTS = 5;
 export const ZERODOCS_MAX_FILE_BYTES = 45 * 1024 * 1024; // 45 MB per cached PDF
 export const ZERODOCS_MIN_SCALE = 0.6;
 export const ZERODOCS_MAX_SCALE = 2.4;
+export const ZERODOCS_READER_MIN_ZOOM = 1;
+export const ZERODOCS_READER_MAX_ZOOM = 3;
+export const ZERODOCS_VIRTUAL_BUFFER_PAGES = 2;
+
+export interface ZeroDocsReaderPrefs {
+  gapless: boolean;
+  nightInvert: boolean;
+}
+
+export type PageRotationDegrees = 0 | 90 | 180 | 270;
+
+export function clampZeroDocsReaderZoom(zoom: number): number {
+  if (!Number.isFinite(zoom)) return 1;
+  const rounded = Math.round(zoom * 100) / 100;
+  return Math.min(ZERODOCS_READER_MAX_ZOOM, Math.max(ZERODOCS_READER_MIN_ZOOM, rounded));
+}
+
+export function normalizeZeroDocsReaderPrefs(raw: unknown): ZeroDocsReaderPrefs {
+  const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  return {
+    gapless: Boolean(obj.gapless),
+    nightInvert: Boolean(obj.nightInvert),
+  };
+}
+
+/**
+ * Computes the 1-indexed page window to keep mounted on canvas (visible pages +/- buffer).
+ */
+export function computeVirtualPageWindow(
+  visiblePages: readonly number[],
+  totalPages: number,
+  buffer = ZERODOCS_VIRTUAL_BUFFER_PAGES
+): Set<number> {
+  const safeTotal = Number.isFinite(totalPages) && totalPages >= 1 ? Math.floor(totalPages) : 1;
+  const safeBuffer = Math.max(0, Math.floor(buffer));
+  const result = new Set<number>();
+
+  if (visiblePages.length === 0) {
+    for (let p = 1; p <= Math.min(safeTotal, 1 + safeBuffer); p++) {
+      result.add(p);
+    }
+    return result;
+  }
+
+  for (const rawPage of visiblePages) {
+    if (!Number.isFinite(rawPage)) continue;
+    const center = clampZeroDocsPage(rawPage, safeTotal);
+    const start = Math.max(1, center - safeBuffer);
+    const end = Math.min(safeTotal, center + safeBuffer);
+    for (let p = start; p <= end; p++) {
+      result.add(p);
+    }
+  }
+  return result;
+}
+
+/**
+ * Parses a human page-range expression like "1-3, 5, 8-10" into 1-indexed page numbers.
+ */
+export function parseZeroDocsPageRanges(
+  input: string,
+  totalPages: number
+): { pages: number[]; error?: string } {
+  const safeTotal = Number.isFinite(totalPages) && totalPages >= 1 ? Math.floor(totalPages) : 0;
+  if (safeTotal < 1) {
+    return { pages: [], error: 'Load a PDF first.' };
+  }
+  const trimmed = (input || '').trim();
+  if (!trimmed) {
+    return { pages: [], error: 'Enter page numbers or ranges (e.g. 1-3, 5).' };
+  }
+
+  const tokens = trimmed
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
+  if (tokens.length === 0) {
+    return { pages: [], error: 'Enter page numbers or ranges (e.g. 1-3, 5).' };
+  }
+
+  const pages: number[] = [];
+  const seen = new Set<number>();
+
+  for (const token of tokens) {
+    const rangeMatch = /^(\d+)\s*-\s*(\d+)$/.exec(token);
+    if (rangeMatch) {
+      const start = Number(rangeMatch[1]);
+      const end = Number(rangeMatch[2]);
+      if (start < 1 || end < 1 || start > safeTotal || end > safeTotal) {
+        return { pages: [], error: `Range "${token}" is outside 1-${safeTotal}.` };
+      }
+      const step = start <= end ? 1 : -1;
+      for (let p = start; step > 0 ? p <= end : p >= end; p += step) {
+        if (!seen.has(p)) {
+          seen.add(p);
+          pages.push(p);
+        }
+      }
+      continue;
+    }
+
+    if (/^\d+$/.test(token)) {
+      const single = Number(token);
+      if (single < 1 || single > safeTotal) {
+        return { pages: [], error: `Page ${single} is outside 1-${safeTotal}.` };
+      }
+      if (!seen.has(single)) {
+        seen.add(single);
+        pages.push(single);
+      }
+      continue;
+    }
+
+    return { pages: [], error: `Invalid range token "${token}". Use formats like 1-4, 7.` };
+  }
+
+  return { pages };
+}
+
+export function normalizePageRotation(deg: number): PageRotationDegrees {
+  if (!Number.isFinite(deg)) return 0;
+  const wrapped = ((Math.round(deg / 90) * 90) % 360 + 360) % 360;
+  if (wrapped === 90 || wrapped === 180 || wrapped === 270) return wrapped;
+  return 0;
+}
+
+export function reorderZeroDocsPages<T>(
+  items: readonly T[],
+  fromIndex: number,
+  toIndex: number
+): T[] {
+  if (
+    fromIndex < 0 ||
+    toIndex < 0 ||
+    fromIndex >= items.length ||
+    toIndex >= items.length ||
+    fromIndex === toIndex
+  ) {
+    return [...items];
+  }
+  const copy = [...items];
+  const [moved] = copy.splice(fromIndex, 1);
+  copy.splice(toIndex, 0, moved);
+  return copy;
+}
 
 export function buildZeroDocsId(fileName: string, fileSize: number): string {
   const safeName = (fileName || 'study-document.pdf')

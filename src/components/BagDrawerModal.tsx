@@ -56,8 +56,8 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
   onDeleteCustomBag,
   onRefreshInstalledApps,
 }) => {
-  const { isBespoke, isFluentGlass, isMaterial } = useInterfaceStyle();
-  const isModernFont = isBespoke || isFluentGlass || isMaterial;
+  const { isBespoke, isFluentGlass, isMaterial, isBrutalist } = useInterfaceStyle();
+  const isModernFont = isBespoke || isFluentGlass || isMaterial || isBrutalist;
   const [searchQuery, setSearchQuery] = useState('');
   const [editingName, setEditingName] = useState(false);
   const [showNewBagForm, setShowNewBagForm] = useState(false);
@@ -112,8 +112,10 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
   return (
     <>
       <div
-        className={`fixed inset-0 z-50 flex items-center justify-center px-4 ${
-          isMaterial
+        className={`fixed inset-0 z-50 flex items-center justify-center px-4 zn-backdrop-enter ${
+          isBrutalist
+            ? 'bg-black/70'
+            : isMaterial
             ? 'bg-black/50 backdrop-blur-sm'
             : isFluentGlass
             ? 'bg-black/75 backdrop-blur-sm'
@@ -125,8 +127,8 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
         }}
       >
         <ObsidianCard
-          ambientGlow={!isMaterial}
-          className={`w-full max-w-md max-h-full ${isModernFont ? 'font-sans' : 'font-mono'}`}
+          ambientGlow={!isMaterial && !isBrutalist}
+          className={`w-full max-w-md max-h-full zn-modal-enter ${isModernFont ? 'font-sans' : 'font-mono'}`}
           headerClassName="p-5 flex-1 min-h-0 flex flex-col space-y-4 overflow-hidden"
           footerClassName="p-4"
           headerContent={
@@ -136,7 +138,9 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
                 <div className="flex items-center gap-3">
                   <div
                     className={
-                      isMaterial
+                      isBrutalist
+                        ? 'w-9 h-9 obsidian-icon-box flex items-center justify-center shrink-0 rounded-[8px]'
+                        : isMaterial
                         ? 'w-10 h-10 rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] flex items-center justify-center shrink-0'
                         : isFluentGlass
                         ? 'liquid-squircle text-cyan-200'
@@ -147,7 +151,7 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
                   >
                     <Briefcase
                       size={18}
-                      strokeWidth={isMaterial ? 2 : 1.75}
+                      strokeWidth={isBrutalist ? 2.4 : isMaterial ? 2 : 1.75}
                       style={isModernFont ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
                     />
                   </div>

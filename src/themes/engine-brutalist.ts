@@ -44,6 +44,7 @@ export const brutalistEngine: ThemeEngineDefinition = {
       --nb-pop-secondary: #FF4D2E;
       --nb-pop-secondary-ink: #111111;
       --nb-pop-soft: #FFF199;
+      --nb-text-accent: #C92A12;
       --nb-success: #22C55E;
       --nb-warning: #FF9F1C;
       --nb-danger: #FF4D2E;
@@ -134,6 +135,7 @@ export const brutalistEngine: ThemeEngineDefinition = {
       --nb-grid-dot: rgba(247, 244, 234, 0.12);
 
       --nb-pop-soft: rgba(255, 229, 0, 0.20);
+      --nb-text-accent: var(--nb-pop-secondary);
       --bg-surface-hover: #2C2E3A;
 
       --status-success: #4ADE80;
@@ -161,10 +163,12 @@ export const brutalistEngine: ThemeEngineDefinition = {
       --nb-pop-secondary: #FF4D2E;
       --nb-pop-secondary-ink: #111111;
       --nb-pop-soft: #FFF199;
+      --nb-text-accent: #C92A12;
       --accent-rgb: 255, 229, 0;
     }
     html[data-theme="brutalist"][data-brutalist-mode="night"][data-brutalist-palette="volt"] {
       --nb-pop-soft: #3B3716;
+      --nb-text-accent: var(--nb-pop-secondary);
     }
 
     html[data-theme="brutalist"][data-brutalist-palette="cobalt"] {
@@ -173,10 +177,12 @@ export const brutalistEngine: ThemeEngineDefinition = {
       --nb-pop-secondary: #FF7A00;
       --nb-pop-secondary-ink: #111111;
       --nb-pop-soft: #CBEFFD;
+      --nb-text-accent: #0369A1;
       --accent-rgb: 56, 189, 248;
     }
     html[data-theme="brutalist"][data-brutalist-mode="night"][data-brutalist-palette="cobalt"] {
       --nb-pop-soft: #163042;
+      --nb-text-accent: var(--nb-pop-secondary);
     }
 
     html[data-theme="brutalist"][data-brutalist-palette="rose"] {
@@ -185,10 +191,12 @@ export const brutalistEngine: ThemeEngineDefinition = {
       --nb-pop-secondary: #FDE047;
       --nb-pop-secondary-ink: #111111;
       --nb-pop-soft: #FFD6E5;
+      --nb-text-accent: #BE185D;
       --accent-rgb: 255, 133, 179;
     }
     html[data-theme="brutalist"][data-brutalist-mode="night"][data-brutalist-palette="rose"] {
       --nb-pop-soft: #421B2E;
+      --nb-text-accent: var(--nb-pop-secondary);
     }
 
     /* =======================================================================
@@ -485,20 +493,6 @@ export const brutalistEngine: ThemeEngineDefinition = {
       color: var(--nb-ink-muted) !important;
     }
 
-    html[data-theme="brutalist"] [data-force-white="true"],
-    html[data-theme="brutalist"] .bg-emerald-600,
-    html[data-theme="brutalist"] .bg-emerald-600 *,
-    html[data-theme="brutalist"] [class*="bg-emerald-"] .text-white,
-    html[data-theme="brutalist"] [class*="from-emerald-"].text-white,
-    html[data-theme="brutalist"] .bg-sky-600,
-    html[data-theme="brutalist"] .bg-sky-600 *,
-    html[data-theme="brutalist"] .bg-red-600,
-    html[data-theme="brutalist"] .bg-red-600 *,
-    html[data-theme="brutalist"] .bg-blue-600,
-    html[data-theme="brutalist"] .bg-blue-600 * {
-      color: #ffffff !important;
-    }
-
     html[data-theme="brutalist"][data-brutalist-mode="paper"] input[type="range"].bg-zinc-800 {
       background-color: var(--nb-surface-high) !important;
       border: 1.5px solid var(--nb-border-color);
@@ -514,14 +508,36 @@ export const brutalistEngine: ThemeEngineDefinition = {
       box-shadow: 2px 2px 0 0 var(--nb-shadow-color) !important;
     }
 
-    html[data-theme="brutalist"][data-brutalist-mode="paper"] [class*="bg-zinc-800"]:not([role="switch"]):not([role="dialog"]) *,
-    html[data-theme="brutalist"][data-brutalist-mode="paper"] [class*="bg-zinc-900"]:not([role="switch"]):not([role="dialog"]) * {
+    /* Low-specificity descendant reset so intentional white/status/accent overrides win cleanly */
+    html[data-theme="brutalist"] :where([data-brutalist-mode="paper"] [class*="bg-zinc-800"]:not([role="switch"]):not([role="dialog"]) *),
+    html[data-theme="brutalist"] :where([data-brutalist-mode="paper"] [class*="bg-zinc-900"]:not([role="switch"]):not([role="dialog"]) *) {
       color: var(--nb-ink) !important;
     }
 
+    html[data-theme="brutalist"] [data-force-white="true"],
+    html[data-theme="brutalist"] [data-force-white="true"] *,
+    html[data-theme="brutalist"] .bg-emerald-600,
+    html[data-theme="brutalist"] .bg-emerald-600 *,
+    html[data-theme="brutalist"] [class*="bg-emerald-"] .text-white,
+    html[data-theme="brutalist"] [class*="from-emerald-"].text-white,
+    html[data-theme="brutalist"] .bg-sky-600,
+    html[data-theme="brutalist"] .bg-sky-600 *,
+    html[data-theme="brutalist"] .bg-red-600,
+    html[data-theme="brutalist"] .bg-red-600 *,
+    html[data-theme="brutalist"] .bg-blue-600,
+    html[data-theme="brutalist"] .bg-blue-600 * {
+      color: #ffffff !important;
+    }
+
     /* =======================================================================
-       SEMANTIC HELPER UTILITIES
+       SEMANTIC HELPER UTILITIES & BRUTALIST ICON GEOMETRY
        ======================================================================= */
+    html[data-theme="brutalist"] svg.lucide {
+      stroke-width: 2.35;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
     html[data-theme="brutalist"] .theme-bg-primary {
       background-color: var(--nb-canvas) !important;
       color: var(--nb-ink) !important;
@@ -540,7 +556,7 @@ export const brutalistEngine: ThemeEngineDefinition = {
       color: var(--nb-ink-muted) !important;
     }
     html[data-theme="brutalist"] .theme-text-accent {
-      color: var(--nb-pop-secondary) !important;
+      color: var(--nb-text-accent, var(--nb-pop-secondary)) !important;
     }
     html[data-theme="brutalist"] .theme-border {
       border-color: var(--nb-border-color) !important;

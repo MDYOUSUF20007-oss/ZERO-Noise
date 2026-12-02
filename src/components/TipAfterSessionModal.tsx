@@ -54,7 +54,7 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
   onDismiss,
   onBlockFiveSessions,
 }) => {
-  const { isBespoke, isFluentGlass } = useInterfaceStyle();
+  const { isBespoke, isFluentGlass, isBrutalist } = useInterfaceStyle();
   const [showQr, setShowQr] = useState(false);
   const [upiQrUrl, setUpiQrUrl] = useState('');
   const [copiedUpi, setCopiedUpi] = useState(false);
@@ -99,13 +99,13 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
   if (isFluentGlass) {
     return (
       <div
-        className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center px-4"
+        className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center px-4 zn-backdrop-enter"
         style={{
           paddingTop: 'calc(1rem + var(--zero-safe-top))',
           paddingBottom: 'calc(1rem + var(--zero-safe-bottom))',
         }}
       >
-        <div className="liquid-card w-full max-w-md max-h-full flex flex-col rounded-3xl overflow-hidden">
+        <div className="liquid-card w-full max-w-md max-h-full flex flex-col rounded-3xl overflow-hidden zn-modal-enter">
           {/* Header */}
           <div className="p-5 flex items-start justify-between gap-2.5 border-b border-white/[0.06]">
             <div className="flex items-center gap-3">
@@ -403,14 +403,14 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
   if (isBespoke) {
     return (
       <div
-        className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center px-4"
+        className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center px-4 zn-backdrop-enter"
         style={{
           paddingTop: 'calc(1rem + var(--zero-safe-top))',
           paddingBottom: 'calc(1rem + var(--zero-safe-bottom))',
         }}
       >
         <ObsidianCard
-          className="w-full max-w-md max-h-full font-sans"
+          className="w-full max-w-md max-h-full font-sans zn-modal-enter"
           headerClassName="p-5 flex-1 min-h-0 overflow-y-auto space-y-4"
           footerClassName="p-5 flex flex-col sm:flex-row gap-2.5"
           headerContent={
@@ -744,15 +744,17 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center px-4"
+      className={`fixed inset-0 z-50 flex items-center justify-center px-4 zn-backdrop-enter ${
+        isBrutalist ? 'bg-black/70' : 'bg-black/95'
+      }`}
       style={{
         paddingTop: 'calc(1rem + var(--zero-safe-top))',
         paddingBottom: 'calc(1rem + var(--zero-safe-bottom))',
       }}
     >
       <ObsidianCard
-        ambientGlow
-        className="w-full max-w-md max-h-full font-mono"
+        ambientGlow={!isBrutalist}
+        className={`w-full max-w-md max-h-full zn-modal-enter ${isBrutalist ? 'font-sans' : 'font-mono'}`}
         headerClassName="p-5 flex-1 min-h-0 overflow-y-auto space-y-4"
         footerClassName="p-4 flex flex-col sm:flex-row gap-2"
         headerContent={
@@ -761,15 +763,19 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <div
-                  className="w-10 h-10 rounded-xl obsidian-icon-box flex items-center justify-center shrink-0"
-                  style={{ color: 'var(--accent-hex, #FFFFFF)' }}
+                  className={`w-10 h-10 obsidian-icon-box flex items-center justify-center shrink-0 ${
+                    isBrutalist ? 'rounded-[8px]' : 'rounded-xl'
+                  }`}
+                  style={isBrutalist ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
                 >
-                  <CheckCircle2 size={20} />
+                  <CheckCircle2 size={20} strokeWidth={isBrutalist ? 2.4 : 2} />
                 </div>
                 <div>
                   <div
                     className="text-[10px] font-bold uppercase tracking-widest"
-                    style={{ color: 'var(--accent-hex, #FFFFFF)' }}
+                    style={{
+                      color: isBrutalist ? 'var(--nb-ink-secondary)' : 'var(--accent-hex, #FFFFFF)',
+                    }}
                   >
                     Session Complete • Focus Reclaimed
                   </div>
@@ -781,10 +787,14 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
               <button
                 type="button"
                 onClick={onDismiss}
-                className="p-1.5 rounded-xl obsidian-inset-neutral text-zinc-400 hover:text-white shrink-0"
+                className={`p-1.5 shrink-0 ${
+                  isBrutalist
+                    ? 'rounded-[8px] liquid-pill-inactive'
+                    : 'rounded-xl obsidian-inset-neutral text-zinc-400 hover:text-white'
+                }`}
                 aria-label="Close Tip Popup"
               >
-                <X size={16} />
+                <X size={16} strokeWidth={isBrutalist ? 2.4 : 2} />
               </button>
             </div>
 
@@ -793,7 +803,7 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
               <ObsidianCard
                 asButton
                 onClick={onShareResults}
-                className="font-mono"
+                className={isBrutalist ? 'font-sans' : 'font-mono'}
                 headerClassName="p-3 flex items-center justify-between gap-2"
                 headerContent={
                   <>
@@ -801,8 +811,11 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
                       <div className="text-xs font-black text-white flex items-center gap-1.5">
                         <Share2
                           size={13}
+                          strokeWidth={isBrutalist ? 2.4 : 2}
                           className="shrink-0"
-                          style={{ color: 'var(--accent-hex, #FFFFFF)' }}
+                          style={{
+                            color: isBrutalist ? 'var(--nb-ink)' : 'var(--accent-hex, #FFFFFF)',
+                          }}
                         />
                         <span>Flex Session Results &amp; Badges</span>
                       </div>

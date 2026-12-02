@@ -388,7 +388,7 @@ const DialWheelSection = React.memo(function DialWheelSection({
             }
             strokeWidth={isBrutalist ? '6.5' : '4.5'}
             strokeDasharray={`${(initialAngle / 360) * DIAL_ARC_CIRCUMFERENCE} ${DIAL_ARC_CIRCUMFERENCE}`}
-            strokeLinecap="round"
+            strokeLinecap={isBrutalist ? 'square' : 'round'}
             transform="rotate(-90 144 144)"
             className="zero-dial-arc transition-[stroke-dasharray] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           />
@@ -400,7 +400,11 @@ const DialWheelSection = React.memo(function DialWheelSection({
           style={{ transform: `rotate(${initialAngle}deg)` }}
         >
           <div
-            className="zero-dial-knob-thumb absolute top-[7px] left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full flex items-center justify-center border-2"
+            className={`zero-dial-knob-thumb absolute top-[7px] left-1/2 -translate-x-1/2 w-3.5 h-3.5 flex items-center justify-center border-2 ${
+              isBrutalist
+                ? 'rounded-[3px] shadow-[1.5px_1.5px_0_0_var(--nb-shadow-color)]'
+                : 'rounded-full'
+            }`}
             style={{
               backgroundColor: isBrutalist
                 ? 'var(--nb-pop, #FFE500)'
@@ -415,7 +419,7 @@ const DialWheelSection = React.memo(function DialWheelSection({
             }}
           >
             <div
-              className="w-1.5 h-1.5 rounded-full"
+              className={`w-1.5 h-1.5 ${isBrutalist ? 'rounded-[1px]' : 'rounded-full'}`}
               style={{
                 backgroundColor: isBrutalist
                   ? 'var(--nb-pop-ink, #111111)'
@@ -977,7 +981,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                             className="inline-flex items-center gap-0.5 shrink-0 font-mono tabular-nums font-semibold"
                             style={{ color: 'var(--liquid-accent-tint, var(--accent-primary))' }}
                           >
-                            <Trophy size={9} strokeWidth={1.75} />
+                            <Trophy size={9} strokeWidth={isBrutalist ? 2.4 : 1.75} />
                             {badgeSummary.unlockedBadges.length}/{badgeSummary.badges.length}
                           </span>
                         )}
@@ -1062,9 +1066,9 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="liquid-squircle">
                       {hasClaimedFirstTimeParachute ? (
-                        <UserPlus size={15} strokeWidth={1.75} />
+                        <UserPlus size={15} strokeWidth={isBrutalist ? 2.4 : 1.75} />
                       ) : (
-                        <Gift size={15} strokeWidth={1.75} />
+                        <Gift size={15} strokeWidth={isBrutalist ? 2.4 : 1.75} />
                       )}
                     </div>
                     <div className="text-left min-w-0">
@@ -1080,7 +1084,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                     </div>
                   </div>
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full liquid-pill-active text-[10px] font-semibold uppercase tracking-wide shrink-0">
-                    <Sparkles size={10} strokeWidth={1.75} />
+                    <Sparkles size={10} strokeWidth={isBrutalist ? 2.4 : 1.75} />
                     <span>{hasClaimedFirstTimeParachute ? 'Set' : 'Claim'}</span>
                   </span>
                 </>
@@ -1160,7 +1164,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                 >
                   <Ticket
                     size={13}
-                    strokeWidth={2}
+                    strokeWidth={isBrutalist ? 2.4 : 2}
                     style={{ color: 'var(--liquid-accent-tint, var(--accent-primary))' }}
                   />
                   {parachuteMetrics.currentBalance > 0 && (
@@ -1268,7 +1272,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
               <div className="flex items-center gap-2 min-w-0">
                 <ShieldAlert
                   size={14}
-                  strokeWidth={1.75}
+                  strokeWidth={isBrutalist ? 2.4 : 1.75}
                   className="shrink-0"
                   style={{ color: 'var(--liquid-accent-tint, var(--accent-primary))' }}
                 />
@@ -1302,7 +1306,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                 <>
                   <div className="flex items-start gap-3">
                     <div className="liquid-squircle">
-                      <CloudUpload size={15} strokeWidth={1.75} />
+                      <CloudUpload size={15} strokeWidth={isBrutalist ? 2.4 : 1.75} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-semibold text-white leading-snug">
@@ -1328,9 +1332,9 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                       className="w-full py-2.5 px-3 rounded-xl liquid-pill-active font-semibold text-[11px] uppercase tracking-wide flex items-center justify-center gap-1.5 disabled:opacity-60 liquid-spring active:scale-[0.98]"
                     >
                       {isCloudBusy ? (
-                        <Loader2 size={12} strokeWidth={1.75} className="animate-spin" />
+                        <Loader2 size={12} strokeWidth={isBrutalist ? 2.4 : 1.75} className="animate-spin" />
                       ) : (
-                        <CloudUpload size={12} strokeWidth={1.75} />
+                        <CloudUpload size={12} strokeWidth={isBrutalist ? 2.4 : 1.75} />
                       )}
                       <span>Upload Stats to Cloud</span>
                     </button>
@@ -1355,7 +1359,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                           }}
                           className="py-2 px-3 rounded-xl liquid-pill font-medium text-[11px] uppercase tracking-wide flex items-center justify-center gap-1.5 disabled:opacity-60 liquid-spring active:scale-[0.98]"
                         >
-                          <Download size={11} strokeWidth={1.75} />
+                          <Download size={11} strokeWidth={isBrutalist ? 2.4 : 1.75} />
                           <span>One-Tap Save</span>
                         </button>
                       )}
@@ -1368,7 +1372,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                           }}
                           className="py-2 px-3 rounded-xl liquid-pill font-medium text-[11px] uppercase tracking-wide flex items-center justify-center gap-1.5 liquid-spring active:scale-[0.98]"
                         >
-                          <Clock size={11} strokeWidth={1.75} />
+                          <Clock size={11} strokeWidth={isBrutalist ? 2.4 : 1.75} />
                           <span>Timer / Settings &rarr;</span>
                         </button>
                       )}
@@ -1630,7 +1634,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
               <>
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="liquid-squircle">
-                    <Briefcase size={16} strokeWidth={1.75} />
+                    <Briefcase size={16} strokeWidth={isBrutalist ? 2.4 : 1.75} />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -1647,7 +1651,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                   </div>
                 </div>
                 <span className="text-xs font-medium text-zinc-300 group-hover:text-white shrink-0 ml-2 flex items-center gap-0.5 transition-colors duration-75">
-                  Pack <ChevronRight size={14} strokeWidth={1.75} />
+                  Pack <ChevronRight size={14} strokeWidth={isBrutalist ? 2.4 : 1.75} />
                 </span>
               </>
             }
@@ -1658,7 +1662,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                     className="flex items-center gap-1 font-medium"
                     style={{ color: 'var(--liquid-accent-tint, var(--accent-primary))' }}
                   >
-                    <Phone size={10} strokeWidth={1.75} /> Calls Always ON
+                    <Phone size={10} strokeWidth={isBrutalist ? 2.4 : 1.75} /> Calls Always ON
                   </span>
                   <span
                     className="flex items-center gap-1 font-medium"
@@ -1668,7 +1672,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                         : undefined
                     }
                   >
-                    <MessageSquare size={10} strokeWidth={1.75} />{' '}
+                    <MessageSquare size={10} strokeWidth={isBrutalist ? 2.4 : 1.75} />{' '}
                     {activeBag.allowSms ? 'SMS ON' : 'SMS Off'}
                   </span>
                 </div>
@@ -1763,7 +1767,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
             >
               {isHolding ? (
                 <>
-                  <Flame size={18} strokeWidth={1.85} />
+                  <Flame size={18} strokeWidth={isBrutalist ? 2.4 : 1.85} />
                   <span>
                     Arming...{' '}
                     <span className="font-mono tabular-nums">
@@ -1773,12 +1777,12 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                 </>
               ) : permissions.isNativeAndroid && !permissions.strictReady ? (
                 <>
-                  <ShieldAlert size={18} strokeWidth={1.85} />
+                  <ShieldAlert size={18} strokeWidth={isBrutalist ? 2.4 : 1.85} />
                   <span>Grant Permissions to Lock</span>
                 </>
               ) : (
                 <>
-                  <ShieldAlert size={18} strokeWidth={1.85} />
+                  <ShieldAlert size={18} strokeWidth={isBrutalist ? 2.4 : 1.85} />
                   <span>Hold 3s to Lock</span>
                 </>
               )}
@@ -1826,7 +1830,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                   : 'rounded-full liquid-pill-inactive font-medium text-zinc-300'
               }`}
             >
-              <Sparkles size={12} strokeWidth={2} />
+              <Sparkles size={12} strokeWidth={isBrutalist ? 2.4 : 2} />
               <span>5s Breath: {intentionRitualEnabled ? 'On' : 'Off'}</span>
             </button>
 
@@ -1897,9 +1901,13 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
             >
               <Flame
                 size={12}
-                strokeWidth={2}
+                strokeWidth={isBrutalist ? 2.4 : 2}
                 className={
-                  isMaterial
+                  isBrutalist
+                    ? burnTheBoatsEnabled
+                      ? 'text-[var(--nb-pop-ink)]'
+                      : 'text-[var(--nb-ink)]'
+                    : isMaterial
                     ? undefined
                     : burnTheBoatsEnabled
                     ? 'text-amber-400'
@@ -1911,23 +1919,51 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
           </div>
 
           {burnBoatsWarning && (
-            <div className="mx-auto max-w-sm px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-sans flex items-center justify-center gap-1.5 text-center">
-              <Flame size={12} className="text-amber-400 shrink-0" />
+            <div
+              className={`mx-auto max-w-sm px-3 py-1.5 text-[11px] font-sans flex items-center justify-center gap-1.5 text-center ${
+                isBrutalist
+                  ? 'rounded-[10px] bg-[var(--nb-warning)] border-2 border-[var(--nb-border-color)] text-[#111111] font-bold shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                  : 'rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300'
+              }`}
+            >
+              <Flame
+                size={12}
+                strokeWidth={isBrutalist ? 2.4 : 2}
+                className={isBrutalist ? 'text-[#111111] shrink-0' : 'text-amber-400 shrink-0'}
+              />
               <span>{burnBoatsWarning}</span>
             </div>
           )}
 
           {burnTheBoatsEnabled && (
-            <div className="text-[11px] font-sans text-amber-400/90 flex items-center justify-center gap-1.5">
-              <Flame size={12} className="text-amber-400" />
+            <div
+              className={`text-[11px] font-sans flex items-center justify-center gap-1.5 ${
+                isBrutalist ? 'font-bold text-[var(--nb-ink)]' : 'text-amber-400/90'
+              }`}
+            >
+              <Flame
+                size={12}
+                strokeWidth={isBrutalist ? 2.4 : 2}
+                className={isBrutalist ? 'text-[var(--nb-danger)]' : 'text-amber-400'}
+              />
               <span>Boats Burned • Escape tickets strictly locked for this session</span>
             </div>
           )}
 
           {burnTheBoatsEnabled && parachuteMetrics.currentBalance > 0 && (
             <div className="pt-2 flex flex-col items-center gap-1.5">
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300/85 text-xs">
-                <Flame size={12} className="text-amber-400" />
+              <div
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs ${
+                  isBrutalist
+                    ? 'rounded-[8px] bg-[var(--nb-pop-soft)] border-2 border-[var(--nb-border-color)] text-[var(--nb-ink)] font-bold shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                    : 'rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300/85'
+                }`}
+              >
+                <Flame
+                  size={12}
+                  strokeWidth={isBrutalist ? 2.4 : 2}
+                  className={isBrutalist ? 'text-[var(--nb-ink)]' : 'text-amber-400'}
+                />
                 <span>
                   {parachuteMetrics.currentBalance}{' '}
                   {parachuteMetrics.currentBalance === 1 ? 'ticket' : 'tickets'} locked (Boats Burned)

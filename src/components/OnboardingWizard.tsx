@@ -250,7 +250,6 @@ export function OnboardingWizard({
   const docStyle = docEl?.getAttribute('data-interface-style');
   const matMode = docEl?.getAttribute('data-material-mode');
   const isBrutalist = docTheme === 'brutalist';
-  const isBrutalistNight = isBrutalist && docEl?.getAttribute('data-brutalist-mode') === 'night';
   const isAero =
     (docTheme === 'material' && matMode === 'light') ||
     (_interfaceStyle === 'aero' && docTheme !== 'material') ||
@@ -259,20 +258,20 @@ export function OnboardingWizard({
 
   const themeTokens = isBrutalist
     ? {
-        canvasBg: isBrutalistNight ? '#121318' : '#FFF6E5',
-        textColor: isBrutalistNight ? '#F7F4EA' : '#111111',
-        textMuted: isBrutalistNight ? '#E4E1D6' : '#27272A',
-        textSubtle: isBrutalistNight ? '#ACA99E' : '#52525B',
-        cardBg: isBrutalistNight ? '#1C1D24' : '#FFFFFF',
-        cardBorder: isBrutalistNight ? '2.5px solid #F7F4EA' : '2.5px solid #111111',
-        cardShadow: isBrutalistNight ? '5px 5px 0 0 #FFE500' : '5px 5px 0 0 #111111',
-        insetBg: isBrutalistNight ? '#252730' : '#F6ECDA',
-        insetBorder: isBrutalistNight ? '2px solid #F7F4EA' : '2px solid #111111',
-        activeBg: '#FFE500',
-        activeBorder: '2px solid #111111',
-        accent: '#FF4D2E',
-        pillBg: '#FFE500',
-        pillText: '#111111',
+        canvasBg: 'var(--nb-canvas)',
+        textColor: 'var(--nb-ink)',
+        textMuted: 'var(--nb-ink-secondary)',
+        textSubtle: 'var(--nb-ink-muted)',
+        cardBg: 'var(--nb-surface)',
+        cardBorder: '2.5px solid var(--nb-border-color)',
+        cardShadow: '5px 5px 0 0 var(--nb-shadow-color)',
+        insetBg: 'var(--nb-surface-alt)',
+        insetBorder: '2px solid var(--nb-border-color)',
+        activeBg: 'var(--nb-pop)',
+        activeBorder: '2px solid var(--nb-border-color)',
+        accent: 'var(--nb-pop)',
+        pillBg: 'var(--nb-pop)',
+        pillText: 'var(--nb-pop-ink)',
       }
     : {
         canvasBg: isAero ? '#F3EDE8' : '#24283F',
@@ -306,7 +305,7 @@ export function OnboardingWizard({
       {/* Top Progress Pill */}
       <div className="max-w-lg mx-auto w-full pt-1">
         <div
-          className="rounded-2xl px-4 py-3"
+          className={`${isBrutalist ? 'rounded-[10px]' : 'rounded-2xl'} px-4 py-3`}
           style={{
             background: themeTokens.cardBg,
             border: themeTokens.cardBorder,
@@ -315,7 +314,11 @@ export function OnboardingWizard({
         >
           <div className="flex items-center justify-between text-xs font-mono mb-2">
             <span className="flex items-center gap-1.5 font-bold tracking-wider" style={{ color: themeTokens.textColor }}>
-              <Sparkles size={14} style={{ color: themeTokens.accent }} />
+              <Sparkles
+                size={14}
+                strokeWidth={isBrutalist ? 2.4 : 2}
+                style={{ color: isBrutalist ? 'var(--nb-ink)' : themeTokens.accent }}
+              />
               ZERO CALIBRATION
             </span>
             <span style={{ color: themeTokens.textMuted }}>
@@ -323,16 +326,33 @@ export function OnboardingWizard({
             </span>
           </div>
           <div
-            className="w-full h-1.5 rounded-full overflow-hidden"
-            style={{ backgroundColor: isAero ? 'rgba(53, 59, 91, 0.08)' : 'rgba(243, 237, 232, 0.10)' }}
+            className={`w-full overflow-hidden ${isBrutalist ? 'h-2.5 rounded-[5px]' : 'h-1.5 rounded-full'}`}
+            style={
+              isBrutalist
+                ? {
+                    backgroundColor: 'var(--nb-surface-alt)',
+                    border: '2px solid var(--nb-border-color)',
+                  }
+                : {
+                    backgroundColor: isAero ? 'rgba(53, 59, 91, 0.08)' : 'rgba(243, 237, 232, 0.10)',
+                  }
+            }
           >
             <div
-              className="h-full rounded-full transition-all duration-300"
-              style={{
-                width: `${(step / totalSteps) * 100}%`,
-                background: themeTokens.accent,
-                boxShadow: `0 0 14px rgba(230, 159, 134, 0.65)`,
-              }}
+              className={`h-full transition-all duration-300 ${isBrutalist ? '' : 'rounded-full'}`}
+              style={
+                isBrutalist
+                  ? {
+                      width: `${(step / totalSteps) * 100}%`,
+                      background: 'var(--nb-pop)',
+                      borderRight: step < totalSteps ? '2px solid var(--nb-border-color)' : undefined,
+                    }
+                  : {
+                      width: `${(step / totalSteps) * 100}%`,
+                      background: themeTokens.accent,
+                      boxShadow: '0 0 14px rgba(230, 159, 134, 0.65)',
+                    }
+              }
             />
           </div>
         </div>
@@ -341,7 +361,7 @@ export function OnboardingWizard({
       {/* Main Question Surface */}
       <div className="max-w-lg mx-auto w-full my-auto py-5">
         <div
-          className="rounded-3xl p-5 sm:p-6"
+          className={`${isBrutalist ? 'rounded-[12px]' : 'rounded-3xl'} p-5 sm:p-6`}
           style={{
             background: themeTokens.cardBg,
             border: themeTokens.cardBorder,

@@ -95,5 +95,542 @@ export const fluentEngine: ThemeEngineDefinition = {
       --liquid-surface-blur: 19px;
     }
     ${BASE_ENGINE_BRIDGE_CSS}
+
+    /* -------------------------------------------------------------
+       Fluent Glass — iOS 27 Calibrated Liquid Optics & Accessibility
+       ------------------------------------------------------------- */
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .glass-card,
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .obsidian-card,
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .liquid-glass,
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .liquid-card,
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .theme-card,
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .settings-card,
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) [data-frosted-card="true"],
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) [data-obsidian-card="true"] {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        inset 1px 0 0 rgba(255, 255, 255, 0.14),
+        inset -1px 0 0 rgba(196, 220, 255, 0.06),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+        0 16px 40px -10px rgba(0, 0, 0, 0.64),
+        0 2px 12px rgba(0, 0, 0, 0.30) !important;
+      transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    @media (hover: hover) {
+      html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .glass-card.cursor-pointer:hover,
+      html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .liquid-glass.cursor-pointer:hover,
+      html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) [data-obsidian-card="true"].cursor-pointer:hover,
+      html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .theme-card:hover {
+        transform: translate3d(0, -2px, 0) scale(1.006);
+        border-top-color: rgba(255, 255, 255, 0.44) !important;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.46),
+          inset 1px 0 0 rgba(255, 255, 255, 0.18),
+          inset -1px 0 0 rgba(196, 220, 255, 0.10),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+          0 22px 48px -10px rgba(0, 0, 0, 0.72),
+          0 0 26px -6px var(--liquid-accent-soft-glow, rgba(244, 63, 94, 0.22)) !important;
+      }
+    }
+
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .glass-card.cursor-pointer:active,
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .liquid-glass.cursor-pointer:active,
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) [data-obsidian-card="true"].cursor-pointer:active,
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .theme-card:active {
+      transform: translate3d(0, 0, 0) scale(0.985) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.52),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.30),
+        0 10px 26px -6px rgba(0, 0, 0, 0.68),
+        0 0 22px -4px var(--liquid-accent-soft-glow, rgba(244, 63, 94, 0.28)) !important;
+    }
+
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .liquid-dock,
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) nav[data-frosted-chrome="true"] {
+      backdrop-filter: blur(24px) saturate(195%) brightness(1.06) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(195%) brightness(1.06) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.26),
+        0 18px 44px -8px rgba(0, 0, 0, 0.70),
+        0 2px 14px rgba(0, 0, 0, 0.36) !important;
+    }
+
+    html[data-theme="fluent"] .liquid-dock-item-active {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+        0 6px 20px -2px var(--liquid-accent-soft-glow, rgba(244, 63, 94, 0.32)),
+        0 0 0 0.5px rgba(255, 255, 255, 0.18) !important;
+      transition: transform 0.24s cubic-bezier(0.32, 1.35, 0.56, 1), box-shadow 0.2s ease !important;
+    }
+
+    html[data-theme="fluent"] .liquid-dock:active .liquid-dock-item-active {
+      transform: scale(1.045) translateY(-1px) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.70),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+        0 10px 26px -2px var(--liquid-accent-glow, rgba(244, 63, 94, 0.42)),
+        0 0 0 0.5px rgba(255, 255, 255, 0.28) !important;
+    }
+
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .modal-glass,
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) [data-modal-glass="true"],
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .zero-modal-card {
+      backdrop-filter: blur(28px) saturate(195%) brightness(1.04) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.04) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.30),
+        0 28px 72px -12px rgba(0, 0, 0, 0.82) !important;
+    }
+
+    html[data-theme="fluent"] .liquid-spring {
+      transition:
+        transform 0.26s cubic-bezier(0.32, 1.28, 0.56, 1),
+        opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    @media (hover: hover) {
+      html[data-theme="fluent"] .liquid-spring:hover {
+        filter: brightness(1.06);
+      }
+    }
+
+    html[data-theme="fluent"] .liquid-spring:active {
+      transform: scale(0.968) !important;
+    }
+
+    /* Tactile Liquid Glass Sliders */
+    html[data-theme="fluent"] input[type="range"] {
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      height: 8px !important;
+      border-radius: 9999px !important;
+      background: linear-gradient(
+        90deg,
+        var(--accent-primary, #f43f5e) 0%,
+        var(--accent-secondary, #fb7185) var(--range-progress, 50%),
+        rgba(255, 255, 255, 0.08) var(--range-progress, 50%),
+        rgba(255, 255, 255, 0.08) 100%
+      ) !important;
+      border: 1px solid rgba(255, 255, 255, 0.10) !important;
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.45),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08) !important;
+      outline: none !important;
+    }
+
+    html[data-theme="fluent"] input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      width: 24px !important;
+      height: 18px !important;
+      border-radius: 9999px !important;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(226, 232, 240, 0.92) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 2px 8px rgba(0, 0, 0, 0.55),
+        0 0 12px -2px var(--accent-glow, rgba(244, 63, 94, 0.45)) !important;
+      cursor: pointer !important;
+      will-change: transform;
+      transition:
+        transform 0.26s cubic-bezier(0.32, 1.32, 0.56, 1),
+        background 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.22s ease,
+        box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    html[data-theme="fluent"] input[type="range"]:hover::-webkit-slider-thumb {
+      transform: scale(1.12);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 4px 12px rgba(0, 0, 0, 0.58),
+        0 0 16px 0 var(--accent-glow, rgba(244, 63, 94, 0.55)) !important;
+    }
+
+    html[data-theme="fluent"] input[type="range"]:active::-webkit-slider-thumb {
+      transform: scale(1.34, 1.24);
+      background: radial-gradient(
+        circle at 35% 28%,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(255, 255, 255, 0.26) 58%,
+        rgba(var(--accent-rgb, 244, 63, 94), 0.24) 100%
+      ) !important;
+      backdrop-filter: blur(4px) saturate(200%) brightness(1.18) !important;
+      -webkit-backdrop-filter: blur(4px) saturate(200%) brightness(1.18) !important;
+      border-color: rgba(255, 255, 255, 0.90) !important;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0 rgba(var(--accent-rgb, 244, 63, 94), 0.35),
+        0 6px 18px rgba(0, 0, 0, 0.60),
+        0 0 20px 1px var(--accent-glow, rgba(244, 63, 94, 0.60)) !important;
+    }
+
+    html[data-theme="fluent"] input[type="range"]::-moz-range-thumb {
+      width: 24px !important;
+      height: 18px !important;
+      border-radius: 9999px !important;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(226, 232, 240, 0.92) 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 2px 8px rgba(0, 0, 0, 0.55),
+        0 0 12px -2px var(--accent-glow, rgba(244, 63, 94, 0.45)) !important;
+      cursor: pointer !important;
+      will-change: transform;
+      transition:
+        transform 0.26s cubic-bezier(0.32, 1.32, 0.56, 1),
+        background 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.22s ease,
+        box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    html[data-theme="fluent"] input[type="range"]:active::-moz-range-thumb {
+      transform: scale(1.34, 1.24);
+      background: radial-gradient(
+        circle at 35% 28%,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(255, 255, 255, 0.26) 58%,
+        rgba(var(--accent-rgb, 244, 63, 94), 0.24) 100%
+      ) !important;
+      border-color: rgba(255, 255, 255, 0.90) !important;
+    }
+
+    /* Tactile Liquid Glass Switches */
+    html[data-theme="fluent"] button[role="switch"],
+    html[data-theme="fluent"] .toggle-track {
+      overflow: visible !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.50),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08) !important;
+      transition:
+        background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    html[data-theme="fluent"] button[role="switch"][aria-checked="true"],
+    html[data-theme="fluent"] .toggle-track[aria-checked="true"] {
+      border-color: rgba(255, 255, 255, 0.28) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 0 14px -2px var(--accent-glow, rgba(244, 63, 94, 0.40)) !important;
+    }
+
+    html[data-theme="fluent"] button[role="switch"] > span,
+    html[data-theme="fluent"] .toggle-track > .toggle-thumb {
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%) !important;
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 2px 6px rgba(0, 0, 0, 0.48) !important;
+      transition:
+        transform 0.24s cubic-bezier(0.34, 1.4, 0.64, 1),
+        scale 0.24s cubic-bezier(0.34, 1.4, 0.64, 1),
+        background 0.18s ease,
+        box-shadow 0.18s ease !important;
+    }
+
+    html[data-theme="fluent"] button[role="switch"]:active > span,
+    html[data-theme="fluent"] .toggle-track:active > .toggle-thumb {
+      scale: 1.26 1.12;
+      background: radial-gradient(
+        circle at 35% 30%,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(255, 255, 255, 0.32) 65%,
+        rgba(255, 255, 255, 0.20) 100%
+      ) !important;
+      backdrop-filter: blur(4px) saturate(190%) brightness(1.15) !important;
+      -webkit-backdrop-filter: blur(4px) saturate(190%) brightness(1.15) !important;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+        0 4px 12px rgba(0, 0, 0, 0.50),
+        0 0 12px rgba(255, 255, 255, 0.25) !important;
+    }
+
+    /* Liquid Glass Pills, Segmented Controls & Interactive Buttons */
+    html[data-theme="fluent"] .theme-pill,
+    html[data-theme="fluent"] .theme-pill-active,
+    html[data-theme="fluent"] .liquid-pill-active {
+      transition:
+        transform 0.26s cubic-bezier(0.32, 1.32, 0.56, 1),
+        background 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.20s ease !important;
+      will-change: transform;
+    }
+
+    html[data-theme="fluent"] .theme-pill {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 2px 8px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    @media (hover: hover) {
+      html[data-theme="fluent"] .theme-pill:hover {
+        transform: translate3d(0, -1px, 0);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.06) 100%) !important;
+        border-color: rgba(255, 255, 255, 0.28) !important;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.28),
+          0 4px 12px rgba(0, 0, 0, 0.32) !important;
+      }
+    }
+
+    html[data-theme="fluent"] .theme-pill:active {
+      transform: scale(0.96) !important;
+      backdrop-filter: blur(8px) saturate(190%) brightness(1.12) !important;
+      -webkit-backdrop-filter: blur(8px) saturate(190%) brightness(1.12) !important;
+    }
+
+    html[data-theme="fluent"] .theme-pill-active,
+    html[data-theme="fluent"] .liquid-pill-active {
+      background: linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(255, 255, 255, 0.06) 35%,
+        var(--accent-soft, rgba(244, 63, 94, 0.20)) 65%,
+        rgba(var(--accent-rgb, 244, 63, 94), 0.28) 100%
+      ) !important;
+      backdrop-filter: blur(10px) saturate(195%) brightness(1.08) !important;
+      -webkit-backdrop-filter: blur(10px) saturate(195%) brightness(1.08) !important;
+      border-color: var(--accent-border, rgba(244, 63, 94, 0.55)) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.20),
+        0 4px 16px -3px var(--liquid-accent-soft-glow, rgba(244, 63, 94, 0.30)) !important;
+    }
+
+    html[data-theme="fluent"] .theme-pill-active:active,
+    html[data-theme="fluent"] .liquid-pill-active:active {
+      transform: scale(1.03) translate3d(0, -1px, 0) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.58),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+        0 8px 22px -2px var(--liquid-accent-glow, rgba(244, 63, 94, 0.42)) !important;
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      html[data-theme="fluent"] .glass-card,
+      html[data-theme="fluent"] .obsidian-card,
+      html[data-theme="fluent"] .liquid-glass,
+      html[data-theme="fluent"] .liquid-card,
+      html[data-theme="fluent"] .theme-card,
+      html[data-theme="fluent"] .settings-card,
+      html[data-theme="fluent"] [data-frosted-card="true"],
+      html[data-theme="fluent"] [data-obsidian-card="true"],
+      html[data-theme="fluent"] .liquid-dock,
+      html[data-theme="fluent"] nav[data-frosted-chrome="true"],
+      html[data-theme="fluent"] .modal-glass,
+      html[data-theme="fluent"] [data-modal-glass="true"] {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background-color: rgba(16, 20, 30, 0.94) !important;
+        border-color: rgba(255, 255, 255, 0.22) !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html[data-theme="fluent"] .liquid-spring,
+      html[data-theme="fluent"] .liquid-spring:hover,
+      html[data-theme="fluent"] .liquid-spring:active,
+      html[data-theme="fluent"] .glass-card,
+      html[data-theme="fluent"] .liquid-glass,
+      html[data-theme="fluent"] .theme-card,
+      html[data-theme="fluent"] .theme-pill,
+      html[data-theme="fluent"] .theme-pill-active,
+      html[data-theme="fluent"] .liquid-pill-active,
+      html[data-theme="fluent"] .liquid-dock-item-active,
+      html[data-theme="fluent"] button[role="switch"] > span,
+      html[data-theme="fluent"] .toggle-track > .toggle-thumb,
+      html[data-theme="fluent"] input[type="range"]::-webkit-slider-thumb {
+        transition: none !important;
+        transform: none !important;
+        scale: 1 !important;
+      }
+    }
+
+    /* -------------------------------------------------------------
+       iOS 27 Liquid Glass Polish — Anti-Double-Refraction, Focus
+       Optics, Smooth Spring Continuity & Eco/Accessibility Parity
+       ------------------------------------------------------------- */
+
+    /* Crisp text selection & optical rendering over translucent platters */
+    html[data-theme="fluent"] ::selection {
+      background-color: var(--accent-soft, rgba(244, 63, 94, 0.24));
+      color: var(--text-primary, #f8fafc);
+    }
+
+    /* Rule 2 (No Nested Refractive Glass):
+       Controls, rows & wells inside a glass card use shader-free solid-translucent
+       surfaces so they never double-refract or waste GPU fill-rate while scrolling. */
+    html[data-theme="fluent"] .glass-card .liquid-inset,
+    html[data-theme="fluent"] .glass-card .obsidian-inset,
+    html[data-theme="fluent"] .glass-card .liquid-row,
+    html[data-theme="fluent"] .glass-card .obsidian-inset-neutral,
+    html[data-theme="fluent"] .obsidian-card .liquid-inset,
+    html[data-theme="fluent"] .obsidian-card .obsidian-inset,
+    html[data-theme="fluent"] .obsidian-card .liquid-row,
+    html[data-theme="fluent"] .liquid-glass .liquid-inset,
+    html[data-theme="fluent"] .liquid-glass .liquid-row,
+    html[data-theme="fluent"] .liquid-card .liquid-inset,
+    html[data-theme="fluent"] .liquid-card .liquid-row,
+    html[data-theme="fluent"] .settings-card .liquid-inset,
+    html[data-theme="fluent"] .settings-card .liquid-row,
+    html[data-theme="fluent"] [data-frosted-card="true"] .liquid-inset,
+    html[data-theme="fluent"] [data-frosted-card="true"] .liquid-row,
+    html[data-theme="fluent"] [data-obsidian-card="true"] .liquid-inset,
+    html[data-theme="fluent"] [data-obsidian-card="true"] .liquid-row,
+    html[data-theme="fluent"] .modal-glass .liquid-inset,
+    html[data-theme="fluent"] .modal-glass .liquid-row,
+    html[data-theme="fluent"] [data-modal-glass="true"] .liquid-inset,
+    html[data-theme="fluent"] [data-modal-glass="true"] .liquid-row {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      transition:
+        background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Smooth hover & focus-within clarity on inset wells & list rows */
+    @media (hover: hover) {
+      html[data-theme="fluent"] .liquid-inset:hover,
+      html[data-theme="fluent"] .obsidian-inset:hover,
+      html[data-theme="fluent"] .liquid-row:hover {
+        border-color: rgba(255, 255, 255, 0.16) !important;
+        border-top-color: rgba(255, 255, 255, 0.24) !important;
+      }
+    }
+
+    html[data-theme="fluent"] .liquid-inset:focus-within,
+    html[data-theme="fluent"] .obsidian-inset:focus-within {
+      border-color: var(--accent-border, rgba(244, 63, 94, 0.55)) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.20),
+        0 0 0 3px var(--accent-soft, rgba(244, 63, 94, 0.16)) !important;
+    }
+
+    /* Smooth Modal & Sheet Grazing Fresnel Rim Continuity */
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .modal-glass,
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) [data-modal-glass="true"],
+    html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .zero-modal-card {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        inset 1px 0 0 rgba(255, 255, 255, 0.12),
+        inset -1px 0 0 rgba(196, 220, 255, 0.06),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.30),
+        0 28px 72px -12px rgba(0, 0, 0, 0.82),
+        0 0 0 0.5px rgba(255, 255, 255, 0.08) !important;
+      transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    /* Smooth Dock & Chrome Continuity */
+    html[data-theme="fluent"] .liquid-dock,
+    html[data-theme="fluent"] .zero-bottom-nav,
+    html[data-theme="fluent"] nav[data-bottom-nav="true"],
+    html[data-theme="fluent"] nav[data-frosted-chrome="true"] {
+      transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Smooth Squircle Icon Wells */
+    html[data-theme="fluent"] .liquid-squircle {
+      transition:
+        transform 0.24s cubic-bezier(0.32, 1.28, 0.56, 1),
+        border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (hover: hover) {
+      html[data-theme="fluent"] .cursor-pointer:hover .liquid-squircle,
+      html[data-theme="fluent"] button:hover .liquid-squircle {
+        transform: translate3d(0, -1px, 0) scale(1.03);
+        border-top-color: rgba(255, 255, 255, 0.38);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.30),
+          0 6px 16px -3px rgba(0, 0, 0, 0.42);
+      }
+    }
+
+    /* Accessible Optical Focus Rings for Keyboard & Switch Navigation */
+    html[data-theme="fluent"] .theme-pill:focus-visible,
+    html[data-theme="fluent"] .liquid-pill:focus-visible,
+    html[data-theme="fluent"] .theme-pill-active:focus-visible,
+    html[data-theme="fluent"] .liquid-pill-active:focus-visible,
+    html[data-theme="fluent"] button[role="switch"]:focus-visible,
+    html[data-theme="fluent"] .toggle-track:focus-visible,
+    html[data-theme="fluent"] input[type="range"]:focus-visible {
+      outline: none !important;
+      box-shadow:
+        0 0 0 2px rgba(8, 9, 12, 0.85),
+        0 0 0 4px var(--accent-border, rgba(244, 63, 94, 0.65)),
+        0 0 16px -2px var(--accent-glow, rgba(244, 63, 94, 0.40)) !important;
+    }
+
+    /* Smooth Switch Thumb Hover & Track Continuity */
+    @media (hover: hover) {
+      html[data-theme="fluent"] button[role="switch"]:hover > span,
+      html[data-theme="fluent"] .toggle-track:hover > .toggle-thumb {
+        box-shadow:
+          inset 0 1px 0 #ffffff,
+          0 3px 10px rgba(0, 0, 0, 0.54),
+          0 0 10px rgba(255, 255, 255, 0.18) !important;
+      }
+    }
+
+    /* Smooth Input / Select Wells */
+    html[data-theme="fluent"] input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+    html[data-theme="fluent"] textarea,
+    html[data-theme="fluent"] select {
+      transition:
+        border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Eco Engine & Reduced Transparency Parity for Interactive Lenses */
+    html[data-theme="fluent"][data-glass-engine="eco"] .theme-pill:active,
+    html[data-theme="fluent"][data-glass-engine="eco"] .theme-pill-active,
+    html[data-theme="fluent"][data-glass-engine="eco"] .liquid-pill-active,
+    html[data-theme="fluent"][data-glass-engine="eco"] input[type="range"]:active::-webkit-slider-thumb,
+    html[data-theme="fluent"][data-glass-engine="eco"] button[role="switch"]:active > span,
+    html[data-theme="fluent"][data-gpu-safeguard="true"] .theme-pill:active,
+    html[data-theme="fluent"][data-gpu-safeguard="true"] .theme-pill-active,
+    html[data-theme="fluent"][data-gpu-safeguard="true"] .liquid-pill-active,
+    html[data-theme="fluent"][data-gpu-safeguard="true"] input[type="range"]:active::-webkit-slider-thumb,
+    html[data-theme="fluent"][data-gpu-safeguard="true"] button[role="switch"]:active > span {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      html[data-theme="fluent"] .theme-pill:active,
+      html[data-theme="fluent"] .theme-pill-active,
+      html[data-theme="fluent"] .liquid-pill-active,
+      html[data-theme="fluent"] input[type="range"]:active::-webkit-slider-thumb,
+      html[data-theme="fluent"] button[role="switch"]:active > span {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+    }
   `,
 };

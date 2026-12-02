@@ -239,7 +239,7 @@ const BagAppConfigModalContent: React.FC<BagAppConfigModalContentProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-[70] flex items-center justify-center px-3 sm:px-4 ${
+      className={`fixed inset-0 z-[70] flex items-center justify-center px-3 sm:px-4 zn-backdrop-enter ${
         isFluentGlass ? 'bg-black/75 backdrop-blur-sm' : 'bg-black/95'
       }`}
       style={{
@@ -249,7 +249,7 @@ const BagAppConfigModalContent: React.FC<BagAppConfigModalContentProps> = ({
     >
       <ObsidianCard
         ambientGlow={!isBespoke}
-        className={`w-full max-w-md max-h-full ${isModernFont ? 'font-sans' : 'font-mono'}`}
+        className={`w-full max-w-md max-h-full zn-modal-enter ${isModernFont ? 'font-sans' : 'font-mono'}`}
         headerClassName="p-5 flex-1 min-h-0 flex flex-col space-y-4 overflow-hidden"
         footerClassName="p-4 flex items-center gap-2"
         headerContent={

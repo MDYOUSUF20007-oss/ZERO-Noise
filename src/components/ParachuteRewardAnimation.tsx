@@ -17,7 +17,7 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
   reward,
   onDismiss,
 }) => {
-  const { isBespoke, isFluentGlass } = useInterfaceStyle();
+  const { isBespoke, isFluentGlass, isBrutalist } = useInterfaceStyle();
   const [tappedPulse, setTappedPulse] = useState(false);
 
   if (!reward) return null;
@@ -275,7 +275,9 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
 
   return (
     <div
-      className="fixed inset-0 z-[70] bg-black/90 backdrop-blur-sm flex items-center justify-center px-4"
+      className={`fixed inset-0 z-[70] flex items-center justify-center px-4 ${
+        isBrutalist ? 'bg-black/70' : 'bg-black/90 backdrop-blur-sm'
+      }`}
       style={{
         paddingTop: 'calc(1rem + var(--zero-safe-top))',
         paddingBottom: 'calc(1rem + var(--zero-safe-bottom))',
@@ -286,12 +288,12 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
       aria-label="Escape Ticket Unlocked Celebration"
     >
       <ObsidianCard
-        ambientGlow
-        overlays={shimmerOverlay}
+        ambientGlow={!isBrutalist}
+        overlays={isBrutalist ? undefined : shimmerOverlay}
         onClick={(e) => e?.stopPropagation()}
-        className={`w-full max-w-sm font-mono animate-parachute-card-pop transition-transform ${
-          tappedPulse ? 'scale-[1.03]' : ''
-        }`}
+        className={`w-full max-w-sm ${
+          isBrutalist ? 'font-sans' : 'font-mono'
+        } animate-parachute-card-pop transition-transform ${tappedPulse ? 'scale-[1.03]' : ''}`}
         headerClassName="p-6 pb-5 text-center space-y-5 relative"
         footerClassName="p-4 space-y-3"
         headerContent={
@@ -299,16 +301,24 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
             <button
               type="button"
               onClick={onDismiss}
-              className="absolute top-3.5 right-3.5 p-1.5 rounded-xl obsidian-inset-neutral text-zinc-400 hover:text-white z-10"
+              className={`absolute top-3.5 right-3.5 p-1.5 z-10 ${
+                isBrutalist
+                  ? 'rounded-[8px] liquid-pill-inactive'
+                  : 'rounded-xl obsidian-inset-neutral text-zinc-400 hover:text-white'
+              }`}
               aria-label="Close Escape Ticket Celebration"
             >
-              <X size={15} />
+              <X size={15} strokeWidth={isBrutalist ? 2.4 : 2} />
             </button>
 
             {/* Source Badge */}
             <div className="flex justify-center">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full obsidian-pill-active text-[10px] font-black uppercase tracking-widest">
-                <Sparkles size={12} />
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 obsidian-pill-active text-[10px] font-black uppercase tracking-widest ${
+                  isBrutalist ? 'rounded-[8px]' : 'rounded-full'
+                }`}
+              >
+                <Sparkles size={12} strokeWidth={isBrutalist ? 2.4 : 2} />
                 <span>{sourceBadge}</span>
               </span>
             </div>
@@ -318,13 +328,19 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
               <div
                 aria-hidden="true"
                 className="absolute w-28 h-28 rounded-full border animate-ring-burst"
-                style={{ borderColor: 'rgba(var(--accent-rgb, 255, 255, 255), 0.42)' }}
+                style={{
+                  borderColor: isBrutalist
+                    ? 'var(--nb-border-color)'
+                    : 'rgba(var(--accent-rgb, 255, 255, 255), 0.42)',
+                }}
               />
-              <div
-                aria-hidden="true"
-                className="absolute w-24 h-24 rounded-full blur-xl"
-                style={{ backgroundColor: 'rgba(var(--accent-rgb, 255, 255, 255), 0.16)' }}
-              />
+              {!isBrutalist && (
+                <div
+                  aria-hidden="true"
+                  className="absolute w-24 h-24 rounded-full blur-xl"
+                  style={{ backgroundColor: 'rgba(var(--accent-rgb, 255, 255, 255), 0.16)' }}
+                />
+              )}
               <button
                 type="button"
                 onClick={handleCardBoost}

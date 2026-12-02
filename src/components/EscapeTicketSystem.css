@@ -37,6 +37,14 @@
     0 6px 14px -8px rgba(35, 40, 63, 0.2);
 }
 
+.zn-dock-ticket-btn--brutalist:active {
+  transform: translate3d(2px, 2px, 0);
+}
+
+.zn-dock-ticket-btn--brutalist:active .zn-dock-ticket-shell {
+  box-shadow: 1px 1px 0 0 var(--nb-shadow-color, #111111);
+}
+
 .zn-dock-ticket-btn--brutalist .zn-dock-ticket-shell {
   border-radius: 10px;
   box-shadow: 3px 3px 0 0 var(--nb-shadow-color, #111111);
@@ -44,6 +52,11 @@
 
 .zn-dock-ticket-btn--brutalist .zn-dock-ticket-stub {
   border-right: 2px dashed var(--nb-border-color, #111111);
+}
+
+.zn-dock-ticket-btn--brutalist .zn-dock-ticket-rib,
+.zn-dock-ticket-btn--brutalist .zn-dock-ticket-bar {
+  border-radius: 0;
 }
 
 .zn-dock-ticket-stub {

@@ -832,8 +832,22 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
                 strokeLinejoin="round"
                 fill="none"
               />
-              <circle cx={tearX} cy={SEAM_Y} r="4" fill={primaryAccent} fillOpacity="0.35" />
-              <circle cx={tearX} cy={SEAM_Y} r="1.8" fill="#FFFFFF" />
+              {isBrutalist ? (
+                <rect
+                  x={tearX - 3.5}
+                  y={SEAM_Y - 3.5}
+                  width="7"
+                  height="7"
+                  fill={primaryAccent}
+                  stroke={cardBorder}
+                  strokeWidth="1.5"
+                />
+              ) : (
+                <>
+                  <circle cx={tearX} cy={SEAM_Y} r="4" fill={primaryAccent} fillOpacity="0.35" />
+                  <circle cx={tearX} cy={SEAM_Y} r="1.8" fill="#FFFFFF" />
+                </>
+              )}
             </g>
           )}
 
@@ -853,7 +867,9 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
           <g style={stubStyle}>
             <g clipPath={`url(#${stubClipId})`}>
               <rect x="0" y={SEAM_Y} width="300" height={450 - SEAM_Y} fill={`url(#${stubBgId})`} />
-              <rect x="0" y={SEAM_Y} width="300" height={450 - SEAM_Y} fill={`url(#${sheenId})`} pointerEvents="none" />
+              {!isBrutalist && (
+                <rect x="0" y={SEAM_Y} width="300" height={450 - SEAM_Y} fill={`url(#${sheenId})`} pointerEvents="none" />
+              )}
 
               {isRedeemMode && effectiveTicketCount > 0 ? (
                 <>

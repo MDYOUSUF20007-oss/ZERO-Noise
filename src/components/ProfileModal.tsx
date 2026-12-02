@@ -98,8 +98,8 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
   onSaveProfile,
   onClose,
 }) => {
-  const { isBespoke, isFluentGlass, isMaterial } = useInterfaceStyle();
-  const isModernFont = isBespoke || isFluentGlass || isMaterial;
+  const { isBespoke, isFluentGlass, isMaterial, isBrutalist } = useInterfaceStyle();
+  const isModernFont = isBespoke || isFluentGlass || isMaterial || isBrutalist;
   const [displayName, setDisplayName] = useState(initialProfile?.displayName || '');
   const [handleInput, setHandleInput] = useState(initialProfile?.handle || '');
   const [avatarId, setAvatarId] = useState<ProfileAvatarId>(initialProfile?.avatarId || 'monk');
@@ -182,8 +182,10 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center px-4 ${
-        isMaterial
+      className={`fixed inset-0 z-50 flex items-center justify-center px-4 zn-backdrop-enter ${
+        isBrutalist
+          ? 'bg-black/70'
+          : isMaterial
           ? 'bg-black/50 backdrop-blur-sm'
           : isFluentGlass
           ? 'bg-black/75 backdrop-blur-sm'
@@ -196,8 +198,8 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
     >
       <ObsidianCard
         onSubmit={handleSubmit}
-        ambientGlow={!isBespoke && !isMaterial}
-        className={`w-full max-w-md max-h-full ${isModernFont ? 'font-sans' : 'font-mono'}`}
+        ambientGlow={!isBespoke && !isMaterial && !isBrutalist}
+        className={`w-full max-w-md max-h-full zn-modal-enter ${isModernFont ? 'font-sans' : 'font-mono'}`}
         headerClassName={
           isModernFont
             ? 'p-5 flex-1 min-h-0 overflow-y-auto space-y-5'
@@ -212,7 +214,14 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                 {showGiftOffer && (
                   <div
                     style={
-                      isModernFont
+                      isBrutalist
+                        ? {
+                            backgroundColor: 'var(--nb-pop)',
+                            color: 'var(--nb-pop-ink)',
+                            border: '2px solid var(--nb-border-color)',
+                            boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+                          }
+                        : isModernFont
                         ? undefined
                         : {
                             background: 'var(--accent-badge-gradient)',
@@ -220,7 +229,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                           }
                     }
                     className={
-                      isMaterial
+                      isBrutalist
+                        ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[8px] font-mono text-[10px] font-extrabold uppercase tracking-wider mb-2'
+                        : isMaterial
                         ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-sans text-[10px] font-bold uppercase tracking-wider mb-2'
                         : isFluentGlass
                         ? 'inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full liquid-inset text-cyan-200 font-sans text-[10px] font-semibold uppercase tracking-wider mb-2'
@@ -239,7 +250,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                 )}
                 <h2
                   className={
-                    isMaterial
+                    isBrutalist
+                      ? 'text-base font-black text-[var(--nb-ink)] tracking-tight'
+                      : isMaterial
                       ? 'text-base font-black text-[var(--md-sys-color-on-surface)] tracking-tight'
                       : isModernFont
                       ? 'text-base font-semibold text-white tracking-tight'
@@ -250,7 +263,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                 </h2>
                 <p
                   className={
-                    isMaterial
+                    isBrutalist
+                      ? 'text-xs text-[var(--nb-ink-muted)] mt-1 leading-relaxed font-medium'
+                      : isMaterial
                       ? 'text-xs text-[var(--md-sys-color-on-surface-variant)] mt-1 leading-relaxed font-medium'
                       : isModernFont
                       ? 'text-xs text-neutral-400 mt-1 leading-relaxed'
@@ -267,8 +282,15 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
+                style={
+                  isBrutalist
+                    ? { boxShadow: '2px 2px 0 0 var(--nb-shadow-color)' }
+                    : undefined
+                }
                 className={
-                  isMaterial
+                  isBrutalist
+                    ? 'p-2 rounded-[10px] bg-[var(--nb-surface-alt)] border-2 border-[var(--nb-border-color)] text-[var(--nb-ink)] hover:bg-[var(--nb-pop)] hover:text-[var(--nb-pop-ink)] transition-colors shrink-0'
+                    : isMaterial
                     ? 'p-2 rounded-full bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)] transition-colors shrink-0'
                     : isFluentGlass
                     ? 'p-2 rounded-full liquid-pill text-zinc-300 shrink-0'
@@ -289,11 +311,13 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                 accentOverride={
                   isModernFont ? undefined : { hex: '#8B5CF6', rgb: '139, 92, 246' }
                 }
-                ambientGlow={!isBespoke}
+                ambientGlow={!isBespoke && !isBrutalist}
                 className={isModernFont ? 'font-sans' : 'font-mono'}
                 headerClassName={isModernFont ? 'p-4 space-y-3' : 'p-3.5 space-y-2.5'}
                 footerClassName={
-                  isFluentGlass
+                  isBrutalist
+                    ? 'px-4 py-2.5 text-[10px] font-mono flex items-center justify-between gap-2'
+                    : isFluentGlass
                     ? 'px-4 py-2.5 text-[10px] font-sans flex items-center justify-between gap-2'
                     : isBespoke
                     ? 'px-4 py-2.5 text-[10px] font-mono flex items-center justify-between gap-2'
@@ -304,7 +328,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={
-                          isModernFont
+                          isBrutalist
+                            ? 'text-xs font-extrabold uppercase tracking-wider text-[var(--nb-ink)]'
+                            : isModernFont
                             ? 'text-xs font-semibold uppercase tracking-wider text-white'
                             : 'amoled-banner-title text-[11px] font-black uppercase tracking-wider text-white'
                         }
@@ -313,7 +339,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                       </span>
                       <span
                         className={
-                          isFluentGlass
+                          isBrutalist
+                            ? 'font-mono text-[9px] font-extrabold px-2 py-0.5 rounded-[6px] bg-[var(--nb-pop-soft)] border-[1.5px] border-[var(--nb-border-color)] text-[var(--nb-ink)]'
+                            : isFluentGlass
                             ? 'font-sans text-[9px] font-semibold px-2.5 py-0.5 rounded-full liquid-inset text-cyan-200'
                             : isBespoke
                             ? 'font-mono text-[9px] font-semibold px-2 py-0.5 rounded-sm bg-neutral-950 border border-neutral-800 text-blue-400'
@@ -333,7 +361,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                     </div>
                     <p
                       className={
-                        isModernFont
+                        isBrutalist
+                          ? 'text-xs text-[var(--nb-ink-muted)] leading-relaxed font-medium'
+                          : isModernFont
                           ? 'text-xs text-neutral-400 leading-relaxed'
                           : 'amoled-banner-sub text-[10px] leading-relaxed'
                       }
@@ -344,7 +374,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                     {restoreDisabled && (
                       <div
                         className={
-                          isFluentGlass
+                          isBrutalist
+                            ? 'p-2.5 rounded-[10px] bg-[var(--nb-danger)] border-2 border-[var(--nb-border-color)] text-[var(--nb-pop-ink)] text-xs font-bold'
+                            : isFluentGlass
                             ? 'p-2.5 rounded-xl bg-red-950/60 border border-red-500/50 text-red-200 text-xs'
                             : isBespoke
                             ? 'p-2.5 rounded-sm bg-neutral-950 border border-red-500/60 text-red-300 text-xs'
@@ -359,14 +391,18 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                       onClick={handleCloudRestoreClick}
                       disabled={restoreDisabled || isCloudBusy || isRestoringLocal}
                       className={
-                        isFluentGlass
+                        isBrutalist
+                          ? 'w-full py-2.5 px-3 rounded-[10px] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] font-sans font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-transform active:translate-x-[1px] active:translate-y-[1px] disabled:opacity-50 disabled:cursor-not-allowed'
+                          : isFluentGlass
                           ? 'w-full py-2.5 px-3 rounded-xl liquid-pill-active font-sans font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed'
                           : isBespoke
                           ? 'w-full py-2.5 px-3 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-sans font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors duration-75 disabled:opacity-50 disabled:cursor-not-allowed'
                           : 'w-full py-2.5 px-3 rounded-xl font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed'
                       }
                       style={
-                        isModernFont
+                        isBrutalist
+                          ? { boxShadow: '2px 2px 0 0 var(--nb-shadow-color)' }
+                          : isModernFont
                           ? undefined
                           : {
                               backgroundColor: '#8B5CF6',
@@ -384,7 +420,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                     {restoreFeedback && (
                       <div
                         className={
-                          isFluentGlass
+                          isBrutalist
+                            ? 'p-2.5 rounded-[10px] bg-[var(--nb-danger)] border-2 border-[var(--nb-border-color)] text-[var(--nb-pop-ink)] text-xs font-bold'
+                            : isFluentGlass
                             ? 'p-2.5 rounded-xl bg-red-950/60 border border-red-500/50 text-red-200 text-xs'
                             : isBespoke
                             ? 'p-2.5 rounded-sm bg-neutral-950 border border-red-500/60 text-red-300 text-xs'
@@ -399,14 +437,22 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                 footerContent={
                   <>
                     <span
-                      className={isModernFont ? 'text-neutral-400' : 'amoled-banner-sub'}
+                      className={
+                        isBrutalist
+                          ? 'text-[var(--nb-ink-muted)] font-medium'
+                          : isModernFont
+                          ? 'text-neutral-400'
+                          : 'amoled-banner-sub'
+                      }
                       style={isModernFont ? undefined : { color: '#C4B5FD' }}
                     >
                       Zero-Server Android SAF Restore
                     </span>
                     <span
                       className={
-                        isFluentGlass
+                        isBrutalist
+                          ? 'text-[var(--nb-text-accent)] font-extrabold uppercase tracking-wider'
+                          : isFluentGlass
                           ? 'text-cyan-300 font-semibold uppercase tracking-wider'
                           : isBespoke
                           ? 'text-blue-400 font-semibold uppercase tracking-wider'
@@ -437,7 +483,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
               <div>
                 <label
                   className={
-                    isMaterial
+                    isBrutalist
+                      ? 'text-[10px] font-mono font-extrabold uppercase tracking-wider text-[var(--nb-ink)] block mb-1.5'
+                      : isMaterial
                       ? 'text-[10px] font-sans font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)] block mb-1.5'
                       : isFluentGlass
                       ? 'text-[10px] font-sans font-semibold uppercase tracking-wider text-zinc-400 block mb-1.5'
@@ -459,7 +507,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                   maxLength={28}
                   autoFocus={mode === 'welcome'}
                   className={
-                    isMaterial
+                    isBrutalist
+                      ? 'w-full rounded-[10px] bg-[var(--nb-surface)] border-2 border-[var(--nb-border-color)] px-3 py-2 text-xs font-sans font-semibold text-[var(--nb-ink)] placeholder:text-[var(--nb-ink-muted)] outline-none focus:bg-[var(--nb-surface-alt)]'
+                      : isMaterial
                       ? 'w-full obsidian-input rounded-xl px-3 py-2 text-xs font-sans outline-none transition-colors'
                       : isFluentGlass
                       ? 'w-full obsidian-input rounded-xl px-3 py-2 text-xs font-sans text-white outline-none'
@@ -472,7 +522,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
               <div>
                 <label
                   className={
-                    isMaterial
+                    isBrutalist
+                      ? 'text-[10px] font-mono font-extrabold uppercase tracking-wider text-[var(--nb-ink)] block mb-1.5'
+                      : isMaterial
                       ? 'text-[10px] font-sans font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)] block mb-1.5'
                       : isFluentGlass
                       ? 'text-[10px] font-sans font-semibold uppercase tracking-wider text-zinc-400 block mb-1.5'
@@ -490,7 +542,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                   placeholder={normalizeProfileHandle(displayName)}
                   maxLength={20}
                   className={
-                    isMaterial
+                    isBrutalist
+                      ? 'w-full rounded-[10px] bg-[var(--nb-surface)] border-2 border-[var(--nb-border-color)] px-3 py-2 text-xs font-sans font-semibold text-[var(--nb-ink)] placeholder:text-[var(--nb-ink-muted)] outline-none focus:bg-[var(--nb-surface-alt)]'
+                      : isMaterial
                       ? 'w-full obsidian-input rounded-xl px-3 py-2 text-xs font-sans outline-none transition-colors'
                       : isFluentGlass
                       ? 'w-full obsidian-input rounded-xl px-3 py-2 text-xs font-sans text-zinc-200 outline-none'
@@ -506,7 +560,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
             <div>
               <label
                 className={
-                  isMaterial
+                  isBrutalist
+                    ? 'text-[10px] font-mono font-extrabold uppercase tracking-wider text-[var(--nb-ink)] block mb-2'
+                    : isMaterial
                     ? 'text-[10px] font-sans font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)] block mb-2'
                     : isFluentGlass
                     ? 'text-[10px] font-sans font-semibold uppercase tracking-wider text-zinc-400 block mb-2'
@@ -529,12 +585,31 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                         setAvatarId(opt.id);
                       }}
                       style={
-                        !isModernFont && active
+                        isBrutalist
+                          ? active
+                            ? {
+                                backgroundColor: 'var(--nb-pop)',
+                                color: 'var(--nb-pop-ink)',
+                                borderColor: 'var(--nb-border-color)',
+                                boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+                              }
+                            : {
+                                backgroundColor: 'var(--nb-surface)',
+                                color: 'var(--nb-ink)',
+                                borderColor: 'var(--nb-border-color)',
+                              }
+                          : !isModernFont && active
                           ? { borderColor: 'var(--accent-hex, #FFFFFF)' }
                           : undefined
                       }
                       className={
-                        isMaterial
+                        isBrutalist
+                          ? `p-2.5 rounded-[10px] border-2 flex flex-col items-center gap-1.5 transition-all ${
+                              active
+                                ? 'font-extrabold'
+                                : 'font-semibold hover:bg-[var(--nb-surface-alt)]'
+                            }`
+                          : isMaterial
                           ? `p-2.5 rounded-2xl border flex flex-col items-center gap-1.5 transition-colors ${
                               active
                                 ? 'border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
@@ -564,7 +639,15 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                         size="sm"
                         glowHighlighted={active}
                       />
-                      <span className="text-[11px] font-medium">{opt.label}</span>
+                      <span
+                        className={
+                          isBrutalist
+                            ? `text-[11px] ${active ? 'font-extrabold' : 'font-bold'}`
+                            : 'text-[11px] font-medium'
+                        }
+                      >
+                        {opt.label}
+                      </span>
                     </button>
                   );
                 })}
@@ -575,7 +658,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
             <div className="space-y-2">
               <label
                 className={
-                  isMaterial
+                  isBrutalist
+                    ? 'text-[10px] font-mono font-extrabold uppercase tracking-wider text-[var(--nb-ink)] block'
+                    : isMaterial
                     ? 'text-[10px] font-sans font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)] block'
                     : isFluentGlass
                     ? 'text-[10px] font-sans font-semibold uppercase tracking-wider text-zinc-400 block'
@@ -597,8 +682,19 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                         haptics.tick(800);
                         setPrimaryMission(mission);
                       }}
+                      style={
+                        isBrutalist && isActiveMission
+                          ? { boxShadow: '2px 2px 0 0 var(--nb-shadow-color)' }
+                          : undefined
+                      }
                       className={
-                        isMaterial
+                        isBrutalist
+                          ? `px-2.5 py-1 rounded-[8px] border-2 font-mono text-[11px] transition-all ${
+                              isActiveMission
+                                ? 'bg-[var(--nb-pop)] border-[var(--nb-border-color)] text-[var(--nb-pop-ink)] font-extrabold'
+                                : 'bg-[var(--nb-surface)] border-[var(--nb-border-color)] text-[var(--nb-ink)] font-bold hover:bg-[var(--nb-surface-alt)]'
+                            }`
+                          : isMaterial
                           ? `px-3 py-1 rounded-full font-sans text-[11px] font-bold border transition-colors ${
                               isActiveMission
                                 ? 'border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
@@ -642,7 +738,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                   maxLength={24}
                   placeholder="Custom #hashtag (e.g. GatePrep)"
                   className={
-                    isMaterial
+                    isBrutalist
+                      ? 'flex-1 rounded-[10px] bg-[var(--nb-surface)] border-2 border-[var(--nb-border-color)] px-3 py-1.5 font-mono text-xs font-semibold text-[var(--nb-ink)] placeholder:text-[var(--nb-ink-muted)] outline-none focus:bg-[var(--nb-surface-alt)]'
+                      : isMaterial
                       ? 'flex-1 obsidian-input rounded-xl px-3 py-1.5 font-sans text-xs outline-none transition-colors'
                       : isFluentGlass
                       ? 'flex-1 obsidian-input rounded-xl px-3 py-1.5 font-sans text-xs text-white outline-none'
@@ -656,7 +754,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                   onClick={handleAddCustomHashtag}
                   disabled={!normalizeCustomHashtag(customTagInput)}
                   style={
-                    isModernFont
+                    isBrutalist
+                      ? { boxShadow: '2px 2px 0 0 var(--nb-shadow-color)' }
+                      : isModernFont
                       ? undefined
                       : {
                           background: 'var(--accent-badge-gradient)',
@@ -664,7 +764,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                         }
                   }
                   className={
-                    isMaterial
+                    isBrutalist
+                      ? 'px-3.5 py-1.5 rounded-[10px] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] text-xs font-extrabold flex items-center gap-1 disabled:opacity-40 active:translate-x-[1px] active:translate-y-[1px] transition-transform shrink-0'
+                      : isMaterial
                       ? 'px-3.5 py-1.5 rounded-xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-xs font-bold flex items-center gap-1 disabled:opacity-40 active:scale-95 transition-transform shrink-0'
                       : isFluentGlass
                       ? 'px-3.5 py-1.5 rounded-xl liquid-pill-active text-xs font-semibold flex items-center gap-1 disabled:opacity-40 shrink-0'
@@ -682,7 +784,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
             {/* Interactive Daily Focus Goal Slider */}
             <div
               className={
-                isMaterial
+                isBrutalist
+                  ? 'p-4 rounded-[12px] bg-[var(--nb-surface-alt)] border-2 border-[var(--nb-border-color)] space-y-2.5'
+                  : isMaterial
                   ? 'p-4 rounded-2xl bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] space-y-2.5'
                   : isFluentGlass
                   ? 'p-4 rounded-2xl liquid-row space-y-2.5'
@@ -694,7 +798,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
               <div className="flex items-center justify-between text-xs">
                 <span
                   className={
-                    isMaterial
+                    isBrutalist
+                      ? 'font-bold text-[var(--nb-ink)] flex items-center gap-1.5'
+                      : isMaterial
                       ? 'font-bold text-[var(--md-sys-color-on-surface)] flex items-center gap-1.5'
                       : isModernFont
                       ? 'font-medium text-neutral-300 flex items-center gap-1.5'
@@ -705,7 +811,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                     size={13}
                     strokeWidth={isFluentGlass || isMaterial ? 1.75 : 2}
                     style={{
-                      color: isMaterial
+                      color: isBrutalist
+                        ? 'var(--nb-text-accent)'
+                        : isMaterial
                         ? 'var(--md-sys-color-primary)'
                         : isFluentGlass
                         ? '#7DD3FC'
@@ -718,7 +826,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                 </span>
                 <span
                   className={
-                    isMaterial
+                    isBrutalist
+                      ? 'font-mono tabular-nums font-extrabold text-[var(--nb-text-accent)]'
+                      : isMaterial
                       ? 'font-sans tabular-nums font-black text-[var(--md-sys-color-on-surface)]'
                       : isFluentGlass
                       ? 'font-sans tabular-nums font-bold text-cyan-200'
@@ -727,7 +837,7 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                       : 'font-black'
                   }
                   style={
-                    isMaterial || isFluentGlass
+                    isBrutalist || isMaterial || isFluentGlass
                       ? undefined
                       : { color: isBespoke ? '#3B82F6' : 'var(--accent-hex, #FFFFFF)' }
                   }
@@ -746,7 +856,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                   setDailyGoalHours(Number(e.target.value));
                 }}
                 style={{
-                  accentColor: isMaterial
+                  accentColor: isBrutalist
+                    ? 'var(--nb-pop-secondary)'
+                    : isMaterial
                     ? 'var(--md-sys-color-primary)'
                     : isFluentGlass
                     ? '#4FACFE'
@@ -758,7 +870,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
               />
               <div
                 className={
-                  isMaterial
+                  isBrutalist
+                    ? 'flex justify-between font-mono tabular-nums text-[10px] font-bold text-[var(--nb-ink-muted)]'
+                    : isMaterial
                     ? 'flex justify-between font-sans tabular-nums text-[10px] text-[var(--md-sys-color-on-surface-variant)] font-semibold'
                     : isFluentGlass
                     ? 'flex justify-between font-sans tabular-nums text-[10px] text-zinc-400'
@@ -777,7 +891,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
             {errorMsg && (
               <div
                 className={
-                  isMaterial
+                  isBrutalist
+                    ? 'p-3 rounded-[10px] bg-[var(--nb-danger)] border-2 border-[var(--nb-border-color)] text-[var(--nb-pop-ink)] text-xs font-bold'
+                    : isMaterial
                     ? 'p-3 rounded-xl bg-[var(--md-sys-color-error-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-error-container)] text-xs font-semibold'
                     : isFluentGlass
                     ? 'p-3 rounded-xl bg-red-950/60 border border-red-500/50 text-red-200 text-xs'
@@ -796,7 +912,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
             <button
               type="submit"
               style={
-                isModernFont
+                isBrutalist
+                  ? { boxShadow: '3px 3px 0 0 var(--nb-shadow-color)' }
+                  : isModernFont
                   ? undefined
                   : {
                       background: 'var(--accent-badge-gradient)',
@@ -805,7 +923,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                     }
               }
               className={
-                isMaterial
+                isBrutalist
+                  ? 'w-full py-3.5 px-4 rounded-[10px] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] font-sans font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:translate-x-[1px] active:translate-y-[1px] transition-transform'
+                  : isMaterial
                   ? 'w-full py-3.5 px-4 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-sans font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition-transform'
                   : isFluentGlass
                   ? 'w-full py-3 px-4 rounded-2xl liquid-pill-active font-sans font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2'
@@ -835,7 +955,9 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
               type="button"
               onClick={onClose}
               className={
-                isMaterial
+                isBrutalist
+                  ? 'w-full py-2.5 rounded-[10px] bg-[var(--nb-surface-alt)] border-2 border-[var(--nb-border-color)] text-[var(--nb-ink)] hover:bg-[var(--nb-surface-high)] text-xs font-bold transition-colors'
+                  : isMaterial
                   ? 'w-full py-2.5 rounded-full bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)] text-xs font-bold transition-colors'
                   : isFluentGlass
                   ? 'w-full py-2.5 rounded-2xl liquid-pill text-zinc-300 hover:text-white text-xs font-medium'

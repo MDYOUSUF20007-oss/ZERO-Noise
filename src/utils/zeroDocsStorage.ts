@@ -2,15 +2,19 @@ import {
   clampZeroDocsPage,
   clampZeroDocsScale,
   normalizeZeroDocsPaperMode,
+  normalizeZeroDocsReaderPrefs,
   toggleZeroDocsBookmark,
   upsertZeroDocsRecentList,
   ZERODOCS_MAX_FILE_BYTES,
   type ZeroDocsPaperMode,
+  type ZeroDocsReaderPrefs,
   type ZeroDocsRecentItem,
 } from './zeroDocsPolicy';
 
 const STORAGE_KEY_RECENT = 'zero_docs_recent_v1';
 const STORAGE_KEY_PAPER_MODE = 'zero_docs_paper_mode_v1';
+const STORAGE_KEY_READER_PREFS = 'zero_docs_reader_prefs_v1';
+const STORAGE_KEY_PROGRESS_MAP = 'zero_docs_progress_map_v1';
 const BOOKMARKS_PREFIX = 'zero_docs_bookmarks_v1_';
 const NOTES_PREFIX = 'zero_docs_notes_v1_';
 
@@ -150,6 +154,7 @@ export function updateRecentZeroDocProgress(
   lastPage: number,
   scale: number
 ): ZeroDocsRecentItem[] {
+  saveZeroDocsFileProgress(docId, lastPage, scale);
   if (typeof localStorage === 'undefined' || !docId) return [];
   try {
     const existing = getRecentZeroDocs();
@@ -167,6 +172,66 @@ export function updateRecentZeroDocProgress(
     return next;
   } catch {
     return getRecentZeroDocs();
+  }
+}
+
+export interface ZeroDocsProgressRecord {
+  lastPage: number;
+  scale: number;
+  updatedAt: number;
+}
+
+function readProgressMap(): Record<string, ZeroDocsProgressRecord> {
+  if (typeof localStorage === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_PROGRESS_MAP);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, ZeroDocsProgressRecord>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function getZeroDocsFileProgress(docId: string): ZeroDocsProgressRecord | null {
+  if (!docId) return null;
+  const map = readProgressMap();
+  const entry = map[docId];
+  if (entry && Number.isFinite(entry.lastPage) && entry.lastPage >= 1) {
+    return entry;
+  }
+  const recent = getRecentZeroDocs().find((r) => r.docId === docId);
+  if (recent) {
+    return {
+      lastPage: recent.lastPage,
+      scale: recent.scale,
+      updatedAt: recent.openedAt,
+    };
+  }
+  return null;
+}
+
+export function saveZeroDocsFileProgress(docId: string, lastPage: number, scale = 1): void {
+  if (typeof localStorage === 'undefined' || !docId) return;
+  try {
+    const map = readProgressMap();
+    map[docId] = {
+      lastPage: Math.max(1, Math.floor(lastPage)),
+      scale: Number.isFinite(scale) ? scale : 1,
+      updatedAt: Date.now(),
+    };
+    const keys = Object.keys(map);
+    if (keys.length > 60) {
+      keys
+        .sort((a, b) => (map[a]?.updatedAt || 0) - (map[b]?.updatedAt || 0))
+        .slice(0, keys.length - 60)
+        .forEach((k) => {
+          delete map[k];
+        });
+    }
+    localStorage.setItem(STORAGE_KEY_PROGRESS_MAP, JSON.stringify(map));
+  } catch {
+    // Ignore quota errors
   }
 }
 
@@ -246,6 +311,28 @@ export function saveZeroDocsPaperMode(mode: ZeroDocsPaperMode): void {
   if (typeof localStorage === 'undefined') return;
   try {
     localStorage.setItem(STORAGE_KEY_PAPER_MODE, normalizeZeroDocsPaperMode(mode));
+  } catch {
+    // Ignore
+  }
+}
+
+export function getZeroDocsReaderPrefs(): ZeroDocsReaderPrefs {
+  if (typeof localStorage === 'undefined') {
+    return { gapless: false, nightInvert: false };
+  }
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_READER_PREFS);
+    if (!raw) return { gapless: false, nightInvert: false };
+    return normalizeZeroDocsReaderPrefs(JSON.parse(raw));
+  } catch {
+    return { gapless: false, nightInvert: false };
+  }
+}
+
+export function saveZeroDocsReaderPrefs(prefs: ZeroDocsReaderPrefs): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEY_READER_PREFS, JSON.stringify(normalizeZeroDocsReaderPrefs(prefs)));
   } catch {
     // Ignore
   }

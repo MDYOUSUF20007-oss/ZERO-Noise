@@ -59,20 +59,23 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
           {!isFlatDock && (
             <div
               aria-hidden="true"
-              className="absolute top-0 bottom-0 left-0 w-1/5 p-1 pointer-events-none"
+              className="absolute top-0 bottom-0 left-0 w-1/5 p-0.5 pointer-events-none"
               style={{
                 transform: `translate3d(${activeIdx * 100}%, 0, 0)`,
                 transition: 'transform 0.28s cubic-bezier(0.34, 1.4, 0.64, 1)',
               }}
             >
               <div
-                className="w-full h-full liquid-dock-item-active rounded-[20px]"
+                className="w-full h-full liquid-dock-item-active rounded-[22px]"
                 style={{
                   background:
-                    'linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, var(--accent-soft, rgba(244, 63, 94, 0.16)) 52%, rgba(var(--accent-rgb, 244, 63, 94), 0.24) 100%)',
-                  border: '1px solid var(--accent-border, rgba(244, 63, 94, 0.55))',
+                    'linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 38%, var(--accent-soft, rgba(244, 63, 94, 0.16)) 68%, rgba(var(--accent-rgb, 244, 63, 94), 0.28) 100%)',
+                  backdropFilter: 'blur(8px) saturate(210%) brightness(1.14)',
+                  WebkitBackdropFilter: 'blur(8px) saturate(210%) brightness(1.14)',
+                  border: '1px solid rgba(var(--accent-rgb, 244, 63, 94), 0.44)',
+                  borderTopColor: 'rgba(255, 255, 255, 0.50)',
                   boxShadow:
-                    'inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 4px 16px -3px var(--liquid-accent-soft-glow, rgba(244, 63, 94, 0.25))',
+                    'inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 6px 20px -3px var(--liquid-accent-soft-glow, rgba(244, 63, 94, 0.30))',
                 }}
               />
             </div>
@@ -142,7 +145,7 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
                       ? {
                           color: iconColor,
                           transform: active ? 'translate3d(0, -0.5px, 0)' : 'translate3d(0, 0, 0)',
-                          transition: 'transform 0.14s ease, color 0.14s ease',
+                          transition: 'transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), color 0.14s ease',
                         }
                       : isMaterial
                       ? {
@@ -152,7 +155,7 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
                         }
                       : {
                           color: iconColor,
-                          transform: active ? 'translate3d(0, -1.5px, 0) scale(1.12)' : 'translate3d(0, 0, 0) scale(1)',
+                          transform: active ? 'translate3d(0, -0.5px, 0) scale(1.08)' : 'translate3d(0, 0, 0) scale(1)',
                           transition: 'transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.18s ease',
                         }
                   }

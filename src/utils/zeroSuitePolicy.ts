@@ -25,6 +25,16 @@ export interface ZeroSuiteAppDescriptor {
 export const ZERO_SUITE_BRAND_NAME = 'ZERO Studio';
 export const ZERO_SUITE_TAGLINE = 'Distraction-Free Study Suite';
 
+export const BRUTALIST_SUITE_COLORS: Record<
+  ZeroSuiteAppId,
+  { bg: string; ink: string; paperText: string }
+> = {
+  catalog: { bg: '#F43F5E', ink: '#FFFFFF', paperText: '#BE123C' },
+  docs: { bg: '#0EA5E9', ink: '#FFFFFF', paperText: '#0369A1' },
+  notes: { bg: '#8B5CF6', ink: '#FFFFFF', paperText: '#6D28D9' },
+  suite: { bg: '#F59E0B', ink: '#111111', paperText: '#B45309' },
+};
+
 export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
   {
     id: 'catalog',
@@ -41,7 +51,7 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     monogram: 'Zd',
     name: 'ZeroDocs',
     shortName: 'ZeroDocs',
-    tagline: 'Offline PDF textbook reader with outline & search',
+    tagline: '100% offline vertical PDF reader & local PDF toolkit',
     accentHex: '#0EA5E9',
     softBg: 'rgba(14, 165, 233, 0.14)',
     borderHex: 'rgba(14, 165, 233, 0.42)',

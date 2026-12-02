@@ -75,23 +75,23 @@ const TIER_STYLES: Record<
   },
 };
 
-function renderBadgeIcon(id: AchievementBadgeId, size: number = 14) {
+function renderBadgeIcon(id: AchievementBadgeId, size: number = 14, strokeWidth: number = 2) {
   switch (id) {
     case 'zero_supporter':
-      return <Crown size={size} />;
+      return <Crown size={size} strokeWidth={strokeWidth} />;
     case 'getting_started_1h':
-      return <Rocket size={size} />;
+      return <Rocket size={size} strokeWidth={strokeWidth} />;
     case 'woo_nice_50h':
-      return <Sparkles size={size} />;
+      return <Sparkles size={size} strokeWidth={strokeWidth} />;
     case 'long_way_100h':
-      return <Compass size={size} />;
+      return <Compass size={size} strokeWidth={strokeWidth} />;
     case 'getting_disciplined_250h':
-      return <ShieldCheck size={size} />;
+      return <ShieldCheck size={size} strokeWidth={strokeWidth} />;
     case 'full_control_500h':
-      return <Zap size={size} />;
+      return <Zap size={size} strokeWidth={strokeWidth} />;
     case 'came_so_far_1000h':
     default:
-      return <Trophy size={size} />;
+      return <Trophy size={size} strokeWidth={strokeWidth} />;
   }
 }
 
@@ -100,8 +100,28 @@ export const ZeroSupporterGoldenBadge: React.FC<{
   isDeveloper?: boolean;
   label?: string;
 }> = ({ compact = false, isDeveloper = false, label }) => {
-  const { isBespoke, isFluentGlass } = useInterfaceStyle();
+  const { isBespoke, isFluentGlass, isBrutalist } = useInterfaceStyle();
   const badgeLabel = label || (isDeveloper ? 'ZERO-FOUNDER' : 'ZERO-SUPPORTER');
+
+  if (isBrutalist) {
+    return (
+      <span
+        data-gold-badge="true"
+        className={`inline-flex items-center gap-1 rounded-[6px] font-mono font-extrabold uppercase tracking-wider shrink-0 ${
+          compact ? 'px-2 py-0.5 text-[9px]' : 'px-2.5 py-0.5 text-[10px]'
+        }`}
+        style={{
+          backgroundColor: isDeveloper ? 'var(--nb-pop-secondary)' : 'var(--nb-pop)',
+          color: isDeveloper ? 'var(--nb-pop-secondary-ink)' : 'var(--nb-pop-ink)',
+          border: '2px solid var(--nb-border-color)',
+          boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+        }}
+      >
+        <Crown size={compact ? 10 : 11} strokeWidth={2.5} className="shrink-0" />
+        <span>{badgeLabel}</span>
+      </span>
+    );
+  }
 
   if (isFluentGlass) {
     return (
@@ -157,8 +177,33 @@ export const ZeroSupporterGoldenBadge: React.FC<{
 export const AchievementBadgePill: React.FC<{
   badge: EvaluatedBadge;
 }> = ({ badge }) => {
-  const { isBespoke, isFluentGlass } = useInterfaceStyle();
+  const { isBespoke, isFluentGlass, isBrutalist } = useInterfaceStyle();
   const style = TIER_STYLES[badge.tierColor];
+
+  if (isBrutalist) {
+    return (
+      <span
+        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] font-mono text-[9px] font-extrabold uppercase tracking-wide"
+        style={
+          badge.unlocked
+            ? {
+                backgroundColor: 'var(--nb-pop)',
+                color: 'var(--nb-pop-ink)',
+                border: '2px solid var(--nb-border-color)',
+                boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+              }
+            : {
+                backgroundColor: 'var(--nb-surface-alt)',
+                color: 'var(--nb-ink-muted)',
+                border: '1.5px solid var(--nb-border-color)',
+              }
+        }
+      >
+        {badge.unlocked ? renderBadgeIcon(badge.id, 10, 2.5) : <Lock size={9} strokeWidth={2.5} />}
+        <span>{badge.title}</span>
+      </span>
+    );
+  }
 
   if (isFluentGlass) {
     return (
@@ -222,9 +267,110 @@ export const AchievementBadgeCard: React.FC<{
   isSelected?: boolean;
   onSelect?: () => void;
 }> = ({ badge, isSelected = false, onSelect }) => {
-  const { isBespoke, isFluentGlass } = useInterfaceStyle();
+  const { isBespoke, isFluentGlass, isBrutalist } = useInterfaceStyle();
   const style = TIER_STYLES[badge.tierColor];
   const isGoldUnlocked = badge.unlocked && badge.tierColor === 'gold';
+
+  if (isBrutalist) {
+    return (
+      <button
+        type="button"
+        onClick={onSelect}
+        className="w-full text-left p-3 rounded-[10px] font-mono space-y-2 liquid-spring cursor-pointer"
+        style={{
+          backgroundColor: badge.unlocked ? 'var(--nb-surface)' : 'var(--nb-surface-alt)',
+          border: '2px solid var(--nb-border-color)',
+          boxShadow: isSelected
+            ? '4px 4px 0 0 var(--nb-shadow-color)'
+            : '2px 2px 0 0 var(--nb-shadow-color)',
+          color: 'var(--nb-ink)',
+        }}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div
+              className="w-7 h-7 rounded-[6px] flex items-center justify-center shrink-0"
+              style={{
+                backgroundColor: badge.unlocked ? 'var(--nb-pop)' : 'var(--nb-surface)',
+                color: badge.unlocked ? 'var(--nb-pop-ink)' : 'var(--nb-ink-muted)',
+                border: '2px solid var(--nb-border-color)',
+              }}
+            >
+              {badge.unlocked ? (
+                renderBadgeIcon(badge.id, 14, 2.4)
+              ) : (
+                <Lock size={12} strokeWidth={2.4} />
+              )}
+            </div>
+            <div className="min-w-0">
+              <div
+                className="text-[11px] font-extrabold uppercase tracking-wide truncate"
+                style={{ color: badge.unlocked ? 'var(--nb-ink)' : 'var(--nb-ink-secondary)' }}
+              >
+                {badge.title}
+              </div>
+              <div className="text-[10px] truncate" style={{ color: 'var(--nb-ink-muted)' }}>
+                {badge.requirementLabel}
+              </div>
+            </div>
+          </div>
+          <span
+            className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-[5px] shrink-0"
+            style={
+              badge.unlocked
+                ? {
+                    backgroundColor: 'var(--nb-pop)',
+                    color: 'var(--nb-pop-ink)',
+                    border: '1.5px solid var(--nb-border-color)',
+                  }
+                : {
+                    backgroundColor: 'var(--nb-surface)',
+                    color: 'var(--nb-ink-muted)',
+                    border: '1.5px solid var(--nb-border-color)',
+                  }
+            }
+          >
+            {badge.unlocked ? 'Earned' : `${badge.progressPct}%`}
+          </span>
+        </div>
+
+        {!badge.unlocked && (
+          <div className="space-y-1">
+            <div
+              className="w-full h-2 rounded-[4px] overflow-hidden"
+              style={{
+                backgroundColor: 'var(--nb-surface)',
+                border: '1.5px solid var(--nb-border-color)',
+              }}
+            >
+              <div
+                className="h-full transition-all"
+                style={{
+                  width: `${badge.progressPct}%`,
+                  backgroundColor: 'var(--nb-pop)',
+                }}
+              />
+            </div>
+            <div className="text-[9px]" style={{ color: 'var(--nb-ink-muted)' }}>
+              {badge.progressText}
+            </div>
+          </div>
+        )}
+
+        {isSelected && (
+          <div
+            className="text-[10px] pt-1.5 leading-relaxed"
+            style={{
+              color: 'var(--nb-ink-secondary)',
+              borderTop: '1.5px solid var(--nb-border-color)',
+            }}
+          >
+            {badge.description}
+          </div>
+        )}
+      </button>
+    );
+  }
 
   if (isFluentGlass) {
     return (

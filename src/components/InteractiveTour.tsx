@@ -57,8 +57,8 @@ export function InteractiveTour({ onComplete, onNavigateTab }: InteractiveTourPr
   const [currentIndex, setCurrentIndex] = useState(0);
   const currentStep = TOUR_STEPS[currentIndex];
   const StepIcon = currentStep.icon;
-  const { isBespoke, isFluentGlass } = useInterfaceStyle();
-  const isModernFont = isBespoke || isFluentGlass;
+  const { isBespoke, isFluentGlass, isBrutalist } = useInterfaceStyle();
+  const isModernFont = isBespoke || isFluentGlass || isBrutalist;
 
   useEffect(() => {
     onNavigateTab(TOUR_STEPS[0].tab);
@@ -92,12 +92,14 @@ export function InteractiveTour({ onComplete, onNavigateTab }: InteractiveTourPr
       {/* Top Floating Spotlight Badge */}
       <div className="relative pointer-events-none w-full flex justify-center pt-3 animate-fadeIn">
         <div
-          className="liquid-inset px-4 py-1.5 rounded-full shadow-lg flex items-center gap-2 backdrop-blur-xl"
-          style={{ borderColor: 'var(--accent-border)' }}
+          className={`liquid-inset px-4 py-1.5 flex items-center gap-2 ${
+            isBrutalist ? 'rounded-[8px]' : 'rounded-full shadow-lg backdrop-blur-xl'
+          }`}
+          style={{ borderColor: isBrutalist ? 'var(--nb-border-color)' : 'var(--accent-border)' }}
         >
           <span
             className="w-2 h-2 rounded-full animate-ping shrink-0"
-            style={{ backgroundColor: 'var(--accent-primary)' }}
+            style={{ backgroundColor: isBrutalist ? 'var(--nb-pop-secondary)' : 'var(--accent-primary)' }}
           />
           <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
             {currentStep.spotlight}
@@ -108,29 +110,44 @@ export function InteractiveTour({ onComplete, onNavigateTab }: InteractiveTourPr
       {/* Floating Tour Card Docked Neatly at Bottom */}
       <div className="relative pointer-events-auto max-w-md mx-auto w-full animate-slideUp">
         <ObsidianCard
-          ambientGlow
-          className={`rounded-[24px] shadow-2xl ${isModernFont ? 'font-sans' : 'font-mono'}`}
+          ambientGlow={!isBrutalist}
+          className={`${isBrutalist ? 'rounded-[12px]' : 'rounded-[24px] shadow-2xl'} ${
+            isModernFont ? 'font-sans' : 'font-mono'
+          }`}
           headerClassName="p-5 space-y-4"
           headerContent={
             <>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div
-                    className="p-2 rounded-xl shadow-sm shrink-0"
-                    style={{
-                      backgroundColor: 'var(--accent-soft)',
-                      border: '1px solid var(--accent-border)',
-                      color: 'var(--accent-primary)',
-                    }}
+                    className={`p-2 shrink-0 ${isBrutalist ? 'rounded-[8px]' : 'rounded-xl shadow-sm'}`}
+                    style={
+                      isBrutalist
+                        ? {
+                            backgroundColor: 'var(--nb-pop)',
+                            border: '2px solid var(--nb-border-color)',
+                            color: 'var(--nb-pop-ink)',
+                            boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+                          }
+                        : {
+                            backgroundColor: 'var(--accent-soft)',
+                            border: '1px solid var(--accent-border)',
+                            color: 'var(--accent-primary)',
+                          }
+                    }
                   >
-                    <StepIcon size={18} />
+                    <StepIcon size={18} strokeWidth={isBrutalist ? 2.4 : 2} />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <Sparkles size={11} style={{ color: 'var(--accent-primary)' }} />
+                      <Sparkles
+                        size={11}
+                        strokeWidth={isBrutalist ? 2.4 : 2}
+                        style={{ color: isBrutalist ? 'var(--nb-ink)' : 'var(--accent-primary)' }}
+                      />
                       <span
                         className="text-[10px] font-mono uppercase tracking-wider font-bold"
-                        style={{ color: 'var(--accent-primary)' }}
+                        style={{ color: isBrutalist ? 'var(--nb-ink-secondary)' : 'var(--accent-primary)' }}
                       >
                         {currentStep.badge}
                       </span>
@@ -147,11 +164,13 @@ export function InteractiveTour({ onComplete, onNavigateTab }: InteractiveTourPr
                 <button
                   type="button"
                   onClick={handleSkip}
-                  className="w-8 h-8 rounded-full liquid-pill-inactive liquid-spring flex items-center justify-center shrink-0 cursor-pointer"
+                  className={`w-8 h-8 liquid-pill-inactive liquid-spring flex items-center justify-center shrink-0 cursor-pointer ${
+                    isBrutalist ? 'rounded-[8px]' : 'rounded-full'
+                  }`}
                   title="Skip Tour"
                   aria-label="Skip Tour"
                 >
-                  <X size={15} />
+                  <X size={15} strokeWidth={isBrutalist ? 2.4 : 2} />
                 </button>
               </div>
 

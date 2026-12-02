@@ -32,8 +32,8 @@ export function CreditsModal({ isOpen, onClose }: CreditsModalProps) {
     return FALLBACK_CONTRIBUTORS;
   });
   const [loading, setLoading] = useState(false);
-  const { isMaterial, isBespoke, isFluentGlass } = useInterfaceStyle();
-  const isModernFont = isBespoke || isFluentGlass || isMaterial;
+  const { isMaterial, isBespoke, isFluentGlass, isBrutalist } = useInterfaceStyle();
+  const isModernFont = isBespoke || isFluentGlass || isMaterial || isBrutalist;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -87,8 +87,10 @@ export function CreditsModal({ isOpen, onClose }: CreditsModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className={`absolute inset-0 ${
-          isMaterial
+        className={`absolute inset-0 zn-backdrop-enter ${
+          isBrutalist
+            ? 'bg-black/70'
+            : isMaterial
             ? 'bg-black/50 backdrop-blur-sm'
             : isFluentGlass
             ? 'bg-black/75 backdrop-blur-md'
@@ -97,10 +99,12 @@ export function CreditsModal({ isOpen, onClose }: CreditsModalProps) {
         onClick={onClose}
       />
 
-      <div className="relative max-w-lg w-full max-h-[85vh] flex flex-col">
+      <div className="relative max-w-lg w-full max-h-[85vh] flex flex-col zn-modal-enter">
         <ObsidianCard
-          ambientGlow
-          className={`rounded-[26px] shadow-2xl max-h-[85vh] ${isModernFont ? 'font-sans' : 'font-mono'}`}
+          ambientGlow={!isBrutalist}
+          className={`${isBrutalist ? 'rounded-[12px]' : 'rounded-[26px] shadow-2xl'} max-h-[85vh] ${
+            isModernFont ? 'font-sans' : 'font-mono'
+          }`}
           headerClassName="p-5 sm:p-6 overflow-y-auto space-y-5"
           headerContent={
             <>
@@ -111,14 +115,23 @@ export function CreditsModal({ isOpen, onClose }: CreditsModalProps) {
               >
                 <div className="flex items-center gap-2.5">
                   <div
-                    className="p-2 rounded-2xl"
-                    style={{
-                      backgroundColor: 'var(--accent-soft)',
-                      border: '1px solid var(--accent-border)',
-                      color: 'var(--accent-primary)',
-                    }}
+                    className={`p-2 ${isBrutalist ? 'rounded-[8px]' : 'rounded-2xl'}`}
+                    style={
+                      isBrutalist
+                        ? {
+                            backgroundColor: 'var(--nb-pop)',
+                            border: '2px solid var(--nb-border-color)',
+                            color: 'var(--nb-pop-ink)',
+                            boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+                          }
+                        : {
+                            backgroundColor: 'var(--accent-soft)',
+                            border: '1px solid var(--accent-border)',
+                            color: 'var(--accent-primary)',
+                          }
+                    }
                   >
-                    <Award size={20} />
+                    <Award size={20} strokeWidth={isBrutalist ? 2.4 : 2} />
                   </div>
                   <div>
                     <h2
@@ -138,16 +151,20 @@ export function CreditsModal({ isOpen, onClose }: CreditsModalProps) {
                     haptics.tick(900);
                     onClose();
                   }}
-                  className="w-8 h-8 rounded-full liquid-pill-inactive liquid-spring flex items-center justify-center cursor-pointer"
+                  className={`w-8 h-8 liquid-pill-inactive liquid-spring flex items-center justify-center cursor-pointer ${
+                    isBrutalist ? 'rounded-[8px]' : 'rounded-full'
+                  }`}
                   aria-label="Close credits"
                 >
-                  <X size={16} />
+                  <X size={16} strokeWidth={isBrutalist ? 2.4 : 2} />
                 </button>
               </div>
 
               {/* Lead Developer Spotlight Card */}
               <div
-                className="liquid-inset p-4 space-y-3 shadow-[0_0_18px_var(--liquid-accent-soft-glow)]"
+                className={`liquid-inset p-4 space-y-3 ${
+                  isBrutalist ? '' : 'shadow-[0_0_18px_var(--liquid-accent-soft-glow)]'
+                }`}
                 style={{ borderColor: 'var(--accent-border)' }}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -277,6 +294,72 @@ export function CreditsModal({ isOpen, onClose }: CreditsModalProps) {
                       </div>
                     </a>
                   ))}
+                </div>
+              </div>
+
+              {/* Open Source Licenses (ZeroDocs & Core Libraries) */}
+              <div
+                className="liquid-row p-3.5 text-xs space-y-2"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                <div
+                  className="font-semibold flex items-center justify-between gap-2"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Code size={13} style={{ color: 'var(--accent-primary)' }} />
+                    <span>Open Source Licenses</span>
+                  </span>
+                  <span
+                    className="font-mono text-[10px] px-2 py-0.5 rounded-full"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent-primary)',
+                      border: '1px solid var(--accent-border)',
+                    }}
+                  >
+                    100% Offline
+                  </span>
+                </div>
+                <div className="space-y-1.5 text-[11px] leading-snug">
+                  <div
+                    className="p-2 rounded-xl"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      border: '1px solid var(--border-subtle)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono font-bold" style={{ color: 'var(--text-primary)' }}>
+                        pdfjs-dist (Mozilla PDF.js)
+                      </span>
+                      <span className="font-mono text-[10px]" style={{ color: 'var(--accent-primary)' }}>
+                        Apache-2.0
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                      Powers ZeroDocs offline PDF rendering and page thumbnails locally without external servers.
+                    </p>
+                  </div>
+                  <div
+                    className="p-2 rounded-xl"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      border: '1px solid var(--border-subtle)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono font-bold" style={{ color: 'var(--text-primary)' }}>
+                        pdf-lib
+                      </span>
+                      <span className="font-mono text-[10px]" style={{ color: 'var(--accent-primary)' }}>
+                        MIT License
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                      Powers ZeroDocs offline PDF merge, split/extract, image-to-PDF, rotate, and reorder tools.
+                    </p>
+                  </div>
                 </div>
               </div>
 

@@ -716,8 +716,18 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
           <div className="theme-card p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl theme-bg-secondary flex items-center justify-center shrink-0 border theme-border">
-                  <Sliders size={15} strokeWidth={1.75} className="theme-text-accent" />
+                <div
+                  className={
+                    isBrutalist
+                      ? 'w-8 h-8 rounded-[8px] bg-[var(--nb-pop)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] flex items-center justify-center shrink-0'
+                      : 'w-8 h-8 rounded-xl theme-bg-secondary flex items-center justify-center shrink-0 border theme-border'
+                  }
+                >
+                  <Sliders
+                    size={15}
+                    strokeWidth={isBrutalist ? 2.4 : 1.75}
+                    className={isBrutalist ? 'text-[var(--nb-pop-ink)]' : 'theme-text-accent'}
+                  />
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-xs theme-text-primary font-semibold uppercase tracking-wider">
@@ -997,7 +1007,10 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         haptics.tick(600 + val * 600);
                       }}
                       className="w-full cursor-pointer h-1.5 rounded-lg bg-zinc-800"
-                      style={{ accentColor: 'var(--accent-primary, #f43f5e)' }}
+                      style={{
+                        accentColor: 'var(--accent-primary, #f43f5e)',
+                        '--range-progress': `${Math.round(fluentOrbIntensity * 100)}%`,
+                      } as React.CSSProperties}
                       aria-label="Ambient Glow Intensity"
                     />
                   </div>
@@ -1105,7 +1118,10 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         haptics.tick(600 + val * 600);
                       }}
                       className="w-full cursor-pointer h-1.5 rounded-lg bg-zinc-800"
-                      style={{ accentColor: 'var(--accent-primary, #f43f5e)' }}
+                      style={{
+                        accentColor: 'var(--accent-primary, #f43f5e)',
+                        '--range-progress': `${Math.round(((fluentGlassStrength * 100 - 5) / 95) * 100)}%`,
+                      } as React.CSSProperties}
                       aria-label="Glass Strength &amp; Transparency"
                     />
                   </div>
@@ -1680,6 +1696,9 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
 
                       {/* Mechanical / M3 Switch */}
                       <button
+                        type="button"
+                        role="switch"
+                        aria-checked={sched.isEnabled}
                         onClick={() => onToggleSchedule(sched.id)}
                         aria-label={`Toggle ${sched.name}`}
                         style={
@@ -1873,8 +1892,16 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     <div className={`flex items-center gap-1.5 ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-zinc-300'}`}>
                       <Bell
                         size={12}
-                        className={isMaterial ? 'shrink-0 text-[var(--md-sys-color-primary)]' : isBespoke ? 'shrink-0 text-blue-500' : 'shrink-0'}
-                        style={isBespoke || isMaterial ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
+                        className={
+                          isBrutalist
+                            ? 'shrink-0 text-[var(--nb-ink)]'
+                            : isMaterial
+                            ? 'shrink-0 text-[var(--md-sys-color-primary)]'
+                            : isBespoke
+                            ? 'shrink-0 text-blue-500'
+                            : 'shrink-0'
+                        }
+                        style={isBespoke || isMaterial || isBrutalist ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
                       />
                       <span>5-min heads-up alert enabled</span>
                     </div>
@@ -2716,8 +2743,8 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     <span className="text-xs text-zinc-100 font-semibold uppercase tracking-wider flex items-center gap-1.5">
                       <UserPlus
                         size={14}
-                        className={isBespoke ? 'text-blue-500' : undefined}
-                        style={isBespoke ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
+                        className={isBrutalist ? 'text-[var(--nb-ink)]' : isBespoke ? 'text-blue-500' : undefined}
+                        style={isBespoke || isBrutalist ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
                       />
                       <span>Interactive Zero Profile</span>
                     </span>
@@ -3809,7 +3836,15 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                             }`
                       }
                     >
-                      <Heart size={15} strokeWidth={1.75} className="text-red-500 fill-red-500" />
+                      <Heart
+                        size={15}
+                        strokeWidth={isBrutalist ? 2.4 : 1.75}
+                        className={
+                          isBrutalist
+                            ? 'text-[var(--nb-pop-ink)] fill-[var(--nb-pop-ink)]'
+                            : 'text-red-500 fill-red-500'
+                        }
+                      />
                     </div>
                     <span>THE ZERO-NOISE PROMISE</span>
                   </div>
@@ -3820,13 +3855,15 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                       haptics.tick(900);
                       setShowCreditsModal(true);
                     }}
-                    className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shrink-0 ${
-                      isMaterial
-                        ? 'bg-[var(--md-sys-color-secondary-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-secondary-container)] hover:bg-[var(--md-sys-color-surface-container-high)]'
-                        : 'bg-white text-black hover:bg-zinc-200'
+                    className={`px-3 py-1.5 text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 ${
+                      isBrutalist
+                        ? 'rounded-[10px] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] hover:bg-[var(--nb-pop-soft)] font-extrabold'
+                        : isMaterial
+                        ? 'rounded-xl bg-[var(--md-sys-color-secondary-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-secondary-container)] hover:bg-[var(--md-sys-color-surface-container-high)]'
+                        : 'rounded-xl bg-white text-black hover:bg-zinc-200'
                     }`}
                   >
-                    <Users size={12} />
+                    <Users size={12} strokeWidth={isBrutalist ? 2.4 : 2} />
                     <span>Credits</span>
                   </button>
                 </div>
@@ -4385,8 +4422,18 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                 </div>
 
                 {isOvernightSchedule(newStartTime, newEndTime) && (
-                  <div className="p-2.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-[11px] font-mono flex items-center gap-2">
-                    <Moon size={14} className="text-indigo-400 shrink-0" />
+                  <div
+                    className={`p-2.5 text-[11px] font-mono flex items-center gap-2 ${
+                      isBrutalist
+                        ? 'rounded-[8px] bg-[var(--nb-pop-soft)] border-2 border-[var(--nb-border-color)] text-[var(--nb-ink)] font-bold shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                        : 'rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300'
+                    }`}
+                  >
+                    <Moon
+                      size={14}
+                      strokeWidth={isBrutalist ? 2.4 : 2}
+                      className={isBrutalist ? 'text-[var(--nb-ink)] shrink-0' : 'text-indigo-400 shrink-0'}
+                    />
                     <span>Overnight Shift: Crosses midnight into next morning</span>
                   </div>
                 )}
@@ -4413,15 +4460,31 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                   const durationMins = getScheduleDurationMinutes(newStartTime, newEndTime);
                   const isDurationOverMax = durationMins > 240;
                   return (
-                    <div className={`p-3 rounded-xl border transition-all ${
-                      newBurnTheBoats && !isDurationOverMax
-                        ? 'bg-amber-500/10 border-amber-500/30'
-                        : 'obsidian-inset-neutral border-white/5'
-                    }`}>
+                    <div
+                      className={`p-3 transition-all ${
+                        isBrutalist
+                          ? newBurnTheBoats && !isDurationOverMax
+                            ? 'rounded-[10px] bg-[var(--nb-pop-soft)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                            : 'rounded-[10px] bg-[var(--nb-surface-alt)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                          : newBurnTheBoats && !isDurationOverMax
+                          ? 'rounded-xl border bg-amber-500/10 border-amber-500/30'
+                          : 'rounded-xl border obsidian-inset-neutral border-white/5'
+                      }`}
+                    >
                       <div className="flex items-center justify-between gap-3">
                         <div className="space-y-0.5 min-w-0 flex-1">
                           <div className="text-xs font-semibold flex items-center gap-1.5 text-white">
-                            <Flame size={13} className={newBurnTheBoats && !isDurationOverMax ? 'text-amber-400' : 'text-zinc-400'} />
+                            <Flame
+                              size={13}
+                              strokeWidth={isBrutalist ? 2.4 : 2}
+                              className={
+                                isBrutalist
+                                  ? 'text-[var(--nb-ink)]'
+                                  : newBurnTheBoats && !isDurationOverMax
+                                  ? 'text-amber-400'
+                                  : 'text-zinc-400'
+                              }
+                            />
                             <span>Burn the Boats</span>
                           </div>
                           <p className="text-[10px] text-zinc-400">
@@ -4441,24 +4504,36 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                             setNewBurnTheBoats(next);
                             if (!next) setBurnBoatsWarning(null);
                           }}
-                          className={`relative w-11 h-6 rounded-full border transition-colors shrink-0 ${
-                            isDurationOverMax
-                              ? 'opacity-40 cursor-not-allowed bg-zinc-900 border-white/10'
-                              : newBurnTheBoats
-                              ? 'bg-amber-600 border-amber-500'
-                              : 'bg-zinc-800 border-zinc-700'
+                          className={`relative w-11 h-6 transition-colors shrink-0 ${
+                            isBrutalist
+                              ? `rounded-[8px] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] ${
+                                  isDurationOverMax
+                                    ? 'opacity-40 cursor-not-allowed bg-[var(--nb-surface-alt)]'
+                                    : newBurnTheBoats
+                                    ? 'bg-[var(--nb-pop)]'
+                                    : 'bg-[var(--nb-surface)]'
+                                }`
+                              : `rounded-full border ${
+                                  isDurationOverMax
+                                    ? 'opacity-40 cursor-not-allowed bg-zinc-900 border-white/10'
+                                    : newBurnTheBoats
+                                    ? 'bg-amber-600 border-amber-500'
+                                    : 'bg-zinc-800 border-zinc-700'
+                                }`
                           }`}
                         >
                           <div
-                            className={`w-4 h-4 rounded-full bg-white transition-transform ${
-                              newBurnTheBoats && !isDurationOverMax ? 'translate-x-5' : 'translate-x-1'
-                            }`}
+                            className={`w-4 h-4 transition-transform ${
+                              isBrutalist
+                                ? 'rounded-[4px] bg-[var(--nb-ink)] border-[1.5px] border-[var(--nb-border-color)]'
+                                : 'rounded-full bg-white'
+                            } ${newBurnTheBoats && !isDurationOverMax ? 'translate-x-5' : 'translate-x-1'}`}
                           />
                         </button>
                       </div>
 
                       {isDurationOverMax && (
-                        <div className="text-[10px] text-amber-300 mt-2 flex items-center gap-1">
+                        <div className={`text-[10px] mt-2 flex items-center gap-1 ${isBrutalist ? 'text-[var(--nb-danger)] font-bold' : 'text-amber-300'}`}>
                           <span>Routine duration ({Math.floor(durationMins / 60)}h {durationMins % 60}m) exceeds 4-hour limit for Burn the Boats</span>
                         </div>
                       )}

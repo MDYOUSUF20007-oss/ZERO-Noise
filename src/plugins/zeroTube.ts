@@ -105,6 +105,15 @@ export interface ZeroTubeChannelVideosResult {
   videos: ZeroTubeSearchVideo[];
 }
 
+export interface ZeroTubeRssFeedItem {
+  channelId: string;
+  xml: string;
+}
+
+export interface ZeroTubeRssFeedsResult {
+  feeds: ZeroTubeRssFeedItem[];
+}
+
 export interface ZeroTubePluginInterface {
   searchVideos(options: {
     query: string;
@@ -137,6 +146,10 @@ export interface ZeroTubePluginInterface {
     strictOfficialStudyMode: boolean;
     whitelistedChannels: string[];
   }): Promise<YouTubeGuardSyncResult>;
+
+  fetchChannelRssFeeds(options: {
+    channelIds: string[];
+  }): Promise<ZeroTubeRssFeedsResult>;
 }
 
 export const ZeroTube = registerPlugin<ZeroTubePluginInterface>('ZeroTube');

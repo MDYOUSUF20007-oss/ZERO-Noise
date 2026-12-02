@@ -20,8 +20,8 @@ export const ActionReminderAlertModal: React.FC<ActionReminderAlertModalProps> =
   onDismiss,
 }) => {
   const [isVisible, setIsVisible] = useState(false);
-  const { isMaterial, isBespoke, isFluentGlass } = useInterfaceStyle();
-  const isModernFont = isBespoke || isFluentGlass || isMaterial;
+  const { isMaterial, isBespoke, isFluentGlass, isBrutalist } = useInterfaceStyle();
+  const isModernFont = isBespoke || isFluentGlass || isMaterial || isBrutalist;
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setIsVisible(true));
@@ -40,7 +40,9 @@ export const ActionReminderAlertModal: React.FC<ActionReminderAlertModalProps> =
       aria-modal="true"
       aria-label="Movement Reminder"
       className={`fixed inset-0 z-[10050] flex items-center justify-center p-4 transition-opacity duration-200 ${
-        isMaterial
+        isBrutalist
+          ? 'bg-black/70'
+          : isMaterial
           ? 'bg-black/50 backdrop-blur-sm'
           : isFluentGlass
           ? 'bg-black/75 backdrop-blur-md'
@@ -55,15 +57,17 @@ export const ActionReminderAlertModal: React.FC<ActionReminderAlertModalProps> =
         onClick={(e) => e.stopPropagation()}
       >
         <ObsidianCard
-          ambientGlow
-          className={`rounded-[26px] shadow-2xl ${isModernFont ? 'font-sans' : 'font-mono'}`}
+          ambientGlow={!isBrutalist}
+          className={`${isBrutalist ? 'rounded-[12px]' : 'rounded-[26px] shadow-2xl'} ${
+            isModernFont ? 'font-sans' : 'font-mono'
+          }`}
           headerClassName="p-6 flex flex-col items-center text-center space-y-5"
           headerContent={
             <>
               {/* Top Header Badge & Sound/Close Controls */}
               <div className="flex items-center justify-between w-full">
                 <div className="liquid-pill-active px-3 py-1 flex items-center gap-1.5 text-[10px] font-mono tracking-wider font-bold">
-                  <Dumbbell size={12} strokeWidth={2.2} />
+                  <Dumbbell size={12} strokeWidth={isBrutalist ? 2.4 : 2.2} />
                   <span>Movement Nudge</span>
                 </div>
 
@@ -71,19 +75,31 @@ export const ActionReminderAlertModal: React.FC<ActionReminderAlertModalProps> =
                   <span
                     className="p-1.5 rounded-full text-xs flex items-center justify-center"
                     style={{
-                      color: voiceEnabled ? 'var(--accent-primary)' : 'var(--text-muted)',
+                      color: isBrutalist
+                        ? voiceEnabled
+                          ? 'var(--nb-ink)'
+                          : 'var(--nb-ink-muted)'
+                        : voiceEnabled
+                        ? 'var(--accent-primary)'
+                        : 'var(--text-muted)',
                     }}
                     title={voiceEnabled ? 'Voice Enabled' : 'Silent Reminder'}
                   >
-                    {voiceEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                    {voiceEnabled ? (
+                      <Volume2 size={14} strokeWidth={isBrutalist ? 2.4 : 2} />
+                    ) : (
+                      <VolumeX size={14} strokeWidth={isBrutalist ? 2.4 : 2} />
+                    )}
                   </span>
                   <button
                     type="button"
                     onClick={handleDismiss}
-                    className="w-8 h-8 rounded-full liquid-pill-inactive liquid-spring flex items-center justify-center cursor-pointer"
+                    className={`w-8 h-8 liquid-pill-inactive liquid-spring flex items-center justify-center cursor-pointer ${
+                      isBrutalist ? 'rounded-[8px]' : 'rounded-full'
+                    }`}
                     aria-label="Close"
                   >
-                    <X size={14} />
+                    <X size={14} strokeWidth={isBrutalist ? 2.4 : 2} />
                   </button>
                 </div>
               </div>
@@ -105,16 +121,27 @@ export const ActionReminderAlertModal: React.FC<ActionReminderAlertModalProps> =
               <button
                 type="button"
                 onClick={handleDismiss}
-                className="w-full py-3.5 px-4 rounded-2xl font-sans font-bold text-sm flex items-center justify-center gap-2 liquid-spring cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--accent-primary)',
-                  color: 'var(--text-on-accent)',
-                  boxShadow:
-                    '0 10px 26px -6px var(--liquid-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
-                }}
+                className={`w-full py-3.5 px-4 font-sans text-sm flex items-center justify-center gap-2 liquid-spring cursor-pointer ${
+                  isBrutalist ? 'rounded-[10px] font-extrabold' : 'rounded-2xl font-bold'
+                }`}
+                style={
+                  isBrutalist
+                    ? {
+                        backgroundColor: 'var(--nb-pop)',
+                        color: 'var(--nb-pop-ink)',
+                        border: '2px solid var(--nb-border-color)',
+                        boxShadow: '3px 3px 0 0 var(--nb-shadow-color)',
+                      }
+                    : {
+                        backgroundColor: 'var(--accent-primary)',
+                        color: 'var(--text-on-accent)',
+                        boxShadow:
+                          '0 10px 26px -6px var(--liquid-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+                      }
+                }
               >
                 <span>Make Next Move</span>
-                <ArrowRight size={15} />
+                <ArrowRight size={15} strokeWidth={isBrutalist ? 2.4 : 2} />
               </button>
             </>
           }

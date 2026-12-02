@@ -219,14 +219,14 @@ export const BASE_ENGINE_BRIDGE_CSS = `
      ------------------------------------------------------------- */
   .liquid-spring {
     transition:
-      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
   }
   @media (hover: hover) {
     .liquid-spring:hover {
-      transform: perspective(900px) translate3d(0, -1.5px, 0);
+      transform: translate3d(0, -1.5px, 0);
     }
   }
   .liquid-spring:active {
