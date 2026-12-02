@@ -383,8 +383,14 @@ export function InterfaceStyleProvider({
     const color =
       nextPalette === 'espresso'
         ? '#353B5B'
-        : nextPalette === 'terracotta'
-        ? '#D87255'
+        : nextPalette === 'teal'
+        ? '#0D9488'
+        : nextPalette === 'sage'
+        ? '#4E7A5B'
+        : nextPalette === 'plum'
+        ? '#7E57C2'
+        : nextPalette === 'ochre'
+        ? '#9A6B2F'
         : '#E69F86';
     if (typeof document !== 'undefined') {
       document.documentElement.setAttribute('data-aero-palette', nextPalette);
@@ -500,7 +506,7 @@ export function InterfaceStyleProvider({
       if (
         saved === 'volt' ||
         saved === 'cobalt' ||
-        saved === 'rose' ||
+        saved === 'crimson' ||
         saved === 'mint' ||
         saved === 'tangerine' ||
         saved === 'lavender'

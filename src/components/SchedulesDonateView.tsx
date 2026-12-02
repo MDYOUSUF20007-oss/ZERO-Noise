@@ -2918,7 +2918,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                   {isBrutalist
                     ? `${brutalistPalette === 'cobalt' ? 'Swiss Cobalt' : brutalistPalette === 'crimson' ? 'Crimson Pop' : 'Acid Volt'} Block`
                     : isMaterial
-                    ? `${aeroPalette === 'espresso' ? 'Twilight Navy' : aeroPalette === 'terracotta' ? 'Terracotta' : 'Sunset Peach'} Seed`
+                    ? `${aeroPalette === 'espresso' ? 'Twilight Navy' : aeroPalette === 'teal' ? 'Teal' : aeroPalette === 'sage' ? 'Sage' : aeroPalette === 'plum' ? 'Plum' : aeroPalette === 'ochre' ? 'Ochre' : 'Sunset Peach'} Seed`
                     : `${AMOLED_ACCENTS.find((a) => a.id === accent)?.name ?? 'Rose Coral'} AMOLED`}
                 </strong>
               </>
