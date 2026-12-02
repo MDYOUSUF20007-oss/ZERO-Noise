@@ -117,10 +117,8 @@ const VirtualizedPageSlot: React.FC<VirtualizedPageSlotProps> = React.memo(
           pageProxyRef.current = page;
 
           const baseViewport = page.getViewport({ scale: 1 });
-          const trueRatio =
-            baseViewport.width > 0 ? baseViewport.height / baseViewport.width : aspectRatio;
-          if (Math.abs(trueRatio - aspectRatio) > 0.01) {
-            onAspectRatioResolved(pageNumber, trueRatio);
+          if (baseViewport.width > 0 && baseViewport.height > 0) {
+            onAspectRatioResolved(pageNumber, baseViewport.height / baseViewport.width);
           }
 
           const targetScale = Math.max(0.2, cssWidth / Math.max(1, baseViewport.width));
@@ -270,7 +268,9 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
   const [hudVisible, setHudVisible] = useState(true);
   const [currentPage, setCurrentPage] = useState(() => clampZeroDocsPage(initialPage, numPages));
   const currentPageRef = useRef(currentPage);
-  currentPageRef.current = currentPage;
+  useEffect(() => {
+    currentPageRef.current = currentPage;
+  }, [currentPage]);
   const [scrubberPage, setScrubberPage] = useState<number | null>(null);
   const [zoom, setZoom] = useState(() => clampZeroDocsReaderZoom(initialZoom));
   const [pinchPreviewRatio, setPinchPreviewRatio] = useState(1);
@@ -1098,7 +1098,10 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
           <div className="max-w-xl mx-auto space-y-2">
             {/* Scrubber Slider */}
             <div className="flex items-center gap-3">
-              <span className="text-[11px] font-mono font-bold text-white tabular-nums shrink-0 min-w-[68px]">
+              <span
+                className="text-[11px] font-mono font-bold tabular-nums shrink-0 min-w-[68px]"
+                style={{ color: '#ffffff' }}
+              >
                 {displayedPage} / {numPages}
               </span>
               <input
@@ -1133,12 +1136,17 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
                   }
                 }}
                 className="flex-1 h-2 cursor-pointer"
-                style={{ accentColor: 'var(--accent-primary)' }}
+                style={{
+                  accentColor: 'var(--accent-primary)',
+                  ['--range-progress' as string]: `${
+                    numPages > 1 ? ((displayedPage - 1) / (numPages - 1)) * 100 : 100
+                  }%`,
+                }}
               />
             </div>
 
             {/* Compact Zoom & Quick Controls */}
-            <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-zinc-400">
+            <div className="flex items-center justify-between gap-2 text-[10px] font-mono" style={{ color: '#a1a1aa' }}>
               <span>Tap center to hide HUD • Double-tap or pinch to zoom</span>
               <div className="flex items-center gap-1 shrink-0">
                 <button
@@ -1148,7 +1156,13 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
                     setZoom((z) => clampZeroDocsReaderZoom(z - 0.25));
                   }}
                   aria-label="Zoom out"
-                  className="w-7 h-7 rounded-full bg-zinc-900 border border-white/15 text-white flex items-center justify-center cursor-pointer"
+                  data-force-white="true"
+                  className="w-7 h-7 rounded-full border flex items-center justify-center cursor-pointer"
+                  style={{
+                    backgroundColor: 'rgba(24,24,27,0.92)',
+                    borderColor: 'rgba(255,255,255,0.16)',
+                    color: '#ffffff',
+                  }}
                 >
                   <ZoomOut size={12} />
                 </button>
@@ -1159,7 +1173,13 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
                     setZoom(1);
                   }}
                   title="Reset to fit width"
-                  className="px-2 h-7 rounded-full bg-zinc-900 border border-white/15 text-zinc-200 flex items-center gap-1 cursor-pointer"
+                  data-force-white="true"
+                  className="px-2 h-7 rounded-full border flex items-center gap-1 cursor-pointer"
+                  style={{
+                    backgroundColor: 'rgba(24,24,27,0.92)',
+                    borderColor: 'rgba(255,255,255,0.16)',
+                    color: '#e4e4e7',
+                  }}
                 >
                   <RotateCcw size={10} />
                   <span>Fit</span>
@@ -1171,7 +1191,13 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
                     setZoom((z) => clampZeroDocsReaderZoom(z + 0.25));
                   }}
                   aria-label="Zoom in"
-                  className="w-7 h-7 rounded-full bg-zinc-900 border border-white/15 text-white flex items-center justify-center cursor-pointer"
+                  data-force-white="true"
+                  className="w-7 h-7 rounded-full border flex items-center justify-center cursor-pointer"
+                  style={{
+                    backgroundColor: 'rgba(24,24,27,0.92)',
+                    borderColor: 'rgba(255,255,255,0.16)',
+                    color: '#ffffff',
+                  }}
                 >
                   <ZoomIn size={12} />
                 </button>

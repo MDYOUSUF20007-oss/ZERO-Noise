@@ -570,7 +570,20 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
               </div>
 
               {/* Recent PDFs (Offline Cached in IndexedDB) */}
-              {recentDocs.length > 0 && (
+              {recentDocs.length === 0 ? (
+                <div
+                  className="liquid-row p-5 text-center space-y-1.5"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  <FileText size={20} className="mx-auto opacity-60" />
+                  <p className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                    No recent PDFs yet
+                  </p>
+                  <p className="text-[11px] leading-relaxed max-w-xs mx-auto">
+                    Open any local PDF above to read offline in The Void and resume right where you left off.
+                  </p>
+                </div>
+              ) : (
                 <div className="space-y-2">
                   <div
                     className="text-[10px] font-mono tracking-wider px-0.5 flex items-center justify-between"

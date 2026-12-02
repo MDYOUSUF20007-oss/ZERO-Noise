@@ -48,7 +48,6 @@ import {
   X,
   Quote,
   Flame,
-  Play,
   Moon,
   Bookmark,
   Trash2,
@@ -61,7 +60,7 @@ import {
   GraduationCap,
   Dumbbell,
   BookOpen,
-  LayoutGrid,
+  Clock,
 } from 'lucide-react';
 
 interface PaymentAppOption {
@@ -91,6 +90,14 @@ interface TheVoidViewProps {
 }
 
 export type PomodoroMode = 'off' | 'flexible_hourly' | '50_10' | '25_5';
+export type VoidClockStyle = 'pixel' | 'mono' | 'ring';
+
+const VOID_CLOCK_STYLE_ORDER: VoidClockStyle[] = ['pixel', 'mono', 'ring'];
+const VOID_CLOCK_STYLE_LABELS: Record<VoidClockStyle, string> = {
+  pixel: 'Pixel Matrix',
+  mono: 'Minimalist Mono',
+  ring: 'Progress Ring',
+};
 
 function format12HourClock(date: Date): string {
   const rawHours = date.getHours();
@@ -206,6 +213,33 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
 
   // Feature: AOD Glanceable Pixel Clock Mode
   const [isAodMode, setIsAodMode] = useState<boolean>(false);
+
+  // Feature: Selectable Void Clock Style (Pixel Matrix / Minimalist Mono / Progress Ring)
+  const [voidClockStyle, setVoidClockStyle] = useState<VoidClockStyle>(() => {
+    try {
+      const saved = localStorage.getItem('zero_void_clock_style_v1');
+      if (saved === 'pixel' || saved === 'mono' || saved === 'ring') return saved;
+    } catch {
+      // Ignore storage errors
+    }
+    return 'pixel';
+  });
+
+  const cycleVoidClockStyle = () => {
+    haptics.tick(720);
+    setVoidClockStyle((prev) => {
+      const next =
+        VOID_CLOCK_STYLE_ORDER[
+          (VOID_CLOCK_STYLE_ORDER.indexOf(prev) + 1) % VOID_CLOCK_STYLE_ORDER.length
+        ];
+      try {
+        localStorage.setItem('zero_void_clock_style_v1', next);
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
 
   // Feature: Distraction Parking Lot (Mental RAM Discharge)
   const [parkedThoughts, setParkedThoughts] = useState<
@@ -1028,6 +1062,20 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             )}
           </button>
 
+          {/* Void Clock Style Switcher */}
+          <button
+            type="button"
+            onClick={cycleVoidClockStyle}
+            title={`Clock Style: ${VOID_CLOCK_STYLE_LABELS[voidClockStyle]} (Tap to switch)`}
+            className={`p-1.5 rounded-lg liquid-spring cursor-pointer ${
+              isMaterial
+                ? 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)] border border-[var(--md-sys-color-outline-variant)]'
+                : 'liquid-pill-inactive text-zinc-400 hover:text-white'
+            }`}
+          >
+            <Clock size={13} strokeWidth={isBrutalist ? 2.4 : 1.75} />
+          </button>
+
           {/* Glanceable Pixel AOD Mode button */}
           <button
             type="button"
@@ -1263,10 +1311,14 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleStartPomodoroBreak()}
-                      className={`flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border transition-all cursor-pointer active:scale-95 ${
-                        isMaterial
-                          ? 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)] border-[var(--md-sys-color-outline-variant)]'
-                          : 'bg-amber-500/20 text-amber-200 border-amber-400/40 hover:bg-amber-500/30'
+                      className={`flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 border transition-all cursor-pointer active:scale-95 ${
+                        isBrutalist
+                          ? 'rounded-[8px] bg-[#FDE047] text-[#111111] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] font-extrabold hover:brightness-95'
+                          : isMaterial
+                          ? 'rounded-full bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)] border-[var(--md-sys-color-outline-variant)]'
+                          : isLightMode
+                          ? 'rounded-full bg-amber-500/20 text-amber-950 border-amber-600/40 hover:bg-amber-500/30'
+                          : 'rounded-full bg-amber-500/20 text-amber-200 border-amber-400/40 hover:bg-amber-500/30'
                       }`}
                       title="Take or resume your 10-minute freedom break bank anytime this hour"
                     >
@@ -1280,29 +1332,37 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                   )}
                   {pomodoroMode !== 'off' && hourlyBreakBankSecondsLeft <= 0 && (
                     <span
-                      className="flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full border border-white/5 bg-white/[0.02] text-zinc-500 cursor-not-allowed"
+                      className={`flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 cursor-not-allowed ${
+                        isBrutalist
+                          ? 'rounded-[8px] border-2 border-[var(--nb-border-color)] bg-[var(--nb-surface)] text-[var(--nb-ink)] opacity-55 font-bold'
+                          : 'rounded-full border border-white/5 bg-white/[0.02] text-zinc-500'
+                      }`}
                       title="10-minute break bank used for this hour. Refreshes next hour."
                     >
-                      <Coffee size={10} className="text-zinc-600" />
+                      <Coffee size={10} className={isBrutalist ? 'text-[var(--nb-ink)]' : 'text-zinc-600'} />
                       <span>0m left this hr</span>
                     </span>
                   )}
                   <button
                     type="button"
                     onClick={handleTogglePomodoro}
-                    className={`flex items-center gap-1 text-[10px] font-mono font-medium px-2 py-0.5 rounded-full border transition-all cursor-pointer ${
-                      isMaterial
+                    className={`flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 border transition-all cursor-pointer ${
+                      isBrutalist
                         ? pomodoroMode !== 'off'
-                          ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] border-[var(--md-sys-color-primary)]'
-                          : 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)] border-[var(--md-sys-color-outline-variant)]'
+                          ? 'rounded-[8px] font-extrabold bg-[var(--nb-pop-soft)] text-[#111111] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                          : 'rounded-[8px] font-bold bg-[var(--nb-surface)] text-[var(--nb-ink)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                        : isMaterial
+                        ? pomodoroMode !== 'off'
+                          ? 'rounded-full font-medium bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] border-[var(--md-sys-color-primary)]'
+                          : 'rounded-full font-medium bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)] border-[var(--md-sys-color-outline-variant)]'
                         : pomodoroMode !== 'off'
-                        ? 'border-transparent'
+                        ? 'rounded-full font-medium border-transparent'
                         : isLightMode
-                        ? 'text-stone-600 bg-black/[0.04] border-stone-300'
-                        : 'text-zinc-400 bg-white/[0.05] border-white/10 hover:text-white'
+                        ? 'rounded-full font-medium text-stone-600 bg-black/[0.04] border-stone-300'
+                        : 'rounded-full font-medium text-zinc-400 bg-white/[0.05] border-white/10 hover:text-white'
                     }`}
                     style={
-                      !isMaterial && pomodoroMode !== 'off'
+                      !isBrutalist && !isMaterial && pomodoroMode !== 'off'
                         ? { color: activeAccent, borderColor: `${activeAccent}50`, backgroundColor: `${activeAccent}15` }
                         : undefined
                     }
@@ -1418,82 +1478,174 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 <Lock size={10} style={{ color: isBrutalist ? 'var(--nb-pop-secondary)' : isMaterial ? 'var(--md-sys-color-primary)' : activeAccent }} />
                 <span>COUNTDOWN TIMER // SEALED</span>
               </span>
-              <svg
-                role="img"
-                aria-label={`Remaining lock time ${timerPixelLayout.normalizedText}`}
-                viewBox={`0 0 ${timerPixelLayout.totalCols} ${timerPixelLayout.totalRows}`}
-                className="h-12 sm:h-14 w-auto max-w-full overflow-visible"
-                style={
-                  isMaterial || isBrutalist
-                    ? undefined
-                    : {
-                        filter: `drop-shadow(0 0 1.5px rgba(255,255,255,0.95)) drop-shadow(0 2px 14px ${activeAccent}88)`,
-                      }
-                }
-                shapeRendering="crispEdges"
-              >
-                <defs>
-                  <linearGradient id={timerGradId} x1="0" y1="0" x2="0" y2="1">
-                    <stop
-                      offset="0%"
-                      stopColor={
-                        isBrutalist
-                          ? isBrutalistNight
-                            ? '#F7F4EA'
-                            : '#111111'
-                          : isMaterial
-                          ? isMaterialDark
-                            ? '#F3EDE8'
-                            : '#353B5B'
-                          : isLightMode
-                          ? (themeRuntime.cssVars['--zero-ink-primary'] || '#353B5B')
-                          : '#FFFFFF'
-                      }
-                      stopOpacity={1}
+              {voidClockStyle === 'pixel' && (
+                <svg
+                  role="img"
+                  aria-label={`Remaining lock time ${timerPixelLayout.normalizedText}`}
+                  viewBox={`0 0 ${timerPixelLayout.totalCols} ${timerPixelLayout.totalRows}`}
+                  className="h-12 sm:h-14 w-auto max-w-full overflow-visible"
+                  style={
+                    isMaterial || isBrutalist
+                      ? undefined
+                      : {
+                          filter: `drop-shadow(0 0 1.5px rgba(255,255,255,0.95)) drop-shadow(0 2px 14px ${activeAccent}88)`,
+                        }
+                  }
+                  shapeRendering="crispEdges"
+                >
+                  <defs>
+                    <linearGradient id={timerGradId} x1="0" y1="0" x2="0" y2="1">
+                      <stop
+                        offset="0%"
+                        stopColor={
+                          isBrutalist
+                            ? isBrutalistNight
+                              ? '#F7F4EA'
+                              : '#111111'
+                            : isMaterial
+                            ? isMaterialDark
+                              ? '#F3EDE8'
+                              : '#353B5B'
+                            : isLightMode
+                            ? (themeRuntime.cssVars['--zero-ink-primary'] || '#353B5B')
+                            : '#FFFFFF'
+                        }
+                        stopOpacity={1}
+                      />
+                      <stop
+                        offset="65%"
+                        stopColor={
+                          isBrutalist
+                            ? isBrutalistNight
+                              ? '#F7F4EA'
+                              : '#111111'
+                            : isMaterial
+                            ? isMaterialDark
+                              ? '#F3EDE8'
+                              : '#353B5B'
+                            : isLightMode
+                            ? (themeRuntime.cssVars['--zero-ink-primary'] || '#353B5B')
+                            : '#FFFFFF'
+                        }
+                        stopOpacity={1}
+                      />
+                      <stop
+                        offset="100%"
+                        stopColor={
+                          isBrutalist
+                            ? isBrutalistNight
+                              ? '#F7F4EA'
+                              : '#111111'
+                            : isMaterial
+                            ? '#E69F86'
+                            : activeAccent
+                        }
+                        stopOpacity={1}
+                      />
+                    </linearGradient>
+                  </defs>
+                  {timerPixelLayout.rects.map((rect, idx) => (
+                    <rect
+                      key={idx}
+                      x={rect.x}
+                      y={rect.y}
+                      width={rect.w}
+                      height={rect.h}
+                      fill={`url(#${timerGradId})`}
                     />
-                    <stop
-                      offset="65%"
-                      stopColor={
-                        isBrutalist
-                          ? isBrutalistNight
-                            ? '#F7F4EA'
-                            : '#111111'
-                          : isMaterial
-                          ? isMaterialDark
-                            ? '#F3EDE8'
-                            : '#353B5B'
-                          : isLightMode
-                          ? (themeRuntime.cssVars['--zero-ink-primary'] || '#353B5B')
-                          : '#FFFFFF'
-                      }
-                      stopOpacity={1}
-                    />
-                    <stop
-                      offset="100%"
-                      stopColor={
-                        isBrutalist
-                          ? isBrutalistNight
-                            ? '#F7F4EA'
-                            : '#111111'
-                          : isMaterial
-                          ? '#E69F86'
-                          : activeAccent
-                      }
-                      stopOpacity={1}
-                    />
-                  </linearGradient>
-                </defs>
-                {timerPixelLayout.rects.map((rect, idx) => (
-                  <rect
-                    key={idx}
-                    x={rect.x}
-                    y={rect.y}
-                    width={rect.w}
-                    height={rect.h}
-                    fill={`url(#${timerGradId})`}
-                  />
-                ))}
-              </svg>
+                  ))}
+                </svg>
+              )}
+
+              {voidClockStyle === 'mono' && (
+                <div
+                  role="img"
+                  aria-label={`Remaining lock time ${timerText}`}
+                  className={`font-mono font-black tracking-tight tabular-nums text-4xl sm:text-5xl leading-none py-1 select-none ${
+                    isBrutalist
+                      ? 'text-[var(--nb-ink)]'
+                      : isMaterial
+                      ? 'text-[var(--md-sys-color-on-surface)]'
+                      : isLightMode
+                      ? 'text-stone-900'
+                      : 'text-white'
+                  }`}
+                  style={
+                    isMaterial || isBrutalist || isLightMode
+                      ? undefined
+                      : {
+                          textShadow: `0 0 22px ${activeAccent}66`,
+                        }
+                  }
+                >
+                  {timerText}
+                </div>
+              )}
+
+              {voidClockStyle === 'ring' && (() => {
+                const ringRadius = 66;
+                const ringCircumference = 2 * Math.PI * ringRadius;
+                const ringOffset = ringCircumference * (1 - progressPct / 100);
+                const strokeColor = isBrutalist
+                  ? 'var(--nb-pop-secondary)'
+                  : isMaterial
+                  ? 'var(--md-sys-color-primary)'
+                  : activeAccent;
+                return (
+                  <div
+                    role="img"
+                    aria-label={`Remaining lock time ${timerText}, ${progressPct}% complete`}
+                    className="relative flex items-center justify-center w-40 h-40 my-1 select-none"
+                  >
+                    <svg viewBox="0 0 156 156" className="w-full h-full -rotate-90">
+                      <circle
+                        cx="78"
+                        cy="78"
+                        r={ringRadius}
+                        fill="none"
+                        stroke={isLightMode ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)'}
+                        strokeWidth={isBrutalist ? 8 : 6}
+                      />
+                      <circle
+                        cx="78"
+                        cy="78"
+                        r={ringRadius}
+                        fill="none"
+                        stroke={strokeColor}
+                        strokeWidth={isBrutalist ? 8 : 6}
+                        strokeLinecap={isBrutalist ? 'butt' : 'round'}
+                        strokeDasharray={ringCircumference}
+                        strokeDashoffset={ringOffset}
+                        style={{
+                          transition: 'stroke-dashoffset 0.6s ease',
+                        }}
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <span
+                        className={`font-mono font-bold tabular-nums text-xl tracking-tight ${
+                          isBrutalist
+                            ? 'text-[var(--nb-ink)]'
+                            : isMaterial
+                            ? 'text-[var(--md-sys-color-on-surface)]'
+                            : isLightMode
+                            ? 'text-stone-900'
+                            : 'text-white'
+                        }`}
+                      >
+                        {timerText}
+                      </span>
+                      <span
+                        className={`text-[9px] font-mono uppercase tracking-widest mt-0.5 ${
+                          isLightMode ? 'text-stone-500' : 'text-zinc-400'
+                        }`}
+                      >
+                        {progressPct}%
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
               <div className={`flex items-center gap-1.5 text-[10px] uppercase font-semibold tracking-widest mt-2 ${isBrutalist ? 'text-[var(--nb-ink-muted)] font-bold' : isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : isLightMode ? 'text-stone-500' : 'text-zinc-400'}`}>
                 <span>Target Finish {targetEndTimeFormatted}</span>
               </div>
@@ -1724,13 +1876,18 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 setStudyHubTab('suite');
               }}
               title="Open ZERO Studio Unified Study Suite"
-              className={`px-2 py-0.5 rounded-lg text-[9px] font-mono font-bold flex items-center gap-1 cursor-pointer transition-all ${
+              className={`px-2.5 py-1 rounded-lg text-[9.5px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
                 isMaterial
                   ? 'bg-[var(--md-sys-color-primary-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-primary-container)]'
                   : 'liquid-pill-active'
               }`}
             >
-              <LayoutGrid size={9} />
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
+                <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.4" stroke="currentColor" strokeWidth="1.6" />
+                <rect x="9" y="1.5" width="5.5" height="5.5" rx="1.4" fill="currentColor" />
+                <rect x="1.5" y="9" width="5.5" height="5.5" rx="1.4" fill="currentColor" fillOpacity="0.45" stroke="currentColor" strokeWidth="1.4" />
+                <rect x="9" y="9" width="5.5" height="5.5" rx="1.4" stroke="currentColor" strokeWidth="1.6" />
+              </svg>
               <span>Studio</span>
             </button>
             <button
@@ -1740,13 +1897,16 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 setStudyHubTab('catalog');
               }}
               title="Open ZeroTube Distraction-Free Study Player"
-              className={`px-2 py-0.5 rounded-lg text-[9px] font-mono flex items-center gap-1 cursor-pointer transition-all ${
+              className={`px-2.5 py-1 rounded-lg text-[9.5px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
                 isMaterial
                   ? 'bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]'
                   : 'liquid-pill-inactive text-cyan-300 hover:text-white'
               }`}
             >
-              <Play size={9} fill="currentColor" />
+              <svg width="14" height="11" viewBox="0 0 18 13" fill="none" aria-hidden="true" className="shrink-0">
+                <rect x="0.75" y="0.75" width="16.5" height="11.5" rx="3.2" stroke="currentColor" strokeWidth="1.5" />
+                <path d="M7.25 4.1L12.1 6.5L7.25 8.9V4.1Z" fill="currentColor" />
+              </svg>
               <span>ZeroTube</span>
             </button>
             <button

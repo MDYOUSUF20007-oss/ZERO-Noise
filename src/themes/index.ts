@@ -26,7 +26,7 @@ export const AVAILABLE_THEMES: readonly ThemeEngineDefinition[] = [
 ] as const;
 
 export function normalizeThemeId(raw?: string | null): CanonicalThemeId {
-  if (!raw) return 'fluent';
+  if (!raw) return 'brutalist';
   const cleaned = raw.toLowerCase().trim();
   if (
     cleaned === 'brutalist' ||

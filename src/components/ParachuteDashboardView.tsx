@@ -101,7 +101,7 @@ function getHeatmapCellStyle(
     const selectedShadow = isSelected
       ? '2.5px 2.5px 0 0 var(--nb-shadow-color, #111111)'
       : isToday
-      ? '0 0 0 2px var(--nb-pop-secondary, #FF4D2E)'
+      ? '0 0 0 2px var(--nb-pop, #FFE500)'
       : undefined;
     switch (level) {
       case 1:
@@ -113,16 +113,16 @@ function getHeatmapCellStyle(
         };
       case 2:
         return {
-          background: 'var(--nb-pop, #FFE500)',
+          background: 'rgba(var(--accent-rgb, 255, 229, 0), 0.6)',
           border: '1.5px solid var(--nb-border-color, #111111)',
           color: 'var(--nb-pop-ink, #111111)',
           boxShadow: selectedShadow,
         };
       case 3:
         return {
-          background: 'var(--nb-pop-secondary, #FF4D2E)',
+          background: 'var(--nb-pop, #FFE500)',
           border: '1.5px solid var(--nb-border-color, #111111)',
-          color: '#111111',
+          color: 'var(--nb-pop-ink, #111111)',
           boxShadow: selectedShadow,
         };
       case 4:

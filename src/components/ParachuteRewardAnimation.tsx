@@ -69,7 +69,7 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
   if (isFluentGlass) {
     return (
       <div
-        className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center px-4"
+        className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center px-4 zn-backdrop-enter"
         style={{
           paddingTop: 'calc(1rem + var(--zero-safe-top))',
           paddingBottom: 'calc(1rem + var(--zero-safe-bottom))',
@@ -177,7 +177,7 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
   if (isBespoke) {
     return (
       <div
-        className="fixed inset-0 z-[70] bg-black/95 flex items-center justify-center px-4"
+        className="fixed inset-0 z-[70] bg-black/95 flex items-center justify-center px-4 zn-backdrop-enter"
         style={{
           paddingTop: 'calc(1rem + var(--zero-safe-top))',
           paddingBottom: 'calc(1rem + var(--zero-safe-bottom))',
@@ -275,7 +275,7 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
 
   return (
     <div
-      className={`fixed inset-0 z-[70] flex items-center justify-center px-4 ${
+      className={`fixed inset-0 z-[70] flex items-center justify-center px-4 zn-backdrop-enter ${
         isBrutalist ? 'bg-black/70' : 'bg-black/90 backdrop-blur-sm'
       }`}
       style={{
@@ -347,9 +347,12 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
                 title="Tap to celebrate!"
                 className="relative z-10 w-24 h-24 rounded-3xl obsidian-icon-box flex items-center justify-center animate-parachute-descend active:scale-95 transition-transform cursor-pointer"
               >
-                <span className="text-5xl animate-parachute-float select-none" aria-hidden="true">
-                  🎫
-                </span>
+                <Ticket
+                  size={42}
+                  strokeWidth={isBrutalist ? 2.4 : 1.75}
+                  className={`animate-parachute-float ${isBrutalist ? 'text-[#111111]' : 'theme-text-accent'}`}
+                  aria-hidden="true"
+                />
                 <span className="absolute -top-2.5 -right-2.5 px-2 py-0.5 rounded-full obsidian-pill-active text-[11px] font-black shadow-md">
                   +{reward.delta}
                 </span>

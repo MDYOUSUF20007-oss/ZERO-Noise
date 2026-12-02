@@ -9,6 +9,7 @@ import {
 import { BagAppConfigModal } from './BagAppConfigModal';
 import { ObsidianCard } from './ObsidianCard';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
+import { haptics } from '../utils/haptics';
 import {
   Briefcase,
   X,
@@ -40,6 +41,13 @@ interface BagDrawerModalProps {
   onDeleteCustomBag: (bagId: string) => boolean;
   onRefreshInstalledApps: () => void;
 }
+
+const QUICK_BAG_TEMPLATES: Array<{ name: string; note: string }> = [
+  { name: 'Deep Study', note: 'Exam & lectures' },
+  { name: 'Monk Mode', note: 'Zero noise sprint' },
+  { name: 'Writing Sprint', note: 'Flow state draft' },
+  { name: 'Gym & Errands', note: 'Out & moving' },
+];
 
 export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
   isOpen,
@@ -296,6 +304,42 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
                               : 'p-3 rounded-2xl obsidian-inset space-y-2.5'
                           }
                         >
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`text-[10px] font-mono uppercase tracking-wider mr-1 ${
+                                isMaterial
+                                  ? 'text-[var(--md-sys-color-on-surface-variant)]'
+                                  : 'text-zinc-400'
+                              }`}
+                            >
+                              Quick-start:
+                            </span>
+                            {QUICK_BAG_TEMPLATES.map((tpl) => {
+                              const isSelected = newBagName === tpl.name && newBagNote === tpl.note;
+                              return (
+                                <button
+                                  key={tpl.name}
+                                  type="button"
+                                  onClick={() => {
+                                    haptics.tick(720);
+                                    setNewBagName(tpl.name);
+                                    setNewBagNote(tpl.note);
+                                  }}
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-colors cursor-pointer ${
+                                    isMaterial
+                                      ? isSelected
+                                        ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] border border-[var(--md-sys-color-primary)]'
+                                        : 'bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)] border border-[var(--md-sys-color-outline-variant)] hover:text-[var(--md-sys-color-on-surface)]'
+                                      : isSelected
+                                      ? 'bg-white/15 text-white border border-white/30'
+                                      : 'bg-white/5 text-zinc-400 border border-white/10 hover:text-white hover:border-white/20'
+                                  }`}
+                                >
+                                  {tpl.name}
+                                </button>
+                              );
+                            })}
+                          </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <input
                               type="text"

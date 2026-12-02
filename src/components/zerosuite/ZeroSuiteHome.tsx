@@ -340,7 +340,19 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
         )}
 
         {/* Saved Paired Workspaces (Course Lecture <-> Textbook PDF) */}
-        {pairedWorkspaces.length > 0 && (
+        {pairedWorkspaces.length === 0 ? (
+          <div
+            className="liquid-row p-4 text-center space-y-1"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            <p className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+              No pinned split workspaces yet
+            </p>
+            <p className="text-[11px] leading-relaxed">
+              Pair a lecture video with a textbook PDF in split view for instant one-tap study sessions.
+            </p>
+          </div>
+        ) : (
           <div className="space-y-2">
             <span
               className="text-[10px] font-mono tracking-wider uppercase px-0.5"

@@ -10,6 +10,9 @@
  * - Zero guilt philosophy: no streaks, no ticks, no history, just the next move.
  */
 
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
+
 export interface ActionReminderItem {
   id: string;
   text: string;
@@ -68,8 +71,66 @@ export const saveActionReminderConfig = (config: ActionReminderConfig): void => 
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
     window.dispatchEvent(new CustomEvent('zero:action_reminder_config_updated', { detail: config }));
+    void syncNativeActionReminders(config);
   } catch {
     // Ignore storage quota errors
+  }
+};
+
+const NATIVE_REMINDER_ID_BASE = 90000;
+const NATIVE_REMINDER_MAX_COUNT = 24;
+
+/**
+ * Schedules or cancels native Android/iOS local notifications so reminders
+ * fire even when the app is closed or backgrounded.
+ */
+export const syncNativeActionReminders = async (config: ActionReminderConfig): Promise<void> => {
+  try {
+    if (!Capacitor.isNativePlatform()) return;
+
+    const cancelIds = Array.from({ length: NATIVE_REMINDER_MAX_COUNT }, (_, i) => ({
+      id: NATIVE_REMINDER_ID_BASE + i + 1,
+    }));
+    await LocalNotifications.cancel({ notifications: cancelIds });
+
+    const activeItems = config.items.filter((i) => i.enabled);
+    if (!config.enabled || activeItems.length === 0) return;
+
+    let perm = await LocalNotifications.checkPermissions();
+    if (perm.display !== 'granted') {
+      perm = await LocalNotifications.requestPermissions();
+    }
+    if (perm.display !== 'granted') return;
+
+    const intervalMs = Math.max(1, config.intervalMinutes) * 60 * 1000;
+    const now = Date.now();
+    const notifications: Array<{
+      id: number;
+      title: string;
+      body: string;
+      schedule: { at: Date; allowWhileIdle: boolean };
+    }> = [];
+
+    // Look ahead up to 24 hours and schedule up to NATIVE_REMINDER_MAX_COUNT reminders
+    const maxLookaheadSteps = Math.min(200, Math.ceil((24 * 60 * 60 * 1000) / intervalMs));
+    for (let step = 1; step <= maxLookaheadSteps && notifications.length < NATIVE_REMINDER_MAX_COUNT; step++) {
+      const candidateDate = new Date(now + step * intervalMs);
+      if (!isWithinTimeWindow(config.startTime, config.endTime, candidateDate)) continue;
+
+      const item = activeItems[Math.floor(Math.random() * activeItems.length)];
+      notifications.push({
+        id: NATIVE_REMINDER_ID_BASE + notifications.length + 1,
+        title: 'Make Next Move',
+        body: item.text,
+        schedule: { at: candidateDate, allowWhileIdle: true },
+      });
+    }
+
+    if (notifications.length > 0) {
+      await LocalNotifications.schedule({ notifications });
+    }
+  } catch {
+    // Ignore native notification errors
   }
 };
 

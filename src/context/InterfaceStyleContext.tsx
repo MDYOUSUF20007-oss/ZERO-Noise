@@ -150,7 +150,13 @@ function mountIsolatedThemeEngine(
     > = {
       volt: { hex: '#FFE500', rgb: '255, 229, 0', secondary: '#FF4D2E', soft: '#FFF199' },
       cobalt: { hex: '#38BDF8', rgb: '56, 189, 248', secondary: '#FF7A00', soft: '#CBEFFD' },
-      rose: { hex: '#FF85B3', rgb: '255, 133, 179', secondary: '#FDE047', soft: '#FFD6E5' },
+      crimson: { hex: '#FF3366', rgb: '255, 51, 102', secondary: '#FFE500', soft: '#FFE0EA' },
+      mint: { hex: '#34D399', rgb: '52, 211, 153', secondary: '#A855F7', soft: '#D1FAE5' },
+      tangerine: { hex: '#FB923C', rgb: '251, 146, 60', secondary: '#3B82F6', soft: '#FFEDD5' },
+      lavender: { hex: '#C084FC', rgb: '192, 132, 252', secondary: '#FACC15', soft: '#F3E8FF' },
+      bauhaus: { hex: '#EF4444', rgb: '239, 68, 68', secondary: '#38BDF8', soft: '#FEE2E2' },
+      lime: { hex: '#A3E635', rgb: '163, 230, 53', secondary: '#EC4899', soft: '#ECFCCB' },
+      indigo: { hex: '#6366F1', rgb: '99, 102, 241', secondary: '#FDE047', soft: '#E0E7FF' },
     };
     const cfg = paletteTokens[brutalistPalette] || paletteTokens.volt;
     root.style.setProperty('--nb-pop', cfg.hex);
@@ -189,10 +195,22 @@ function mountIsolatedThemeEngine(
         ? resolvedMode === 'light'
           ? '#353B5B'
           : '#B8C0E0'
-        : aeroPalette === 'terracotta'
+        : aeroPalette === 'teal'
         ? resolvedMode === 'light'
-          ? '#A84A32'
-          : '#ED967D'
+          ? '#2B7A78'
+          : '#80CBC4'
+        : aeroPalette === 'sage'
+        ? resolvedMode === 'light'
+          ? '#4D6B55'
+          : '#A3C9AD'
+        : aeroPalette === 'plum'
+        ? resolvedMode === 'light'
+          ? '#7B527A'
+          : '#D8B2D6'
+        : aeroPalette === 'ochre'
+        ? resolvedMode === 'light'
+          ? '#9A6B2F'
+          : '#E5BD84'
         : '#E69F86';
     root.style.setProperty('--aero-palette-color', palColor);
     root.style.setProperty('--aero-ink-primary', resolvedMode === 'light' ? '#262B44' : '#F3EDE8');
@@ -328,9 +346,18 @@ export function InterfaceStyleProvider({
     if (typeof window === 'undefined') return 'orange';
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY_AERO_PALETTE);
-      if (saved === 'orange' || saved === 'espresso' || saved === 'terracotta') return saved as AeroPaletteId;
+      if (
+        saved === 'orange' ||
+        saved === 'espresso' ||
+        saved === 'teal' ||
+        saved === 'sage' ||
+        saved === 'plum' ||
+        saved === 'ochre'
+      ) {
+        return saved as AeroPaletteId;
+      }
       if (saved === 'ink') return 'espresso';
-      if (saved === 'azure' || saved === 'emerald' || saved === 'amber') return 'orange';
+      if (saved === 'terracotta' || saved === 'azure' || saved === 'emerald' || saved === 'amber') return 'orange';
     } catch {}
     return 'orange';
   });
@@ -338,8 +365,14 @@ export function InterfaceStyleProvider({
   const aeroAccentColor =
     aeroPalette === 'espresso'
       ? '#353B5B'
-      : aeroPalette === 'terracotta'
-      ? '#D87255'
+      : aeroPalette === 'teal'
+      ? '#2B7A78'
+      : aeroPalette === 'sage'
+      ? '#5B7A63'
+      : aeroPalette === 'plum'
+      ? '#7B527A'
+      : aeroPalette === 'ochre'
+      ? '#9A6B2F'
       : '#E69F86';
 
   const setAeroPalette = useCallback((nextPalette: AeroPaletteId) => {
@@ -464,13 +497,22 @@ export function InterfaceStyleProvider({
     if (typeof window === 'undefined') return 'volt';
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY_BRUTALIST_PALETTE);
-      if (saved === 'volt' || saved === 'cobalt' || saved === 'rose') return saved;
+      if (
+        saved === 'volt' ||
+        saved === 'cobalt' ||
+        saved === 'rose' ||
+        saved === 'mint' ||
+        saved === 'tangerine' ||
+        saved === 'lavender'
+      ) {
+        return saved;
+      }
     } catch {}
     return 'volt';
   });
 
   const [theme, setThemeState] = useState<CanonicalThemeId>(() => {
-    if (typeof window === 'undefined') return 'fluent';
+    if (typeof window === 'undefined') return 'brutalist';
     try {
       for (const oldKey of LEGACY_STORAGE_KEYS) {
         window.localStorage.removeItem(oldKey);
@@ -478,7 +520,7 @@ export function InterfaceStyleProvider({
       const saved = window.localStorage.getItem(STORAGE_KEY_THEME);
       return normalizeThemeId(saved);
     } catch {
-      return 'fluent';
+      return 'brutalist';
     }
   });
 

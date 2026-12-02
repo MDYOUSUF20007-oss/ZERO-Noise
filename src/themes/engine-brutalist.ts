@@ -185,17 +185,101 @@ export const brutalistEngine: ThemeEngineDefinition = {
       --nb-text-accent: var(--nb-pop-secondary);
     }
 
-    html[data-theme="brutalist"][data-brutalist-palette="rose"] {
-      --nb-pop: #FF85B3;
+    html[data-theme="brutalist"][data-brutalist-palette="crimson"] {
+      --nb-pop: #FF3366;
+      --nb-pop-ink: #FFFFFF;
+      --nb-pop-secondary: #FFE500;
+      --nb-pop-secondary-ink: #111111;
+      --nb-pop-soft: #FFE0EA;
+      --nb-text-accent: #BE123C;
+      --accent-rgb: 255, 51, 102;
+    }
+    html[data-theme="brutalist"][data-brutalist-mode="night"][data-brutalist-palette="crimson"] {
+      --nb-pop-soft: #421222;
+      --nb-text-accent: var(--nb-pop-secondary);
+    }
+
+    html[data-theme="brutalist"][data-brutalist-palette="mint"] {
+      --nb-pop: #34D399;
       --nb-pop-ink: #111111;
+      --nb-pop-secondary: #A855F7;
+      --nb-pop-secondary-ink: #FFFFFF;
+      --nb-pop-soft: #D1FAE5;
+      --nb-text-accent: #047857;
+      --accent-rgb: 52, 211, 153;
+    }
+    html[data-theme="brutalist"][data-brutalist-mode="night"][data-brutalist-palette="mint"] {
+      --nb-pop-soft: #13382C;
+      --nb-text-accent: var(--nb-pop);
+    }
+
+    html[data-theme="brutalist"][data-brutalist-palette="tangerine"] {
+      --nb-pop: #FB923C;
+      --nb-pop-ink: #111111;
+      --nb-pop-secondary: #3B82F6;
+      --nb-pop-secondary-ink: #FFFFFF;
+      --nb-pop-soft: #FFEDD5;
+      --nb-text-accent: #C2410C;
+      --accent-rgb: 251, 146, 60;
+    }
+    html[data-theme="brutalist"][data-brutalist-mode="night"][data-brutalist-palette="tangerine"] {
+      --nb-pop-soft: #3D2210;
+      --nb-text-accent: var(--nb-pop);
+    }
+
+    html[data-theme="brutalist"][data-brutalist-palette="lavender"] {
+      --nb-pop: #C084FC;
+      --nb-pop-ink: #111111;
+      --nb-pop-secondary: #FACC15;
+      --nb-pop-secondary-ink: #111111;
+      --nb-pop-soft: #F3E8FF;
+      --nb-text-accent: #7E22CE;
+      --accent-rgb: 192, 132, 252;
+    }
+    html[data-theme="brutalist"][data-brutalist-mode="night"][data-brutalist-palette="lavender"] {
+      --nb-pop-soft: #2E1A47;
+      --nb-text-accent: var(--nb-pop-secondary);
+    }
+
+    html[data-theme="brutalist"][data-brutalist-palette="bauhaus"] {
+      --nb-pop: #EF4444;
+      --nb-pop-ink: #FFFFFF;
+      --nb-pop-secondary: #38BDF8;
+      --nb-pop-secondary-ink: #111111;
+      --nb-pop-soft: #FEE2E2;
+      --nb-text-accent: #B91C1C;
+      --accent-rgb: 239, 68, 68;
+    }
+    html[data-theme="brutalist"][data-brutalist-mode="night"][data-brutalist-palette="bauhaus"] {
+      --nb-pop-soft: #451515;
+      --nb-text-accent: var(--nb-pop);
+    }
+
+    html[data-theme="brutalist"][data-brutalist-palette="lime"] {
+      --nb-pop: #A3E635;
+      --nb-pop-ink: #111111;
+      --nb-pop-secondary: #EC4899;
+      --nb-pop-secondary-ink: #FFFFFF;
+      --nb-pop-soft: #ECFCCB;
+      --nb-text-accent: #4D7C0F;
+      --accent-rgb: 163, 230, 53;
+    }
+    html[data-theme="brutalist"][data-brutalist-mode="night"][data-brutalist-palette="lime"] {
+      --nb-pop-soft: #263B10;
+      --nb-text-accent: var(--nb-pop);
+    }
+
+    html[data-theme="brutalist"][data-brutalist-palette="indigo"] {
+      --nb-pop: #6366F1;
+      --nb-pop-ink: #FFFFFF;
       --nb-pop-secondary: #FDE047;
       --nb-pop-secondary-ink: #111111;
-      --nb-pop-soft: #FFD6E5;
-      --nb-text-accent: #BE185D;
-      --accent-rgb: 255, 133, 179;
+      --nb-pop-soft: #E0E7FF;
+      --nb-text-accent: #4338CA;
+      --accent-rgb: 99, 102, 241;
     }
-    html[data-theme="brutalist"][data-brutalist-mode="night"][data-brutalist-palette="rose"] {
-      --nb-pop-soft: #421B2E;
+    html[data-theme="brutalist"][data-brutalist-mode="night"][data-brutalist-palette="indigo"] {
+      --nb-pop-soft: #1E1F4B;
       --nb-text-accent: var(--nb-pop-secondary);
     }
 

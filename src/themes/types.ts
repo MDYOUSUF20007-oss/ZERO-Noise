@@ -1,7 +1,16 @@
 export type CanonicalThemeId = 'fluent' | 'material' | 'brutalist' | 'aetherial' | 'aero' | 'dusk';
 export type MaterialAppearanceMode = 'light' | 'dark';
 export type BrutalistAppearanceMode = 'paper' | 'night';
-export type BrutalistPaletteId = 'volt' | 'cobalt' | 'rose';
+export type BrutalistPaletteId =
+  | 'volt'
+  | 'cobalt'
+  | 'crimson'
+  | 'mint'
+  | 'tangerine'
+  | 'lavender'
+  | 'bauhaus'
+  | 'lime'
+  | 'indigo';
 export type AccentColorId =
   | 'crimson' // Rose Coral (Primary / Recommended)
   | 'emerald' // Neon Emerald

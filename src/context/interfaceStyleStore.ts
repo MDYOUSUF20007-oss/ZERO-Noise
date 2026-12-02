@@ -23,7 +23,7 @@ export type {
 };
 export { AVAILABLE_THEMES, normalizeThemeId };
 export type GlassEngineType = 'acrylic' | 'eco';
-export type AeroPaletteId = 'orange' | 'espresso' | 'terracotta';
+export type AeroPaletteId = 'orange' | 'espresso' | 'teal' | 'sage' | 'plum' | 'ochre';
 
 export interface AmoledAccent {
   id: AccentColorId;

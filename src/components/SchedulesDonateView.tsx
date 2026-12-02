@@ -1362,15 +1362,31 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                       </p>
                     </div>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded-[6px] uppercase shrink-0 font-extrabold border-2 border-[var(--nb-border-color)] bg-[var(--nb-surface)] text-[var(--nb-ink)]">
-                      {brutalistPalette === 'cobalt' ? 'Swiss Cobalt' : brutalistPalette === 'rose' ? 'Gumroad Rose' : 'Acid Volt'}
+                      {({
+                        volt: 'Acid Volt',
+                        cobalt: 'Swiss Cobalt',
+                        crimson: 'Crimson Pop',
+                        mint: 'Neo Mint',
+                        tangerine: 'Tangy Orange',
+                        lavender: 'Pop Lavender',
+                        bauhaus: 'Bauhaus Red',
+                        lime: 'Toxic Lime',
+                        indigo: 'Electric Indigo',
+                      } as Record<string, string>)[brutalistPalette] ?? 'Acid Volt'}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {[
                       { id: 'volt', name: 'Acid Volt', color: '#FFE500', secondary: '#FF4D2E', note: 'Yellow + Vermilion' },
                       { id: 'cobalt', name: 'Swiss Cobalt', color: '#38BDF8', secondary: '#FF7A00', note: 'Cyan + Tangerine' },
-                      { id: 'rose', name: 'Gumroad Rose', color: '#FF85B3', secondary: '#FDE047', note: 'Flamingo + Canary' },
+                      { id: 'crimson', name: 'Crimson Pop', color: '#FF3366', secondary: '#FFE500', note: 'Crimson + Canary' },
+                      { id: 'mint', name: 'Neo Mint', color: '#34D399', secondary: '#A855F7', note: 'Mint + Violet' },
+                      { id: 'tangerine', name: 'Tangy Orange', color: '#FB923C', secondary: '#3B82F6', note: 'Orange + Royal' },
+                      { id: 'lavender', name: 'Pop Lavender', color: '#C084FC', secondary: '#FACC15', note: 'Lilac + Gold' },
+                      { id: 'bauhaus', name: 'Bauhaus Red', color: '#EF4444', secondary: '#38BDF8', note: 'Signal Red + Sky' },
+                      { id: 'lime', name: 'Toxic Lime', color: '#A3E635', secondary: '#EC4899', note: 'Lime + Magenta' },
+                      { id: 'indigo', name: 'Electric Indigo', color: '#6366F1', secondary: '#FDE047', note: 'Indigo + Canary' },
                     ].map((p) => {
                       const isSelected = brutalistPalette === p.id;
                       return (
@@ -1488,7 +1504,14 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                       </p>
                     </div>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded-full uppercase shrink-0 font-bold border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)]">
-                      {aeroPalette === 'espresso' ? 'Twilight Navy' : aeroPalette === 'terracotta' ? 'Terracotta' : 'Sunset Peach'}
+                      {({
+                        orange: 'Sunset Peach',
+                        espresso: 'Twilight Navy',
+                        teal: 'Ocean Teal',
+                        sage: 'Sage Moss',
+                        plum: 'Dusk Plum',
+                        ochre: 'Warm Ochre',
+                      } as Record<string, string>)[aeroPalette] ?? 'Sunset Peach'}
                     </span>
                   </div>
 
@@ -1496,7 +1519,10 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     {[
                       { id: 'orange', name: 'Sunset Peach', color: '#E69F86', note: 'Warm Peach Seed' },
                       { id: 'espresso', name: 'Twilight Navy', color: '#353B5B', note: 'Deep Indigo Seed' },
-                      { id: 'terracotta', name: 'Terracotta', color: '#D87255', note: 'Earthy Clay Seed' },
+                      { id: 'teal', name: 'Ocean Teal', color: '#2B7A78', note: 'Deep Lagoon Seed' },
+                      { id: 'sage', name: 'Sage Moss', color: '#5B7A63', note: 'Botanical Sage Seed' },
+                      { id: 'plum', name: 'Dusk Plum', color: '#7B527A', note: 'Velvet Plum Seed' },
+                      { id: 'ochre', name: 'Warm Ochre', color: '#9A6B2F', note: 'Golden Ochre Seed' },
                     ].map((p) => {
                       const isSelected = aeroPalette === p.id;
                       return (
@@ -2890,7 +2916,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                 </span>
                 <strong className="theme-text-primary uppercase font-sans">
                   {isBrutalist
-                    ? `${brutalistPalette === 'cobalt' ? 'Swiss Cobalt' : brutalistPalette === 'rose' ? 'Gumroad Rose' : 'Acid Volt'} Block`
+                    ? `${brutalistPalette === 'cobalt' ? 'Swiss Cobalt' : brutalistPalette === 'crimson' ? 'Crimson Pop' : 'Acid Volt'} Block`
                     : isMaterial
                     ? `${aeroPalette === 'espresso' ? 'Twilight Navy' : aeroPalette === 'terracotta' ? 'Terracotta' : 'Sunset Peach'} Seed`
                     : `${AMOLED_ACCENTS.find((a) => a.id === accent)?.name ?? 'Rose Coral'} AMOLED`}
