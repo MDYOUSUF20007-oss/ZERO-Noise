@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback, useId } from 'react';
 import { ArrowRight, ShieldCheck, Sparkles, X } from '../icons';
 import type { ParachuteMetrics, ZeroProfile } from '../types';
 import { haptics } from '../utils/haptics';
+import { playSfx, preloadSfx } from '../utils/sfx';
 import './EscapeTicketSystem.css';
 
 export interface EscapeTicketDockButtonProps {
@@ -284,7 +285,6 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
   const dragStartYRef = useRef(0);
   const ripProgressRef = useRef(0);
   const lastNotchRef = useRef(0);
-  const audioCtxRef = useRef<AudioContext | null>(null);
   const springRafRef = useRef<number | null>(null);
   const escapeTimerRef = useRef<number | null>(null);
   const phaseRef = useRef<'idle' | 'ripping' | 'escaped'>('idle');
@@ -318,84 +318,14 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  const ensureAudioCtx = useCallback((): AudioContext | null => {
-    try {
-      const Ctx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Ctx) return null;
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new Ctx();
-      }
-      if (audioCtxRef.current.state === 'suspended') {
-        void audioCtxRef.current.resume();
-      }
-      return audioCtxRef.current;
-    } catch {
-      return null;
-    }
+  const playTickSound = useCallback((progress: number) => {
+    const rate = 0.92 + Math.max(0, Math.min(1, progress)) * 0.28;
+    playSfx('cursor4', { volume: 0.45, playbackRate: rate });
   }, []);
 
-  const playTickSound = useCallback(
-    (progress: number) => {
-      const ctx = ensureAudioCtx();
-      if (!ctx) return;
-      try {
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(980 + progress * 620, now);
-        osc.frequency.exponentialRampToValueAtTime(290, now + 0.015);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.016);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.018);
-      } catch {
-        // Ignore audio errors
-      }
-    },
-    [ensureAudioCtx]
-  );
-
   const playZipSnapSound = useCallback(() => {
-    const ctx = ensureAudioCtx();
-    if (!ctx) return;
-    try {
-      const now = ctx.currentTime;
-      const duration = 0.17;
-      const bufferSize = Math.floor(ctx.sampleRate * duration);
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        const t = i / ctx.sampleRate;
-        const flutter = 0.55 + 0.45 * Math.sin(2 * Math.PI * 95 * t);
-        data[i] = (Math.random() * 2 - 1) * flutter * Math.exp(-t / 0.1);
-      }
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.Q.setValueAtTime(2.6, now);
-      filter.frequency.setValueAtTime(3900, now);
-      filter.frequency.exponentialRampToValueAtTime(900, now + duration);
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.28, now + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      noise.start(now);
-    } catch {
-      // Ignore
-    }
-  }, [ensureAudioCtx]);
+    playSfx('swipe1', { volume: 0.7 });
+  }, []);
 
   const commitEscape = useCallback(() => {
     if (phaseRef.current === 'escaped') return;
@@ -450,7 +380,7 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
 
   const handleStubPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isRedeemMode || effectiveTicketCount <= 0 || phaseRef.current === 'escaped') return;
-    ensureAudioCtx();
+    preloadSfx();
     e.currentTarget.setPointerCapture(e.pointerId);
     const stageH = stageRef.current?.getBoundingClientRect().height || 390;
     const range = Math.max(92, stageH * 0.25);

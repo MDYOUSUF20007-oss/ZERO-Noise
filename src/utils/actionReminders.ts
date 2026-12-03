@@ -170,46 +170,13 @@ export const shouldTriggerReminder = (config: ActionReminderConfig, now = Date.n
   return elapsedMs >= intervalMs;
 };
 
-let audioCtx: AudioContext | null = null;
+import { playSfx } from './sfx';
 
 /**
- * Soft harmonic dual-chime using Web Audio API
+ * Play UI chime from JDSherbert Ultimate UI SFX Pack
  */
 export const playActionChime = (): void => {
-  try {
-    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!audioCtx) audioCtx = new AudioCtx();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-
-    const t0 = audioCtx.currentTime;
-
-    // Tone 1: 523.25 Hz (C5)
-    const osc1 = audioCtx.createOscillator();
-    const gain1 = audioCtx.createGain();
-    osc1.type = 'sine';
-    osc1.frequency.setValueAtTime(523.25, t0);
-    gain1.gain.setValueAtTime(0.12, t0);
-    gain1.gain.exponentialRampToValueAtTime(0.001, t0 + 0.35);
-    osc1.connect(gain1);
-    gain1.connect(audioCtx.destination);
-    osc1.start(t0);
-    osc1.stop(t0 + 0.36);
-
-    // Tone 2: 783.99 Hz (G5) slightly delayed
-    const osc2 = audioCtx.createOscillator();
-    const gain2 = audioCtx.createGain();
-    osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(783.99, t0 + 0.12);
-    gain2.gain.setValueAtTime(0.14, t0 + 0.12);
-    gain2.gain.exponentialRampToValueAtTime(0.001, t0 + 0.55);
-    osc2.connect(gain2);
-    gain2.connect(audioCtx.destination);
-    osc2.start(t0 + 0.12);
-    osc2.stop(t0 + 0.56);
-  } catch {
-    // Ignore audio errors
-  }
+  playSfx('popupOpen1', { volume: 0.65 });
 };
 
 /**
