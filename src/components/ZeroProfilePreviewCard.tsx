@@ -12,7 +12,7 @@ import { useInterfaceStyle } from '../context/interfaceStyleStore';
 export interface ZeroProfilePreviewCardProps {
   callsign: string; // e.g., "MDYOUSUF"
   handle: string; // e.g., "@mdyousuf"
-  emblem: EmblemKey; // e.g., "Ember"
+  emblem: EmblemKey; // e.g., "Phoenix"
   accent?: AccentKey; // Deprecated legacy field; Theme Studio drives active colors
   mission: string; // e.g., "#Deep Work"
   dailyGoalHours: number; // Dynamically bound to slider! e.g., 4 -> shows "4h/day"

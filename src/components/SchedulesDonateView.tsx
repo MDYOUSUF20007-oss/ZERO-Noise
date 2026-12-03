@@ -1430,6 +1430,38 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     })}
                   </div>
                 </div>
+
+                {/* Ambient Poster Drift Toggle */}
+                <div className="pt-3 border-t-2 border-[var(--nb-border-color)] flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <label className="text-xs font-extrabold theme-text-primary block truncate">
+                      Ambient Poster Drift
+                    </label>
+                    <p className="text-[11px] theme-text-muted leading-tight">
+                      Slow kinetic drift on background geometric poster shapes (44s-60s loop)
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={ambientDriftEnabled}
+                    onClick={() => {
+                      haptics.tick(ambientDriftEnabled ? 600 : 900);
+                      setAmbientDriftEnabled(!ambientDriftEnabled);
+                    }}
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-[var(--nb-border-color)] transition-colors duration-200 ease-in-out focus:outline-none ${
+                      ambientDriftEnabled ? 'bg-[var(--nb-pop)]' : 'bg-[var(--nb-surface-alt)]'
+                    }`}
+                    aria-label="Toggle Ambient Poster Drift"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none inline-block h-4 w-4 mt-[2px] ml-[2px] transform rounded-full border border-[var(--nb-border-color)] bg-[var(--nb-surface)] transition duration-200 ease-in-out ${
+                        ambientDriftEnabled ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
               </div>
             )}
 

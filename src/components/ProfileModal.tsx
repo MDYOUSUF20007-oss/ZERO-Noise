@@ -470,7 +470,7 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
             <ZeroProfilePreviewCard
               callsign={previewName}
               handle={previewHandle}
-              emblem={AVATAR_ID_TO_EMBLEM[avatarId] || 'Monk'}
+              emblem={AVATAR_ID_TO_EMBLEM[avatarId] || 'Lotus'}
               mission={primaryMission}
               dailyGoalHours={dailyGoalHours}
               pledge={motto}

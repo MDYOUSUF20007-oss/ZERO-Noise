@@ -28,15 +28,15 @@ export const ACCENT_THEMES = {
 } as const;
 
 export type AccentKey = keyof typeof ACCENT_THEMES;
-export type EmblemKey = 'Monk' | 'Void Eye' | 'Sentinel' | 'Spark' | 'Night Owl' | 'Ember';
+export type EmblemKey = 'Lotus' | 'Eclipse' | 'Aegis' | 'Volt' | 'Nocturne' | 'Phoenix';
 
 export const AVATAR_ID_TO_EMBLEM: Record<ProfileAvatarId, EmblemKey> = {
-  monk: 'Monk',
-  void: 'Void Eye',
-  shield: 'Sentinel',
-  bolt: 'Spark',
-  owl: 'Night Owl',
-  flame: 'Ember',
+  monk: 'Lotus',
+  void: 'Eclipse',
+  shield: 'Aegis',
+  bolt: 'Volt',
+  owl: 'Nocturne',
+  flame: 'Phoenix',
 };
 
 export const ACCENT_ID_TO_KEY: Record<ProfileAccent, AccentKey> = {
@@ -50,12 +50,12 @@ export const AVATAR_OPTIONS: Array<{
   id: ProfileAvatarId;
   label: EmblemKey;
 }> = [
-  { id: 'monk', label: 'Monk' },
-  { id: 'void', label: 'Void Eye' },
-  { id: 'shield', label: 'Sentinel' },
-  { id: 'bolt', label: 'Spark' },
-  { id: 'owl', label: 'Night Owl' },
-  { id: 'flame', label: 'Ember' },
+  { id: 'monk', label: 'Lotus' },
+  { id: 'void', label: 'Eclipse' },
+  { id: 'shield', label: 'Aegis' },
+  { id: 'bolt', label: 'Volt' },
+  { id: 'owl', label: 'Nocturne' },
+  { id: 'flame', label: 'Phoenix' },
 ];
 
 export const ACCENT_STYLES: Record<

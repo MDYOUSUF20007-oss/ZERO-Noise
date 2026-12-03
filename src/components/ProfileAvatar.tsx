@@ -10,165 +10,47 @@ import {
 
 export type { AccentKey, EmblemKey };
 
-// 2. Upgraded Multi-Layered Vector Emblem Icons (Drop-in SVG Renderer)
+// 2. Phosphor Duotone Vector Emblem Icons (Drop-in SVG Renderer)
+const EMBLEM_PATHS: Record<EmblemKey, { bg: string; fg: string }> = {
+  Lotus: {
+    bg: 'M128,200c-15.37,0-40.77-.18-70-17.64S19.31,143,16.28,131.82A7.94,7.94,0,0,1,21.74,122a69.59,69.59,0,0,1,30.82-.64h0c-7.63-23.88-4-42.44-1-51.71A8.2,8.2,0,0,1,61,64.18C68.56,65.79,81.28,70,94.6,80.8v0A108.49,108.49,0,0,0,88,119.18C88,178,128,200,128,200Zm106.26-78a69.59,69.59,0,0,0-30.82-.64h0c7.63-23.88,4-42.44,1-51.71A8.2,8.2,0,0,0,195,64.18c-7.52,1.61-20.24,5.8-33.56,16.62v0A108.49,108.49,0,0,1,168,119.18C168,178,128,200,128,200c15.37,0,40.77-.18,70-17.64s38.69-39.34,41.72-50.54A7.94,7.94,0,0,0,234.26,122Z',
+    fg: 'M245.83,121.63a15.53,15.53,0,0,0-9.52-7.33,73.51,73.51,0,0,0-22.17-2.22c4-19.85,1-35.55-2.06-44.86a16.15,16.15,0,0,0-18.79-10.88,85.53,85.53,0,0,0-28.55,12.12,94.58,94.58,0,0,0-27.11-33.25,16.05,16.05,0,0,0-19.26,0A94.48,94.48,0,0,0,91.26,68.46,85.53,85.53,0,0,0,62.71,56.34,16.15,16.15,0,0,0,43.92,67.22c-3,9.31-6,25-2.06,44.86a73.51,73.51,0,0,0-22.17,2.22,15.53,15.53,0,0,0-9.52,7.33,16,16,0,0,0-1.6,12.27c3.39,12.57,13.8,36.48,45.33,55.32S113.13,208,128.05,208s42.67,0,74-18.78c31.53-18.84,41.94-42.75,45.33-55.32A16,16,0,0,0,245.83,121.63ZM59.14,72.14a.2.2,0,0,1,.23-.15A70.43,70.43,0,0,1,85.18,83.66,118.65,118.65,0,0,0,80,119.17c0,18.74,3.77,34,9.11,46.28A123.59,123.59,0,0,1,69.57,140C51.55,108.62,55.3,84,59.14,72.14Zm3,103.35C35.47,159.57,26.82,140.05,24,129.7a59.82,59.82,0,0,1,22.5-1.17,129.08,129.08,0,0,0,9.15,19.41,142.28,142.28,0,0,0,34,39.56A114.92,114.92,0,0,1,62.1,175.49ZM128,190.4c-9.33-6.94-32-28.23-32-71.23C96,76.7,118.38,55.24,128,48c9.62,7.26,32,28.72,32,71.19C160,162.17,137.33,183.46,128,190.4ZM170.82,83.66A70.43,70.43,0,0,1,196.63,72a.2.2,0,0,1,.23.15C200.7,84,204.45,108.62,186.43,140a123.32,123.32,0,0,1-19.54,25.48c5.34-12.26,9.11-27.54,9.11-46.28A118.65,118.65,0,0,0,170.82,83.66ZM232,129.72c-2.77,10.25-11.4,29.81-38.09,45.77a114.92,114.92,0,0,1-27.55,12,142.28,142.28,0,0,0,34-39.56,129.08,129.08,0,0,0,9.15-19.41A59.69,59.69,0,0,1,232,129.71Z',
+  },
+  Eclipse: {
+    bg: 'M216,128a88,88,0,1,1-88-88A88,88,0,0,1,216,128Z',
+    fg: 'M245.11,60.68c-7.65-13.19-27.84-16.16-58.5-8.66A95.93,95.93,0,0,0,32,128a98,98,0,0,0,.78,12.31C5.09,169,5.49,186,10.9,195.32,16,204.16,26.64,208,40.64,208a124.11,124.11,0,0,0,28.79-4A95.93,95.93,0,0,0,224,128a97.08,97.08,0,0,0-.77-12.25c12.5-13,20.82-25.35,23.65-35.92C248.83,72.51,248.24,66.07,245.11,60.68ZM128,48a80.11,80.11,0,0,1,78,62.2c-17.06,16.06-40.15,32.53-62.07,45.13C116.38,171.14,92.48,181,73.42,186.4A79.94,79.94,0,0,1,128,48ZM24.74,187.29c-1.46-2.51-.65-7.24,2.22-13a79.05,79.05,0,0,1,10.29-15.05,96,96,0,0,0,18,31.32C38,193.46,27.24,191.61,24.74,187.29ZM128,208a79.45,79.45,0,0,1-38.56-9.94,370,370,0,0,0,62.43-28.86c21.58-12.39,40.68-25.82,56.07-39.08A80.07,80.07,0,0,1,128,208ZM231.42,75.69c-1.7,6.31-6.19,13.53-12.63,21.13a95.69,95.69,0,0,0-18-31.35c14.21-2.35,27.37-2.17,30.5,3.24C232.19,70.28,232.24,72.63,231.42,75.69Z',
+  },
+  Aegis: {
+    bg: 'M216,56v56c0,96-88,120-88,120S40,208,40,112V56a8,8,0,0,1,8-8H208A8,8,0,0,1,216,56Z',
+    fg: 'M80.57,117A8,8,0,0,1,91,112.57l29,11.61V96a8,8,0,0,1,16,0v28.18l29-11.61A8,8,0,1,1,171,127.43l-30.31,12.12L158.4,163.2a8,8,0,1,1-12.8,9.6L128,149.33,110.4,172.8a8,8,0,1,1-12.8-9.6l17.74-23.65L85,127.43A8,8,0,0,1,80.57,117ZM224,56v56c0,52.72-25.52,84.67-46.93,102.19-23.06,18.86-46,25.27-47,25.53a8,8,0,0,1-4.2,0c-1-.26-23.91-6.67-47-25.53C57.52,196.67,32,164.72,32,112V56A16,16,0,0,1,48,40H208A16,16,0,0,1,224,56Zm-16,0L48,56l0,56c0,37.3,13.82,67.51,41.07,89.81A128.25,128.25,0,0,0,128,223.62a129.3,129.3,0,0,0,39.41-22.2C194.34,179.16,208,149.07,208,112Z',
+  },
+  Volt: {
+    bg: 'M96,240l16-80L48,136,160,16,144,96l64,24Z',
+    fg: 'M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z',
+  },
+  Nocturne: {
+    bg: 'M210.69,158.18A88,88,0,1,1,97.82,45.31,96.08,96.08,0,0,0,192,160,96.78,96.78,0,0,0,210.69,158.18Z',
+    fg: 'M240,96a8,8,0,0,1-8,8H216v16a8,8,0,0,1-16,0V104H184a8,8,0,0,1,0-16h16V72a8,8,0,0,1,16,0V88h16A8,8,0,0,1,240,96ZM144,56h8v8a8,8,0,0,0,16,0V56h8a8,8,0,0,0,0-16h-8V32a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16Zm72.77,97a8,8,0,0,1,1.43,8A96,96,0,1,1,95.07,37.8a8,8,0,0,1,10.6,9.06A88.07,88.07,0,0,0,209.14,150.33,8,8,0,0,1,216.77,153Zm-19.39,14.88c-1.79.09-3.59.14-5.38.14A104.11,104.11,0,0,1,88,64c0-1.79,0-3.59.14-5.38A80,80,0,1,0,197.38,167.86Z',
+  },
+  Phoenix: {
+    bg: 'M208,144a80,80,0,0,1-160,0c0-30.57,14.42-58.26,31-80l33,32,26.27-72C159.86,41.92,208,88.15,208,144Z',
+    fg: 'M183.89,153.34a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68ZM216,144a88,88,0,0,1-176,0c0-27.92,11-56.47,32.66-84.85a8,8,0,0,1,11.93-.89l24.12,23.41,22-60.41a8,8,0,0,1,12.63-3.41C165.21,36,216,84.55,216,144Zm-16,0c0-46.09-35.79-85.92-58.21-106.33L119.52,98.74a8,8,0,0,1-13.09,3L80.06,76.16C64.09,99.21,56,122,56,144a72,72,0,0,0,144,0Z',
+  },
+};
+
 export const ZeroEmblemIcon: React.FC<{
   emblem: EmblemKey;
   color: string;
   size?: number;
   isBrutalist?: boolean;
 }> = ({ emblem, color, size = 28, isBrutalist = false }) => {
-  const sw = isBrutalist ? 2.5 : 1.75;
-  const swSub = isBrutalist ? 2.4 : 1.2;
-  const cap = isBrutalist ? 'square' : 'round';
-  const join = isBrutalist ? 'miter' : 'round';
-  const subOpacity = isBrutalist ? 1 : undefined;
-
-  switch (emblem) {
-    case 'Monk':
-      // Concentric Zen Halo + Floating Meditation Core + 4 Cardinal Ticks
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-          <circle
-            cx="12"
-            cy="12"
-            r="9.5"
-            stroke={color}
-            strokeWidth={isBrutalist ? 2.4 : 1.2}
-            strokeOpacity={subOpacity ?? 0.35}
-            strokeDasharray={isBrutalist ? '4 2.5' : '3 2'}
-          />
-          <circle cx="12" cy="12" r="6.5" stroke={color} strokeWidth={sw} />
-          <circle cx="12" cy="12" r="2.5" fill={color} />
-          <path
-            d="M12 1.5V3.5M12 20.5V22.5M1.5 12H3.5M20.5 12H22.5"
-            stroke={color}
-            strokeWidth={isBrutalist ? 2.4 : 1.3}
-            strokeLinecap={cap}
-            strokeOpacity={subOpacity ?? 0.6}
-          />
-        </svg>
-      );
-
-    case 'Void Eye':
-      // Cybernetic All-Seeing Geometry + Vertical Slit Pupil + Outer Rays
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-          <path
-            d="M1.75 12C3.6 7.5 7.4 4.75 12 4.75C16.6 4.75 20.4 7.5 22.25 12C20.4 16.5 16.6 19.25 12 19.25C7.4 19.25 3.6 16.5 1.75 12Z"
-            stroke={color}
-            strokeWidth={sw}
-            strokeLinejoin={join}
-          />
-          <circle cx="12" cy="12" r="4" stroke={color} strokeWidth={isBrutalist ? 2.4 : 1.4} strokeOpacity={subOpacity ?? 0.85} />
-          <ellipse cx="12" cy="12" rx="1.3" ry="2.8" fill={color} />
-          <path
-            d="M12 2V3.2M12 20.8V22M7 3.2L7.6 4.3M17 3.2L16.4 4.3"
-            stroke={color}
-            strokeWidth={swSub}
-            strokeLinecap={cap}
-            strokeOpacity={subOpacity ?? 0.45}
-          />
-        </svg>
-      );
-
-    case 'Sentinel':
-      // Tactical Double-Layered Aegis Shield + Precision Core Check
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-          <path
-            d="M12 2.25L4.25 5.6V11.4C4.25 16.55 7.55 21.15 12 22.5C16.45 21.15 19.75 16.55 19.75 11.4V5.6L12 2.25Z"
-            stroke={color}
-            strokeWidth={sw}
-            strokeLinejoin={join}
-          />
-          {!isBrutalist && (
-            <path
-              d="M12 5.1L6.75 7.4V11.3C6.75 15.1 9.05 18.5 12 19.65C14.95 18.5 17.25 15.1 17.25 11.3V7.4L12 5.1Z"
-              stroke={color}
-              strokeWidth="1.1"
-              strokeOpacity="0.35"
-              strokeLinejoin="round"
-            />
-          )}
-          <path
-            d="M9.25 12.1L11.15 14L15 9.85"
-            stroke={color}
-            strokeWidth={isBrutalist ? 2.6 : 1.9}
-            strokeLinecap={cap}
-            strokeLinejoin={join}
-          />
-        </svg>
-      );
-
-    case 'Spark':
-      // High-Voltage Split Lightning Bolt + Energy Orbit Nodes
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-          <path
-            d="M13.2 2.25L5.25 13.2H11.5L10.3 21.75L18.75 10.6H12.4L13.2 2.25Z"
-            stroke={color}
-            strokeWidth={sw}
-            strokeLinejoin={join}
-          />
-          {!isBrutalist && (
-            <path
-              d="M13.2 2.25L5.25 13.2H11.5L10.3 21.75L18.75 10.6H12.4L13.2 2.25Z"
-              fill={color}
-              fillOpacity="0.18"
-            />
-          )}
-          <circle cx="4.5" cy="6.5" r={isBrutalist ? 1.4 : 1} fill={color} fillOpacity={subOpacity ?? 0.55} />
-          <circle cx="19.5" cy="17.5" r={isBrutalist ? 1.4 : 1} fill={color} fillOpacity={subOpacity ?? 0.55} />
-        </svg>
-      );
-
-    case 'Night Owl':
-      // Sharp Crescent Moon + 4-Point Polaris Star + Constellation Nodes
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-          <path
-            d="M19.8 14.6A8.25 8.25 0 0 1 9.4 4.2A8.25 8.25 0 1 0 19.8 14.6Z"
-            stroke={color}
-            strokeWidth={sw}
-            strokeLinecap={cap}
-            strokeLinejoin={join}
-          />
-          {!isBrutalist && (
-            <path
-              d="M19.8 14.6A8.25 8.25 0 0 1 9.4 4.2A8.25 8.25 0 1 0 19.8 14.6Z"
-              fill={color}
-              fillOpacity="0.14"
-            />
-          )}
-          <path
-            d="M16.5 4.25L17.25 6.5L19.5 7.25L17.25 8L16.5 10.25L15.75 8L13.5 7.25L15.75 6.5L16.5 4.25Z"
-            fill={color}
-          />
-          <circle cx="13.2" cy="11.2" r={isBrutalist ? 1.2 : 0.9} fill={color} fillOpacity={subOpacity ?? 0.65} />
-        </svg>
-      );
-
-    case 'Ember':
-    default:
-      // Twin-Crown Sacred Flame + Inner Core + Rising Sparks
-      return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-          <path
-            d="M12.3 2.25C12.5 5.6 9.8 7.5 9.8 10.4C9.8 11.7 10.7 12.6 11.9 12.6C13.2 12.6 14 11.5 14.1 10.1C16.6 11.6 17.75 13.9 17.75 16.15C17.75 19.65 15.15 22 12 22C8.6 22 6.25 19.45 6.25 15.95C6.25 11.65 9.6 7.85 12.3 2.25Z"
-            stroke={color}
-            strokeWidth={sw}
-            strokeLinecap={cap}
-            strokeLinejoin={join}
-          />
-          <path
-            d="M12 14.4C10.75 15.3 10.1 16.45 10.1 17.65C10.1 18.85 10.95 19.75 12 19.75C13.05 19.75 13.9 18.85 13.9 17.65C13.9 16.45 13.25 15.3 12 14.4Z"
-            fill={color}
-          />
-          <circle cx="16.5" cy="6.5" r={isBrutalist ? 1.3 : 1} fill={color} fillOpacity={subOpacity ?? 0.6} />
-          <circle cx="7.2" cy="8.5" r={isBrutalist ? 1.1 : 0.8} fill={color} fillOpacity={subOpacity ?? 0.4} />
-        </svg>
-      );
-  }
+  const paths = EMBLEM_PATHS[emblem] || EMBLEM_PATHS.Lotus;
+  return (
+    <svg width={size} height={size} viewBox="0 0 256 256" fill={color} className="ph-icon" aria-hidden="true">
+      <path d={paths.bg} opacity={isBrutalist ? 0.32 : 0.22} />
+      <path d={paths.fg} />
+    </svg>
+  );
 };
 
 interface ProfileAvatarProps {
@@ -189,7 +71,7 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
 }) => {
   const { isBespoke, isFluentGlass, isBrutalist } = useInterfaceStyle();
   const [pulsing, setPulsing] = useState(false);
-  const emblem = AVATAR_ID_TO_EMBLEM[avatarId] || 'Monk';
+  const emblem = AVATAR_ID_TO_EMBLEM[avatarId] || 'Lotus';
 
   const boxSize = isBrutalist
     ? size === 'lg'

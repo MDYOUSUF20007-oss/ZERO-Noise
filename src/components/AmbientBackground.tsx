@@ -15,7 +15,7 @@ export const AmbientBackground: React.FC = memo(() => {
     return (
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none transition-colors duration-150"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden transition-colors duration-150"
         style={{
           backgroundColor: isNight ? '#121318' : '#FFF6E5',
           backgroundImage: isNight
@@ -24,7 +24,43 @@ export const AmbientBackground: React.FC = memo(() => {
           backgroundSize: '22px 22px',
           contain: 'strict',
         }}
-      />
+      >
+        {/* Shape 1: Top-left drifting poster block */}
+        <div className="ambient-mesh-node-1 absolute -top-20 -left-16 w-[240px] h-[240px] sm:w-[320px] sm:h-[320px] pointer-events-none">
+          <div
+            className="w-full h-full rounded-[28px] border-2 border-[var(--nb-border-color)] rotate-6"
+            style={{
+              backgroundColor: 'var(--nb-pop)',
+              boxShadow: '6px 6px 0 0 var(--nb-shadow-color)',
+              opacity: isNight ? 0.12 : 0.22,
+            }}
+          />
+        </div>
+
+        {/* Shape 2: Bottom-right drifting poster circle */}
+        <div className="ambient-mesh-node-2 absolute -bottom-24 -right-20 w-[260px] h-[260px] sm:w-[340px] sm:h-[340px] pointer-events-none">
+          <div
+            className="w-full h-full rounded-full border-2 border-[var(--nb-border-color)]"
+            style={{
+              backgroundColor: 'var(--nb-pop-secondary)',
+              boxShadow: '6px 6px 0 0 var(--nb-shadow-color)',
+              opacity: isNight ? 0.12 : 0.19,
+            }}
+          />
+        </div>
+
+        {/* Shape 3: Mid-canvas drifting geometric accent */}
+        <div className="ambient-mesh-node-3 absolute top-1/3 right-[8%] sm:right-[14%] w-[120px] h-[120px] sm:w-[156px] sm:h-[156px] pointer-events-none">
+          <div
+            className="w-full h-full rounded-[18px] border-2 border-[var(--nb-border-color)] rotate-12"
+            style={{
+              backgroundColor: 'var(--nb-surface-high)',
+              boxShadow: '4px 4px 0 0 var(--nb-shadow-color)',
+              opacity: isNight ? 0.22 : 0.34,
+            }}
+          />
+        </div>
+      </div>
     );
   }
 
