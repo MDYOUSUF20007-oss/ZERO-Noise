@@ -1,7 +1,6 @@
 ﻿import React from 'react';
 import { Clock, Heart, Settings, BarChart3, LayoutGrid } from '../icons';
 import { haptics } from '../utils/haptics';
-import { playSfx } from '../utils/sfx';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 
 export type ZeroNavTab = 'dial' | 'dashboard' | 'zerotube' | 'schedules' | 'support';
@@ -111,11 +110,6 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
                 type="button"
                 onClick={() => {
                   haptics.tick(900);
-                  if (tab.id !== activeTab) {
-                    playSfx('uiSwipeNav', { volume: 0.42 });
-                  } else {
-                    playSfx('uiClickSoft', { volume: 0.35 });
-                  }
                   onSelectTab(tab.id);
                 }}
                 aria-current={active ? 'page' : undefined}

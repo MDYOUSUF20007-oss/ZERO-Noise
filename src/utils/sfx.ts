@@ -1,37 +1,17 @@
 /**
- * Zero UI & Ticket Tear SFX Audio Engine (JDSherbert + Pixabay UI SFX)
+ * Ticket Tear SFX Audio Engine (JDSherbert Ultimate UI SFX Pack)
  * Decodes bundled inline MP3 sound effects directly into Web Audio API AudioBuffers
  * (zero network/fetch calls, 100% offline, zero-latency overlapping playback, automatic idle suspend).
  */
 
 import cursor4DataUrl from '../assets/sfx/cursor-4.mp3?inline';
 import swipe1DataUrl from '../assets/sfx/swipe-1.mp3?inline';
-import uiClickSoftDataUrl from '../assets/sfx/ui-click-soft.mp3?inline';
-import uiGlassPingDataUrl from '../assets/sfx/ui-glass-ping.mp3?inline';
-import uiPopupOpenDataUrl from '../assets/sfx/ui-popup-open.mp3?inline';
-import uiPopupCloseDataUrl from '../assets/sfx/ui-popup-close.mp3?inline';
-import uiSwipeNavDataUrl from '../assets/sfx/ui-swipe-nav.mp3?inline';
-import uiErrorPopDataUrl from '../assets/sfx/ui-error-pop.mp3?inline';
 
-export type SfxId =
-  | 'cursor4'
-  | 'swipe1'
-  | 'uiClickSoft'
-  | 'uiGlassPing'
-  | 'uiPopupOpen'
-  | 'uiPopupClose'
-  | 'uiSwipeNav'
-  | 'uiErrorPop';
+export type SfxId = 'cursor4' | 'swipe1';
 
 const SFX_DATA_URLS: Record<SfxId, string> = {
   cursor4: cursor4DataUrl,
   swipe1: swipe1DataUrl,
-  uiClickSoft: uiClickSoftDataUrl,
-  uiGlassPing: uiGlassPingDataUrl,
-  uiPopupOpen: uiPopupOpenDataUrl,
-  uiPopupClose: uiPopupCloseDataUrl,
-  uiSwipeNav: uiSwipeNavDataUrl,
-  uiErrorPop: uiErrorPopDataUrl,
 };
 
 function dataUrlToArrayBuffer(dataUrl: string): ArrayBuffer | null {

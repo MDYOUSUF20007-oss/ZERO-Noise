@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Trophy, Check, Bookmark } from '../icons';
 import { haptics } from '../utils/haptics';
-import { playSfx } from '../utils/sfx';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 
 interface SessionVictoryModalProps {
@@ -42,21 +41,15 @@ export const SessionVictoryModal: React.FC<SessionVictoryModalProps> = ({
     return `${Math.max(1, mins)} minute${mins === 1 ? '' : 's'}`;
   };
 
-  useEffect(() => {
-    playSfx('uiGlassPing', { volume: 0.5 });
-  }, []);
-
   const handleFinish = () => {
     clearParkedThoughts();
     haptics.milestoneChime();
-    playSfx('uiClickSoft', { volume: 0.45 });
     onSave(note.trim(), rating);
   };
 
   const handleDismiss = () => {
     clearParkedThoughts();
     haptics.thud();
-    playSfx('uiPopupClose', { volume: 0.35 });
     onDismiss();
   };
 

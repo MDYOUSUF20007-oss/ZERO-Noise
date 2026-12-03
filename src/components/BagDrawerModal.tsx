@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useEffect, useRef } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import type { AppLockRuleConfig, BagApp, NativeEnvironmentSecurity, OccasionBag } from '../types';
 import {
   formatRuleSummary,
@@ -10,7 +10,6 @@ import { BagAppConfigModal } from './BagAppConfigModal';
 import { ObsidianCard } from './ObsidianCard';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { haptics } from '../utils/haptics';
-import { playSfx } from '../utils/sfx';
 import {
   Briefcase,
   X,
@@ -73,16 +72,6 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
   const [newBagName, setNewBagName] = useState('');
   const [newBagNote, setNewBagNote] = useState('');
   const [configuringApp, setConfiguringApp] = useState<BagApp | null>(null);
-  const wasOpenRef = useRef(false);
-
-  useEffect(() => {
-    if (isOpen && !wasOpenRef.current) {
-      playSfx('uiPopupOpen', { volume: 0.4 });
-    } else if (!isOpen && wasOpenRef.current) {
-      playSfx('uiPopupClose', { volume: 0.35 });
-    }
-    wasOpenRef.current = isOpen;
-  }, [isOpen]);
 
   const selectedBag = bags.find((b) => b.id === activeBagId) || bags[0];
 
@@ -108,13 +97,9 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
 
   const handleCreateBag = (e: React.FormEvent) => {
     e.preventDefault();
-    if (bagEditingDisabled) {
-      playSfx('uiErrorPop', { volume: 0.45 });
-      return;
-    }
+    if (bagEditingDisabled) return;
     const created = onCreateCustomBag(newBagName, newBagNote);
     if (created) {
-      playSfx('uiGlassPing', { volume: 0.45 });
       setNewBagName('');
       setNewBagNote('');
       setShowNewBagForm(false);
