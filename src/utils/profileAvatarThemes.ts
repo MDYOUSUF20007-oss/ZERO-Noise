@@ -28,7 +28,17 @@ export const ACCENT_THEMES = {
 } as const;
 
 export type AccentKey = keyof typeof ACCENT_THEMES;
-export type EmblemKey = 'Lotus' | 'Eclipse' | 'Aegis' | 'Volt' | 'Nocturne' | 'Phoenix';
+export type EmblemKey =
+  | 'Lotus'
+  | 'Eclipse'
+  | 'Aegis'
+  | 'Volt'
+  | 'Nocturne'
+  | 'Phoenix'
+  | 'Sovereign'
+  | 'Pathfinder'
+  | 'Quantum'
+  | 'Vanguard';
 
 export const AVATAR_ID_TO_EMBLEM: Record<ProfileAvatarId, EmblemKey> = {
   monk: 'Lotus',
@@ -37,6 +47,10 @@ export const AVATAR_ID_TO_EMBLEM: Record<ProfileAvatarId, EmblemKey> = {
   bolt: 'Volt',
   owl: 'Nocturne',
   flame: 'Phoenix',
+  crown: 'Sovereign',
+  compass: 'Pathfinder',
+  atom: 'Quantum',
+  sword: 'Vanguard',
 };
 
 export const ACCENT_ID_TO_KEY: Record<ProfileAccent, AccentKey> = {
@@ -56,6 +70,10 @@ export const AVATAR_OPTIONS: Array<{
   { id: 'bolt', label: 'Volt' },
   { id: 'owl', label: 'Nocturne' },
   { id: 'flame', label: 'Phoenix' },
+  { id: 'crown', label: 'Sovereign' },
+  { id: 'compass', label: 'Pathfinder' },
+  { id: 'atom', label: 'Quantum' },
+  { id: 'sword', label: 'Vanguard' },
 ];
 
 export const ACCENT_STYLES: Record<

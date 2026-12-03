@@ -30,7 +30,17 @@ export interface ParachuteLedgerEntry {
   note?: string;
 }
 
-export type ProfileAvatarId = 'monk' | 'void' | 'shield' | 'bolt' | 'owl' | 'flame';
+export type ProfileAvatarId =
+  | 'monk'
+  | 'void'
+  | 'shield'
+  | 'bolt'
+  | 'owl'
+  | 'flame'
+  | 'crown'
+  | 'compass'
+  | 'atom'
+  | 'sword';
 
 export type ProfileAccent = 'amber' | 'emerald' | 'white' | 'cyan';
 

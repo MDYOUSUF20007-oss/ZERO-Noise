@@ -15,6 +15,10 @@ export const VALID_AVATAR_IDS: ProfileAvatarId[] = [
   'bolt',
   'owl',
   'flame',
+  'crown',
+  'compass',
+  'atom',
+  'sword',
 ];
 
 export const VALID_PROFILE_ACCENTS: ProfileAccent[] = [
