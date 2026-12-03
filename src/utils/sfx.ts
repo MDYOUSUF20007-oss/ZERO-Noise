@@ -1,23 +1,23 @@
 /**
  * JDSherbert Ultimate UI SFX Pack Audio Engine
- * Loads, decodes, and plays bundled MP3 UI sound effects via Web Audio API
- * for zero-latency overlapping playback, low CPU/battery usage, and automatic idle suspend.
+ * Decodes bundled inline MP3 UI sound effects directly into Web Audio API AudioBuffers
+ * (zero network/fetch calls, 100% offline, zero-latency overlapping playback, automatic idle suspend).
  */
 
-import cancel1Url from '../assets/sfx/cancel-1.mp3';
-import cancel2Url from '../assets/sfx/cancel-2.mp3';
-import cursor1Url from '../assets/sfx/cursor-1.mp3';
-import cursor2Url from '../assets/sfx/cursor-2.mp3';
-import cursor3Url from '../assets/sfx/cursor-3.mp3';
-import cursor4Url from '../assets/sfx/cursor-4.mp3';
-import cursor5Url from '../assets/sfx/cursor-5.mp3';
-import error1Url from '../assets/sfx/error-1.mp3';
-import popupClose1Url from '../assets/sfx/popup-close-1.mp3';
-import popupOpen1Url from '../assets/sfx/popup-open-1.mp3';
-import select1Url from '../assets/sfx/select-1.mp3';
-import select2Url from '../assets/sfx/select-2.mp3';
-import swipe1Url from '../assets/sfx/swipe-1.mp3';
-import swipe2Url from '../assets/sfx/swipe-2.mp3';
+import cancel1DataUrl from '../assets/sfx/cancel-1.mp3?inline';
+import cancel2DataUrl from '../assets/sfx/cancel-2.mp3?inline';
+import cursor1DataUrl from '../assets/sfx/cursor-1.mp3?inline';
+import cursor2DataUrl from '../assets/sfx/cursor-2.mp3?inline';
+import cursor3DataUrl from '../assets/sfx/cursor-3.mp3?inline';
+import cursor4DataUrl from '../assets/sfx/cursor-4.mp3?inline';
+import cursor5DataUrl from '../assets/sfx/cursor-5.mp3?inline';
+import error1DataUrl from '../assets/sfx/error-1.mp3?inline';
+import popupClose1DataUrl from '../assets/sfx/popup-close-1.mp3?inline';
+import popupOpen1DataUrl from '../assets/sfx/popup-open-1.mp3?inline';
+import select1DataUrl from '../assets/sfx/select-1.mp3?inline';
+import select2DataUrl from '../assets/sfx/select-2.mp3?inline';
+import swipe1DataUrl from '../assets/sfx/swipe-1.mp3?inline';
+import swipe2DataUrl from '../assets/sfx/swipe-2.mp3?inline';
 
 export type SfxId =
   | 'cancel1'
@@ -35,22 +35,34 @@ export type SfxId =
   | 'swipe1'
   | 'swipe2';
 
-const SFX_URLS: Record<SfxId, string> = {
-  cancel1: cancel1Url,
-  cancel2: cancel2Url,
-  cursor1: cursor1Url,
-  cursor2: cursor2Url,
-  cursor3: cursor3Url,
-  cursor4: cursor4Url,
-  cursor5: cursor5Url,
-  error1: error1Url,
-  popupClose1: popupClose1Url,
-  popupOpen1: popupOpen1Url,
-  select1: select1Url,
-  select2: select2Url,
-  swipe1: swipe1Url,
-  swipe2: swipe2Url,
+const SFX_DATA_URLS: Record<SfxId, string> = {
+  cancel1: cancel1DataUrl,
+  cancel2: cancel2DataUrl,
+  cursor1: cursor1DataUrl,
+  cursor2: cursor2DataUrl,
+  cursor3: cursor3DataUrl,
+  cursor4: cursor4DataUrl,
+  cursor5: cursor5DataUrl,
+  error1: error1DataUrl,
+  popupClose1: popupClose1DataUrl,
+  popupOpen1: popupOpen1DataUrl,
+  select1: select1DataUrl,
+  select2: select2DataUrl,
+  swipe1: swipe1DataUrl,
+  swipe2: swipe2DataUrl,
 };
+
+function dataUrlToArrayBuffer(dataUrl: string): ArrayBuffer | null {
+  const commaIdx = dataUrl.indexOf(',');
+  if (commaIdx === -1) return null;
+  const base64 = dataUrl.slice(commaIdx + 1);
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
 
 export interface PlaySfxOptions {
   volume?: number;
@@ -113,9 +125,8 @@ class SfxEngine {
 
     const promise = (async () => {
       try {
-        const res = await fetch(SFX_URLS[id]);
-        if (!res.ok) return null;
-        const arrayBuf = await res.arrayBuffer();
+        const arrayBuf = dataUrlToArrayBuffer(SFX_DATA_URLS[id]);
+        if (!arrayBuf) return null;
         const decoded = await ctx.decodeAudioData(arrayBuf);
         this.buffers.set(id, decoded);
         return decoded;
@@ -137,7 +148,7 @@ class SfxEngine {
     const ctx = this.getContext();
     if (!ctx || this.preloaded) return;
     this.preloaded = true;
-    for (const id of Object.keys(SFX_URLS) as SfxId[]) {
+    for (const id of Object.keys(SFX_DATA_URLS) as SfxId[]) {
       void this.loadBuffer(id, ctx);
     }
   }
