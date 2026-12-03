@@ -1,55 +1,17 @@
 /**
- * JDSherbert Ultimate UI SFX Pack Audio Engine
- * Decodes bundled inline MP3 UI sound effects directly into Web Audio API AudioBuffers
+ * Ticket Tear SFX Audio Engine (JDSherbert Ultimate UI SFX Pack)
+ * Decodes bundled inline MP3 sound effects directly into Web Audio API AudioBuffers
  * (zero network/fetch calls, 100% offline, zero-latency overlapping playback, automatic idle suspend).
  */
 
-import cancel1DataUrl from '../assets/sfx/cancel-1.mp3?inline';
-import cancel2DataUrl from '../assets/sfx/cancel-2.mp3?inline';
-import cursor1DataUrl from '../assets/sfx/cursor-1.mp3?inline';
-import cursor2DataUrl from '../assets/sfx/cursor-2.mp3?inline';
-import cursor3DataUrl from '../assets/sfx/cursor-3.mp3?inline';
 import cursor4DataUrl from '../assets/sfx/cursor-4.mp3?inline';
-import cursor5DataUrl from '../assets/sfx/cursor-5.mp3?inline';
-import error1DataUrl from '../assets/sfx/error-1.mp3?inline';
-import popupClose1DataUrl from '../assets/sfx/popup-close-1.mp3?inline';
-import popupOpen1DataUrl from '../assets/sfx/popup-open-1.mp3?inline';
-import select1DataUrl from '../assets/sfx/select-1.mp3?inline';
-import select2DataUrl from '../assets/sfx/select-2.mp3?inline';
 import swipe1DataUrl from '../assets/sfx/swipe-1.mp3?inline';
-import swipe2DataUrl from '../assets/sfx/swipe-2.mp3?inline';
 
-export type SfxId =
-  | 'cancel1'
-  | 'cancel2'
-  | 'cursor1'
-  | 'cursor2'
-  | 'cursor3'
-  | 'cursor4'
-  | 'cursor5'
-  | 'error1'
-  | 'popupClose1'
-  | 'popupOpen1'
-  | 'select1'
-  | 'select2'
-  | 'swipe1'
-  | 'swipe2';
+export type SfxId = 'cursor4' | 'swipe1';
 
 const SFX_DATA_URLS: Record<SfxId, string> = {
-  cancel1: cancel1DataUrl,
-  cancel2: cancel2DataUrl,
-  cursor1: cursor1DataUrl,
-  cursor2: cursor2DataUrl,
-  cursor3: cursor3DataUrl,
   cursor4: cursor4DataUrl,
-  cursor5: cursor5DataUrl,
-  error1: error1DataUrl,
-  popupClose1: popupClose1DataUrl,
-  popupOpen1: popupOpen1DataUrl,
-  select1: select1DataUrl,
-  select2: select2DataUrl,
   swipe1: swipe1DataUrl,
-  swipe2: swipe2DataUrl,
 };
 
 function dataUrlToArrayBuffer(dataUrl: string): ArrayBuffer | null {
@@ -74,15 +36,7 @@ class SfxEngine {
   private buffers = new Map<SfxId, AudioBuffer>();
   private loading = new Map<SfxId, Promise<AudioBuffer | null>>();
   private idleSuspendTimer: ReturnType<typeof setTimeout> | null = null;
-  private keepAliveCheck: (() => boolean) | null = null;
   private preloaded = false;
-
-  /**
-   * Register a predicate that prevents idle AudioContext suspension while a continuous sound is active.
-   */
-  public setKeepAliveCheck(check: () => boolean): void {
-    this.keepAliveCheck = check;
-  }
 
   public scheduleIdleSuspend(): void {
     if (this.idleSuspendTimer) {
@@ -90,7 +44,6 @@ class SfxEngine {
     }
     this.idleSuspendTimer = setTimeout(() => {
       this.idleSuspendTimer = null;
-      if (this.keepAliveCheck?.()) return;
       if (this.ctx && this.ctx.state === 'running') {
         this.ctx.suspend().catch(() => {});
       }
@@ -141,9 +94,6 @@ class SfxEngine {
     return promise;
   }
 
-  /**
-   * Warm up the AudioContext and decode all SFX buffers into memory.
-   */
   public preload(): void {
     const ctx = this.getContext();
     if (!ctx || this.preloaded) return;
@@ -210,7 +160,6 @@ class SfxEngine {
       const requestedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
       void this.loadBuffer(id, ctx).then((buffer) => {
         if (!buffer) return;
-        // Drop stale queued sounds (e.g., if decoding took >350ms during rapid scrubbing)
         const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
         if (now - requestedAt > 350) return;
         this.playBuffer(ctx, buffer, options);
