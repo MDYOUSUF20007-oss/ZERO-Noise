@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo, useEffect } from 'react';
 import type {
   NativeEnvironmentSecurity,
   ProfileAccent,
@@ -21,6 +21,7 @@ import {
 import { mergeHashtagList, normalizeCustomHashtag } from '../utils/bagLayout';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { haptics } from '../utils/haptics';
+import { playSfx } from '../utils/sfx';
 import {
   Sparkles,
   X,
@@ -122,6 +123,10 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
     [customHashtags, primaryMission]
   );
 
+  useEffect(() => {
+    playSfx('uiPopupOpen', { volume: 0.4 });
+  }, []);
+
   if (!isOpen) return null;
 
   const savedAccentColor: ProfileAccent = initialProfile?.accentColor || 'amber';
@@ -144,10 +149,12 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
     e.preventDefault();
     const cleaned = displayName.trim();
     if (!cleaned) {
+      playSfx('uiErrorPop', { volume: 0.45 });
       setErrorMsg('Enter your name or callsign to create your profile.');
       return;
     }
     haptics.thud();
+    playSfx('uiGlassPing', { volume: 0.45 });
     onSaveProfile({
       displayName: cleaned,
       handle: previewHandle,

@@ -1,3 +1,91 @@
+export const AMBIENT_DRIFT_CSS = `
+  /* -------------------------------------------------------------
+     Ambient Mesh Orbs / Poster Shapes (Static by Default — Optional Drift Toggle)
+     ------------------------------------------------------------- */
+  @keyframes ambientMeshGlideA {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    }
+    25% {
+      transform: translate3d(36px, -24px, 0) scale(1.08) rotate(3deg);
+    }
+    50% {
+      transform: translate3d(64px, 28px, 0) scale(1.02) rotate(-2deg);
+    }
+    75% {
+      transform: translate3d(-14px, 48px, 0) scale(1.11) rotate(3.5deg);
+    }
+    100% {
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    }
+  }
+
+  @keyframes ambientMeshGlideB {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    }
+    25% {
+      transform: translate3d(-42px, -30px, 0) scale(1.09) rotate(-3.5deg);
+    }
+    50% {
+      transform: translate3d(-24px, 40px, 0) scale(0.95) rotate(2.5deg);
+    }
+    75% {
+      transform: translate3d(40px, -18px, 0) scale(1.06) rotate(-2deg);
+    }
+    100% {
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    }
+  }
+
+  @keyframes ambientMeshGlideC {
+    0% {
+      transform: translate3d(0, 0, 0) scale(0.94);
+      opacity: 0.55;
+    }
+    33% {
+      transform: translate3d(-30px, 36px, 0) scale(1.12);
+      opacity: 0.85;
+    }
+    66% {
+      transform: translate3d(34px, -26px, 0) scale(1.03);
+      opacity: 0.65;
+    }
+    100% {
+      transform: translate3d(0, 0, 0) scale(0.94);
+      opacity: 0.55;
+    }
+  }
+
+  .ambient-mesh-node-1,
+  .ambient-mesh-node-2,
+  .ambient-mesh-node-3 {
+    animation: none;
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transform: translateZ(0);
+  }
+
+  html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]) .ambient-mesh-node-1 {
+    animation: ambientMeshGlideA 44s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  }
+  html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]) .ambient-mesh-node-2 {
+    animation: ambientMeshGlideB 52s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  }
+  html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]) .ambient-mesh-node-3 {
+    animation: ambientMeshGlideC 60s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html[data-ambient-drift="true"] .ambient-mesh-node-1,
+    html[data-ambient-drift="true"] .ambient-mesh-node-2,
+    html[data-ambient-drift="true"] .ambient-mesh-node-3 {
+      animation: none !important;
+    }
+  }
+`;
+
 export const BASE_ENGINE_BRIDGE_CSS = `
   html, body, #root {
     background-color: #090A0E !important;
@@ -283,91 +371,7 @@ export const BASE_ENGINE_BRIDGE_CSS = `
     text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
   }
 
-  /* -------------------------------------------------------------
-     Ambient Mesh Orbs (Static by Default — Optional Drift Toggle)
-     ------------------------------------------------------------- */
-  @keyframes ambientMeshGlideA {
-    0% {
-      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-    }
-    25% {
-      transform: translate3d(36px, -24px, 0) scale(1.08) rotate(3deg);
-    }
-    50% {
-      transform: translate3d(64px, 28px, 0) scale(1.02) rotate(-2deg);
-    }
-    75% {
-      transform: translate3d(-14px, 48px, 0) scale(1.11) rotate(3.5deg);
-    }
-    100% {
-      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-    }
-  }
-
-  @keyframes ambientMeshGlideB {
-    0% {
-      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-    }
-    25% {
-      transform: translate3d(-42px, -30px, 0) scale(1.09) rotate(-3.5deg);
-    }
-    50% {
-      transform: translate3d(-24px, 40px, 0) scale(0.95) rotate(2.5deg);
-    }
-    75% {
-      transform: translate3d(40px, -18px, 0) scale(1.06) rotate(-2deg);
-    }
-    100% {
-      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-    }
-  }
-
-  @keyframes ambientMeshGlideC {
-    0% {
-      transform: translate3d(0, 0, 0) scale(0.94);
-      opacity: 0.55;
-    }
-    33% {
-      transform: translate3d(-30px, 36px, 0) scale(1.12);
-      opacity: 0.85;
-    }
-    66% {
-      transform: translate3d(34px, -26px, 0) scale(1.03);
-      opacity: 0.65;
-    }
-    100% {
-      transform: translate3d(0, 0, 0) scale(0.94);
-      opacity: 0.55;
-    }
-  }
-
-  .ambient-mesh-node-1,
-  .ambient-mesh-node-2,
-  .ambient-mesh-node-3 {
-    animation: none;
-    will-change: transform;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    transform: translateZ(0);
-  }
-
-  html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]) .ambient-mesh-node-1 {
-    animation: ambientMeshGlideA 44s cubic-bezier(0.42, 0, 0.58, 1) infinite;
-  }
-  html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]) .ambient-mesh-node-2 {
-    animation: ambientMeshGlideB 52s cubic-bezier(0.42, 0, 0.58, 1) infinite;
-  }
-  html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]) .ambient-mesh-node-3 {
-    animation: ambientMeshGlideC 60s cubic-bezier(0.42, 0, 0.58, 1) infinite;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html[data-ambient-drift="true"] .ambient-mesh-node-1,
-    html[data-ambient-drift="true"] .ambient-mesh-node-2,
-    html[data-ambient-drift="true"] .ambient-mesh-node-3 {
-      animation: none !important;
-    }
-  }
+  ${AMBIENT_DRIFT_CSS}
 
   .obsidian-inset,
   .liquid-inset {

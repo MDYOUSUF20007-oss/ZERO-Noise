@@ -1,4 +1,5 @@
 import { type ThemeEngineDefinition } from './types';
+import { AMBIENT_DRIFT_CSS } from './base-bridge';
 
 /**
  * Neo-Brutalism Theme Engine
@@ -646,5 +647,7 @@ export const brutalistEngine: ThemeEngineDefinition = {
     html[data-theme="brutalist"] .theme-border {
       border-color: var(--nb-border-color) !important;
     }
+
+    ${AMBIENT_DRIFT_CSS}
   `,
 };
