@@ -27,7 +27,7 @@ import {
   CheckCircle2,
   Gift,
   Share2,
-} from 'lucide-react';
+} from '../icons';
 
 interface TipAfterSessionModalProps {
   completedSession: SessionRecord | null;

@@ -16,7 +16,7 @@ import {
   X,
   ZoomIn,
   ZoomOut,
-} from 'lucide-react';
+} from '../../icons';
 import { haptics } from '../../utils/haptics';
 import {
   clampZeroDocsPage,

@@ -11,7 +11,7 @@ import {
   Phone,
   Ticket,
   ChevronRight,
-} from 'lucide-react';
+} from '../icons';
 
 interface AetherialLandingViewProps {
   onIgnite: (durationSeconds: number, tag: string) => boolean;

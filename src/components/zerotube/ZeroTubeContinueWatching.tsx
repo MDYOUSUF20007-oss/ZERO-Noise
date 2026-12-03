@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Clock, Play } from 'lucide-react';
+import { Clock, Play } from '../../icons';
 import {
   formatDurationSeconds,
   type SavedZeroTubeLecture,

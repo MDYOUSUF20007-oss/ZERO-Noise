@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, ListPlus, Play, Radio } from 'lucide-react';
+import { Check, ListPlus, Play, Radio } from '../../icons';
 import type { ZeroTubeSearchVideo } from '../../plugins/zeroTube';
 import { formatDurationSeconds, type VideoWatchProgress } from '../../utils/zeroTubeWhitelist';
 

@@ -26,7 +26,7 @@ import {
   Sparkles,
   Eye,
   Check,
-} from 'lucide-react';
+} from '../icons';
 
 interface OnboardingWizardProps {
   themeConfig: ThemeConfig;

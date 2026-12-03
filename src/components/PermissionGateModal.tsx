@@ -12,7 +12,7 @@ import {
   Layers,
   Activity,
   Bell,
-} from 'lucide-react';
+} from '../icons';
 
 interface PermissionGateModalProps {
   isOpen: boolean;

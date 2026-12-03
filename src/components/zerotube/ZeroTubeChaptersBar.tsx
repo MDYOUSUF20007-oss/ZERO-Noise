@@ -1,5 +1,5 @@
 import React from 'react';
-import { ListVideo } from 'lucide-react';
+import { ListVideo } from '../../icons';
 import { findActiveChapterIndex, type ZeroTubeChapterItem } from '../../utils/zeroSuitePolicy';
 
 interface ZeroTubeChaptersBarProps {

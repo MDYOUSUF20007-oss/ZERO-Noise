@@ -25,7 +25,7 @@ import {
   Mail,
   ShieldCheck,
   Ticket,
-} from 'lucide-react';
+} from '../icons';
 
 interface DonorPerksBadgesCardProps {
   isZeroSupporter: boolean;

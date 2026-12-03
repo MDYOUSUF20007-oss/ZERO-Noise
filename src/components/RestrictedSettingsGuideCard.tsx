@@ -1,5 +1,5 @@
 ﻿import React from 'react';
-import { Settings, ExternalLink } from 'lucide-react';
+import { Settings, ExternalLink } from '../icons';
 import type { RestrictedSettingsStatus } from '../types';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 

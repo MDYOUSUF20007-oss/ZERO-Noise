@@ -9,7 +9,7 @@ import {
   BookOpen,
   LayoutGrid,
   Loader2,
-} from 'lucide-react';
+} from '../icons';
 import { ZeroSuiteAppBadge } from './zerosuite/ZeroSuiteAppBadge';
 import type { ZeroTubeStudyTab } from './ZeroTubeModal';
 import { haptics } from '../utils/haptics';

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FolderPlus, ListVideo, Play, Plus, Trash2, Check, ListPlus, X } from 'lucide-react';
+import { FolderPlus, ListVideo, Play, Plus, Trash2, Check, ListPlus, X } from '../../icons';
 import type { ActiveLecturePayload } from './ZeroTubeVideoCard';
 import type { StudyPlaylist } from '../../utils/zeroTubeLibrary';
 import { formatDurationSeconds, type VideoWatchProgress } from '../../utils/zeroTubeWhitelist';

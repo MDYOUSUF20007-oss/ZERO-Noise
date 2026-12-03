@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Dumbbell, X, ArrowRight, Volume2, VolumeX } from 'lucide-react';
+import { Dumbbell, X, ArrowRight, Volume2, VolumeX } from '../icons';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { ObsidianCard } from './ObsidianCard';
 import { haptics } from '../utils/haptics';

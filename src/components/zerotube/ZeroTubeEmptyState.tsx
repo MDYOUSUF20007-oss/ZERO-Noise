@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus } from 'lucide-react';
+import { Plus } from '../../icons';
 import { haptics } from '../../utils/haptics';
 import { useInterfaceStyle } from '../../context/interfaceStyleStore';
 

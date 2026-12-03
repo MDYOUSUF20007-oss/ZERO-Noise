@@ -9,7 +9,7 @@ import {
   Play,
   Clock,
   Sparkles,
-} from 'lucide-react';
+} from '../icons';
 import {
   type ActionReminderConfig,
   type ActionReminderItem,

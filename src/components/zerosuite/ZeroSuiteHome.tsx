@@ -7,7 +7,7 @@ import {
   Play,
   Sparkles,
   Trash2,
-} from 'lucide-react';
+} from '../../icons';
 import { ZeroSuiteAppBadge } from './ZeroSuiteAppBadge';
 import type { ActiveLecturePayload } from '../zerotube/ZeroTubeVideoCard';
 import {

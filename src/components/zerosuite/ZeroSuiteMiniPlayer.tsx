@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bookmark, Columns2, Headphones, Pause, Play, RotateCcw, RotateCw, X } from 'lucide-react';
+import { Bookmark, Columns2, Headphones, Pause, Play, RotateCcw, RotateCw, X } from '../../icons';
 import type { ActiveLecturePayload } from '../zerotube/ZeroTubeVideoCard';
 import { formatDurationSeconds } from '../../utils/zeroTubeWhitelist';
 import { formatTimestampTag } from '../../utils/zeroDocsPolicy';

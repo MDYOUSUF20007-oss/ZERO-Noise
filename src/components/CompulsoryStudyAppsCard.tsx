@@ -12,7 +12,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   Sparkles,
-} from 'lucide-react';
+} from '../icons';
 import type { BagApp } from '../types';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { ObsidianCard } from './ObsidianCard';

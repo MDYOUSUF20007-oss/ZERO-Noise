@@ -82,7 +82,7 @@ import {
   Flame,
   Battery,
   Layers,
-} from 'lucide-react';
+} from '../icons';
 
 interface SchedulesDonateViewProps {
   schedules: RecurringSchedule[];

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Shield, ShieldAlert, CheckCircle2, ExternalLink } from 'lucide-react';
+import { Shield, ShieldAlert, CheckCircle2, ExternalLink } from '../icons';
 import { haptics } from '../utils/haptics';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { ObsidianCard } from './ObsidianCard';

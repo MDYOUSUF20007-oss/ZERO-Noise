@@ -17,7 +17,7 @@ import {
   Trash2,
   Wrench,
   X,
-} from 'lucide-react';
+} from '../../icons';
 import { useInterfaceStyle } from '../../context/interfaceStyleStore';
 import { haptics } from '../../utils/haptics';
 import {

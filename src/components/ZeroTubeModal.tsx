@@ -34,7 +34,7 @@ import {
   Rss,
   Timer,
   Columns2,
-} from 'lucide-react';
+} from '../icons';
 import { haptics } from '../utils/haptics';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { OfficialYouTubeGuardCard } from './OfficialYouTubeGuardCard';

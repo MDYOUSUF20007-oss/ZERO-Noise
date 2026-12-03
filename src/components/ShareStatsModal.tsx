@@ -19,7 +19,7 @@ import {
 import { AchievementBadgePill, ZeroSupporterGoldenBadge } from './AchievementBadgeChip';
 import { ObsidianCard } from './ObsidianCard';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
-import { X, Share2, Download, Sparkles, Trophy } from 'lucide-react';
+import { X, Share2, Download, Sparkles, Trophy } from '../icons';
 
 interface ShareStatsModalProps {
   isOpen: boolean;

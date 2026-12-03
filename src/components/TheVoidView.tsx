@@ -61,7 +61,7 @@ import {
   Dumbbell,
   BookOpen,
   Clock,
-} from 'lucide-react';
+} from '../icons';
 
 interface PaymentAppOption {
   packageName: string;

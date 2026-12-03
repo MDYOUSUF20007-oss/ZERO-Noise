@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Sparkles, ArrowRight } from 'lucide-react';
+import { Sparkles, ArrowRight } from '../icons';
 import { haptics } from '../utils/haptics';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 

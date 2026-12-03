@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUpRight, X } from 'lucide-react';
+import { ArrowUpRight, X } from '../icons';
 import { haptics } from '../utils/haptics';
 import type { AppBrandVisual } from '../utils/appBrandColors';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';

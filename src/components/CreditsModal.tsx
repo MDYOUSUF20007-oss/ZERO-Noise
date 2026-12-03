@@ -3,7 +3,7 @@ import type { GithubContributor } from '../types';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { ObsidianCard } from './ObsidianCard';
 import { haptics } from '../utils/haptics';
-import { X, ExternalLink, Heart, Award, Code, Users } from 'lucide-react';
+import { X, ExternalLink, Heart, Award, Code, Users } from '../icons';
 
 interface CreditsModalProps {
   isOpen: boolean;

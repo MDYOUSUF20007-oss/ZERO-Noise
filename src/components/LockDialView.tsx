@@ -41,7 +41,7 @@ import {
   CloudUpload,
   Loader2,
   Download,
-} from 'lucide-react';
+} from '../icons';
 
 const MAX_BURN_THE_BOATS_SECONDS = 4 * 3600;
 const HOLD_DURATION_MS = 3000;

@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   CheckCircle2,
   Lock,
-} from 'lucide-react';
+} from '../icons';
 
 interface AetherialAnalyticsViewProps {
   parachuteMetrics: ParachuteMetrics;

@@ -13,7 +13,7 @@ import {
   Brain,
   Volume2,
   VolumeX,
-} from 'lucide-react';
+} from '../icons';
 
 interface AetherialDashboardViewProps {
   profile?: ZeroProfile | null;

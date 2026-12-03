@@ -11,7 +11,7 @@ import {
   Cpu,
   EyeOff,
   Info,
-} from 'lucide-react';
+} from '../icons';
 
 interface AetherialBagsViewProps {
   bags: OccasionBag[];

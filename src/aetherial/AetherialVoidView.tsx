@@ -34,7 +34,7 @@ import {
   Moon,
   BookOpen,
   LayoutGrid,
-} from 'lucide-react';
+} from '../icons';
 
 interface AetherialVoidViewProps {
   activeLock: ActiveLockSession;

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Trophy, Check, Bookmark } from 'lucide-react';
+import { Trophy, Check, Bookmark } from '../icons';
 import { haptics } from '../utils/haptics';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 

@@ -31,7 +31,7 @@ import {
   Loader2,
   Ticket,
   Plus,
-} from 'lucide-react';
+} from '../icons';
 
 interface ProfileModalProps {
   isOpen: boolean;

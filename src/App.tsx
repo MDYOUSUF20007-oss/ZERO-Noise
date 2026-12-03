@@ -17,7 +17,7 @@ import {
   triggerActionReminder,
 } from './utils/actionReminders';
 import type { AppUpdateReleaseInfo, HabitCalibrationProfile, RecurringSchedule, OccasionBag } from './types';
-import { BellRing, X, AlertTriangle, Download, Upload } from 'lucide-react';
+import { BellRing, X, AlertTriangle, Download, Upload } from './icons';
 
 const TheVoidView = lazy(() =>
   import('./components/TheVoidView').then((m) => ({ default: m.TheVoidView }))

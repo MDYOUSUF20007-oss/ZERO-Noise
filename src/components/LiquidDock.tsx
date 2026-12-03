@@ -1,5 +1,5 @@
 ﻿import React from 'react';
-import { Clock, Heart, Settings, BarChart3, LayoutGrid } from 'lucide-react';
+import { Clock, Heart, Settings, BarChart3, LayoutGrid } from '../icons';
 import { haptics } from '../utils/haptics';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 

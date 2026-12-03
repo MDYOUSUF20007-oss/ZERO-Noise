@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { haptics } from '../utils/haptics';
-import { ArrowRight, X, Clock, BarChart3, Settings, Heart, Sparkles } from 'lucide-react';
+import { ArrowRight, X, Clock, BarChart3, Settings, Heart, Sparkles } from '../icons';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { ObsidianCard } from './ObsidianCard';
 import type { ZeroNavTab } from './LiquidDock';

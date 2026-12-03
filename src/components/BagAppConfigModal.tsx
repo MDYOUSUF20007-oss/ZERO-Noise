@@ -14,7 +14,7 @@ import {
 } from '../utils/bagAppConfig';
 import { ObsidianCard } from './ObsidianCard';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
-import { X, ShieldAlert, Trash2, Check, Lock, SlidersHorizontal } from 'lucide-react';
+import { X, ShieldAlert, Trash2, Check, Lock, SlidersHorizontal } from '../icons';
 
 interface BagAppConfigModalProps {
   isOpen: boolean;

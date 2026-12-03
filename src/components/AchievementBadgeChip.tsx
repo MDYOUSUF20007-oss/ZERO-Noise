@@ -10,7 +10,7 @@ import {
   Zap,
   Trophy,
   Lock,
-} from 'lucide-react';
+} from '../icons';
 
 const TIER_STYLES: Record<
   BadgeTierColor,

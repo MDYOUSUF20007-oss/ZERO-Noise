@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback, useId } from 'react';
-import { ArrowRight, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Sparkles, X } from '../icons';
 import type { ParachuteMetrics, ZeroProfile } from '../types';
 import { haptics } from '../utils/haptics';
 import './EscapeTicketSystem.css';

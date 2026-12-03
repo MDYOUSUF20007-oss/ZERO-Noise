@@ -616,8 +616,9 @@ export const brutalistEngine: ThemeEngineDefinition = {
     /* =======================================================================
        SEMANTIC HELPER UTILITIES & BRUTALIST ICON GEOMETRY
        ======================================================================= */
-    html[data-theme="brutalist"] svg.lucide {
-      stroke-width: 2.35;
+    html[data-theme="brutalist"] svg.ph-icon {
+      stroke: currentColor;
+      stroke-width: 3;
       stroke-linecap: square;
       stroke-linejoin: miter;
     }

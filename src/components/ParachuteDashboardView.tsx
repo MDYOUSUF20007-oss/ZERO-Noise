@@ -57,7 +57,7 @@ import {
   EyeOff,
   RotateCcw,
   X,
-} from 'lucide-react';
+} from '../icons';
 
 interface ParachuteDashboardViewProps {
   parachuteMetrics: ParachuteMetrics;

@@ -7,7 +7,7 @@ import { AetherialDashboardView } from './AetherialDashboardView';
 import { AetherialBagsView } from './AetherialBagsView';
 import { AetherialAnalyticsView } from './AetherialAnalyticsView';
 import { AmbientBackground } from '../components/AmbientBackground';
-import { User, Settings, ArrowLeft } from 'lucide-react';
+import { User, Settings, ArrowLeft } from '../icons';
 
 const SchedulesDonateView = lazy(() =>
   import('../components/SchedulesDonateView').then((m) => ({

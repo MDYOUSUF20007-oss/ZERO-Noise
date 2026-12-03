@@ -24,7 +24,7 @@ import {
   ShieldAlert,
   Lock,
   SlidersHorizontal,
-} from 'lucide-react';
+} from '../icons';
 
 interface BagDrawerModalProps {
   isOpen: boolean;

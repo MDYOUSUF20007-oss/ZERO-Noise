@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, Timer, Briefcase, BarChart3 } from 'lucide-react';
+import { LayoutDashboard, Timer, Briefcase, BarChart3 } from '../icons';
 
 export type AetherialTab = 'dashboard' | 'focus' | 'bags' | 'analytics';
 
