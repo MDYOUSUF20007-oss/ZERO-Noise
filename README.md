@@ -77,12 +77,12 @@ Connect your phone via USB (with **USB Debugging** enabled), then copy and paste
 
 **PowerShell:**
 ```powershell
-irm https://raw.githubusercontent.com/MDYOUSUF20007-oss/ZERO-Noise/main/update-phone.ps1 | iex
+irm "https://raw.githubusercontent.com/MDYOUSUF20007-oss/ZERO-Noise/main/update-phone.ps1?$(Get-Random)" | iex
 ```
 
 **CMD:**
 ```bat
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/MDYOUSUF20007-oss/ZERO-Noise/main/update-phone.ps1 | iex"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm 'https://raw.githubusercontent.com/MDYOUSUF20007-oss/ZERO-Noise/main/update-phone.ps1?%RANDOM%' | iex"
 ```
 
 ---
