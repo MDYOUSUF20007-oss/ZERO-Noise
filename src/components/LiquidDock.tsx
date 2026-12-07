@@ -34,7 +34,6 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
   return (
     <nav
       aria-label="Primary Navigation"
-      data-frosted-chrome="true"
       className={
         isFlatDock
           ? 'fixed left-3 right-3 z-40 max-w-md mx-auto pointer-events-auto'
@@ -145,14 +144,7 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
                     ? {
                         border: '2px solid transparent',
                       }
-                    : !isMaterial && !active
-                    ? {
-                        background:
-                          'linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
-                        boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14)',
-                      }
-                    : !isMaterial && active
+                    : !isMaterial
                     ? {
                         border: '1px solid transparent',
                       }
