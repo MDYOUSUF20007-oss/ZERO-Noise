@@ -270,7 +270,6 @@ html[data-gpu-safeguard="true"] .zn-hold-sheen {
     radial-gradient(circle at 25% 15%, rgba(255, 255, 255, 0.80) 0%, transparent 50%),
     radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.70) 0%, transparent 45%),
     linear-gradient(180deg, #C7DCE8 0%, #DAEAF3 26%, #ECF4F8 55%, #F6F9FC 100%);
-  background-attachment: fixed;
   color: #111827;
 }
 

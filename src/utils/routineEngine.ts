@@ -84,19 +84,70 @@ export function isScheduleWarningActive(
   now: Date = new Date()
 ): boolean {
   if (!schedule || !schedule.isEnabled) return false;
+  if (!Array.isArray(schedule.days) || schedule.days.length === 0) return false;
   const todayDay = now.getDay();
-  if (!schedule.days.includes(todayDay)) return false;
+  const tomorrowDay = (todayDay + 1) % 7;
 
   const currentMins = now.getHours() * 60 + now.getMinutes();
   const startMins = parseTimeToMinutes(schedule.startTime);
 
-  const diff = startMins - currentMins;
-  return diff > 0 && diff <= warningThresholdMinutes;
+  const sameDayDiff = startMins - currentMins;
+  if (schedule.days.includes(todayDay) && sameDayDiff > 0 && sameDayDiff <= warningThresholdMinutes) {
+    return true;
+  }
+
+  // Handle midnight wraparound (e.g., 23:57 warning for a 00:01 schedule)
+  const nextDayDiff = 1440 - currentMins + startMins;
+  return (
+    schedule.days.includes(tomorrowDay) &&
+    nextDayDiff > 0 &&
+    nextDayDiff <= warningThresholdMinutes
+  );
+}
+
+function sanitizeSchedulesForNative(schedules: RecurringSchedule[]): RecurringSchedule[] {
+  if (!Array.isArray(schedules)) return [];
+  const out: RecurringSchedule[] = [];
+  for (const item of schedules) {
+    if (out.length >= 64) break;
+    if (!item || typeof item !== 'object') continue;
+    if (
+      typeof item.id !== 'string' ||
+      !item.id.trim() ||
+      typeof item.name !== 'string' ||
+      !Array.isArray(item.days) ||
+      typeof item.startTime !== 'string' ||
+      typeof item.endTime !== 'string'
+    ) {
+      continue;
+    }
+    out.push({
+      id: item.id.slice(0, 64),
+      name: item.name.trim().slice(0, 64) || 'Focus Schedule',
+      days: Array.from(
+        new Set(
+          item.days
+            .map((d) => Number(d))
+            .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)
+        )
+      ),
+      startTime: formatMinutesToTime(parseTimeToMinutes(item.startTime)),
+      endTime: formatMinutesToTime(parseTimeToMinutes(item.endTime)),
+      tag: typeof item.tag === 'string' && item.tag.trim() ? item.tag.trim().slice(0, 32) : 'Deep Work',
+      isEnabled: Boolean(item.isEnabled),
+      preLockWarningMinutes:
+        typeof item.preLockWarningMinutes === 'number' && Number.isFinite(item.preLockWarningMinutes)
+          ? Math.max(0, Math.min(60, Math.round(item.preLockWarningMinutes)))
+          : 5,
+      ...(typeof item.burnTheBoats === 'boolean' ? { burnTheBoats: item.burnTheBoats } : {}),
+    });
+  }
+  return out;
 }
 
 export function syncRoutinesToNative(schedules: RecurringSchedule[]): void {
   try {
-    const jsonStr = JSON.stringify(schedules || []);
+    const jsonStr = JSON.stringify(sanitizeSchedulesForNative(schedules));
     if (typeof window !== 'undefined' && window.ZeroNative) {
       if (typeof window.ZeroNative.syncRoutinesToNative === 'function') {
         window.ZeroNative.syncRoutinesToNative(jsonStr);

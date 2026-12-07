@@ -70,6 +70,7 @@ class LockEngine @JvmOverloads constructor(
         const val KEY_REBOOT_REBASED = "reboot_rebased"
         const val KEY_BURN_THE_BOATS = "burn_the_boats"
         const val MAX_BURN_THE_BOATS_SECONDS = 4 * 3600L
+        const val MAX_LOCK_DURATION_SECONDS = 30L * 86_400L
 
         const val MONOTONIC_SOURCE = "android_elapsed_realtime"
         private const val NATIVE_EVENT_HMAC_SECRET = "ZERO::FOSS::NATIVE::MONOTONIC::v1::org.zero.detox"
@@ -108,7 +109,7 @@ class LockEngine @JvmOverloads constructor(
             }
 
             val tag = prefs.getString(KEY_SESSION_TAG, "Deep Work") ?: "Deep Work"
-            val durationSeconds = maxOf(0L, prefs.getLong(KEY_DURATION_SECONDS, 0L))
+            val durationSeconds = prefs.getLong(KEY_DURATION_SECONDS, 0L).coerceIn(0L, MAX_LOCK_DURATION_SECONDS)
             val durationMillis = durationSeconds * 1000L
             val startWall = prefs.getLong(KEY_START_TIME, nowWallMs)
             val targetEndWall = prefs.getLong(KEY_TARGET_END_TIME, startWall + durationMillis)
@@ -221,7 +222,7 @@ class LockEngine @JvmOverloads constructor(
      */
     @JvmOverloads
     fun igniteSession(durationSeconds: Long, tag: String, burnTheBoats: Boolean = false) {
-        val safeDuration = maxOf(0L, durationSeconds)
+        val safeDuration = durationSeconds.coerceIn(0L, MAX_LOCK_DURATION_SECONDS)
         // Enforce 4-hour hard ceiling on Burn the Boats feature
         val safeBurnTheBoats = burnTheBoats && safeDuration <= MAX_BURN_THE_BOATS_SECONDS
         val nowWall = wallClockProvider()
@@ -284,16 +285,18 @@ class LockEngine @JvmOverloads constructor(
     fun extendSession(additionalSeconds: Long): Boolean = synchronized(COMPLETION_LOCK) {
         val timing = getCurrentTiming()
         if (!timing.isLocked || timing.isExpired) return@synchronized false
-        val addSec = maxOf(0L, additionalSeconds)
+        val addSec = additionalSeconds.coerceIn(0L, MAX_LOCK_DURATION_SECONDS)
         if (addSec == 0L) return@synchronized true
 
-        val newDuration = timing.durationSeconds + addSec
+        val newDuration = (timing.durationSeconds + addSec).coerceAtMost(MAX_LOCK_DURATION_SECONDS)
+        val effectiveAddSec = maxOf(0L, newDuration - timing.durationSeconds)
+        if (effectiveAddSec == 0L) return@synchronized false
         val isBurn = prefs.getBoolean(KEY_BURN_THE_BOATS, false)
         if (isBurn && newDuration > MAX_BURN_THE_BOATS_SECONDS) {
             return@synchronized false
         }
 
-        val newTargetEndTime = timing.targetEndTimeMillis + (addSec * 1000L)
+        val newTargetEndTime = timing.targetEndTimeMillis + (effectiveAddSec * 1000L)
         prefs.edit()
             .putLong(KEY_DURATION_SECONDS, newDuration)
             .putLong(KEY_TARGET_END_TIME, newTargetEndTime)
@@ -306,7 +309,7 @@ class LockEngine @JvmOverloads constructor(
             targetEndTimeMillis = newTargetEndTime,
             durationSeconds = newDuration,
             elapsedSeconds = timing.elapsedSeconds,
-            remainingSeconds = timing.remainingSeconds + addSec
+            remainingSeconds = timing.remainingSeconds + effectiveAddSec
         )
 
         try {

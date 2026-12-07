@@ -149,7 +149,13 @@ class ZeroAccessibilityService : AccessibilityService() {
                 return
             }
 
-            if (TheVoidActivity.isInForeground) {
+            val multiWindowApp = if (TheVoidActivity.isInForeground) {
+                resolveActiveApplicationPackage()?.takeIf { it != packageName }
+            } else {
+                null
+            }
+
+            if (TheVoidActivity.isInForeground && multiWindowApp == null) {
                 lastObservedAppPackage = null
                 overlayController.hideBlockingOverlay()
                 overlayController.hideNudgeBanner()
@@ -163,9 +169,10 @@ class ZeroAccessibilityService : AccessibilityService() {
                     legacyBagAllowed = { bagStore.isPackageAllowedDuringLock(it) }
                 )
             } else {
-                val resolvedPkg = resolveActiveApplicationPackage()
+                val resolvedPkg = multiWindowApp ?: resolveActiveApplicationPackage()
                 if (!resolvedPkg.isNullOrBlank()) {
                     if (resolvedPkg == "com.android.settings" || BagStore.PROTECTED_SYSTEM_PACKAGES.contains(resolvedPkg)) {
+                        TheVoidActivity.dialerGraceUntilElapsed = 0L
                         overlayController.hideBlockingOverlay()
                         overlayController.hideFiveMinuteReminderBanner()
                         TheVoidActivity.resetBagSession()
@@ -174,15 +181,15 @@ class ZeroAccessibilityService : AccessibilityService() {
                         snapToVoid(nowElapsed)
                     } else if (cachedDialerPackages.contains(resolvedPkg) ||
                         nowElapsed <= TheVoidActivity.dialerGraceUntilElapsed ||
-                        cachedPaymentPackages.contains(resolvedPkg) ||
-                        BagStore.SYSTEM_CUSTOMIZATION_GESTURE_PACKAGES.contains(resolvedPkg) ||
-                        BagStore.COMPULSORY_AI_ASSISTANT_PACKAGES.contains(resolvedPkg) ||
-                        bagStore.isPackageAllowedDuringLock(resolvedPkg) ||
-                        (TheVoidActivity.activeBagPackage != null && BagStore.isCompanionHelperPackage(resolvedPkg))
+                        isAlwaysExemptApp(resolvedPkg)
                     ) {
+                        if (!cachedDialerPackages.contains(resolvedPkg) && nowElapsed > TheVoidActivity.dialerGraceUntilElapsed) {
+                            TheVoidActivity.dialerGraceUntilElapsed = 0L
+                        }
                         overlayController.hideBlockingOverlay()
                         overlayController.hideNudgeBanner()
                     } else {
+                        TheVoidActivity.dialerGraceUntilElapsed = 0L
                         evaluateDecisionAndUpdateUi(resolvedPkg, nowElapsed)
                     }
                 }
@@ -428,6 +435,7 @@ class ZeroAccessibilityService : AccessibilityService() {
 
         // 1. Always block Settings & Package Installers immediately regardless of Bag configuration
         if (eventPkg == "com.android.settings" || BagStore.PROTECTED_SYSTEM_PACKAGES.contains(eventPkg)) {
+            TheVoidActivity.dialerGraceUntilElapsed = 0L
             overlayController.hideBlockingOverlay()
             performGlobalAction(GLOBAL_ACTION_BACK)
             performGlobalAction(GLOBAL_ACTION_HOME)
@@ -476,19 +484,16 @@ class ZeroAccessibilityService : AccessibilityService() {
             return
         }
 
-        // 4. Dialers, Payment/Wallet apps, System Customization / Gestures (One Hand Operation +, AOD, Good Lock), AI Assistants and allowed Bag apps: always permitted without blocking overlays
+        // 4. Dialers, Payment/Wallet apps, System Customization / Gestures, AI Assistants and compulsory/legacy Bag apps
         if (cachedDialerPackages.contains(eventPkg) ||
             nowElapsed <= TheVoidActivity.dialerGraceUntilElapsed ||
-            cachedPaymentPackages.contains(eventPkg) ||
-            BagStore.SYSTEM_CUSTOMIZATION_GESTURE_PACKAGES.contains(eventPkg) ||
-            BagStore.COMPULSORY_AI_ASSISTANT_PACKAGES.contains(eventPkg) ||
-            bagStore.isPackageAllowedDuringLock(eventPkg) ||
-            (TheVoidActivity.activeBagPackage != null && BagStore.isCompanionHelperPackage(eventPkg))
+            isAlwaysExemptApp(eventPkg)
         ) {
             overlayController.hideBlockingOverlay()
             overlayController.hideNudgeBanner()
             return
         }
+        TheVoidActivity.dialerGraceUntilElapsed = 0L
 
         // 5. Home Launchers: never corrupt controlled app timers in EngageRuntimeEngine,
         // and return user to TheVoidActivity if navigating to desktop outside brief launch grace
@@ -570,10 +575,8 @@ class ZeroAccessibilityService : AccessibilityService() {
         // 8. Scroll Velocity Guard (10-second sliding ring buffer)
         if (eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
             if (overlayController.isBlockingOverlayVisible()) return
-            // Do not block scrolling for Bag apps, PDF readers, comic viewers, or video editors
-            if (bagStore.isPackageAllowedDuringLock(eventPkg) ||
-                (TheVoidActivity.activeBagPackage != null && BagStore.isCompanionHelperPackage(eventPkg))
-            ) {
+            // Do not block scrolling for compulsory/legacy exempt apps
+            if (isAlwaysExemptApp(eventPkg)) {
                 return
             }
             val rule = engageEngine.getRuleForPackage(eventPkg) ?: return
@@ -599,11 +602,32 @@ class ZeroAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun evaluateDecisionAndUpdateUi(fgPkg: String, nowElapsed: Long) {
-        // Void screen apps should not be closed at all
-        if (bagStore.isPackageAllowedDuringLock(fgPkg) ||
-            (TheVoidActivity.activeBagPackage != null && BagStore.isCompanionHelperPackage(fgPkg))
+    private fun isAlwaysExemptApp(pkg: String): Boolean {
+        if (pkg.isBlank() || pkg == "com.android.settings" || BagStore.PROTECTED_SYSTEM_PACKAGES.contains(pkg)) {
+            return false
+        }
+        if (cachedDialerPackages.contains(pkg) ||
+            cachedPaymentPackages.contains(pkg) ||
+            BagStore.SYSTEM_CUSTOMIZATION_GESTURE_PACKAGES.contains(pkg) ||
+            BagStore.COMPULSORY_AI_ASSISTANT_PACKAGES.contains(pkg) ||
+            BagStore.CORE_DOCUMENT_AND_MEDIA_PACKAGES.contains(pkg) ||
+            bagStore.getCompulsoryStudyPackages().contains(pkg) ||
+            (bagStore.isSmsAllowed() && bagStore.getAllowedSmsPackages().contains(pkg))
         ) {
+            return true
+        }
+        if (TheVoidActivity.activeBagPackage != null && BagStore.isCompanionHelperPackage(pkg)) {
+            return true
+        }
+        // When EngageConfig is active, non-compulsory Bag apps must still pass through EngageRuntimeEngine
+        if (!engageConfigStore.isActive() && bagStore.isPackageAllowedDuringLock(pkg)) {
+            return true
+        }
+        return false
+    }
+
+    private fun evaluateDecisionAndUpdateUi(fgPkg: String, nowElapsed: Long) {
+        if (isAlwaysExemptApp(fgPkg)) {
             overlayController.hideBlockingOverlay()
             return
         }
@@ -696,6 +720,7 @@ class ZeroAccessibilityService : AccessibilityService() {
         var bestPkg: String? = null
         var bestPriority = Int.MIN_VALUE
         var hasImeWindow = false
+        val visibleAppPackages = ArrayList<String>(4)
 
         try {
             val windowList = windows
@@ -725,6 +750,7 @@ class ZeroAccessibilityService : AccessibilityService() {
                     ) {
                         continue
                     }
+                    visibleAppPackages.add(pkg)
                     val priority = (if (win.isActive) 10_000 else 0) +
                         (if (win.isFocused) 5_000 else 0) +
                         win.layer
@@ -735,6 +761,25 @@ class ZeroAccessibilityService : AccessibilityService() {
                 }
             }
         } catch (_: Exception) {}
+
+        // Multi-window / split-screen / PiP guard: prioritize any visible protected or non-exempt app window
+        for (pkg in visibleAppPackages) {
+            if (pkg == "com.android.settings" || BagStore.PROTECTED_SYSTEM_PACKAGES.contains(pkg)) {
+                return pkg
+            }
+        }
+        if (visibleAppPackages.size > 1) {
+            for (pkg in visibleAppPackages) {
+                if (pkg != packageName &&
+                    !cachedLauncherPackages.contains(pkg) &&
+                    !isAlwaysExemptApp(pkg) &&
+                    !bagStore.isPackageAllowedDuringLock(pkg)
+                ) {
+                    lastObservedAppPackage = pkg
+                    return pkg
+                }
+            }
+        }
 
         if (!bestPkg.isNullOrBlank()) {
             if (!cachedLauncherPackages.contains(bestPkg)) {

@@ -99,6 +99,67 @@ const VOID_CLOCK_STYLE_LABELS: Record<VoidClockStyle, string> = {
   ring: 'Progress Ring',
 };
 
+interface PixelMatrixTimerSvgProps {
+  layout: ReturnType<typeof buildPixelClockLayout>;
+  gradId: string;
+  ariaLabel: string;
+  className: string;
+  topStopColor: string;
+  midStopColor?: string;
+  midStopOpacity?: number;
+  bottomStopColor: string;
+  dropShadowColor?: string;
+}
+
+const PixelMatrixTimerSvg = React.memo(function PixelMatrixTimerSvg({
+  layout,
+  gradId,
+  ariaLabel,
+  className,
+  topStopColor,
+  midStopColor,
+  midStopOpacity = 1,
+  bottomStopColor,
+  dropShadowColor,
+}: PixelMatrixTimerSvgProps) {
+  return (
+    <svg
+      role="img"
+      aria-label={ariaLabel}
+      viewBox={`0 0 ${layout.totalCols} ${layout.totalRows}`}
+      className={className}
+      style={
+        dropShadowColor
+          ? { filter: `drop-shadow(0 2px 12px ${dropShadowColor})` }
+          : undefined
+      }
+      shapeRendering="crispEdges"
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={topStopColor} stopOpacity={1} />
+          <stop
+            offset="65%"
+            stopColor={midStopColor ?? topStopColor}
+            stopOpacity={midStopOpacity}
+          />
+          <stop offset="100%" stopColor={bottomStopColor} stopOpacity={1} />
+        </linearGradient>
+      </defs>
+      {layout.rects.map((rect, idx) => (
+        <rect
+          key={idx}
+          x={rect.x}
+          y={rect.y}
+          width={rect.w}
+          height={rect.h}
+          fill={`url(#${gradId})`}
+        />
+      ))}
+    </svg>
+  );
+});
+
 function format12HourClock(date: Date): string {
   const rawHours = date.getHours();
   const suffix = rawHours >= 12 ? 'PM' : 'AM';
@@ -132,7 +193,8 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
     () => computeThemeRuntime(themeConfig ?? DEFAULT_THEME_CONFIG),
     [themeConfig]
   );
-  const activeAccent = (() => {
+  const activeAccent = useMemo(() => {
+    void themeConfig;
     if (typeof document !== 'undefined') {
       const style = getComputedStyle(document.documentElement);
       if (isBrutalist) {
@@ -145,7 +207,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
       if (docAccent && docAccent.startsWith('#')) return docAccent;
     }
     return isBrutalist ? '#FF4D2E' : '#00f0ff';
-  })();
+  }, [isBrutalist, isBrutalistPaper, themeConfig]);
 
   const voidBackgroundImage = useMemo(() => {
     if (isBrutalist) {
@@ -467,14 +529,32 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
 
   // Real-time 12-hour clock updater & battery monitor
   useEffect(() => {
-    const timer = setInterval(() => {
-      setClockText(format12HourClock(new Date()));
+    const syncClock = () => {
+      const next = format12HourClock(new Date());
+      setClockText((prev) => (prev === next ? prev : next));
+    };
+
+    const syncBattery = () => {
       if (typeof window !== 'undefined' && window.ZeroNative) {
         try {
-          setBatteryPct(window.ZeroNative.getBatteryPercentage());
+          const pct = window.ZeroNative.getBatteryPercentage();
+          setBatteryPct((prev) => (prev === pct ? prev : pct));
         } catch {}
       }
-    }, 1000);
+    };
+
+    const clockTimer = setInterval(syncClock, 1000);
+    const batteryTimer = setInterval(syncBattery, 30_000);
+
+    const handleVisibilityChange = () => {
+      if (typeof document !== 'undefined' && !document.hidden) {
+        syncClock();
+        syncBattery();
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
 
     const checkNavBattery = async () => {
       if (typeof navigator !== 'undefined' && 'getBattery' in navigator) {
@@ -486,7 +566,13 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
     };
     checkNavBattery();
 
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(clockTimer);
+      clearInterval(batteryTimer);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+    };
   }, []);
 
   // Keyboard anti-tamper listener
@@ -868,34 +954,17 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             </span>
 
             {/* High-Contrast 5x7 Dot-Matrix Pixel Countdown: Crisp Emissive Body & Theme Accent Rim */}
-            <svg
-              role="img"
-              aria-label={`AOD Remaining lock time ${timerPixelLayout.normalizedText}`}
-              viewBox={`0 0 ${timerPixelLayout.totalCols} ${timerPixelLayout.totalRows}`}
-              className="h-16 sm:h-20 w-auto max-w-full overflow-visible transition-all duration-300"
-              style={{
-                filter: `drop-shadow(0 0 1.5px rgba(243,237,232,0.92)) drop-shadow(0 2px 14px ${activeAccent}77)`,
-              }}
-              shapeRendering="crispEdges"
-            >
-              <defs>
-                <linearGradient id={`${gradId}-aod`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity={1} />
-                  <stop offset="65%" stopColor="#F3EDE8" stopOpacity={0.98} />
-                  <stop offset="100%" stopColor={activeAccent} stopOpacity={1} />
-                </linearGradient>
-              </defs>
-              {timerPixelLayout.rects.map((rect, idx) => (
-                <rect
-                  key={idx}
-                  x={rect.x}
-                  y={rect.y}
-                  width={rect.w}
-                  height={rect.h}
-                  fill={`url(#${gradId}-aod)`}
-                />
-              ))}
-            </svg>
+            <PixelMatrixTimerSvg
+              layout={timerPixelLayout}
+              gradId={`${gradId}-aod`}
+              ariaLabel={`AOD Remaining lock time ${timerPixelLayout.normalizedText}`}
+              className="h-16 sm:h-20 w-auto max-w-full overflow-visible transition-opacity duration-300"
+              topStopColor="#FFFFFF"
+              midStopColor="#F3EDE8"
+              midStopOpacity={0.98}
+              bottomStopColor={activeAccent}
+              dropShadowColor={`${activeAccent}88`}
+            />
 
             {/* Dim system clock, battery indicator & finish target */}
             <div className="mt-4 flex flex-col items-center gap-1.5 font-mono text-zinc-400">
@@ -1479,82 +1548,35 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 <span>COUNTDOWN TIMER // SEALED</span>
               </span>
               {voidClockStyle === 'pixel' && (
-                <svg
-                  role="img"
-                  aria-label={`Remaining lock time ${timerPixelLayout.normalizedText}`}
-                  viewBox={`0 0 ${timerPixelLayout.totalCols} ${timerPixelLayout.totalRows}`}
+                <PixelMatrixTimerSvg
+                  layout={timerPixelLayout}
+                  gradId={timerGradId}
+                  ariaLabel={`Remaining lock time ${timerPixelLayout.normalizedText}`}
                   className="h-12 sm:h-14 w-auto max-w-full overflow-visible"
-                  style={
-                    isMaterial || isBrutalist
-                      ? undefined
-                      : {
-                          filter: `drop-shadow(0 0 1.5px rgba(255,255,255,0.95)) drop-shadow(0 2px 14px ${activeAccent}88)`,
-                        }
+                  topStopColor={
+                    isBrutalist
+                      ? isBrutalistNight
+                        ? '#F7F4EA'
+                        : '#111111'
+                      : isMaterial
+                      ? isMaterialDark
+                        ? '#F3EDE8'
+                        : '#353B5B'
+                      : isLightMode
+                      ? (themeRuntime.cssVars['--zero-ink-primary'] || '#353B5B')
+                      : '#FFFFFF'
                   }
-                  shapeRendering="crispEdges"
-                >
-                  <defs>
-                    <linearGradient id={timerGradId} x1="0" y1="0" x2="0" y2="1">
-                      <stop
-                        offset="0%"
-                        stopColor={
-                          isBrutalist
-                            ? isBrutalistNight
-                              ? '#F7F4EA'
-                              : '#111111'
-                            : isMaterial
-                            ? isMaterialDark
-                              ? '#F3EDE8'
-                              : '#353B5B'
-                            : isLightMode
-                            ? (themeRuntime.cssVars['--zero-ink-primary'] || '#353B5B')
-                            : '#FFFFFF'
-                        }
-                        stopOpacity={1}
-                      />
-                      <stop
-                        offset="65%"
-                        stopColor={
-                          isBrutalist
-                            ? isBrutalistNight
-                              ? '#F7F4EA'
-                              : '#111111'
-                            : isMaterial
-                            ? isMaterialDark
-                              ? '#F3EDE8'
-                              : '#353B5B'
-                            : isLightMode
-                            ? (themeRuntime.cssVars['--zero-ink-primary'] || '#353B5B')
-                            : '#FFFFFF'
-                        }
-                        stopOpacity={1}
-                      />
-                      <stop
-                        offset="100%"
-                        stopColor={
-                          isBrutalist
-                            ? isBrutalistNight
-                              ? '#F7F4EA'
-                              : '#111111'
-                            : isMaterial
-                            ? '#E69F86'
-                            : activeAccent
-                        }
-                        stopOpacity={1}
-                      />
-                    </linearGradient>
-                  </defs>
-                  {timerPixelLayout.rects.map((rect, idx) => (
-                    <rect
-                      key={idx}
-                      x={rect.x}
-                      y={rect.y}
-                      width={rect.w}
-                      height={rect.h}
-                      fill={`url(#${timerGradId})`}
-                    />
-                  ))}
-                </svg>
+                  bottomStopColor={
+                    isBrutalist
+                      ? isBrutalistNight
+                        ? '#F7F4EA'
+                        : '#111111'
+                      : isMaterial
+                      ? '#E69F86'
+                      : activeAccent
+                  }
+                  dropShadowColor={isMaterial || isBrutalist ? undefined : `${activeAccent}88`}
+                />
               )}
 
               {voidClockStyle === 'mono' && (
@@ -1715,21 +1737,24 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             </div>
             <div className={`w-full overflow-hidden ${isBrutalist ? 'h-2.5 rounded-[5px] bg-[var(--nb-surface-alt)] border-2 border-[var(--nb-border-color)]' : `h-1.5 rounded-full p-0.5 ${isMaterial ? 'bg-[var(--md-sys-color-surface-container-highest)]' : isLightMode ? 'bg-stone-300/60' : 'bg-white/[0.08]'}`}`}>
               <div
-                className={`h-full transition-all duration-1000 ease-out ${isBrutalist ? '' : 'rounded-full'}`}
+                className={`h-full w-full transition-transform duration-1000 ease-out ${isBrutalist ? '' : 'rounded-full'}`}
                 style={
                   isBrutalist
                     ? {
-                        width: `${progressPct}%`,
+                        transform: `scaleX(${progressPct / 100})`,
+                        transformOrigin: 'left',
                         background: 'var(--nb-pop, #FFE500)',
                         borderRight: progressPct > 0 && progressPct < 100 ? '2px solid var(--nb-border-color)' : undefined,
                       }
                     : isMaterial
                     ? {
-                        width: `${progressPct}%`,
+                        transform: `scaleX(${progressPct / 100})`,
+                        transformOrigin: 'left',
                         background: 'var(--md-sys-color-primary)',
                       }
                     : {
-                        width: `${progressPct}%`,
+                        transform: `scaleX(${progressPct / 100})`,
+                        transformOrigin: 'left',
                         background: activeAccent,
                         boxShadow: 'none',
                       }

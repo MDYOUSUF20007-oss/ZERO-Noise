@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   IntegrityEngine,
   SECONDS_PER_PARACHUTE,
+  safeJsonParse,
   type ProtectedIntegrityState,
 } from '../core/integrity/IntegrityEngine';
 import type {
@@ -116,6 +117,69 @@ const UI_STORAGE_KEYS = {
   WIDGET_CONFIG: 'zero_widgets_config_v1',
   CUSTOM_HASHTAGS: 'zero_custom_hashtags_v1',
 };
+
+function safeSetStorageItem(key: string, value: string): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage quota / private-mode errors
+  }
+}
+
+function safeRemoveStorageItem(key: string): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function sanitizeSleepFarmingMode(raw: unknown): SleepFarmingMode {
+  if (raw === 'quarter_credit' || raw === 'daytime_only' || raw === 'full_credit') {
+    return raw;
+  }
+  return 'quarter_credit';
+}
+
+function sanitizeSchedulesList(raw: unknown, fallback: RecurringSchedule[]): RecurringSchedule[] {
+  if (!Array.isArray(raw)) return fallback;
+  const out: RecurringSchedule[] = [];
+  for (const item of raw) {
+    if (out.length >= 64) break;
+    if (!item || typeof item !== 'object') continue;
+    const s = item as Partial<RecurringSchedule>;
+    if (
+      typeof s.id !== 'string' ||
+      !s.id.trim() ||
+      typeof s.name !== 'string' ||
+      !Array.isArray(s.days) ||
+      typeof s.startTime !== 'string' ||
+      typeof s.endTime !== 'string'
+    ) {
+      continue;
+    }
+    const days = Array.from(
+      new Set(s.days.map((d) => Number(d)).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))
+    );
+    out.push({
+      id: s.id.slice(0, 64),
+      name: s.name.trim().slice(0, 64) || 'Focus Schedule',
+      days,
+      startTime: s.startTime.slice(0, 10),
+      endTime: s.endTime.slice(0, 10),
+      tag: typeof s.tag === 'string' && s.tag.trim() ? s.tag.trim().slice(0, 32) : 'Deep Work',
+      isEnabled: Boolean(s.isEnabled),
+      preLockWarningMinutes:
+        typeof s.preLockWarningMinutes === 'number' && Number.isFinite(s.preLockWarningMinutes)
+          ? Math.max(0, Math.min(60, Math.round(s.preLockWarningMinutes)))
+          : 5,
+      ...(typeof s.burnTheBoats === 'boolean' ? { burnTheBoats: s.burnTheBoats } : {}),
+    });
+  }
+  return out;
+}
 
 const IDLE_LOCK: ActiveLockSession = {
   isLocked: false,
@@ -388,7 +452,7 @@ function readPermissionsFromNative(): NativePermissionStatus {
   }
   try {
     const raw = window.ZeroNative.getPermissionStatusJson();
-    const parsed = JSON.parse(raw) as NativePermissionStatus;
+    const parsed = safeJsonParse<NativePermissionStatus>(raw);
     const coreGranted = parsed.isStrictAccessibilityBuild
       ? parsed.isAccessibilityEnabled
       : parsed.hasUsageStatsPermission;
@@ -419,7 +483,7 @@ function readAppBuildInfoFromNative(): NativeAppBuildInfo | null {
   try {
     const raw = window.ZeroNative.getAppBuildInfoJson();
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<NativeAppBuildInfo>;
+    const parsed = safeJsonParse<Partial<NativeAppBuildInfo>>(raw);
     if (!parsed.packageName) return null;
     return {
       packageName: parsed.packageName,
@@ -529,7 +593,7 @@ export function useZeroStore() {
         ? nextSeed
         : 'crimson';
     setMaterialYouSeedState(validSeed);
-    localStorage.setItem(UI_STORAGE_KEYS.MATERIAL_YOU_SEED, validSeed);
+    safeSetStorageItem(UI_STORAGE_KEYS.MATERIAL_YOU_SEED, validSeed);
   }, []);
 
   const [materialYouAmoled, setMaterialYouAmoledState] = useState<boolean>(() => {
@@ -538,7 +602,7 @@ export function useZeroStore() {
 
   const setMaterialYouAmoled = useCallback((nextAmoled: boolean) => {
     setMaterialYouAmoledState(nextAmoled);
-    localStorage.setItem(UI_STORAGE_KEYS.MATERIAL_YOU_AMOLED, String(nextAmoled));
+    safeSetStorageItem(UI_STORAGE_KEYS.MATERIAL_YOU_AMOLED, String(nextAmoled));
   }, []);
 
   const [themeConfig, setThemeConfigState] = useState<ThemeConfig>(() => {
@@ -546,7 +610,7 @@ export function useZeroStore() {
     try {
       const saved = localStorage.getItem(UI_STORAGE_KEYS.THEME_CONFIG);
       if (saved) {
-        return sanitizeThemeConfig(JSON.parse(saved) as Partial<ThemeConfig>, legacy);
+        return sanitizeThemeConfig(safeJsonParse<Partial<ThemeConfig>>(saved), legacy);
       }
     } catch {
       // Ignore malformed stored theme
@@ -575,10 +639,7 @@ export function useZeroStore() {
   }, []);
 
   const [sleepFarmingMode, setSleepFarmingMode] = useState<SleepFarmingMode>(() => {
-    return (
-      (localStorage.getItem(UI_STORAGE_KEYS.SLEEP_FARMING_MODE) as SleepFarmingMode) ||
-      'quarter_credit'
-    );
+    return sanitizeSleepFarmingMode(localStorage.getItem(UI_STORAGE_KEYS.SLEEP_FARMING_MODE));
   });
 
   const [tipSkipRemaining, setTipSkipRemaining] = useState<number>(() => {
@@ -591,7 +652,7 @@ export function useZeroStore() {
     try {
       const saved = localStorage.getItem(UI_STORAGE_KEYS.WIDGET_CONFIG);
       if (saved) {
-        return sanitizeWidgetsConfig(JSON.parse(saved) as Partial<DashboardWidgetsConfig>);
+        return sanitizeWidgetsConfig(safeJsonParse<Partial<DashboardWidgetsConfig>>(saved));
       }
     } catch {
       // Fallback
@@ -611,7 +672,7 @@ export function useZeroStore() {
   const [profile, setProfile] = useState<ZeroProfile | null>(() => {
     try {
       const saved = localStorage.getItem(UI_STORAGE_KEYS.PROFILE);
-      return saved ? sanitizeZeroProfile(JSON.parse(saved) as Partial<ZeroProfile>) : null;
+      return saved ? sanitizeZeroProfile(safeJsonParse<Partial<ZeroProfile>>(saved)) : null;
     } catch {
       return null;
     }
@@ -621,7 +682,7 @@ export function useZeroStore() {
     try {
       const saved = localStorage.getItem(UI_STORAGE_KEYS.CUSTOM_HASHTAGS);
       if (!saved) return [];
-      const parsed = JSON.parse(saved) as unknown;
+      const parsed = safeJsonParse<unknown>(saved);
       if (!Array.isArray(parsed)) return [];
       const seen = new Set<string>();
       const out: string[] = [];
@@ -684,7 +745,7 @@ export function useZeroStore() {
       initialIntegrity.cumulativeSeconds > 0 ||
       initialIntegrity.hasClaimedFirstDonationParachute;
     const initialTs = hasExistingStats ? 0 : Date.now();
-    localStorage.setItem(UI_STORAGE_KEYS.LAST_BACKUP_TIMESTAMP, String(initialTs));
+    safeSetStorageItem(UI_STORAGE_KEYS.LAST_BACKUP_TIMESTAMP, String(initialTs));
     return initialTs;
   });
 
@@ -707,7 +768,7 @@ export function useZeroStore() {
       inheritedRaw !== null && Number.isFinite(inherited) && inherited >= 0
         ? inherited
         : Date.now();
-    localStorage.setItem(UI_STORAGE_KEYS.LAST_CLOUD_UPLOAD_TIMESTAMP, String(initialCloudTs));
+    safeSetStorageItem(UI_STORAGE_KEYS.LAST_CLOUD_UPLOAD_TIMESTAMP, String(initialCloudTs));
     return initialCloudTs;
   });
 
@@ -715,7 +776,7 @@ export function useZeroStore() {
   const setCloudReminderInterval = useCallback((next: CloudReminderInterval) => {
     const safe = IntegrityEngine.sanitizeCloudReminderInterval(next);
     setCloudReminderIntervalState(safe);
-    localStorage.setItem(UI_STORAGE_KEYS.CLOUD_REMINDER_INTERVAL, safe);
+    safeSetStorageItem(UI_STORAGE_KEYS.CLOUD_REMINDER_INTERVAL, safe);
     setWeeklyCheckNowMs(Date.now());
   }, []);
 
@@ -729,7 +790,7 @@ export function useZeroStore() {
     try {
       const raw = localStorage.getItem(UI_STORAGE_KEYS.CLOUD_BACKUP_META);
       if (raw) {
-        const parsed = JSON.parse(raw) as Partial<CloudAutoBackupStatus>;
+        const parsed = safeJsonParse<Partial<CloudAutoBackupStatus>>(raw);
         return {
           uri: parsed.uri || null,
           displayName: parsed.displayName || null,
@@ -759,7 +820,7 @@ export function useZeroStore() {
   const [schedules, setSchedules] = useState<RecurringSchedule[]>(() => {
     try {
       const saved = localStorage.getItem(UI_STORAGE_KEYS.SCHEDULES);
-      return saved ? (JSON.parse(saved) as RecurringSchedule[]) : DEFAULT_SCHEDULES;
+      return saved ? sanitizeSchedulesList(safeJsonParse<unknown>(saved), DEFAULT_SCHEDULES) : DEFAULT_SCHEDULES;
     } catch {
       return DEFAULT_SCHEDULES;
     }
@@ -770,9 +831,12 @@ export function useZeroStore() {
     try {
       const saved = localStorage.getItem(UI_STORAGE_KEYS.BAGS);
       if (saved) {
-        const parsed = JSON.parse(saved) as Partial<OccasionBag>[];
+        const parsed = safeJsonParse<unknown>(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.slice(0, 100).map((b, idx) => sanitizeOccasionBag(b, idx));
+          const validBags = parsed.filter((b): b is Partial<OccasionBag> => Boolean(b && typeof b === 'object'));
+          if (validBags.length > 0) {
+            return validBags.slice(0, 100).map((b, idx) => sanitizeOccasionBag(b, idx));
+          }
         }
       }
     } catch {
@@ -798,8 +862,14 @@ export function useZeroStore() {
   const [installedApps, setInstalledApps] = useState<BagApp[]>(() => {
     if (typeof window !== 'undefined' && window.ZeroNative) {
       try {
-        const parsed = JSON.parse(window.ZeroNative.getInstalledAppsJson()) as BagApp[];
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        const parsed = safeJsonParse<unknown>(window.ZeroNative.getInstalledAppsJson());
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const valid = parsed
+            .filter((a): a is BagApp => Boolean(a && typeof a === 'object'))
+            .map((a) => sanitizeBagApp(a))
+            .filter((a): a is BagApp => Boolean(a));
+          if (valid.length > 0) return valid;
+        }
       } catch {
         // Fallback
       }
@@ -807,42 +877,37 @@ export function useZeroStore() {
     return WEB_FALLBACK_APPS;
   });
 
-  const [expiredWebLockOnBoot] = useState<ActiveLockSession | null>(() => {
-    if (isCapacitorNativeAndroid()) return null;
-    try {
-      const saved = localStorage.getItem(UI_STORAGE_KEYS.ACTIVE_LOCK);
-      if (saved) {
-        const parsed = JSON.parse(saved) as ActiveLockSession;
-        const now = Date.now();
-        if (parsed.isLocked && parsed.targetEndTime > 0 && parsed.targetEndTime <= now) {
-          return {
-            ...parsed,
-            isLocked: true,
-            elapsedSeconds: parsed.durationSeconds,
-            remainingSeconds: 0,
-          };
-        }
-      }
-    } catch {
-      // Ignore parse error
-    }
-    return null;
-  });
-
   const [activeLock, setActiveLock] = useState<ActiveLockSession>(() => {
     try {
       const saved = localStorage.getItem(UI_STORAGE_KEYS.ACTIVE_LOCK);
       if (saved) {
-        const parsed = JSON.parse(saved) as ActiveLockSession;
+        const parsed = safeJsonParse<Partial<ActiveLockSession>>(saved);
         const now = Date.now();
-        if (parsed.isLocked && parsed.targetEndTime > now) {
+        if (
+          parsed &&
+          parsed.isLocked &&
+          typeof parsed.targetEndTime === 'number' &&
+          Number.isFinite(parsed.targetEndTime) &&
+          typeof parsed.durationSeconds === 'number' &&
+          Number.isFinite(parsed.durationSeconds) &&
+          parsed.durationSeconds > 0 &&
+          parsed.targetEndTime > now
+        ) {
           const remaining = Math.max(0, Math.floor((parsed.targetEndTime - now) / 1000));
-          const elapsed = Math.max(0, Math.floor((now - parsed.startTime) / 1000));
+          const start =
+            typeof parsed.startTime === 'number' && Number.isFinite(parsed.startTime)
+              ? parsed.startTime
+              : now;
+          const elapsed = Math.max(0, Math.floor((now - start) / 1000));
           return {
-            ...parsed,
             isLocked: true,
+            tag: typeof parsed.tag === 'string' && parsed.tag.trim() ? parsed.tag.trim().slice(0, 32) : 'Deep Work',
+            startTime: start,
+            targetEndTime: parsed.targetEndTime,
+            durationSeconds: Math.min(86_400 * 30, Math.round(parsed.durationSeconds)),
             elapsedSeconds: elapsed,
             remainingSeconds: remaining,
+            ...(typeof parsed.burnTheBoats === 'boolean' ? { burnTheBoats: parsed.burnTheBoats } : {}),
           };
         }
       }
@@ -858,10 +923,13 @@ export function useZeroStore() {
     minutesLeft: number;
   } | null>(null);
 
-  const activeBag = bags.find((b) => b.id === activeBagId) || bags[0];
+  const activeBag = useMemo(
+    () => bags.find((b) => b.id === activeBagId) || bags[0],
+    [bags, activeBagId]
+  );
   const webStartPerfMsRef = useRef<number | null>(null);
   const justEarnedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const bootRecoveryHandledRef = useRef(false);
+  const isDeployingParachuteRef = useRef<boolean>(false);
   const queueSilentCloudWriteRef = useRef<(() => void) | null>(null);
   const activeAccentTokensRef = useRef<{ hex: string; rgb: string; badgeText: string } | null>(null);
   const [todayStr, setTodayStr] = useState<string>(() => new Date().toISOString().split('T')[0]);
@@ -894,8 +962,14 @@ export function useZeroStore() {
   const refreshInstalledApps = useCallback(() => {
     if (typeof window !== 'undefined' && window.ZeroNative) {
       try {
-        const parsed = JSON.parse(window.ZeroNative.getInstalledAppsJson()) as BagApp[];
-        if (Array.isArray(parsed)) setInstalledApps(parsed);
+        const parsed = safeJsonParse<unknown>(window.ZeroNative.getInstalledAppsJson());
+        if (Array.isArray(parsed)) {
+          const valid = parsed
+            .filter((a): a is BagApp => Boolean(a && typeof a === 'object'))
+            .map((a) => sanitizeBagApp(a))
+            .filter((a): a is BagApp => Boolean(a));
+          setInstalledApps(valid);
+        }
       } catch {
         // Ignore
       }
@@ -957,7 +1031,11 @@ export function useZeroStore() {
     const activeHex = activeAccentTokensRef.current?.hex || '#FFFFFF';
     void import('canvas-confetti')
       .then((mod) => {
-        const fire = mod.default.create(undefined, { resize: true, useWorker: false });
+        const fire = mod.default.create(undefined, {
+          resize: true,
+          useWorker: false,
+          disableForReducedMotion: true,
+        });
         fire({
           particleCount: 110,
           spread: 75,
@@ -1010,7 +1088,7 @@ export function useZeroStore() {
       const tipDecision = evaluatePostSessionTipPrompt(tipSkipRemainingRef.current);
       tipSkipRemainingRef.current = tipDecision.nextSkipRemaining;
       setTipSkipRemaining(tipDecision.nextSkipRemaining);
-      localStorage.setItem(
+      safeSetStorageItem(
         UI_STORAGE_KEYS.TIP_SKIP_REMAINING,
         String(tipDecision.nextSkipRemaining)
       );
@@ -1029,7 +1107,7 @@ export function useZeroStore() {
     if (typeof window === 'undefined' || !window.ZeroNative) return null;
     try {
       const raw = window.ZeroNative.getNativeStateJson();
-      const nativeState = JSON.parse(raw) as NativeStateSnapshot;
+      const nativeState = safeJsonParse<NativeStateSnapshot>(raw);
 
       const pending = Array.isArray(nativeState.pendingCompletions)
         ? nativeState.pendingCompletions
@@ -1074,24 +1152,32 @@ export function useZeroStore() {
       const curIntegrity = integrityStateRef.current;
 
       // Detect native Escape Ticket deployment (aborted inside TheVoidActivity)
-      if (!nativeState.isLocked && nativeState.deployedCount > curIntegrity.usedParachutes) {
-        const aborted = IntegrityEngine.commitEscapeTicketAbort(
-          curIntegrity,
-          {
-            tag: currentLock.tag || nativeState.sessionTag || 'Deep Work',
-            startTime: currentLock.startTime || nativeState.startTime || Date.now(),
-            durationSeconds: currentLock.durationSeconds || nativeState.durationSeconds || 0,
-            elapsedSeconds: currentLock.elapsedSeconds || nativeState.elapsedSeconds || 0,
-          },
-          true
-        );
-        if (aborted.ok) {
+      if (!nativeState.isLocked && !isDeployingParachuteRef.current && nativeState.deployedCount > curIntegrity.usedParachutes) {
+        const delta = Math.min(20, nativeState.deployedCount - curIntegrity.usedParachutes);
+        let workingState = curIntegrity;
+        let anyApplied = false;
+        for (let i = 0; i < delta; i++) {
+          const aborted = IntegrityEngine.commitEscapeTicketAbort(
+            workingState,
+            {
+              tag: currentLock.tag || nativeState.sessionTag || 'Deep Work',
+              startTime: currentLock.startTime || nativeState.startTime || Date.now(),
+              durationSeconds: currentLock.durationSeconds || nativeState.durationSeconds || 0,
+              elapsedSeconds: currentLock.elapsedSeconds || nativeState.elapsedSeconds || 0,
+            },
+            i === delta - 1
+          );
+          if (!aborted.ok) break;
+          workingState = aborted.state;
+          anyApplied = true;
+        }
+        if (anyApplied) {
           haptics.parachuteDeploy();
-          integrityStateRef.current = aborted.state;
-          setIntegrityState(aborted.state);
+          integrityStateRef.current = workingState;
+          setIntegrityState(workingState);
         }
         setActiveLock(IDLE_LOCK);
-        localStorage.removeItem(UI_STORAGE_KEYS.ACTIVE_LOCK);
+        safeRemoveStorageItem(UI_STORAGE_KEYS.ACTIVE_LOCK);
         stopNativeEngageSession();
         return nativeState;
       }
@@ -1178,35 +1264,35 @@ export function useZeroStore() {
   }, [refreshPermissions, refreshInstalledApps, refreshCloudBackupStatus, syncWithNativeState]);
 
   useEffect(() => {
-    localStorage.setItem(
+    safeSetStorageItem(
       UI_STORAGE_KEYS.ONBOARDING_COMPLETE,
       onboardingComplete ? 'true' : 'false'
     );
   }, [onboardingComplete]);
 
   useEffect(() => {
-    localStorage.setItem(
+    safeSetStorageItem(
       UI_STORAGE_KEYS.AUTO_BACKUP_ENABLED,
       autoBackupEnabled ? 'true' : 'false'
     );
   }, [autoBackupEnabled]);
 
   useEffect(() => {
-    localStorage.setItem(
+    safeSetStorageItem(
       UI_STORAGE_KEYS.LAST_BACKUP_TIMESTAMP,
       String(lastBackupTimestamp)
     );
   }, [lastBackupTimestamp]);
 
   useEffect(() => {
-    localStorage.setItem(
+    safeSetStorageItem(
       UI_STORAGE_KEYS.LAST_CLOUD_UPLOAD_TIMESTAMP,
       String(lastCloudUploadTimestamp)
     );
   }, [lastCloudUploadTimestamp]);
 
   useEffect(() => {
-    localStorage.setItem(
+    safeSetStorageItem(
       UI_STORAGE_KEYS.CLOUD_REMINDER_INTERVAL,
       cloudReminderInterval
     );
@@ -1214,27 +1300,27 @@ export function useZeroStore() {
   }, [cloudReminderInterval, lastCloudUploadTimestamp]);
 
   useEffect(() => {
-    localStorage.setItem(UI_STORAGE_KEYS.CLOUD_BACKUP_META, JSON.stringify(cloudBackupMeta));
+    safeSetStorageItem(UI_STORAGE_KEYS.CLOUD_BACKUP_META, JSON.stringify(cloudBackupMeta));
   }, [cloudBackupMeta]);
 
   useEffect(() => {
-    localStorage.setItem(UI_STORAGE_KEYS.THEME, theme);
+    safeSetStorageItem(UI_STORAGE_KEYS.THEME, theme);
   }, [theme]);
 
   useEffect(() => {
     if (profile) {
-      localStorage.setItem(UI_STORAGE_KEYS.PROFILE, JSON.stringify(profile));
+      safeSetStorageItem(UI_STORAGE_KEYS.PROFILE, JSON.stringify(profile));
     } else {
-      localStorage.removeItem(UI_STORAGE_KEYS.PROFILE);
+      safeRemoveStorageItem(UI_STORAGE_KEYS.PROFILE);
     }
   }, [profile]);
 
   useEffect(() => {
-    localStorage.setItem(UI_STORAGE_KEYS.WIDGET_CONFIG, JSON.stringify(widgetsConfig));
+    safeSetStorageItem(UI_STORAGE_KEYS.WIDGET_CONFIG, JSON.stringify(widgetsConfig));
   }, [widgetsConfig]);
 
   useEffect(() => {
-    localStorage.setItem(UI_STORAGE_KEYS.CUSTOM_HASHTAGS, JSON.stringify(customHashtags));
+    safeSetStorageItem(UI_STORAGE_KEYS.CUSTOM_HASHTAGS, JSON.stringify(customHashtags));
   }, [customHashtags]);
 
   const derivedAccentTokens = useMemo(() => {
@@ -1250,8 +1336,8 @@ export function useZeroStore() {
   }, [themeConfig]);
 
   useEffect(() => {
-    localStorage.setItem(UI_STORAGE_KEYS.THEME_CONFIG, JSON.stringify(themeConfig));
-    localStorage.setItem(UI_STORAGE_KEYS.INTERFACE_STYLE, interfaceStyle);
+    safeSetStorageItem(UI_STORAGE_KEYS.THEME_CONFIG, JSON.stringify(themeConfig));
+    safeSetStorageItem(UI_STORAGE_KEYS.INTERFACE_STYLE, interfaceStyle);
     activeAccentTokensRef.current = {
       hex: derivedAccentTokens.hex,
       rgb: derivedAccentTokens.rgb,
@@ -1276,22 +1362,22 @@ export function useZeroStore() {
   }, [themeConfig, interfaceStyle, materialYouSeed, materialYouAmoled, derivedAccentTokens]);
 
   useEffect(() => {
-    localStorage.setItem(UI_STORAGE_KEYS.SLEEP_FARMING_MODE, sleepFarmingMode);
+    safeSetStorageItem(UI_STORAGE_KEYS.SLEEP_FARMING_MODE, sleepFarmingMode);
   }, [sleepFarmingMode]);
 
   useEffect(() => {
-    localStorage.setItem(UI_STORAGE_KEYS.TIP_SKIP_REMAINING, String(tipSkipRemaining));
+    safeSetStorageItem(UI_STORAGE_KEYS.TIP_SKIP_REMAINING, String(tipSkipRemaining));
   }, [tipSkipRemaining]);
 
   useEffect(() => {
-    localStorage.setItem(
+    safeSetStorageItem(
       UI_STORAGE_KEYS.DISMISSED_WELCOME_MODAL,
       hasDismissedWelcomeModal ? '1' : '0'
     );
   }, [hasDismissedWelcomeModal]);
 
   useEffect(() => {
-    localStorage.setItem(UI_STORAGE_KEYS.SCHEDULES, JSON.stringify(schedules));
+    safeSetStorageItem(UI_STORAGE_KEYS.SCHEDULES, JSON.stringify(schedules));
     syncRoutinesToNative(schedules);
   }, [schedules]);
 
@@ -1300,16 +1386,29 @@ export function useZeroStore() {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(UI_STORAGE_KEYS.BAGS, JSON.stringify(bags));
+    safeSetStorageItem(UI_STORAGE_KEYS.BAGS, JSON.stringify(bags));
   }, [bags]);
 
   useEffect(() => {
-    localStorage.setItem(UI_STORAGE_KEYS.ACTIVE_BAG_ID, activeBagId);
+    safeSetStorageItem(UI_STORAGE_KEYS.ACTIVE_BAG_ID, activeBagId);
   }, [activeBagId]);
 
   useEffect(() => {
-    localStorage.setItem(UI_STORAGE_KEYS.ACTIVE_LOCK, JSON.stringify(activeLock));
-  }, [activeLock]);
+    const persistActiveLock = () => {
+      safeSetStorageItem(UI_STORAGE_KEYS.ACTIVE_LOCK, JSON.stringify(activeLockRef.current));
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        persistActiveLock();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', persistActiveLock);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', persistActiveLock);
+    };
+  }, []);
 
   // Keep native BagStore & ParachuteStore synchronized seamlessly
   useEffect(() => {
@@ -1351,47 +1450,21 @@ export function useZeroStore() {
     [integrityState, sleepFarmingMode]
   );
 
-  const todayReclaimedHours = Number(
-    (
-      sessions
-        .filter((s) => s.status === 'completed' && s.dateStr === todayStr)
-        .reduce((acc, s) => acc + s.durationSeconds, 0) / 3600
-    ).toFixed(1)
+  const todayReclaimedHours = useMemo(
+    () =>
+      Number(
+        (
+          sessions
+            .filter((s) => s.status === 'completed' && s.dateStr === todayStr)
+            .reduce((acc, s) => acc + s.durationSeconds, 0) / 3600
+        ).toFixed(1)
+      ),
+    [sessions, todayStr]
   );
-
-  // Web Preview recovery for an active timer that elapsed across reload (only when NOT native Android)
-  useEffect(() => {
-    if (!expiredWebLockOnBoot || bootRecoveryHandledRef.current || isCapacitorNativeAndroid()) {
-      return;
-    }
-    const timer = setTimeout(() => {
-      if (bootRecoveryHandledRef.current) return;
-      bootRecoveryHandledRef.current = true;
-      const res = IntegrityEngine.commitWebPreviewSessionCompletion(
-        integrityStateRef.current,
-        {
-          lock: expiredWebLockOnBoot,
-          sleepFarmingMode: sleepFarmingModeRef.current,
-          isNativeAndroid: false,
-          startPerfMs: null,
-          nowPerfMs: performance.now(),
-        },
-        true
-      );
-      if (res.ok) {
-        integrityStateRef.current = res.state;
-        setIntegrityState(res.state);
-        setActiveLock(IDLE_LOCK);
-        localStorage.removeItem(UI_STORAGE_KEYS.ACTIVE_LOCK);
-        applyPostCompletionSideEffects([res.committedSession], res.rewards);
-      }
-    }, 60);
-    return () => clearTimeout(timer);
-  }, [expiredWebLockOnBoot, applyPostCompletionSideEffects]);
 
   // Active Lock Polling Loop:
   // - Native Android: strictly tracks Android SystemClock.elapsedRealtime() via ZeroNative bridge.
-  // - Web Browser Preview: tracks browser monotonic performance.now() via IntegrityEngine.
+  // - Web Browser Preview: tracks browser monotonic performance.now() via IntegrityEngine (never wall-clock Date.now()).
   useEffect(() => {
     if (!activeLock.isLocked) return;
 
@@ -1404,13 +1477,13 @@ export function useZeroStore() {
       const current = activeLockRef.current;
       if (!current.isLocked) return;
 
-      const startPerf = webStartPerfMsRef.current;
       const nowPerf = performance.now();
+      if (webStartPerfMsRef.current === null) {
+        webStartPerfMsRef.current = nowPerf;
+      }
+      const startPerf = webStartPerfMsRef.current;
       const nowWall = Date.now();
-      const elapsedSec =
-        startPerf !== null
-          ? Math.max(0, Math.floor((nowPerf - startPerf) / 1000))
-          : Math.max(0, Math.floor((nowWall - current.startTime) / 1000));
+      const elapsedSec = Math.max(0, Math.floor((nowPerf - startPerf) / 1000));
       const remainingSec = Math.max(0, current.durationSeconds - elapsedSec);
 
       if (remainingSec <= 0) {
@@ -1431,7 +1504,7 @@ export function useZeroStore() {
           integrityStateRef.current = res.state;
           setIntegrityState(res.state);
           setActiveLock(IDLE_LOCK);
-          localStorage.removeItem(UI_STORAGE_KEYS.ACTIVE_LOCK);
+          safeRemoveStorageItem(UI_STORAGE_KEYS.ACTIVE_LOCK);
           applyPostCompletionSideEffects([res.committedSession], res.rewards);
           return;
         }
@@ -1560,45 +1633,64 @@ export function useZeroStore() {
     };
 
     setActiveLock(newLock);
-    localStorage.setItem(UI_STORAGE_KEYS.ACTIVE_LOCK, JSON.stringify(newLock));
+    safeSetStorageItem(UI_STORAGE_KEYS.ACTIVE_LOCK, JSON.stringify(newLock));
     queueSilentCloudWriteRef.current?.();
     return true;
   };
 
   const deployParachute = (): boolean => {
-    if (activeLock.burnTheBoats) return false;
-    if (parachuteMetrics.currentBalance < 1 || !activeLock.isLocked) return false;
+    if (isDeployingParachuteRef.current) return false;
+    const currentLock = activeLockRef.current;
+    const curIntegrity = integrityStateRef.current;
+    if (currentLock.burnTheBoats || !currentLock.isLocked) return false;
 
-    const aborted = IntegrityEngine.commitEscapeTicketAbort(
-      integrityStateRef.current,
-      {
-        tag: activeLock.tag,
-        startTime: activeLock.startTime,
-        durationSeconds: activeLock.durationSeconds,
-        elapsedSeconds: activeLock.elapsedSeconds,
-      },
-      true
-    );
-    if (!aborted.ok) return false;
+    const currentBalance = IntegrityEngine.computeParachuteBalance({
+      cumulativeSeconds: curIntegrity.cumulativeSeconds,
+      bonusParachutes: curIntegrity.bonusParachutes,
+      usedParachutes: curIntegrity.usedParachutes,
+      isDeveloper: curIntegrity.isDeveloper,
+    }).currentBalance;
+    if (currentBalance < 1) return false;
 
-    haptics.parachuteDeploy();
-    webStartPerfMsRef.current = null;
-    integrityStateRef.current = aborted.state;
-    setIntegrityState(aborted.state);
-    setActiveLock(IDLE_LOCK);
-    localStorage.removeItem(UI_STORAGE_KEYS.ACTIVE_LOCK);
-
+    isDeployingParachuteRef.current = true;
     try {
-      stopNativeEngageSession();
-      if (window.ZeroNative) {
-        window.ZeroNative.deployParachute();
-        window.ZeroNative.stopLockTaskMode();
+      if (typeof window !== 'undefined' && window.ZeroNative) {
+        try {
+          const nativeReleased = window.ZeroNative.deployParachute();
+          if (nativeReleased === false) {
+            return false;
+          }
+          window.ZeroNative.stopLockTaskMode();
+        } catch {
+          return false;
+        }
       }
-    } catch {
-      // Ignore in web mode
-    }
+      stopNativeEngageSession();
 
-    return true;
+      const aborted = IntegrityEngine.commitEscapeTicketAbort(
+        curIntegrity,
+        {
+          tag: currentLock.tag,
+          startTime: currentLock.startTime,
+          durationSeconds: currentLock.durationSeconds,
+          elapsedSeconds: currentLock.elapsedSeconds,
+        },
+        true
+      );
+      if (!aborted.ok) return false;
+
+      haptics.parachuteDeploy();
+      webStartPerfMsRef.current = null;
+      integrityStateRef.current = aborted.state;
+      setIntegrityState(aborted.state);
+      activeLockRef.current = IDLE_LOCK;
+      setActiveLock(IDLE_LOCK);
+      safeRemoveStorageItem(UI_STORAGE_KEYS.ACTIVE_LOCK);
+
+      return true;
+    } finally {
+      isDeployingParachuteRef.current = false;
+    }
   };
 
   const extendLock = useCallback(
@@ -1884,31 +1976,13 @@ export function useZeroStore() {
 
   const claimFirstDonationBonus = useCallback(
     (rawToken?: string): boolean => {
-      if (rawToken && rawToken.trim()) {
-        const res = activateDonorUnlockToken(rawToken.trim());
-        return res.ok;
+      if (!rawToken || !rawToken.trim()) {
+        return false;
       }
-      const claim = IntegrityEngine.claimFirstDonationSupporterPerks(
-        integrityStateRef.current,
-        true
-      );
-      if (!claim.granted) return false;
-
-      integrityStateRef.current = claim.state;
-      setIntegrityState(claim.state);
-      syncNativeLedger(
-        claim.state.cumulativeSeconds,
-        claim.state.usedParachutes,
-        claim.state.bonusParachutes
-      );
-      setPostSessionTipPrompt(null);
-
-      if (claim.reward) {
-        emitParachuteReward(claim.reward);
-      }
-      return true;
+      const res = activateDonorUnlockToken(rawToken.trim());
+      return res.ok;
     },
-    [activateDonorUnlockToken, emitParachuteReward, syncNativeLedger]
+    [activateDonorUnlockToken]
   );
 
   const dismissWelcomePrompt = useCallback(() => {
@@ -1978,7 +2052,7 @@ export function useZeroStore() {
     } catch {
       // Ignore on web preview
     }
-  }, [sessions, parachuteMetrics.totalReclaimedHours, currentStreak, profile?.dailyGoalHours, activeLock.isLocked, schedules]);
+  }, [sessions, parachuteMetrics.totalReclaimedHours, currentStreak, profile?.dailyGoalHours]);
 
   // Foreground recurring schedule watchdog (complements native AlarmManager/WorkManager)
   const igniteSessionRef = useRef(igniteSession);
@@ -2590,102 +2664,201 @@ export function useZeroStore() {
   }, []);
 
   // NOTE: Notice ZERO direct setters for focus stats, Escape Tickets, or donor badges are exported!
-  return {
-    theme,
-    setTheme,
-    themeConfig,
-    setThemeConfig,
-    interfaceStyle,
-    setInterfaceStyle,
-    materialYouSeed,
-    setMaterialYouSeed,
-    materialYouAmoled,
-    setMaterialYouAmoled,
-    widgetsConfig,
-    setWidgetsConfig,
-    sleepFarmingMode,
-    setSleepFarmingMode,
-    profile,
-    customHashtags,
-    addCustomHashtag,
-    removeCustomHashtag,
-    isZeroSupporter,
-    isDeveloper: Boolean(isDeveloper),
-    activateDonorUnlockToken,
-    burnAllEscapeTickets,
-    badgeSummary,
-    currentStreak,
-    hasClaimedFirstTimeParachute,
-    hasClaimedFirstDonationParachute,
-    hasDismissedWelcomeModal,
-    onboardingComplete,
-    setOnboardingComplete,
-    completeOnboarding,
-    todayReclaimedHours,
-    parachuteRewardEvent,
-    justEarnedParachute,
-    dismissParachuteRewardAnimation,
-    dismissWelcomePrompt,
-    saveProfileAndClaimGift,
-    claimFirstDonationBonus,
-    activeLock,
-    parachuteMetrics,
-    ledger,
-    sessions,
-    schedules,
-    bags,
-    activeBag,
-    activeBagId,
-    setActiveBagId,
-    updateBag,
-    toggleBagApp,
-    updateBagAppRule,
-    createCustomBag,
-    deleteCustomBag,
-    installedApps,
-    refreshInstalledApps,
-    permissions,
-    appBuildInfo,
-    environmentSecurity,
-    refreshPermissions,
-    preLockAlert,
-    postSessionTipPrompt,
-    victorySession,
-    saveSessionReflection,
-    dismissVictoryModal,
-    tipSkipRemaining,
-    dismissPostSessionTipPrompt,
-    blockTipPromptForFiveSessions,
-    resetTipPromptBlock,
-    igniteSession,
-    extendLock,
-    deployParachute,
-    toggleSchedule,
-    toggleScheduleBurnTheBoats,
-    addSchedule,
-    deleteSchedule,
-    triggerTestWarning,
-    buildBackupJson,
-    buildZbakString,
-    exportData,
-    exportZbakData,
-    importData,
-    resetAllData,
-    autoBackupEnabled,
-    lastBackupTimestamp,
-    lastCloudUploadTimestamp,
-    cloudReminderInterval,
-    setCloudReminderInterval,
-    nextCloudReminderInfo,
-    cloudBackupStatus,
-    weeklyBackupDue,
-    isCloudBusy,
-    enableCloudAutoBackup,
-    disableCloudAutoBackup,
-    syncCloudBackupNow,
-    oneTapSaveBackup,
-    oneTapCloudUpload,
-    restoreBackupFromCloudPicker,
-    FIRST_DONATION_BONUS_INR,
-  };
+  return useMemo(
+    () => ({
+      theme,
+      setTheme,
+      themeConfig,
+      setThemeConfig,
+      interfaceStyle,
+      setInterfaceStyle,
+      materialYouSeed,
+      setMaterialYouSeed,
+      materialYouAmoled,
+      setMaterialYouAmoled,
+      widgetsConfig,
+      setWidgetsConfig,
+      sleepFarmingMode,
+      setSleepFarmingMode,
+      profile,
+      customHashtags,
+      addCustomHashtag,
+      removeCustomHashtag,
+      isZeroSupporter,
+      isDeveloper: Boolean(isDeveloper),
+      activateDonorUnlockToken,
+      burnAllEscapeTickets,
+      badgeSummary,
+      currentStreak,
+      hasClaimedFirstTimeParachute,
+      hasClaimedFirstDonationParachute,
+      hasDismissedWelcomeModal,
+      onboardingComplete,
+      setOnboardingComplete,
+      completeOnboarding,
+      todayReclaimedHours,
+      parachuteRewardEvent,
+      justEarnedParachute,
+      dismissParachuteRewardAnimation,
+      dismissWelcomePrompt,
+      saveProfileAndClaimGift,
+      claimFirstDonationBonus,
+      activeLock,
+      parachuteMetrics,
+      ledger,
+      sessions,
+      schedules,
+      bags,
+      activeBag,
+      activeBagId,
+      setActiveBagId,
+      updateBag,
+      toggleBagApp,
+      updateBagAppRule,
+      createCustomBag,
+      deleteCustomBag,
+      installedApps,
+      refreshInstalledApps,
+      permissions,
+      appBuildInfo,
+      environmentSecurity,
+      refreshPermissions,
+      preLockAlert,
+      postSessionTipPrompt,
+      victorySession,
+      saveSessionReflection,
+      dismissVictoryModal,
+      tipSkipRemaining,
+      dismissPostSessionTipPrompt,
+      blockTipPromptForFiveSessions,
+      resetTipPromptBlock,
+      igniteSession,
+      extendLock,
+      deployParachute,
+      toggleSchedule,
+      toggleScheduleBurnTheBoats,
+      addSchedule,
+      deleteSchedule,
+      triggerTestWarning,
+      buildBackupJson,
+      buildZbakString,
+      exportData,
+      exportZbakData,
+      importData,
+      resetAllData,
+      autoBackupEnabled,
+      lastBackupTimestamp,
+      lastCloudUploadTimestamp,
+      cloudReminderInterval,
+      setCloudReminderInterval,
+      nextCloudReminderInfo,
+      cloudBackupStatus,
+      weeklyBackupDue,
+      isCloudBusy,
+      enableCloudAutoBackup,
+      disableCloudAutoBackup,
+      syncCloudBackupNow,
+      oneTapSaveBackup,
+      oneTapCloudUpload,
+      restoreBackupFromCloudPicker,
+      FIRST_DONATION_BONUS_INR,
+    }),
+    [
+      theme,
+      setTheme,
+      themeConfig,
+      setThemeConfig,
+      interfaceStyle,
+      setInterfaceStyle,
+      materialYouSeed,
+      setMaterialYouSeed,
+      materialYouAmoled,
+      setMaterialYouAmoled,
+      widgetsConfig,
+      setWidgetsConfig,
+      sleepFarmingMode,
+      setSleepFarmingMode,
+      profile,
+      customHashtags,
+      addCustomHashtag,
+      removeCustomHashtag,
+      isZeroSupporter,
+      isDeveloper,
+      activateDonorUnlockToken,
+      burnAllEscapeTickets,
+      badgeSummary,
+      currentStreak,
+      hasClaimedFirstTimeParachute,
+      hasClaimedFirstDonationParachute,
+      hasDismissedWelcomeModal,
+      onboardingComplete,
+      setOnboardingComplete,
+      completeOnboarding,
+      todayReclaimedHours,
+      parachuteRewardEvent,
+      justEarnedParachute,
+      dismissParachuteRewardAnimation,
+      dismissWelcomePrompt,
+      saveProfileAndClaimGift,
+      claimFirstDonationBonus,
+      activeLock,
+      parachuteMetrics,
+      ledger,
+      sessions,
+      schedules,
+      bags,
+      activeBag,
+      activeBagId,
+      setActiveBagId,
+      updateBag,
+      toggleBagApp,
+      updateBagAppRule,
+      createCustomBag,
+      deleteCustomBag,
+      installedApps,
+      refreshInstalledApps,
+      permissions,
+      appBuildInfo,
+      environmentSecurity,
+      refreshPermissions,
+      preLockAlert,
+      postSessionTipPrompt,
+      victorySession,
+      saveSessionReflection,
+      dismissVictoryModal,
+      tipSkipRemaining,
+      dismissPostSessionTipPrompt,
+      blockTipPromptForFiveSessions,
+      resetTipPromptBlock,
+      igniteSession,
+      extendLock,
+      deployParachute,
+      toggleSchedule,
+      toggleScheduleBurnTheBoats,
+      addSchedule,
+      deleteSchedule,
+      triggerTestWarning,
+      buildBackupJson,
+      buildZbakString,
+      exportData,
+      exportZbakData,
+      importData,
+      resetAllData,
+      autoBackupEnabled,
+      lastBackupTimestamp,
+      lastCloudUploadTimestamp,
+      cloudReminderInterval,
+      setCloudReminderInterval,
+      nextCloudReminderInfo,
+      cloudBackupStatus,
+      weeklyBackupDue,
+      isCloudBusy,
+      enableCloudAutoBackup,
+      disableCloudAutoBackup,
+      syncCloudBackupNow,
+      oneTapSaveBackup,
+      oneTapCloudUpload,
+      restoreBackupFromCloudPicker,
+    ]
+  );
 }

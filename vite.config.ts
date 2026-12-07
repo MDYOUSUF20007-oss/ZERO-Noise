@@ -16,8 +16,12 @@ export default defineConfig({
               test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
             },
             {
-              name: 'pdf-engine',
-              test: /[\\/]node_modules[\\/](pdfjs-dist|pdf-lib)[\\/]/,
+              name: 'pdfjs',
+              test: /[\\/]node_modules[\\/]pdfjs-dist[\\/]/,
+            },
+            {
+              name: 'pdf-lib',
+              test: /[\\/]node_modules[\\/]pdf-lib[\\/]/,
             },
           ],
         },

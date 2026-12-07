@@ -61,7 +61,6 @@ export const AMBIENT_DRIFT_CSS = `
   .ambient-mesh-node-2,
   .ambient-mesh-node-3 {
     animation: none;
-    will-change: transform;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     transform: translateZ(0);
@@ -425,8 +424,6 @@ export const BASE_ENGINE_BRIDGE_CSS = `
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-bottom-color: rgba(255, 255, 255, 0.14);
     box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.50);
-    backdrop-filter: blur(10px) saturate(145%);
-    -webkit-backdrop-filter: blur(10px) saturate(145%);
   }
 
   .liquid-mercury-fill,
@@ -440,7 +437,9 @@ export const BASE_ENGINE_BRIDGE_CSS = `
       0 0 12px var(--liquid-accent-soft-glow, rgba(244, 63, 94, 0.24)),
       inset 0 1px 0 rgba(255, 255, 255, 0.48);
     border-radius: 9999px;
-    transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* -------------------------------------------------------------

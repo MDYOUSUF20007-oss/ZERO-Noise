@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useRef, useEffect, type CSSProperties } from 'react';
+﻿import React, { Suspense, useState, useMemo, useRef, useEffect, type CSSProperties } from 'react';
 import type {
   DashboardWidgetsConfig,
   HeatmapTimeframe,
@@ -9,7 +9,9 @@ import type {
   ThemeConfig,
   ZeroProfile,
 } from '../types';
-import { ShareStatsModal } from './ShareStatsModal';
+const ShareStatsModal = React.lazy(() =>
+  import('./ShareStatsModal').then((m) => ({ default: m.ShareStatsModal }))
+);
 import { ProfileAvatar } from './ProfileAvatar';
 import { ObsidianCard } from './ObsidianCard';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
@@ -375,7 +377,7 @@ function getHeatmapCellStyle(
   }
 }
 
-export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
+export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = React.memo(({
   parachuteMetrics,
   ledger,
   sessions,
@@ -429,8 +431,14 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
   const totalReclaimedHours = parachuteMetrics.totalReclaimedHours;
 
   const totalSessions = sessions.length;
-  const completedSessions = sessions.filter((s) => s.status === 'completed').length;
-  const parachutedSessions = sessions.filter((s) => s.status === 'parachuted').length;
+  const completedSessions = useMemo(
+    () => sessions.filter((s) => s.status === 'completed').length,
+    [sessions]
+  );
+  const parachutedSessions = useMemo(
+    () => sessions.filter((s) => s.status === 'parachuted').length,
+    [sessions]
+  );
   const completionRate =
     totalSessions > 0 ? Math.round((completedSessions / totalSessions) * 100) : 0;
 
@@ -3597,16 +3605,20 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = ({
         </div>
       )}
 
-      <ShareStatsModal
-        isOpen={showShareModal}
-        sessions={sessions}
-        parachuteMetrics={parachuteMetrics}
-        currentStreak={currentStreak}
-        profile={profile}
-        themeConfig={themeConfig}
-        isZeroSupporter={isZeroSupporter}
-        onClose={() => setShowShareModal(false)}
-      />
+      {showShareModal && (
+        <Suspense fallback={null}>
+          <ShareStatsModal
+            isOpen={showShareModal}
+            sessions={sessions}
+            parachuteMetrics={parachuteMetrics}
+            currentStreak={currentStreak}
+            profile={profile}
+            themeConfig={themeConfig}
+            isZeroSupporter={isZeroSupporter}
+            onClose={() => setShowShareModal(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
-};
+});

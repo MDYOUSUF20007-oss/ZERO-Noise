@@ -90,46 +90,51 @@ class LockForegroundService : Service() {
 
             refreshPackageCachesIfNeeded(nowElapsed)
 
-            // Skip enforcement while in emergency 911/112 grace, active Bag launch grace, or Pomodoro break (monotonic clock)
+            // Skip non-protected enforcement while in emergency dialer grace, active Bag launch grace, or Pomodoro break
             val inEmergencyGrace = nowElapsed <= TheVoidActivity.dialerGraceUntilElapsed
             val inBagTransitionGrace = nowElapsed <= TheVoidActivity.bagLaunchGraceUntilElapsed
             val inPomodoroBreak = nowElapsed <= TheVoidActivity.pomodoroBreakUntilElapsed
 
-            if (!TheVoidActivity.isInForeground && !inEmergencyGrace && !inBagTransitionGrace && !inPomodoroBreak) {
+            if (!TheVoidActivity.isInForeground) {
                 val fgPkg = detectForegroundPackage(nowWall)
-                val accessibilityActive = isZeroAccessibilityServiceEnabled()
-
-                val allowedNow = if (fgPkg != null) {
-                    if (fgPkg == "com.android.settings" || BagStore.PROTECTED_SYSTEM_PACKAGES.contains(fgPkg)) {
-                        false
-                    } else if (cachedLauncherPackages.contains(fgPkg)) {
-                        false
-                    } else if (bagStore.isPackageAllowedDuringLock(fgPkg)) {
-                        true
-                    } else if (TheVoidActivity.activeBagPackage != null && BagStore.isCompanionHelperPackage(fgPkg)) {
-                        true
-                    } else if (accessibilityActive) {
-                        bagStore.isPackageAllowedDuringLock(fgPkg)
-                    } else {
-                        evaluateStandardFallbackPermission(fgPkg, nowElapsed)
-                    }
-                } else {
-                    // Fallback if Usage Access isn't granted: allow temporarily if user intentionally opened a Bag app
-                    TheVoidActivity.activeBagPackage != null
-                }
-
-                if (!allowedNow) {
+                if (fgPkg != null && (fgPkg == "com.android.settings" || BagStore.PROTECTED_SYSTEM_PACKAGES.contains(fgPkg))) {
+                    TheVoidActivity.dialerGraceUntilElapsed = 0L
                     TheVoidActivity.resetBagSession()
                     cancelReminderNotification()
                     snapBackToVoid()
-                } else {
-                    // 5-minute recurring reminder check (snoozable for 10 minutes)
-                    val milestone = TheVoidActivity.getDueNotificationMilestone(nowElapsed)
-                    if (milestone != null) {
-                        showFiveMinuteReminderNotification(milestone)
+                } else if (!inEmergencyGrace && !inBagTransitionGrace && !inPomodoroBreak) {
+                    val accessibilityActive = isZeroAccessibilityServiceEnabled()
+
+                    val allowedNow = if (fgPkg != null) {
+                        if (cachedLauncherPackages.contains(fgPkg)) {
+                            false
+                        } else if (bagStore.isPackageAllowedDuringLock(fgPkg)) {
+                            true
+                        } else if (TheVoidActivity.activeBagPackage != null && BagStore.isCompanionHelperPackage(fgPkg)) {
+                            true
+                        } else if (accessibilityActive) {
+                            bagStore.isPackageAllowedDuringLock(fgPkg)
+                        } else {
+                            evaluateStandardFallbackPermission(fgPkg, nowElapsed)
+                        }
+                    } else {
+                        // Fallback if Usage Access isn't granted: allow temporarily if user intentionally opened a Bag app
+                        TheVoidActivity.activeBagPackage != null
+                    }
+
+                    if (!allowedNow) {
+                        TheVoidActivity.resetBagSession()
+                        cancelReminderNotification()
+                        snapBackToVoid()
+                    } else {
+                        // 5-minute recurring reminder check (snoozable for 10 minutes)
+                        val milestone = TheVoidActivity.getDueNotificationMilestone(nowElapsed)
+                        if (milestone != null) {
+                            showFiveMinuteReminderNotification(milestone)
+                        }
                     }
                 }
-            } else if (TheVoidActivity.isInForeground) {
+            } else {
                 lastKnownForegroundPkg = packageName
                 TheVoidActivity.resetBagSession()
                 cancelReminderNotification()
@@ -149,8 +154,8 @@ class LockForegroundService : Service() {
     }
 
     private fun evaluateStandardFallbackPermission(fgPkg: String, nowElapsed: Long): Boolean {
-        // Void screen apps should not be closed at all
-        if (bagStore.isPackageAllowedDuringLock(fgPkg) || TheVoidActivity.activeBagPackage != null) {
+        // Void screen apps should not be closed at all unless EngageConfig restricts them
+        if (!engageConfigStore.isActive() && bagStore.isPackageAllowedDuringLock(fgPkg)) {
             return true
         }
 

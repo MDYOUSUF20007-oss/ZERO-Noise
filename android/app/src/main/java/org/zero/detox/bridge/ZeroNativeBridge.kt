@@ -64,6 +64,28 @@ class ZeroNativeBridge(
         activity.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
     private val adminComponent = ComponentName(activity, ZeroDeviceAdminReceiver::class.java)
 
+    private fun isLockActive(): Boolean = lockEngine.getCurrentTiming().isLocked
+
+    private fun isAllowedYouTubeWebUrl(rawUrl: String?): Boolean {
+        val trimmed = rawUrl?.trim() ?: return false
+        if (trimmed.isEmpty()) return false
+        return try {
+            val uri = java.net.URI(trimmed)
+            val scheme = uri.scheme?.lowercase() ?: return false
+            if (scheme != "https") return false
+            if (uri.rawUserInfo != null || uri.port != -1) return false
+            val host = uri.host?.lowercase() ?: return false
+            host == "youtube.com" ||
+                host == "www.youtube.com" ||
+                host == "m.youtube.com" ||
+                host == "youtu.be" ||
+                host == "youtube-nocookie.com" ||
+                host == "www.youtube-nocookie.com"
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     @JavascriptInterface
     fun isStrictAccessibilityBuild(): Boolean {
         return try {
@@ -90,6 +112,7 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun requestOverlayPermission() {
+        if (isLockActive()) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(activity)) {
             val intent = Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -127,6 +150,7 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun requestUsageStatsPermission() {
+        if (isLockActive()) return
         try {
             val directIntent = Intent(
                 Settings.ACTION_USAGE_ACCESS_SETTINGS,
@@ -212,6 +236,7 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun openAccessibilitySettings() {
+        if (isLockActive()) return
         val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -257,6 +282,7 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun openAppSettingsDetails() {
+        if (isLockActive()) return
         val intent = Intent(
             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
             Uri.parse("package:${activity.packageName}")
@@ -494,6 +520,7 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun syncCompulsoryStudyAppsJson(enabled: Boolean, appsJson: String) {
+        if (isLockActive()) return
         val security = AppSecurityGuard.evaluateEnvironment(activity)
         if (security.presetBagEditingDisabled) {
             return
@@ -513,6 +540,7 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun setBagStateJson(bagName: String, appsJson: String, allowCalls: Boolean, allowSms: Boolean) {
+        if (isLockActive()) return
         val security = AppSecurityGuard.evaluateEnvironment(activity)
         if (security.presetBagEditingDisabled) {
             return
@@ -528,6 +556,7 @@ class ZeroNativeBridge(
         allowCalls: Boolean,
         allowSms: Boolean
     ) {
+        if (isLockActive()) return
         val security = AppSecurityGuard.evaluateEnvironment(activity)
         if (security.presetBagEditingDisabled) {
             return
@@ -557,6 +586,7 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun startEngageSessionJson(payloadJson: String): Boolean {
+        if (isLockActive()) return false
         val security = AppSecurityGuard.evaluateEnvironment(activity)
         if (security.presetBagEditingDisabled) {
             return false
@@ -566,6 +596,7 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun stopEngageSession() {
+        if (isLockActive()) return
         EngageConfigStore(activity).clearActiveSession()
     }
 
@@ -837,12 +868,22 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun syncLedgerState(cumulativeSeconds: Long, deployedCount: Int) {
-        parachuteStore.syncLedgerState(cumulativeSeconds, deployedCount, 0)
+        if (isLockActive()) return
+        parachuteStore.syncLedgerState(
+            cumulativeSeconds.coerceIn(0L, 100_000_000L),
+            deployedCount.coerceAtLeast(0),
+            0
+        )
     }
 
     @JavascriptInterface
     fun syncLedgerStateWithBonus(cumulativeSeconds: Long, deployedCount: Int, bonusCount: Int) {
-        parachuteStore.syncLedgerState(cumulativeSeconds, deployedCount, bonusCount)
+        if (isLockActive()) return
+        parachuteStore.syncLedgerState(
+            cumulativeSeconds.coerceIn(0L, 100_000_000L),
+            deployedCount.coerceAtLeast(0),
+            bonusCount.coerceIn(0, 10)
+        )
     }
 
     @JavascriptInterface
@@ -950,7 +991,6 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun launchYouTubeOrMorphApp(): Boolean {
-        TheVoidActivity.startBagSession("com.google.android.youtube")
         val candidates = listOf(
             "app.morphe.android.youtube",
             "app.morphe.youtube",
@@ -960,7 +1000,11 @@ class ZeroNativeBridge(
             "org.schabi.newpipe",
             "com.github.libretube"
         )
+        val allowedTarget = candidates.firstOrNull { bagStore.isPackageAllowedDuringLock(it) }
+            ?: return false
+        TheVoidActivity.startBagSession(allowedTarget)
         for (pkg in candidates) {
+            if (!bagStore.isPackageAllowedDuringLock(pkg)) continue
             try {
                 val intent = activity.packageManager.getLaunchIntentForPackage(pkg)
                 if (intent != null) {
@@ -975,9 +1019,12 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun openYouTubeUrl(url: String): Boolean {
+        if (!isAllowedYouTubeWebUrl(url) || !bagStore.isPackageAllowedDuringLock("com.google.android.youtube")) {
+            return false
+        }
         TheVoidActivity.startBagSession("com.google.android.youtube")
         return try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url.trim())).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             activity.startActivity(intent)
@@ -990,7 +1037,7 @@ class ZeroNativeBridge(
     @JavascriptInterface
     fun launchDialerApp(): Boolean {
         val nowElapsed = SystemClock.elapsedRealtime()
-        TheVoidActivity.dialerGraceUntilElapsed = nowElapsed + 3600_000L
+        TheVoidActivity.dialerGraceUntilElapsed = nowElapsed + 10_000L
         val primary = bagStore.getPrimaryDialerPackage() ?: "com.google.android.dialer"
         TheVoidActivity.startBagSession(primary)
 
@@ -1040,10 +1087,14 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun launchPaymentApp(packageName: String): Boolean {
-        val target = if (packageName == "upi" || packageName.isBlank()) "in.org.npci.upiapp" else packageName
+        val isGenericUpi = (packageName == "upi" || packageName.isBlank())
+        if (!isGenericUpi && !bagStore.getAllowedPaymentPackages().contains(packageName)) {
+            return false
+        }
+        val target = if (isGenericUpi) "in.org.npci.upiapp" else packageName
         TheVoidActivity.startBagSession(target)
         return try {
-            if (packageName == "upi" || packageName.isBlank()) {
+            if (isGenericUpi) {
                 val upiIntent = Intent(Intent.ACTION_VIEW, Uri.parse("upi://pay")).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
@@ -1103,6 +1154,7 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun startPomodoroBreak(durationSeconds: Long): Boolean {
+        if (isLockActive()) return false
         val safeSeconds = durationSeconds.coerceIn(1L, 1800L) // up to 30 mins max
         TheVoidActivity.pomodoroBreakUntilElapsed = SystemClock.elapsedRealtime() + (safeSeconds * 1000L)
         return true
@@ -1110,6 +1162,7 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun endPomodoroBreak(): Boolean {
+        if (isLockActive()) return false
         TheVoidActivity.pomodoroBreakUntilElapsed = 0L
         return true
     }
@@ -1127,6 +1180,7 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun launchHomeScreen(): Boolean {
+        if (isLockActive()) return false
         return try {
             val homeIntent = Intent(Intent.ACTION_MAIN).apply {
                 addCategory(Intent.CATEGORY_HOME)
@@ -1198,6 +1252,7 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun openOemAutostartSettings() {
+        if (isLockActive()) return
         val mfg = Build.MANUFACTURER.lowercase()
         val intents = mutableListOf<Intent>()
 
@@ -1242,6 +1297,7 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun requestNotificationPolicyAccess() {
+        if (isLockActive()) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             try {
                 val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).apply {

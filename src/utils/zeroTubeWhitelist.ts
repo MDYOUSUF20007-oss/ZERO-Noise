@@ -58,12 +58,17 @@ export function extractYouTubeVideoId(input: string): string | null {
     const parsed = new URL(withScheme);
     const host = parsed.hostname.toLowerCase();
 
-    if (host.includes('youtu.be')) {
+    if (host === 'youtu.be' || host === 'www.youtu.be') {
       const seg = parsed.pathname.slice(1).split('/')[0];
       if (/^[a-zA-Z0-9_-]{11}$/.test(seg)) return seg;
     }
 
-    if (host.includes('youtube.com') || host.includes('youtube-nocookie.com')) {
+    if (
+      host === 'youtube.com' ||
+      host.endsWith('.youtube.com') ||
+      host === 'youtube-nocookie.com' ||
+      host.endsWith('.youtube-nocookie.com')
+    ) {
       const vParam = parsed.searchParams.get('v');
       if (vParam && /^[a-zA-Z0-9_-]{11}$/.test(vParam)) return vParam;
 
@@ -169,17 +174,19 @@ export function matchWhitelistedChannel(
     const wlHandle = normalizeChannelHandle(ch.handle || extractYouTubeChannelHandle(ch.url || ''));
     const wlName = normalizeChannelName(ch.name);
 
-    // 1. Exact UC... Channel ID match
-    if (wlId && candidateId && wlId === candidateId) {
-      return ch;
+    // 1. Exact UC... Channel ID check (reject immediately on mismatch)
+    if (wlId && candidateId) {
+      if (wlId === candidateId) return ch;
+      continue;
     }
 
-    // 2. Exact @handle match (case-insensitive)
-    if (wlHandle && candidateHandle && wlHandle === candidateHandle) {
-      return ch;
+    // 2. Exact @handle check (reject immediately on mismatch)
+    if (wlHandle && candidateHandle) {
+      if (wlHandle === candidateHandle) return ch;
+      continue;
     }
 
-    // 3. Exact normalized channel display name match (case-insensitive)
+    // 3. Exact normalized channel display name match (only when ID/@handle do not conflict)
     if (wlName && candidateName && wlName === candidateName) {
       return ch;
     }

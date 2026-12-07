@@ -332,7 +332,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
       try {
         iframeRef.current?.contentWindow?.postMessage(
           JSON.stringify({ event: 'command', func: 'seekTo', args: [0, true] }),
-          '*'
+          'https://www.youtube-nocookie.com'
         );
       } catch {
         // Handled by key remount
@@ -445,6 +445,13 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
     if (engineMode !== 'fallback_iframe' || !activeLecture || !isOpen) return;
 
     const handleWindowMessage = (event: MessageEvent) => {
+      if (
+        event.origin !== 'https://www.youtube-nocookie.com' ||
+        !iframeRef.current?.contentWindow ||
+        event.source !== iframeRef.current.contentWindow
+      ) {
+        return;
+      }
       if (typeof event.data !== 'string') return;
       try {
         const payload = JSON.parse(event.data);
@@ -492,7 +499,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
       try {
         iframeRef.current?.contentWindow?.postMessage(
           JSON.stringify({ event: 'listening' }),
-          '*'
+          'https://www.youtube-nocookie.com'
         );
       } catch {
         // Ignore
@@ -504,7 +511,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
       try {
         iframeRef.current?.contentWindow?.postMessage(
           JSON.stringify({ event: 'command', func: 'getCurrentTime' }),
-          '*'
+          'https://www.youtube-nocookie.com'
         );
       } catch {
         // Ignore
@@ -1149,8 +1156,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
         if (
           extracted.isShort ||
           (!extracted.isLive &&
-            extracted.duration >= 0 &&
-            extracted.duration < MIN_FULL_LENGTH_SECONDS)
+            (!Number.isFinite(extracted.duration) || extracted.duration < MIN_FULL_LENGTH_SECONDS))
         ) {
           haptics.thud();
           setBlockedNotice({
@@ -1233,12 +1239,11 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
       } catch {
         try {
           const resolved = await ZeroTube.resolveChannel({ input: videoUrl });
-          if (
-            resolved.isShort ||
-            (!resolved.isLive &&
-              (resolved.videoDuration ?? 0) >= 0 &&
-              (resolved.videoDuration ?? 0) < MIN_FULL_LENGTH_SECONDS)
-          ) {
+          const resolvedDur =
+            typeof resolved.videoDuration === 'number' && Number.isFinite(resolved.videoDuration)
+              ? resolved.videoDuration
+              : -1;
+          if (resolved.isShort || (!resolved.isLive && resolvedDur < MIN_FULL_LENGTH_SECONDS)) {
             haptics.thud();
             setBlockedNotice({
               reason: 'short_form',
@@ -2347,6 +2352,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                     key={`${activeLecture.videoId}-${iframeStartSeconds}`}
                     title={activeLecture.title}
                     src={`https://www.youtube-nocookie.com/embed/${activeLecture.videoId}?enablejsapi=1&rel=0&modestbranding=1&playsinline=1&origin=${encodeURIComponent(typeof window !== 'undefined' ? window.location.origin : 'http://localhost')}${iframeStartSeconds >= 2 ? `&start=${iframeStartSeconds}` : ''}`}
+                    sandbox="allow-scripts allow-same-origin allow-presentation"
                     referrerPolicy="strict-origin-when-cross-origin"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen

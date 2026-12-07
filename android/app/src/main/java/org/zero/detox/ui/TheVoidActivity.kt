@@ -80,7 +80,8 @@ class TheVoidActivity : AppCompatActivity() {
         @Synchronized
         fun snoozeSession(minutes: Int = 10) {
             val nowElapsed = SystemClock.elapsedRealtime()
-            snoozeUntilElapsedMs = nowElapsed + (minutes * 60 * 1000L)
+            val safeMinutes = minutes.coerceIn(1, 120).toLong()
+            snoozeUntilElapsedMs = nowElapsed + (safeMinutes * 60_000L)
         }
 
         @JvmStatic

@@ -82,6 +82,177 @@ const SHA256_K = new Uint32Array([
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder('utf-8', { fatal: true });
 
+const PROTOTYPE_POLLUTION_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+export function safeJsonParse<T = unknown>(raw: string): T {
+  return JSON.parse(raw, (key, value) => (PROTOTYPE_POLLUTION_KEYS.has(key) ? undefined : value)) as T;
+}
+
+function sanitizeRestoredSleepMode(raw: unknown): SleepFarmingMode {
+  if (raw === 'quarter_credit' || raw === 'daytime_only' || raw === 'full_credit') {
+    return raw;
+  }
+  return 'quarter_credit';
+}
+
+function sanitizeRestoredSessions(raw: unknown): SessionRecord[] {
+  if (!Array.isArray(raw)) return [];
+  const out: SessionRecord[] = [];
+  for (const item of raw) {
+    if (out.length >= 5000) break;
+    if (!item || typeof item !== 'object') continue;
+    const s = item as Partial<SessionRecord>;
+    if (
+      typeof s.id !== 'string' ||
+      !s.id.trim() ||
+      typeof s.durationSeconds !== 'number' ||
+      !Number.isFinite(s.durationSeconds) ||
+      s.durationSeconds < 0 ||
+      typeof s.startTime !== 'number' ||
+      !Number.isFinite(s.startTime) ||
+      typeof s.endTime !== 'number' ||
+      !Number.isFinite(s.endTime)
+    ) {
+      continue;
+    }
+    const status =
+      s.status === 'completed' || s.status === 'parachuted' || s.status === 'active'
+        ? s.status
+        : 'completed';
+    const earned =
+      typeof s.earnedParachuteSeconds === 'number' && Number.isFinite(s.earnedParachuteSeconds)
+        ? Math.max(0, Math.round(s.earnedParachuteSeconds))
+        : 0;
+    const weight =
+      typeof s.weightMultiplier === 'number' && Number.isFinite(s.weightMultiplier)
+        ? Math.max(0, Math.min(1, s.weightMultiplier))
+        : 1;
+    out.push({
+      id: s.id.slice(0, 128),
+      startTime: s.startTime,
+      endTime: s.endTime,
+      durationSeconds: Math.max(0, Math.round(s.durationSeconds)),
+      earnedParachuteSeconds: earned,
+      weightMultiplier: weight,
+      tag: typeof s.tag === 'string' && s.tag.trim() ? s.tag.trim().slice(0, 48) : 'Deep Work',
+      status,
+      dateStr:
+        typeof s.dateStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.dateStr)
+          ? s.dateStr
+          : new Date(s.endTime).toISOString().split('T')[0],
+      ...(typeof s.reflectionNote === 'string' ? { reflectionNote: s.reflectionNote.slice(0, 500) } : {}),
+      ...(s.flowRating === 'deep_flow' || s.flowRating === 'steady' || s.flowRating === 'challenging'
+        ? { flowRating: s.flowRating }
+        : {}),
+    });
+  }
+  return out;
+}
+
+function sanitizeRestoredLedger(raw: unknown): ParachuteLedgerEntry[] {
+  if (!Array.isArray(raw)) return [];
+  const out: ParachuteLedgerEntry[] = [];
+  for (const item of raw) {
+    if (out.length >= 1000) break;
+    if (!item || typeof item !== 'object') continue;
+    const l = item as Partial<ParachuteLedgerEntry>;
+    if (
+      typeof l.id !== 'string' ||
+      !l.id.trim() ||
+      typeof l.timestamp !== 'number' ||
+      !Number.isFinite(l.timestamp) ||
+      (l.type !== 'EARNED' && l.type !== 'DEPLOYED') ||
+      typeof l.description !== 'string' ||
+      typeof l.delta !== 'number' ||
+      !Number.isFinite(l.delta)
+    ) {
+      continue;
+    }
+    out.push({
+      id: l.id.slice(0, 128),
+      timestamp: l.timestamp,
+      type: l.type,
+      description: l.description.slice(0, 240),
+      delta: Math.round(l.delta),
+      ...(typeof l.tag === 'string' ? { tag: l.tag.slice(0, 48) } : {}),
+      ...(typeof l.note === 'string' ? { note: l.note.slice(0, 240) } : {}),
+    });
+  }
+  return out;
+}
+
+function sanitizeRestoredSchedules(raw: unknown, fallback: RecurringSchedule[]): RecurringSchedule[] {
+  if (!Array.isArray(raw)) return fallback;
+  const out: RecurringSchedule[] = [];
+  for (const item of raw) {
+    if (out.length >= 64) break;
+    if (!item || typeof item !== 'object') continue;
+    const s = item as Partial<RecurringSchedule>;
+    if (
+      typeof s.id !== 'string' ||
+      !s.id.trim() ||
+      typeof s.name !== 'string' ||
+      !Array.isArray(s.days) ||
+      typeof s.startTime !== 'string' ||
+      typeof s.endTime !== 'string'
+    ) {
+      continue;
+    }
+    const cleanDays = Array.from(
+      new Set(
+        s.days
+          .map((d) => Number(d))
+          .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)
+      )
+    );
+    out.push({
+      id: s.id.slice(0, 64),
+      name: s.name.trim().slice(0, 64) || 'Focus Schedule',
+      days: cleanDays,
+      startTime: s.startTime.slice(0, 10),
+      endTime: s.endTime.slice(0, 10),
+      tag: typeof s.tag === 'string' && s.tag.trim() ? s.tag.trim().slice(0, 32) : 'Deep Work',
+      isEnabled: Boolean(s.isEnabled),
+      preLockWarningMinutes:
+        typeof s.preLockWarningMinutes === 'number' && Number.isFinite(s.preLockWarningMinutes)
+          ? Math.max(0, Math.min(60, Math.round(s.preLockWarningMinutes)))
+          : 5,
+      ...(typeof s.burnTheBoats === 'boolean' ? { burnTheBoats: s.burnTheBoats } : {}),
+    });
+  }
+  return out;
+}
+
+function sanitizeRestoredHabitCalibration(raw: unknown): HabitCalibrationProfile | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const h = raw as Partial<HabitCalibrationProfile>;
+  if (typeof h.primaryGoal !== 'string') return null;
+  const frictionLevel =
+    h.frictionLevel === 'gentle' || h.frictionLevel === 'moderate' || h.frictionLevel === 'ironclad'
+      ? h.frictionLevel
+      : 'moderate';
+  const launchMode =
+    h.launchMode === 'recommended' || h.launchMode === 'full_productive' || h.launchMode === 'explore'
+      ? h.launchMode
+      : 'recommended';
+  const toStringList = (v: unknown) =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 24) : [];
+  return {
+    primaryGoal: h.primaryGoal.slice(0, 120),
+    distractionTriggers: toStringList(h.distractionTriggers),
+    distractionApps: toStringList(h.distractionApps),
+    frictionLevel,
+    vulnerabilityWindow: typeof h.vulnerabilityWindow === 'string' ? h.vulnerabilityWindow.slice(0, 64) : '',
+    dailyReclaimTargetHours:
+      typeof h.dailyReclaimTargetHours === 'number' && Number.isFinite(h.dailyReclaimTargetHours)
+        ? Math.max(1, Math.min(16, Math.round(h.dailyReclaimTargetHours)))
+        : 3,
+    launchMode,
+    calibratedAt:
+      typeof h.calibratedAt === 'number' && Number.isFinite(h.calibratedAt) ? h.calibratedAt : Date.now(),
+  };
+}
+
 function rotr(value: number, bits: number): number {
   return (value >>> bits) | (value << (32 - bits));
 }
@@ -283,14 +454,11 @@ export function fromBase64Url(input: string): Uint8Array {
 }
 
 function generateSaltBytes(length = 12): Uint8Array {
+  if (typeof globalThis === 'undefined' || !globalThis.crypto?.getRandomValues) {
+    throw new Error('Cryptographic PRNG (crypto.getRandomValues) is unavailable.');
+  }
   const out = new Uint8Array(length);
-  if (typeof globalThis !== 'undefined' && globalThis.crypto?.getRandomValues) {
-    globalThis.crypto.getRandomValues(out);
-    return out;
-  }
-  for (let i = 0; i < length; i++) {
-    out[i] = Math.floor(Math.random() * 256);
-  }
+  globalThis.crypto.getRandomValues(out);
   return out;
 }
 
@@ -372,7 +540,7 @@ export function decodeAndVerifyZbak(
     const cipherBytes = fromBase64Url(cipherB64);
     const plainBytes = applyXorKeystream(cipherBytes, salt);
     const jsonStr = textDecoder.decode(plainBytes);
-    const parsed = JSON.parse(jsonStr) as Partial<ZeroZbakPayload>;
+    const parsed = safeJsonParse<Partial<ZeroZbakPayload>>(jsonStr);
 
     if (
       typeof parsed !== 'object' ||
@@ -400,11 +568,7 @@ export function decodeAndVerifyZbak(
     const cumSecs = Math.round(parsed.cumulativeSeconds);
     const used = Math.round(parsed.usedParachutes);
     const bonus = Math.round(parsed.bonusParachutes);
-    const isDeveloper = Boolean(
-      parsed.isDeveloper ||
-      (typeof localStorage !== 'undefined' &&
-        localStorage.getItem(PROTECTED_STORAGE_KEYS.DEVELOPER_MODE) === '1')
-    );
+    const isDeveloper = Boolean(parsed.isDeveloper);
     const hasSupporterBadge = Boolean(
       parsed.isZeroSupporter ||
       (Array.isArray(parsed.unlockedBadgeIds) &&
@@ -623,7 +787,7 @@ export function verifyDonorUnlockToken(
 
   try {
     const rawJson = textDecoder.decode(fromBase64Url(payloadB64));
-    const parsed = JSON.parse(rawJson) as Partial<ZeroDonorTokenPayload>;
+    const parsed = safeJsonParse<Partial<ZeroDonorTokenPayload>>(rawJson);
 
     if (
       typeof parsed !== 'object' ||
@@ -777,10 +941,7 @@ export function computeParachuteBalance(input: {
   currentBalance: number;
 } {
   const safeCumulative = Math.max(0, Math.floor(input.cumulativeSeconds || 0));
-  const maxBonus =
-    input.isDeveloper || input.bonusParachutes > MAX_BONUS_PARACHUTES
-      ? 500
-      : MAX_BONUS_PARACHUTES;
+  const maxBonus = input.isDeveloper ? 500 : MAX_BONUS_PARACHUTES;
   const safeBonus = Math.min(maxBonus, Math.max(0, Math.floor(input.bonusParachutes || 0)));
   const safeUsed = Math.max(0, Math.floor(input.usedParachutes || 0));
   const earnedFromHours = Math.floor(safeCumulative / SECONDS_PER_PARACHUTE);
@@ -914,9 +1075,9 @@ export interface VerifiedRestoreOutcome {
 
 function getSleepMultiplier(tag: SessionTag, mode: SleepFarmingMode): number {
   if (tag !== 'Sleep') return 1.0;
-  if (mode === 'quarter_credit') return 0.25;
   if (mode === 'daytime_only') return 0.0;
-  return 1.0;
+  if (mode === 'full_credit') return 1.0;
+  return 0.25;
 }
 
 function createEmptyProtectedState(): ProtectedIntegrityState {
@@ -936,64 +1097,60 @@ function createEmptyProtectedState(): ProtectedIntegrityState {
 }
 
 function sanitizeStoredState(raw: Partial<ProtectedIntegrityState>): ProtectedIntegrityState {
-  const isDeveloper =
-    Boolean(raw.isDeveloper) ||
-    (typeof localStorage !== 'undefined' &&
-      localStorage.getItem(PROTECTED_STORAGE_KEYS.DEVELOPER_MODE) === '1');
+  const isDeveloper = Boolean(raw.isDeveloper);
   const claimedFirstTime = Boolean(raw.hasClaimedFirstTimeParachute);
   const claimedFirstDonation = Boolean(raw.hasClaimedFirstDonationParachute);
-  const isSupporterOrDev = isDeveloper || claimedFirstDonation || Boolean(raw.isZeroSupporter);
-  const maxAllowedBonus = isSupporterOrDev ? 500 : 10;
-  const maxBonusCeiling = isSupporterOrDev ? 500 : 10;
+  const maxAllowedBonus = isDeveloper ? 500 : MAX_BONUS_PARACHUTES;
   const rawBonus = Math.max(0, Math.floor(Number(raw.bonusParachutes) || 0));
 
   return {
     cumulativeSeconds: Math.max(0, Math.round(Number(raw.cumulativeSeconds) || 0)),
     totalReclaimedSeconds: Math.max(0, Math.round(Number(raw.totalReclaimedSeconds) || 0)),
     usedParachutes: Math.max(0, Math.floor(Number(raw.usedParachutes) || 0)),
-    bonusParachutes: Math.min(maxBonusCeiling, maxAllowedBonus, rawBonus),
+    bonusParachutes: Math.min(maxAllowedBonus, rawBonus),
     hasClaimedFirstTimeParachute: claimedFirstTime,
     hasClaimedFirstDonationParachute: claimedFirstDonation,
     isZeroSupporter: claimedFirstDonation || isDeveloper,
     isDeveloper,
-    sessions: Array.isArray(raw.sessions) ? [...raw.sessions] : [],
-    ledger: Array.isArray(raw.ledger) ? [...raw.ledger] : [],
+    sessions: sanitizeRestoredSessions(raw.sessions),
+    ledger: sanitizeRestoredLedger(raw.ledger),
     consumedNativeEventIds: Array.isArray(raw.consumedNativeEventIds)
-      ? raw.consumedNativeEventIds.slice(-500)
+      ? raw.consumedNativeEventIds.filter((id): id is string => typeof id === 'string').slice(-500)
       : [],
   };
 }
 
 function persistProtectedState(state: ProtectedIntegrityState): void {
   if (typeof localStorage === 'undefined') return;
-  localStorage.setItem(
-    PROTECTED_STORAGE_KEYS.CUMULATIVE_PARACHUTE_SECONDS,
-    String(state.cumulativeSeconds)
-  );
-  localStorage.setItem(
-    PROTECTED_STORAGE_KEYS.TOTAL_RECLAIMED_SECONDS,
-    String(state.totalReclaimedSeconds)
-  );
-  localStorage.setItem(PROTECTED_STORAGE_KEYS.USED_PARACHUTES, String(state.usedParachutes));
-  localStorage.setItem(PROTECTED_STORAGE_KEYS.BONUS_PARACHUTES, String(state.bonusParachutes));
-  localStorage.setItem(
-    PROTECTED_STORAGE_KEYS.CLAIMED_FIRST_TIME_PARACHUTE,
-    state.hasClaimedFirstTimeParachute ? '1' : '0'
-  );
-  localStorage.setItem(
-    PROTECTED_STORAGE_KEYS.CLAIMED_FIRST_DONATION_PARACHUTE,
-    state.hasClaimedFirstDonationParachute ? '1' : '0'
-  );
-  if (state.isDeveloper) {
-    localStorage.setItem(PROTECTED_STORAGE_KEYS.DEVELOPER_MODE, '1');
+  try {
+    localStorage.setItem(
+      PROTECTED_STORAGE_KEYS.CUMULATIVE_PARACHUTE_SECONDS,
+      String(state.cumulativeSeconds)
+    );
+    localStorage.setItem(
+      PROTECTED_STORAGE_KEYS.TOTAL_RECLAIMED_SECONDS,
+      String(state.totalReclaimedSeconds)
+    );
+    localStorage.setItem(PROTECTED_STORAGE_KEYS.USED_PARACHUTES, String(state.usedParachutes));
+    localStorage.setItem(PROTECTED_STORAGE_KEYS.BONUS_PARACHUTES, String(state.bonusParachutes));
+    localStorage.setItem(
+      PROTECTED_STORAGE_KEYS.CLAIMED_FIRST_TIME_PARACHUTE,
+      state.hasClaimedFirstTimeParachute ? '1' : '0'
+    );
+    localStorage.setItem(
+      PROTECTED_STORAGE_KEYS.CLAIMED_FIRST_DONATION_PARACHUTE,
+      state.hasClaimedFirstDonationParachute ? '1' : '0'
+    );
+    localStorage.setItem(
+      PROTECTED_STORAGE_KEYS.CONSUMED_NATIVE_EVENTS,
+      JSON.stringify(state.consumedNativeEventIds.slice(-500))
+    );
+    localStorage.setItem(PROTECTED_STORAGE_KEYS.SESSIONS, JSON.stringify(state.sessions));
+    localStorage.setItem(PROTECTED_STORAGE_KEYS.LEDGER, JSON.stringify(state.ledger));
+    localStorage.setItem(PROTECTED_STORAGE_KEYS.SEED_PURGE_FLAG, '1');
+  } catch {
+    // Ignore storage quota / private-mode errors
   }
-  localStorage.setItem(
-    PROTECTED_STORAGE_KEYS.CONSUMED_NATIVE_EVENTS,
-    JSON.stringify(state.consumedNativeEventIds.slice(-500))
-  );
-  localStorage.setItem(PROTECTED_STORAGE_KEYS.SESSIONS, JSON.stringify(state.sessions));
-  localStorage.setItem(PROTECTED_STORAGE_KEYS.LEDGER, JSON.stringify(state.ledger));
-  localStorage.setItem(PROTECTED_STORAGE_KEYS.SEED_PURGE_FLAG, '1');
 }
 
 function purgeLegacyDummySeedsIfNeeded(): void {
@@ -1048,19 +1205,19 @@ function loadProtectedState(): ProtectedIntegrityState {
   let consumedNativeEventIds: string[] = [];
   try {
     const rawSessions = localStorage.getItem(PROTECTED_STORAGE_KEYS.SESSIONS);
-    sessions = rawSessions ? (JSON.parse(rawSessions) as SessionRecord[]) : [];
+    sessions = rawSessions ? safeJsonParse<SessionRecord[]>(rawSessions) : [];
   } catch {
     sessions = [];
   }
   try {
     const rawLedger = localStorage.getItem(PROTECTED_STORAGE_KEYS.LEDGER);
-    ledger = rawLedger ? (JSON.parse(rawLedger) as ParachuteLedgerEntry[]) : [];
+    ledger = rawLedger ? safeJsonParse<ParachuteLedgerEntry[]>(rawLedger) : [];
   } catch {
     ledger = [];
   }
   try {
     const rawConsumed = localStorage.getItem(PROTECTED_STORAGE_KEYS.CONSUMED_NATIVE_EVENTS);
-    consumedNativeEventIds = rawConsumed ? (JSON.parse(rawConsumed) as string[]) : [];
+    consumedNativeEventIds = rawConsumed ? safeJsonParse<string[]>(rawConsumed) : [];
   } catch {
     consumedNativeEventIds = [];
   }
@@ -1069,8 +1226,6 @@ function loadProtectedState(): ProtectedIntegrityState {
     localStorage.getItem(PROTECTED_STORAGE_KEYS.CLAIMED_FIRST_TIME_PARACHUTE) === '1';
   const claimedFirstDonation =
     localStorage.getItem(PROTECTED_STORAGE_KEYS.CLAIMED_FIRST_DONATION_PARACHUTE) === '1';
-  const isDeveloper =
-    localStorage.getItem(PROTECTED_STORAGE_KEYS.DEVELOPER_MODE) === '1';
 
   return sanitizeStoredState({
     cumulativeSeconds: Number(
@@ -1083,8 +1238,8 @@ function loadProtectedState(): ProtectedIntegrityState {
     bonusParachutes: Number(localStorage.getItem(PROTECTED_STORAGE_KEYS.BONUS_PARACHUTES) || '0'),
     hasClaimedFirstTimeParachute: claimedFirstTime,
     hasClaimedFirstDonationParachute: claimedFirstDonation,
-    isZeroSupporter: claimedFirstDonation || isDeveloper,
-    isDeveloper,
+    isZeroSupporter: claimedFirstDonation,
+    isDeveloper: false,
     sessions,
     ledger,
     consumedNativeEventIds,
@@ -1336,16 +1491,19 @@ function commitWebPreviewSessionCompletion(
   const nowWall = input.nowWallMs ?? Date.now();
   const requiredMs = input.lock.durationSeconds * 1000;
 
-  if (input.startPerfMs !== null && Number.isFinite(input.startPerfMs)) {
-    const monotonicElapsedMs = input.nowPerfMs - input.startPerfMs;
-    if (monotonicElapsedMs < requiredMs - 250) {
-      return {
-        ok: false,
-        error: 'Monotonic Web Preview timer has not completed the required focus duration yet.',
-      };
-    }
-  } else if (nowWall < input.lock.targetEndTime) {
-    return { ok: false, error: 'Target completion time has not been reached.' };
+  if (input.startPerfMs === null || !Number.isFinite(input.startPerfMs)) {
+    return {
+      ok: false,
+      error: 'Monotonic Web Preview timer anchor is unavailable; unverified wall-clock completions across reloads are disabled.',
+    };
+  }
+
+  const monotonicElapsedMs = input.nowPerfMs - input.startPerfMs;
+  if (monotonicElapsedMs < requiredMs - 250) {
+    return {
+      ok: false,
+      error: 'Monotonic Web Preview timer has not completed the required focus duration yet.',
+    };
   }
 
   const applied = appendVerifiedCompletedSession(currentState, {
@@ -1390,6 +1548,7 @@ function commitEscapeTicketAbort(
     cumulativeSeconds: currentState.cumulativeSeconds,
     bonusParachutes: currentState.bonusParachutes,
     usedParachutes: currentState.usedParachutes,
+    isDeveloper: currentState.isDeveloper,
   }).currentBalance;
 
   if (balance < 1) {
@@ -1828,14 +1987,15 @@ function applyVerifiedRestore(input: RestoreInputPayload, persist = true): Verif
     }
 
     let parsed: Partial<ZeroBackupPayload> & { isZeroSupporter?: boolean };
-    if (!trimmed.startsWith('{')) {
+    const isSignedZbak = !trimmed.startsWith('{');
+    if (isSignedZbak) {
       const decoded = decodeAndVerifyZbak(trimmed);
       if (!decoded.ok) {
         return { ok: false, message: decoded.error };
       }
       parsed = decoded.payload;
     } else {
-      parsed = JSON.parse(trimmed) as Partial<ZeroBackupPayload>;
+      parsed = safeJsonParse<Partial<ZeroBackupPayload>>(trimmed);
     }
 
     if (typeof parsed !== 'object' || parsed === null) {
@@ -1854,65 +2014,69 @@ function applyVerifiedRestore(input: RestoreInputPayload, persist = true): Verif
       };
     }
 
-    const nextCumulative = Math.max(0, Math.round(parsed.cumulativeSeconds));
+    const nextProfile = parsed.profile ? input.sanitizeProfile(parsed.profile) : null;
+
+    // Unsigned plaintext JSON restores may only restore UI preferences (Bags, Schedules, Theme, Profile);
+    // all focus stats, Escape Ticket balances, and supporter/developer privileges are stripped.
+    const nextCumulative = isSignedZbak ? Math.max(0, Math.round(parsed.cumulativeSeconds)) : 0;
     const nextReclaimed =
+      isSignedZbak &&
       typeof parsed.totalReclaimedSeconds === 'number' &&
       Number.isFinite(parsed.totalReclaimedSeconds)
         ? Math.max(0, Math.round(parsed.totalReclaimedSeconds))
         : nextCumulative;
     const nextUsed =
-      typeof parsed.usedParachutes === 'number' && Number.isFinite(parsed.usedParachutes)
+      isSignedZbak && typeof parsed.usedParachutes === 'number' && Number.isFinite(parsed.usedParachutes)
         ? Math.max(0, Math.round(parsed.usedParachutes))
         : 0;
 
-    const nextProfile = parsed.profile ? input.sanitizeProfile(parsed.profile) : null;
     const rawBonus =
-      typeof parsed.bonusParachutes === 'number' && Number.isFinite(parsed.bonusParachutes)
+      isSignedZbak && typeof parsed.bonusParachutes === 'number' && Number.isFinite(parsed.bonusParachutes)
         ? Math.max(0, Math.round(parsed.bonusParachutes))
         : 0;
     const hasExplicitBonus =
-      typeof parsed.bonusParachutes === 'number' && Number.isFinite(parsed.bonusParachutes);
-    const nextFirstTimeFlag =
-      Boolean(parsed.hasClaimedFirstTimeParachute) || Boolean(nextProfile && rawBonus > 0);
-    const nextClaimedFirstDonation = Boolean(
-      parsed.hasClaimedFirstDonationParachute ?? parsed.isZeroSupporter
-    );
+      isSignedZbak && typeof parsed.bonusParachutes === 'number' && Number.isFinite(parsed.bonusParachutes);
+    const nextFirstTimeFlag = isSignedZbak
+      ? Boolean(parsed.hasClaimedFirstTimeParachute) || Boolean(nextProfile && rawBonus > 0)
+      : false;
+    const nextClaimedFirstDonation = isSignedZbak
+      ? Boolean(parsed.hasClaimedFirstDonationParachute ?? parsed.isZeroSupporter)
+      : false;
     const minBonusFromFlags = hasExplicitBonus
       ? 0
       : (nextFirstTimeFlag ? 1 : 0) + (nextClaimedFirstDonation ? 1 : 0);
-    const isDeveloper = Boolean(
-      parsed.isDeveloper ||
-      (typeof localStorage !== 'undefined' &&
-        localStorage.getItem(PROTECTED_STORAGE_KEYS.DEVELOPER_MODE) === '1')
-    );
-    const isSupporterOrDev = isDeveloper || nextClaimedFirstDonation || Boolean(parsed.isZeroSupporter);
-    const maxBonusCeiling = isSupporterOrDev ? 500 : 10;
-    const nextBonus = Math.min(maxBonusCeiling, Math.max(minBonusFromFlags, rawBonus));
+    const isDeveloper = isSignedZbak ? Boolean(parsed.isDeveloper) : false;
+    const maxBonusCeiling = isDeveloper ? 500 : MAX_BONUS_PARACHUTES;
+    const nextBonus = isSignedZbak
+      ? Math.min(maxBonusCeiling, Math.max(minBonusFromFlags, rawBonus))
+      : 0;
 
-    const nextSessions = parsed.sessions.slice(0, 5000);
-    const nextLedger = parsed.ledger.slice(0, 1000);
-    const nextSchedules = Array.isArray(parsed.schedules)
-      ? parsed.schedules
-      : input.defaultSchedules;
+    const nextSessions = isSignedZbak ? sanitizeRestoredSessions(parsed.sessions) : [];
+    const nextLedger = isSignedZbak ? sanitizeRestoredLedger(parsed.ledger) : [];
+    const nextSchedules = sanitizeRestoredSchedules(parsed.schedules, input.defaultSchedules);
     const nextBags: OccasionBag[] =
       Array.isArray(parsed.bags) && parsed.bags.length > 0
-        ? parsed.bags.slice(0, 100).map((b, i) => ({
-            id: b.id || `bag-${i + 1}`,
-            name: (b.name || `Bag ${i + 1}`).slice(0, 28),
-            occasionLabel: (b.occasionLabel || 'Custom Occasion').slice(0, 40),
-            apps: sanitizeRestoredBagApps(b.apps),
-            allowCalls: true,
-            allowSms: Boolean(b.allowSms),
-            ...(b.isCustom ? { isCustom: true } : {}),
-          }))
+        ? parsed.bags
+            .filter((b): b is OccasionBag => Boolean(b && typeof b === 'object'))
+            .slice(0, 100)
+            .map((b, i) => ({
+              id: typeof b.id === 'string' && b.id.trim() ? b.id.trim().slice(0, 64) : `bag-${i + 1}`,
+              name: (typeof b.name === 'string' && b.name.trim() ? b.name.trim() : `Bag ${i + 1}`).slice(0, 28),
+              occasionLabel: (typeof b.occasionLabel === 'string' && b.occasionLabel.trim() ? b.occasionLabel.trim() : 'Custom Occasion').slice(0, 40),
+              apps: sanitizeRestoredBagApps(b.apps),
+              allowCalls: true,
+              allowSms: Boolean(b.allowSms),
+              ...(b.isCustom ? { isCustom: true } : {}),
+            }))
         : input.defaultBags;
+    const safeBags = nextBags.length > 0 ? nextBags : input.defaultBags;
     const nextActiveBagId =
-      parsed.activeBagId && nextBags.some((b) => b.id === parsed.activeBagId)
+      typeof parsed.activeBagId === 'string' && safeBags.some((b) => b.id === parsed.activeBagId)
         ? parsed.activeBagId
-        : nextBags[0].id;
+        : safeBags[0].id;
     const nextThemeConfig = input.sanitizeThemeConfig(parsed.themeConfig, parsed.theme || 'amoled');
-    const nextSleepMode: SleepFarmingMode = parsed.sleepFarmingMode || 'quarter_credit';
-    const nextHabitCalibration = parsed.habitCalibration || null;
+    const nextSleepMode: SleepFarmingMode = sanitizeRestoredSleepMode(parsed.sleepFarmingMode);
+    const nextHabitCalibration = sanitizeRestoredHabitCalibration(parsed.habitCalibration);
     const restoredNow = Date.now();
 
     const nextState: ProtectedIntegrityState = sanitizeStoredState({
@@ -1942,7 +2106,7 @@ function applyVerifiedRestore(input: RestoreInputPayload, persist = true): Verif
       profile: nextProfile,
       habitCalibration: nextHabitCalibration,
       schedules: nextSchedules,
-      bags: nextBags,
+      bags: safeBags,
       activeBagId: nextActiveBagId,
       themeConfig: nextThemeConfig,
       sleepFarmingMode: nextSleepMode,
@@ -1995,6 +2159,7 @@ function computeParachuteMetrics(
     cumulativeSeconds: state.cumulativeSeconds,
     bonusParachutes: state.bonusParachutes,
     usedParachutes: state.usedParachutes,
+    isDeveloper: state.isDeveloper,
   });
   const currentProgressSeconds = state.cumulativeSeconds % SECONDS_PER_PARACHUTE;
   return {
@@ -2179,10 +2344,28 @@ export function isAllowedBackupUri(rawUri: string | null | undefined): boolean {
     return false;
   }
 
+  let decoded = trimmed;
+  try {
+    decoded = decodeURIComponent(trimmed);
+  } catch {
+    return false;
+  }
+  if (/[\r\n\t]/.test(decoded) || decoded.includes('..')) {
+    return false;
+  }
+
   const lower = trimmed.toLowerCase();
+  const lowerDecoded = decoded.toLowerCase();
   if (lower.startsWith('web-handle://')) {
     const rest = trimmed.slice('web-handle://'.length);
-    return rest.length > 0 && !rest.includes('http://') && !rest.includes('https://');
+    const restDecoded = lowerDecoded.slice('web-handle://'.length);
+    return (
+      rest.length > 0 &&
+      !restDecoded.includes('http://') &&
+      !restDecoded.includes('https://') &&
+      !restDecoded.includes('file://') &&
+      !restDecoded.includes('javascript:')
+    );
   }
 
   if (!lower.startsWith('content://')) {
@@ -2208,8 +2391,13 @@ export function isAllowedBackupUri(rawUri: string | null | undefined): boolean {
     return false;
   }
 
-  const lowerPath = docPath.toLowerCase();
-  if (lowerPath.includes('http://') || lowerPath.includes('https://')) {
+  const lowerPath = lowerDecoded.slice('content://'.length + slashIdx + 1);
+  if (
+    lowerPath.includes('http://') ||
+    lowerPath.includes('https://') ||
+    lowerPath.includes('file://') ||
+    lowerPath.includes('javascript:')
+  ) {
     return false;
   }
 

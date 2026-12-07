@@ -8,10 +8,6 @@ import android.content.Intent
 import android.widget.RemoteViews
 import org.zero.detox.MainActivity
 import org.zero.detox.R
-import org.zero.detox.core.LockEngine
-import org.zero.detox.data.ParachuteStore
-import org.zero.detox.schedule.ScheduleAlarmManager
-import org.zero.detox.ui.VoidThemeStore
 
 /**
  * ZeroCompactWidgetProvider (4x1 Compact Home Screen Widget):
@@ -21,18 +17,22 @@ class ZeroCompactWidgetProvider : AppWidgetProvider() {
 
     companion object {
         fun updateWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
-            val views = RemoteViews(context.packageName, R.layout.widget_zero_compact)
-            val stats = WidgetDataStore.load(context)
-            val accent = VoidThemeStore.ensureReadableOnBlack(
-                VoidThemeStore.loadAccent(context).accentColor
-            )
+            updateWidgets(context, appWidgetManager, intArrayOf(appWidgetId))
+        }
 
-            val timing = try {
-                val lockEngine = LockEngine(context, ParachuteStore(context))
-                lockEngine.refreshAndCompleteIfExpired()
-            } catch (_: Throwable) {
-                null
-            }
+        fun updateWidgets(
+            context: Context,
+            appWidgetManager: AppWidgetManager,
+            appWidgetIds: IntArray,
+            preloadedState: WidgetDataStore.WidgetRenderState? = null
+        ) {
+            if (appWidgetIds.isEmpty()) return
+
+            val state = preloadedState ?: WidgetDataStore.loadRenderState(context)
+            val stats = state.stats
+            val accent = state.readableAccentColor
+            val timing = state.timing
+            val views = RemoteViews(context.packageName, R.layout.widget_zero_compact)
 
             val launchIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -61,14 +61,13 @@ class ZeroCompactWidgetProvider : AppWidgetProvider() {
                     "${WidgetDataStore.formatDurationCompact(timing.remainingSeconds)} left"
                 )
             } else {
-                val (headline, subline) = ScheduleAlarmManager.formatNextSessionLabel(context)
-                views.setTextViewText(R.id.widget_compact_next_title, headline)
-                views.setTextViewText(R.id.widget_compact_next_sub, subline)
+                views.setTextViewText(R.id.widget_compact_next_title, state.nextSessionHeadline)
+                views.setTextViewText(R.id.widget_compact_next_sub, state.nextSessionSubline)
             }
 
-            val density = context.resources.displayMetrics.density
-            val bmpW = (112 * density).toInt().coerceIn(112, 360)
-            val bmpH = (20 * density).toInt().coerceIn(20, 72)
+            val scale = context.resources.displayMetrics.density.coerceIn(1f, 2.5f)
+            val bmpW = (112 * scale).toInt().coerceIn(112, 320)
+            val bmpH = (20 * scale).toInt().coerceIn(20, 64)
             val miniHeatmap = WidgetDataStore.renderHeatmapBitmap(
                 context = context,
                 minutesByDate = stats.heatmapMinutesByDate,
@@ -76,11 +75,17 @@ class ZeroCompactWidgetProvider : AppWidgetProvider() {
                 cols = 7,
                 rows = 1,
                 widthPx = bmpW,
-                heightPx = bmpH
+                heightPx = bmpH,
+                readableAccentColor = accent
             )
-            views.setImageViewBitmap(R.id.widget_compact_heatmap, miniHeatmap)
-
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            try {
+                views.setImageViewBitmap(R.id.widget_compact_heatmap, miniHeatmap)
+                appWidgetManager.updateAppWidget(appWidgetIds, views)
+            } finally {
+                if (!miniHeatmap.isRecycled) {
+                    miniHeatmap.recycle()
+                }
+            }
         }
     }
 
@@ -89,8 +94,6 @@ class ZeroCompactWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        for (appWidgetId in appWidgetIds) {
-            updateWidget(context, appWidgetManager, appWidgetId)
-        }
+        updateWidgets(context, appWidgetManager, appWidgetIds)
     }
 }

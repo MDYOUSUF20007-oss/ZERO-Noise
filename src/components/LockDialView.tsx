@@ -598,7 +598,7 @@ const DialWheelSection = React.memo(function DialWheelSection({
   );
 });
 
-export const LockDialView: React.FC<LockDialViewProps> = ({
+export const LockDialView: React.FC<LockDialViewProps> = React.memo(function LockDialView({
   onIgnite,
   parachuteMetrics,
   activeBag,
@@ -623,7 +623,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
   onOpenProfileModal,
   onOpenThemes,
   onOpenManualBackup,
-}) => {
+}: LockDialViewProps) {
   const { isMaterial, isBrutalist } = useInterfaceStyle();
   const [cloudBannerMsg, setCloudBannerMsg] = useState<string>('');
   const [durationSeconds, setDurationSeconds] = useState<number>(45 * 60);
@@ -726,7 +726,63 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
     holdStartTimeRef.current = startMs;
     lastHoldSecondRef.current = 3;
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     let frameId = 0;
+    let intervalId: number | null = null;
+    const completeHold = () => {
+      setIsHolding(false);
+      setHoldSecondsLeft(3);
+      lastHoldSecondRef.current = 3;
+      if (holdBarRef.current) {
+        holdBarRef.current.style.transform = 'scaleX(0)';
+      }
+      holdStartTimeRef.current = null;
+      holdAnimFrameRef.current = null;
+      haptics.stopHoldCharge();
+
+      if (permissions.isNativeAndroid && !permissions.strictReady) {
+        onOpenPermissionGate();
+        return;
+      }
+
+      if (intentionRitualEnabled) {
+        setShowIntentionRitual(true);
+      } else {
+        triggerIgnition();
+      }
+    };
+
+    if (prefersReducedMotion) {
+      if (holdBarRef.current) {
+        holdBarRef.current.style.transform = 'scaleX(1)';
+      }
+      intervalId = window.setInterval(() => {
+        const elapsed = Date.now() - startMs;
+        const prog = Math.min(1, elapsed / HOLD_DURATION_MS);
+        const secsRemaining = Math.max(1, Math.ceil((1 - prog) * 3));
+        if (secsRemaining !== lastHoldSecondRef.current) {
+          lastHoldSecondRef.current = secsRemaining;
+          setHoldSecondsLeft(secsRemaining);
+        }
+        if (prog >= 1) {
+          if (intervalId !== null) {
+            window.clearInterval(intervalId);
+            intervalId = null;
+          }
+          completeHold();
+        }
+      }, 250);
+      return () => {
+        if (intervalId !== null) {
+          window.clearInterval(intervalId);
+        }
+      };
+    }
+
     const tick = () => {
       const elapsed = Date.now() - startMs;
       const prog = Math.min(1, elapsed / HOLD_DURATION_MS);
@@ -742,26 +798,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
       }
 
       if (prog >= 1) {
-        setIsHolding(false);
-        setHoldSecondsLeft(3);
-        lastHoldSecondRef.current = 3;
-        if (holdBarRef.current) {
-          holdBarRef.current.style.transform = 'scaleX(0)';
-        }
-        holdStartTimeRef.current = null;
-        holdAnimFrameRef.current = null;
-        haptics.stopHoldCharge();
-
-        if (permissions.isNativeAndroid && !permissions.strictReady) {
-          onOpenPermissionGate();
-          return;
-        }
-
-        if (intentionRitualEnabled) {
-          setShowIntentionRitual(true);
-        } else {
-          triggerIgnition();
-        }
+        completeHold();
       } else {
         frameId = requestAnimationFrame(tick);
         holdAnimFrameRef.current = frameId;
@@ -1816,7 +1853,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                       }
                   : undefined
               }
-              className={`min-h-[36px] flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-sans transition-all cursor-pointer border ${
+              className={`min-h-[36px] flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-sans transition-colors cursor-pointer border ${
                 isBrutalist
                   ? intentionRitualEnabled
                     ? 'rounded-[8px] liquid-pill-active font-extrabold'
@@ -1879,7 +1916,7 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
                       }
                   : undefined
               }
-              className={`min-h-[36px] flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-sans transition-all cursor-pointer border ${
+              className={`min-h-[36px] flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-sans transition-colors cursor-pointer border ${
                 durationSeconds > MAX_BURN_THE_BOATS_SECONDS
                   ? `opacity-40 cursor-not-allowed ${
                       isBrutalist
@@ -1993,4 +2030,4 @@ export const LockDialView: React.FC<LockDialViewProps> = ({
       )}
     </div>
   );
-};
+});

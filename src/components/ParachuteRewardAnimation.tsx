@@ -5,7 +5,6 @@ import { ObsidianCard } from './ObsidianCard';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { mixHexColors } from '../utils/themes';
 import { haptics } from '../utils/haptics';
-import confetti from 'canvas-confetti';
 import { Sparkles, X, CheckCircle2, Ticket } from '../icons';
 
 interface ParachuteRewardAnimationProps {
@@ -26,26 +25,32 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
     haptics.milestoneChime();
     setTappedPulse(true);
     setTimeout(() => setTappedPulse(false), isBespoke ? 180 : 600);
-    try {
-      const liveAccent =
-        (typeof document !== 'undefined'
-          ? getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim()
-          : '') || '#FFFFFF';
-      const confettiHex = liveAccent.startsWith('#') ? liveAccent : '#FFFFFF';
-      const fire = confetti.create(undefined, { resize: true, useWorker: false });
-      fire({
-        particleCount: 70,
-        spread: 65,
-        origin: { y: 0.55 },
-        colors: isFluentGlass
-          ? ['#FFFFFF', '#00F2FE', '#4FACFE']
-          : isBespoke
-          ? ['#FFFFFF', '#2563EB', '#3B82F6']
-          : ['#FFFFFF', confettiHex, mixHexColors(confettiHex, '#FFFFFF', 0.38)],
+    void import('canvas-confetti')
+      .then(({ default: confetti }) => {
+        const liveAccent =
+          (typeof document !== 'undefined'
+            ? getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim()
+            : '') || '#FFFFFF';
+        const confettiHex = liveAccent.startsWith('#') ? liveAccent : '#FFFFFF';
+        const fire = confetti.create(undefined, {
+          resize: true,
+          useWorker: false,
+          disableForReducedMotion: true,
+        });
+        fire({
+          particleCount: 70,
+          spread: 65,
+          origin: { y: 0.55 },
+          colors: isFluentGlass
+            ? ['#FFFFFF', '#00F2FE', '#4FACFE']
+            : isBespoke
+            ? ['#FFFFFF', '#2563EB', '#3B82F6']
+            : ['#FFFFFF', confettiHex, mixHexColors(confettiHex, '#FFFFFF', 0.38)],
+        });
+      })
+      .catch(() => {
+        // Ignore in headless environments
       });
-    } catch {
-      // Ignore in headless environments
-    }
   };
 
   const sourceBadge =

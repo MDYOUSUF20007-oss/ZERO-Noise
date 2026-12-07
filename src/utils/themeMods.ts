@@ -22,6 +22,15 @@ const SAFE_CSS_VAR_ALLOWLIST = new Set([
 
 const HEX_COLOR_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 const RGB_REGEX = /^rgba?\((\s*\d+\s*,){2,3}\s*[\d.]+\s*\)$/;
+const RGB_TRIPLET_REGEX = /^\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}$/;
+
+function sanitizeModText(raw: string, maxLen: number): string {
+  return raw
+    .replace(/\/\*|\*\/|[{}<>;"`\\]/g, '')
+    .replace(/[\r\n\t]+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
 
 export function getBundledMods(): ThemeModConfig[] {
   return BUNDLED_MODS;
@@ -34,7 +43,13 @@ export function getUserCustomMods(): ThemeModConfig[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      return parsed.filter(isValidModObject);
+      const validated: ThemeModConfig[] = [];
+      for (const item of parsed.slice(0, 20)) {
+        if (!isValidModObject(item)) continue;
+        const res = validateThemeModJson(JSON.stringify(item));
+        if (res.ok) validated.push(res.mod);
+      }
+      return validated;
     }
   } catch {
     // Ignore parse error
@@ -63,10 +78,19 @@ export function setActiveThemeModId(modId: string | null): void {
   }
 }
 
-function isValidColor(val: unknown): boolean {
+function isValidColor(val: unknown): val is string {
   if (typeof val !== 'string') return false;
   const trimmed = val.trim();
   return HEX_COLOR_REGEX.test(trimmed) || RGB_REGEX.test(trimmed);
+}
+
+function isValidCssVarValue(key: string, val: unknown): boolean {
+  if (typeof val !== 'string') return false;
+  const trimmed = val.trim();
+  if (key === '--zero-accent-rgb') {
+    return RGB_TRIPLET_REGEX.test(trimmed);
+  }
+  return isValidColor(trimmed);
 }
 
 function isValidModObject(obj: unknown): obj is ThemeModConfig {
@@ -97,24 +121,27 @@ export function validateThemeModJson(
     const cleanCssVars: Record<string, string> = {};
     if (parsed.cssVars && typeof parsed.cssVars === 'object') {
       for (const [key, val] of Object.entries(parsed.cssVars)) {
-        if (SAFE_CSS_VAR_ALLOWLIST.has(key) && isValidColor(val)) {
+        if (SAFE_CSS_VAR_ALLOWLIST.has(key) && isValidCssVarValue(key, val)) {
           cleanCssVars[key] = String(val).trim();
         }
       }
     }
 
+    const cleanId = parsed.id.slice(0, 48).replace(/[^a-zA-Z0-9_-]/g, '_');
+    const cleanName = sanitizeModText(parsed.name, 48) || cleanId;
+
     const cleanMod: ThemeModConfig = {
-      id: parsed.id.slice(0, 48).replace(/[^a-zA-Z0-9_-]/g, '_'),
-      name: parsed.name.slice(0, 48),
-      description: typeof parsed.description === 'string' ? parsed.description.slice(0, 160) : 'Custom Theme Mod',
-      author: typeof parsed.author === 'string' ? parsed.author.slice(0, 64) : 'User',
-      version: typeof parsed.version === 'string' ? parsed.version.slice(0, 16) : '1.0.0',
+      id: cleanId,
+      name: cleanName,
+      description: typeof parsed.description === 'string' ? sanitizeModText(parsed.description, 160) : 'Custom Theme Mod',
+      author: typeof parsed.author === 'string' ? sanitizeModText(parsed.author, 64) : 'User',
+      version: typeof parsed.version === 'string' ? sanitizeModText(parsed.version, 16) : '1.0.0',
       family: parsed.family,
       ...(parsed.amoledGradient ? { amoledGradient: parsed.amoledGradient } : {}),
-      ...(isValidColor(parsed.baseColor) ? { baseColor: parsed.baseColor } : {}),
-      ...(isValidColor(parsed.accentColor) ? { accentColor: parsed.accentColor } : {}),
-      ...(isValidColor(parsed.paperColor) ? { paperColor: parsed.paperColor } : {}),
-      ...(isValidColor(parsed.inkAccent) ? { inkAccent: parsed.inkAccent } : {}),
+      ...(isValidColor(parsed.baseColor) ? { baseColor: parsed.baseColor.trim() } : {}),
+      ...(isValidColor(parsed.accentColor) ? { accentColor: parsed.accentColor.trim() } : {}),
+      ...(isValidColor(parsed.paperColor) ? { paperColor: parsed.paperColor.trim() } : {}),
+      ...(isValidColor(parsed.inkAccent) ? { inkAccent: parsed.inkAccent.trim() } : {}),
       cssVars: cleanCssVars,
     };
 
@@ -174,42 +201,68 @@ function shiftColorHex(hex: string, rDelta: number, gDelta: number, bDelta: numb
 
 export function applyThemeModStyles(mod: ThemeModConfig): void {
   if (typeof document === 'undefined') return;
+  const safeId = (mod.id || 'mod').slice(0, 48).replace(/[^a-zA-Z0-9_-]/g, '_');
+  const safeName = sanitizeModText(mod.name || safeId, 48) || safeId;
   const root = document.documentElement;
-  root.setAttribute('data-zero-mod', mod.id);
-  setActiveThemeModId(mod.id);
+  root.setAttribute('data-zero-mod', safeId);
+  setActiveThemeModId(safeId);
 
-  const accent = mod.accentColor || mod.cssVars?.['--zero-accent'] || '#00F0FF';
+  const rawAccent = mod.accentColor || mod.cssVars?.['--zero-accent'] || '#00F0FF';
+  const accent = isValidColor(rawAccent) ? rawAccent.trim() : '#00F0FF';
+  const rawRgb = mod.cssVars?.['--zero-accent-rgb'];
   const accentRgb =
-    mod.cssVars?.['--zero-accent-rgb'] ||
-    (accent.startsWith('#') ? hexToRgb(accent) : '0, 240, 255');
-  const baseBg =
+    typeof rawRgb === 'string' && RGB_TRIPLET_REGEX.test(rawRgb.trim())
+      ? rawRgb.trim()
+      : accent.startsWith('#')
+      ? hexToRgb(accent)
+      : '0, 240, 255';
+  const rawBaseBg =
     mod.baseColor ||
     mod.cssVars?.['--zero-bg-primary'] ||
     (mod.family === 'amoled' ? '#000000' : '#121620');
-  const surfaceCard =
+  const baseBg = isValidColor(rawBaseBg)
+    ? rawBaseBg.trim()
+    : mod.family === 'amoled'
+    ? '#000000'
+    : '#121620';
+  const rawSurfaceCard =
     mod.cssVars?.['--zero-surface-card'] ||
     (mod.family === 'amoled' ? 'rgba(10, 14, 24, 0.85)' : 'rgba(28, 35, 52, 0.80)');
-  const border = mod.cssVars?.['--zero-border'] || `rgba(${accentRgb}, 0.28)`;
+  const surfaceCard = isValidColor(rawSurfaceCard)
+    ? rawSurfaceCard.trim()
+    : mod.family === 'amoled'
+    ? 'rgba(10, 14, 24, 0.85)'
+    : 'rgba(28, 35, 52, 0.80)';
+  const rawBorder = mod.cssVars?.['--zero-border'] || `rgba(${accentRgb}, 0.28)`;
+  const border = isValidColor(rawBorder) ? rawBorder.trim() : `rgba(${accentRgb}, 0.28)`;
 
-  const shift1 = mod.cssVars?.['--accent-shift-1'] || shiftColorHex(accent, -15, 20, 30);
-  const shift2 = mod.cssVars?.['--accent-shift-2'] || shiftColorHex(accent, 30, -10, 20);
-  const shift3 = mod.cssVars?.['--accent-shift-3'] || shiftColorHex(accent, -20, -15, 25);
+  const shift1 =
+    isValidColor(mod.cssVars?.['--accent-shift-1'])
+      ? mod.cssVars!['--accent-shift-1'].trim()
+      : shiftColorHex(accent, -15, 20, 30);
+  const shift2 =
+    isValidColor(mod.cssVars?.['--accent-shift-2'])
+      ? mod.cssVars!['--accent-shift-2'].trim()
+      : shiftColorHex(accent, 30, -10, 20);
+  const shift3 =
+    isValidColor(mod.cssVars?.['--accent-shift-3'])
+      ? mod.cssVars!['--accent-shift-3'].trim()
+      : shiftColorHex(accent, -20, -15, 25);
 
-  let customVarRules = '';
-  if (mod.cssVars) {
+  if (mod.cssVars && typeof mod.cssVars === 'object') {
     for (const [key, val] of Object.entries(mod.cssVars)) {
-      if (typeof val === 'string' && val.trim()) {
-        customVarRules += `    ${key}: ${val} !important;\n`;
+      if (SAFE_CSS_VAR_ALLOWLIST.has(key) && isValidCssVarValue(key, val)) {
+        root.style.setProperty(key, val.trim(), 'important');
       }
     }
   }
 
   const css = `
-  /* Zero Community Theme Mod: ${mod.name} (${mod.id}) */
+  /* Zero Community Theme Mod: ${safeName} (${safeId}) */
   :root,
   [data-accent],
   html[data-accent],
-  [data-zero-mod="${mod.id}"] {
+  [data-zero-mod="${safeId}"] {
     --accent-primary: ${accent} !important;
     --accent-secondary: ${accent} !important;
     --accent-soft: rgba(${accentRgb}, 0.22) !important;
@@ -227,7 +280,7 @@ export function applyThemeModStyles(mod: ThemeModConfig): void {
     --accent-shift-3: ${shift3} !important;
     --accent-shift-4: ${accent} !important;
     --bg-surface: ${surfaceCard} !important;
-${customVarRules}  }
+  }
 
   html, body, #root {
     background-color: ${baseBg} !important;

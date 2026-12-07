@@ -13,7 +13,12 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONArray
+import org.json.JSONObject
+import org.zero.detox.core.LockEngine
 import org.zero.detox.data.BagStore
+import org.zero.detox.data.ParachuteStore
+import org.zero.detox.security.AppSecurityGuard
 import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -254,11 +259,37 @@ class StudyAppsPlugin : Plugin() {
 
     @PluginMethod
     fun syncCompulsoryStudyApps(call: PluginCall) {
+        val security = AppSecurityGuard.evaluateEnvironment(context)
+        if (security.presetBagEditingDisabled) {
+            call.reject("Study app editing is disabled in rooted/emulator environments.", "SECURITY_RESTRICTED")
+            return
+        }
+        if (LockEngine(context, ParachuteStore(context)).getCurrentTiming().isLocked) {
+            call.reject("Cannot modify compulsory study apps while lock is active.", "LOCK_ACTIVE")
+            return
+        }
+
         val enabled = call.getBoolean("enabled", true) ?: true
         val appsArray = call.getArray("apps") ?: JSArray()
         try {
+            val pm = context.packageManager
+            val filteredArray = JSONArray()
+            for (i in 0 until appsArray.length()) {
+                val obj = appsArray.optJSONObject(i) ?: continue
+                val pkg = obj.optString("packageName", "").trim()
+                val label = obj.optString("appName", pkg).trim().ifEmpty { pkg }
+                if (pkg.isEmpty()) continue
+                if (BagStore.COMPULSORY_AI_ASSISTANT_PACKAGES.contains(pkg)) continue
+                if (isHardBlocked(pkg, label, pm)) continue
+                filteredArray.put(
+                    JSONObject().apply {
+                        put("packageName", pkg)
+                        put("appName", label)
+                    }
+                )
+            }
             val bagStore = BagStore(context)
-            bagStore.saveCompulsoryStudyApps(enabled, appsArray.toString())
+            bagStore.saveCompulsoryStudyApps(enabled, filteredArray.toString())
             call.resolve(JSObject().apply {
                 put("synced", true)
                 put("enabled", enabled)

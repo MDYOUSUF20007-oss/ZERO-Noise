@@ -5,6 +5,8 @@ import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
+import org.zero.detox.core.LockEngine
+import org.zero.detox.data.ParachuteStore
 import org.zero.detox.engage.EngageConfigStore
 import org.zero.detox.security.AppSecurityGuard
 
@@ -28,6 +30,12 @@ class ZeroEngagePlugin : Plugin() {
             return
         }
 
+        val lockEngine = LockEngine(context, ParachuteStore(context))
+        if (lockEngine.getCurrentTiming().isLocked) {
+            call.reject("Cannot modify Engage session while lock is active.", "LOCK_ACTIVE")
+            return
+        }
+
         val payloadJson = call.data?.toString()
         if (payloadJson.isNullOrBlank()) {
             call.reject("Missing Engage session configuration payload.", "INVALID_PAYLOAD")
@@ -46,6 +54,11 @@ class ZeroEngagePlugin : Plugin() {
 
     @PluginMethod
     fun stopEngageSession(call: PluginCall) {
+        val lockEngine = LockEngine(context, ParachuteStore(context))
+        if (lockEngine.getCurrentTiming().isLocked) {
+            call.reject("Cannot stop Engage session while lock is active.", "LOCK_ACTIVE")
+            return
+        }
         EngageConfigStore(context).clearActiveSession()
         val res = JSObject().apply {
             put("stopped", true)

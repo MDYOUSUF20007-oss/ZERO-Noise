@@ -242,7 +242,6 @@ export const fluentEngine: ThemeEngineDefinition = {
         0 2px 8px rgba(0, 0, 0, 0.55),
         0 0 12px -2px var(--accent-glow, rgba(244, 63, 94, 0.45)) !important;
       cursor: pointer !important;
-      will-change: transform;
       transition:
         transform 0.26s cubic-bezier(0.32, 1.32, 0.56, 1),
         background 0.22s cubic-bezier(0.22, 1, 0.36, 1),
@@ -259,6 +258,7 @@ export const fluentEngine: ThemeEngineDefinition = {
     }
 
     html[data-theme="fluent"] input[type="range"]:active::-webkit-slider-thumb {
+      will-change: transform;
       transform: scale(1.34, 1.24);
       background: radial-gradient(
         circle at 35% 28%,
@@ -266,8 +266,6 @@ export const fluentEngine: ThemeEngineDefinition = {
         rgba(255, 255, 255, 0.26) 58%,
         rgba(var(--accent-rgb, 244, 63, 94), 0.24) 100%
       ) !important;
-      backdrop-filter: blur(4px) saturate(200%) brightness(1.18) !important;
-      -webkit-backdrop-filter: blur(4px) saturate(200%) brightness(1.18) !important;
       border-color: rgba(255, 255, 255, 0.90) !important;
       box-shadow:
         inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
@@ -287,7 +285,6 @@ export const fluentEngine: ThemeEngineDefinition = {
         0 2px 8px rgba(0, 0, 0, 0.55),
         0 0 12px -2px var(--accent-glow, rgba(244, 63, 94, 0.45)) !important;
       cursor: pointer !important;
-      will-change: transform;
       transition:
         transform 0.26s cubic-bezier(0.32, 1.32, 0.56, 1),
         background 0.22s cubic-bezier(0.22, 1, 0.36, 1),
@@ -296,6 +293,7 @@ export const fluentEngine: ThemeEngineDefinition = {
     }
 
     html[data-theme="fluent"] input[type="range"]:active::-moz-range-thumb {
+      will-change: transform;
       transform: scale(1.34, 1.24);
       background: radial-gradient(
         circle at 35% 28%,
@@ -350,8 +348,6 @@ export const fluentEngine: ThemeEngineDefinition = {
         rgba(255, 255, 255, 0.32) 65%,
         rgba(255, 255, 255, 0.20) 100%
       ) !important;
-      backdrop-filter: blur(4px) saturate(190%) brightness(1.15) !important;
-      -webkit-backdrop-filter: blur(4px) saturate(190%) brightness(1.15) !important;
       box-shadow:
         inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
         0 4px 12px rgba(0, 0, 0, 0.50),
@@ -368,7 +364,6 @@ export const fluentEngine: ThemeEngineDefinition = {
         border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
         box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
         filter 0.20s ease !important;
-      will-change: transform;
     }
 
     html[data-theme="fluent"] .theme-pill {
@@ -391,9 +386,8 @@ export const fluentEngine: ThemeEngineDefinition = {
     }
 
     html[data-theme="fluent"] .theme-pill:active {
+      will-change: transform;
       transform: scale(0.96) !important;
-      backdrop-filter: blur(8px) saturate(190%) brightness(1.12) !important;
-      -webkit-backdrop-filter: blur(8px) saturate(190%) brightness(1.12) !important;
     }
 
     html[data-theme="fluent"] .theme-pill-active,
@@ -405,8 +399,6 @@ export const fluentEngine: ThemeEngineDefinition = {
         var(--accent-soft, rgba(244, 63, 94, 0.20)) 65%,
         rgba(var(--accent-rgb, 244, 63, 94), 0.28) 100%
       ) !important;
-      backdrop-filter: blur(10px) saturate(195%) brightness(1.08) !important;
-      -webkit-backdrop-filter: blur(10px) saturate(195%) brightness(1.08) !important;
       border-color: var(--accent-border, rgba(244, 63, 94, 0.55)) !important;
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.42),
@@ -416,6 +408,7 @@ export const fluentEngine: ThemeEngineDefinition = {
 
     html[data-theme="fluent"] .theme-pill-active:active,
     html[data-theme="fluent"] .liquid-pill-active:active {
+      will-change: transform;
       transform: scale(1.03) translate3d(0, -1px, 0) !important;
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.58),
@@ -448,15 +441,40 @@ export const fluentEngine: ThemeEngineDefinition = {
       html[data-theme="fluent"] .liquid-spring:hover,
       html[data-theme="fluent"] .liquid-spring:active,
       html[data-theme="fluent"] .glass-card,
+      html[data-theme="fluent"] .obsidian-card,
       html[data-theme="fluent"] .liquid-glass,
+      html[data-theme="fluent"] .liquid-card,
       html[data-theme="fluent"] .theme-card,
+      html[data-theme="fluent"] .settings-card,
+      html[data-theme="fluent"] [data-frosted-card="true"],
+      html[data-theme="fluent"] [data-obsidian-card="true"],
       html[data-theme="fluent"] .theme-pill,
       html[data-theme="fluent"] .theme-pill-active,
       html[data-theme="fluent"] .liquid-pill-active,
+      html[data-theme="fluent"] .liquid-dock,
+      html[data-theme="fluent"] .zero-bottom-nav,
+      html[data-theme="fluent"] nav[data-bottom-nav="true"],
+      html[data-theme="fluent"] nav[data-frosted-chrome="true"],
       html[data-theme="fluent"] .liquid-dock-item-active,
+      html[data-theme="fluent"] .modal-glass,
+      html[data-theme="fluent"] [data-modal-glass="true"],
+      html[data-theme="fluent"] .zero-modal-card,
+      html[data-theme="fluent"] .liquid-inset,
+      html[data-theme="fluent"] .obsidian-inset,
+      html[data-theme="fluent"] .liquid-row,
+      html[data-theme="fluent"] .obsidian-inset-neutral,
+      html[data-theme="fluent"] .liquid-squircle,
+      html[data-theme="fluent"] .cursor-pointer:hover .liquid-squircle,
+      html[data-theme="fluent"] button:hover .liquid-squircle,
+      html[data-theme="fluent"] button[role="switch"],
+      html[data-theme="fluent"] .toggle-track,
       html[data-theme="fluent"] button[role="switch"] > span,
       html[data-theme="fluent"] .toggle-track > .toggle-thumb,
-      html[data-theme="fluent"] input[type="range"]::-webkit-slider-thumb {
+      html[data-theme="fluent"] input[type="range"]::-webkit-slider-thumb,
+      html[data-theme="fluent"] input[type="range"]::-moz-range-thumb,
+      html[data-theme="fluent"] input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+      html[data-theme="fluent"] textarea,
+      html[data-theme="fluent"] select {
         transition: none !important;
         transform: none !important;
         scale: 1 !important;

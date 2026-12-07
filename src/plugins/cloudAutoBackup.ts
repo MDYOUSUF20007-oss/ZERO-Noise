@@ -455,6 +455,8 @@ export async function triggerOneTapCloudUpload(zbakContent: string): Promise<{
   };
 }
 
+const MAX_BACKUP_FILE_BYTES = 10 * 1024 * 1024; // 10 MB safety cap
+
 export async function pickCloudBackupFileContent(): Promise<{
   ok: boolean;
   cancelled?: boolean;
@@ -465,6 +467,18 @@ export async function pickCloudBackupFileContent(): Promise<{
   if (isNativeAndroidCloudPluginAvailable()) {
     try {
       const res = await NativeCloudAutoBackup.pickAndReadBackupFile();
+      if (res.uri && !IntegrityEngine.isAllowedBackupUri(res.uri)) {
+        return {
+          ok: false,
+          message: 'Blocked unverified backup source URI.',
+        };
+      }
+      if (typeof res.data === 'string' && res.data.length > MAX_BACKUP_FILE_BYTES) {
+        return {
+          ok: false,
+          message: 'Selected backup file exceeds the 10 MB safety limit.',
+        };
+      }
       return {
         ok: true,
         data: res.data,
@@ -504,6 +518,10 @@ export async function pickCloudBackupFileContent(): Promise<{
       const file = input.files?.[0];
       if (!file) {
         finish({ ok: false, cancelled: true });
+        return;
+      }
+      if (file.size > MAX_BACKUP_FILE_BYTES) {
+        finish({ ok: false, message: 'Selected backup file exceeds the 10 MB safety limit.' });
         return;
       }
       const reader = new FileReader();

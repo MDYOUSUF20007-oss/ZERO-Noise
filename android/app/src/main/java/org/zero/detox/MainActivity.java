@@ -453,7 +453,10 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
-        TheVoidActivity.isInForeground = true;
+        boolean inMultiWindow = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode();
+        TheVoidActivity.isInForeground = !inMultiWindow;
+        TheVoidActivity.dialerGraceUntilElapsed = 0L;
+        TheVoidActivity.bagLaunchGraceUntilElapsed = 0L;
         TheVoidActivity.resetBagSession();
         try {
             android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(android.content.Context.NOTIFICATION_SERVICE);
@@ -551,6 +554,14 @@ public class MainActivity extends BridgeActivity {
         } catch (Throwable t) {
             Log.w("ZeroMainActivity", "Failed to toggle Void immersive system bars", t);
         }
+    }
+
+    @Override
+    public void onTopResumedActivityChanged(boolean isTopResumedActivity) {
+        super.onTopResumedActivityChanged(isTopResumedActivity);
+        if (!signatureVerified) return;
+        boolean inMultiWindow = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode();
+        TheVoidActivity.isInForeground = isTopResumedActivity && !inMultiWindow;
     }
 
     @Override

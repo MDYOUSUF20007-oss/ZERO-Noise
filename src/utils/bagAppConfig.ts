@@ -104,9 +104,20 @@ export const PROTECTED_SYSTEM_PACKAGES: readonly string[] = [
   'com.samsung.android.packageinstaller',
 ];
 
+const PROTOTYPE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const PACKAGE_NAME_REGEX = /^[a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+$/;
+
+export function isValidAndroidPackageName(packageName?: string | null): boolean {
+  if (typeof packageName !== 'string') return false;
+  const trimmed = packageName.trim();
+  if (!trimmed || trimmed.length > 160 || PROTOTYPE_KEYS.has(trimmed)) return false;
+  return PACKAGE_NAME_REGEX.test(trimmed);
+}
+
 const PROTECTED_SYSTEM_SET = new Set(PROTECTED_SYSTEM_PACKAGES);
 const COMPULSORY_DIALER_SET = new Set(COMPULSORY_DIALER_PACKAGES);
 const COMPULSORY_AI_ASSISTANT_SET = new Set(COMPULSORY_AI_ASSISTANT_PACKAGES);
+const DEFAULT_SMS_SET = new Set(DEFAULT_SMS_PACKAGES);
 const SYSTEM_CUSTOMIZATION_GESTURE_SET = new Set(SYSTEM_CUSTOMIZATION_GESTURE_PACKAGES);
 
 function clampNonNegativeInt(raw: unknown, maxVal = 86_400 * 7): number {
@@ -128,28 +139,16 @@ export function isSystemCustomizationPackage(appOrPkg: BagApp | string | null | 
 
 export function isCompulsoryDialerPackage(appOrPkg: BagApp | string | null | undefined): boolean {
   if (!appOrPkg) return false;
-  if (typeof appOrPkg === 'string') {
-    const trimmed = appOrPkg.trim();
-    return COMPULSORY_DIALER_SET.has(trimmed) || COMPULSORY_AI_ASSISTANT_SET.has(trimmed);
-  }
-  const pkg = appOrPkg.packageName.trim();
-  return (
-    appOrPkg.category === 'calls' ||
-    appOrPkg.category === 'assistant' ||
-    COMPULSORY_DIALER_SET.has(pkg) ||
-    COMPULSORY_AI_ASSISTANT_SET.has(pkg)
-  );
+  const pkg = typeof appOrPkg === 'string' ? appOrPkg.trim() : (appOrPkg.packageName || '').trim();
+  if (!pkg) return false;
+  return COMPULSORY_DIALER_SET.has(pkg) || COMPULSORY_AI_ASSISTANT_SET.has(pkg);
 }
 
 export function isCompulsoryAiAssistantPackage(appOrPkg: BagApp | string | null | undefined): boolean {
   if (!appOrPkg) return false;
-  if (typeof appOrPkg === 'string') {
-    return COMPULSORY_AI_ASSISTANT_SET.has(appOrPkg.trim());
-  }
-  return (
-    appOrPkg.category === 'assistant' ||
-    COMPULSORY_AI_ASSISTANT_SET.has(appOrPkg.packageName.trim())
-  );
+  const pkg = typeof appOrPkg === 'string' ? appOrPkg.trim() : (appOrPkg.packageName || '').trim();
+  if (!pkg) return false;
+  return COMPULSORY_AI_ASSISTANT_SET.has(pkg);
 }
 
 export function createDefaultAppRuleConfig(mode: AppAccessMode = 'unrestricted'): AppLockRuleConfig {
@@ -202,6 +201,24 @@ export function sanitizeAppRuleConfig(
 
   const mode = sanitizeAccessMode(raw?.mode, defaultMode);
   const shortVideoAction = sanitizeShortVideoAction(raw?.shortVideoAction, 'overlay');
+  const rawTube = raw?.productiveTubeConfig;
+  const productiveTubeConfig =
+    rawTube && typeof rawTube === 'object'
+      ? {
+          enabled: Boolean(rawTube.enabled),
+          productiveOnly: Boolean(rawTube.productiveOnly),
+          whitelistedChannels: Array.isArray(rawTube.whitelistedChannels)
+            ? rawTube.whitelistedChannels
+                .filter((c): c is string => typeof c === 'string' && c.trim().length > 0)
+                .map((c) => c.trim().slice(0, 80))
+                .slice(0, 200)
+            : [],
+          requiredFrictionPhrase:
+            typeof rawTube.requiredFrictionPhrase === 'string' && rawTube.requiredFrictionPhrase.trim()
+              ? rawTube.requiredFrictionPhrase.trim().slice(0, 120)
+              : 'I am productive.',
+        }
+      : undefined;
 
   return {
     mode,
@@ -218,6 +235,7 @@ export function sanitizeAppRuleConfig(
     shortVideoAction,
     scrollVelocityLimit: clampNonNegativeInt(raw?.scrollVelocityLimit, 5000),
     nudgeIntervalSeconds: clampNonNegativeInt(raw?.nudgeIntervalSeconds, 86_400),
+    ...(productiveTubeConfig ? { productiveTubeConfig } : {}),
   };
 }
 
@@ -230,15 +248,30 @@ export function resolveEffectiveAppRuleConfig(app: BagApp): AppLockRuleConfig {
 }
 
 export function sanitizeBagApp(app: BagApp): BagApp | null {
-  const pkg = (app?.packageName || '').trim();
-  if (!pkg || isProtectedSystemPackage(pkg)) return null;
-  const appName = (app.appName || pkg).trim().slice(0, 64) || pkg;
-  const compulsory = isCompulsoryDialerPackage({ ...app, packageName: pkg });
+  if (!app || typeof app !== 'object') return null;
+  const pkg = typeof app.packageName === 'string' ? app.packageName.trim() : '';
+  if (!isValidAndroidPackageName(pkg) || isProtectedSystemPackage(pkg)) return null;
+  const appName =
+    typeof app.appName === 'string' && app.appName.trim()
+      ? app.appName.trim().slice(0, 64)
+      : pkg;
+  const category: BagApp['category'] =
+    app.category === 'calls' ||
+    app.category === 'messages' ||
+    app.category === 'assistant' ||
+    app.category === 'custom'
+      ? app.category
+      : 'custom';
+  const iconBgColor =
+    typeof app.iconBgColor === 'string' && /^#[0-9A-Fa-f]{3,8}$/.test(app.iconBgColor.trim())
+      ? app.iconBgColor.trim()
+      : undefined;
+  const compulsory = isCompulsoryDialerPackage(pkg);
   return {
     packageName: pkg,
     appName,
-    category: app.category || 'custom',
-    ...(app.iconBgColor ? { iconBgColor: app.iconBgColor } : {}),
+    category,
+    ...(iconBgColor ? { iconBgColor } : {}),
     ruleConfig: sanitizeAppRuleConfig(app.ruleConfig, {
       isCompulsory: compulsory,
       defaultMode: 'unrestricted',
@@ -247,9 +280,10 @@ export function sanitizeBagApp(app: BagApp): BagApp | null {
 }
 
 export function sanitizeOccasionBag(raw: Partial<OccasionBag>, index = 0): OccasionBag {
+  const safeRaw = raw && typeof raw === 'object' ? raw : {};
   const cleanApps: BagApp[] = [];
   const seen = new Set<string>();
-  const rawApps = Array.isArray(raw.apps) ? raw.apps : [];
+  const rawApps = Array.isArray(safeRaw.apps) ? safeRaw.apps : [];
   for (const item of rawApps) {
     if (cleanApps.length >= 500) break;
     const sanitized = sanitizeBagApp(item);
@@ -258,16 +292,16 @@ export function sanitizeOccasionBag(raw: Partial<OccasionBag>, index = 0): Occas
     cleanApps.push(sanitized);
   }
   const cleanId =
-    typeof raw.id === 'string' && raw.id.trim()
-      ? raw.id.trim().slice(0, 64)
+    typeof safeRaw.id === 'string' && safeRaw.id.trim()
+      ? safeRaw.id.trim().slice(0, 64)
       : `bag-${index + 1}`;
   const cleanName =
-    typeof raw.name === 'string' && raw.name.trim()
-      ? raw.name.trim().slice(0, 28)
+    typeof safeRaw.name === 'string' && safeRaw.name.trim()
+      ? safeRaw.name.trim().slice(0, 28)
       : `Bag ${index + 1}`;
   const cleanLabel =
-    typeof raw.occasionLabel === 'string' && raw.occasionLabel.trim()
-      ? raw.occasionLabel.trim().slice(0, 40)
+    typeof safeRaw.occasionLabel === 'string' && safeRaw.occasionLabel.trim()
+      ? safeRaw.occasionLabel.trim().slice(0, 40)
       : 'Custom Occasion';
 
   return {
@@ -276,8 +310,8 @@ export function sanitizeOccasionBag(raw: Partial<OccasionBag>, index = 0): Occas
     occasionLabel: cleanLabel,
     apps: cleanApps,
     allowCalls: true,
-    allowSms: Boolean(raw.allowSms),
-    isCustom: Boolean(raw.isCustom),
+    allowSms: Boolean(safeRaw.allowSms),
+    isCustom: Boolean(safeRaw.isCustom),
   };
 }
 
@@ -302,18 +336,19 @@ export function buildEngageSessionPayload(input: {
   }
   if (Array.isArray(input.installedApps)) {
     for (const installed of input.installedApps) {
-      if (isProtectedSystemPackage(installed.packageName)) continue;
-      if (installed.category === 'calls') {
-        compulsorySet.add(installed.packageName);
-      } else if (input.bag.allowSms && installed.category === 'messages') {
-        compulsorySet.add(installed.packageName);
+      const pkg = typeof installed?.packageName === 'string' ? installed.packageName.trim() : '';
+      if (!isValidAndroidPackageName(pkg) || isProtectedSystemPackage(pkg)) continue;
+      if (COMPULSORY_DIALER_SET.has(pkg) || COMPULSORY_AI_ASSISTANT_SET.has(pkg)) {
+        compulsorySet.add(pkg);
+      } else if (input.bag.allowSms && DEFAULT_SMS_SET.has(pkg)) {
+        compulsorySet.add(pkg);
       }
     }
   }
   if (Array.isArray(input.extraCompulsoryPackages)) {
     for (const pkg of input.extraCompulsoryPackages) {
       const clean = (pkg || '').trim();
-      if (clean && !isProtectedSystemPackage(clean)) {
+      if (isValidAndroidPackageName(clean) && !isProtectedSystemPackage(clean)) {
         compulsorySet.add(clean);
       }
     }
@@ -324,11 +359,11 @@ export function buildEngageSessionPayload(input: {
     compulsorySet.add(pkg);
   }
 
-  const appConfigs: Record<string, AppLockRuleConfig> = {};
+  const appConfigs: Record<string, AppLockRuleConfig> = Object.create(null);
   for (const app of input.bag.apps) {
     const pkg = (app.packageName || '').trim();
-    if (!pkg || isProtectedSystemPackage(pkg)) continue;
-    const compulsory = compulsorySet.has(pkg) || isCompulsoryDialerPackage(app);
+    if (!isValidAndroidPackageName(pkg) || isProtectedSystemPackage(pkg)) continue;
+    const compulsory = compulsorySet.has(pkg) || isCompulsoryDialerPackage(pkg);
     appConfigs[pkg] = sanitizeAppRuleConfig(app.ruleConfig, {
       isCompulsory: compulsory,
       defaultMode: 'unrestricted',

@@ -8,10 +8,6 @@ import android.content.Intent
 import android.widget.RemoteViews
 import org.zero.detox.MainActivity
 import org.zero.detox.R
-import org.zero.detox.core.LockEngine
-import org.zero.detox.data.ParachuteStore
-import org.zero.detox.schedule.ScheduleAlarmManager
-import org.zero.detox.ui.VoidThemeStore
 
 /**
  * ZeroFocusWidgetProvider (4x2 Home Screen Widget):
@@ -22,19 +18,22 @@ class ZeroFocusWidgetProvider : AppWidgetProvider() {
 
     companion object {
         fun updateWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
-            val views = RemoteViews(context.packageName, R.layout.widget_zero_focus)
-            val stats = WidgetDataStore.load(context)
-            val accent = VoidThemeStore.ensureReadableOnBlack(
-                VoidThemeStore.loadAccent(context).accentColor
-            )
+            updateWidgets(context, appWidgetManager, intArrayOf(appWidgetId))
+        }
 
-            // Check live LockEngine state
-            val timing = try {
-                val lockEngine = LockEngine(context, ParachuteStore(context))
-                lockEngine.refreshAndCompleteIfExpired()
-            } catch (_: Throwable) {
-                null
-            }
+        fun updateWidgets(
+            context: Context,
+            appWidgetManager: AppWidgetManager,
+            appWidgetIds: IntArray,
+            preloadedState: WidgetDataStore.WidgetRenderState? = null
+        ) {
+            if (appWidgetIds.isEmpty()) return
+
+            val state = preloadedState ?: WidgetDataStore.loadRenderState(context)
+            val stats = state.stats
+            val accent = state.readableAccentColor
+            val timing = state.timing
+            val views = RemoteViews(context.packageName, R.layout.widget_zero_focus)
 
             // Tap anywhere to open Zero-Noise
             val launchIntent = Intent(context, MainActivity::class.java).apply {
@@ -79,16 +78,15 @@ class ZeroFocusWidgetProvider : AppWidgetProvider() {
                     "${WidgetDataStore.formatDurationCompact(timing.remainingSeconds)} left in The Void"
                 )
             } else {
-                val (headline, subline) = ScheduleAlarmManager.formatNextSessionLabel(context)
                 views.setTextViewText(R.id.widget_next_label, "NEXT SESSION")
-                views.setTextViewText(R.id.widget_next_value, headline)
-                views.setTextViewText(R.id.widget_next_sub, subline)
+                views.setTextViewText(R.id.widget_next_value, state.nextSessionHeadline)
+                views.setTextViewText(R.id.widget_next_sub, state.nextSessionSubline)
             }
 
-            // 42-Day Focus Activity Heatmap (14 cols x 3 rows)
-            val density = context.resources.displayMetrics.density
-            val bmpW = (296 * density).toInt().coerceIn(280, 960)
-            val bmpH = (64 * density).toInt().coerceIn(56, 220)
+            // 42-Day Focus Activity Heatmap (14 cols x 3 rows), capped safely under Binder limits
+            val scale = context.resources.displayMetrics.density.coerceIn(1f, 2.25f)
+            val bmpW = (296 * scale).toInt().coerceIn(280, 720)
+            val bmpH = (64 * scale).toInt().coerceIn(56, 160)
             val heatmapBmp = WidgetDataStore.renderHeatmapBitmap(
                 context = context,
                 minutesByDate = stats.heatmapMinutesByDate,
@@ -96,11 +94,17 @@ class ZeroFocusWidgetProvider : AppWidgetProvider() {
                 cols = 14,
                 rows = 3,
                 widthPx = bmpW,
-                heightPx = bmpH
+                heightPx = bmpH,
+                readableAccentColor = accent
             )
-            views.setImageViewBitmap(R.id.widget_heatmap_image, heatmapBmp)
-
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            try {
+                views.setImageViewBitmap(R.id.widget_heatmap_image, heatmapBmp)
+                appWidgetManager.updateAppWidget(appWidgetIds, views)
+            } finally {
+                if (!heatmapBmp.isRecycled) {
+                    heatmapBmp.recycle()
+                }
+            }
         }
     }
 
@@ -109,8 +113,6 @@ class ZeroFocusWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        for (appWidgetId in appWidgetIds) {
-            updateWidget(context, appWidgetManager, appWidgetId)
-        }
+        updateWidgets(context, appWidgetManager, appWidgetIds)
     }
 }

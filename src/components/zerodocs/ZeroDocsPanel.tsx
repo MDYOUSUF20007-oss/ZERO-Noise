@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
@@ -37,7 +37,9 @@ import {
   updateRecentZeroDocProgress,
 } from '../../utils/zeroDocsStorage';
 import { ZeroDocsReader, type PdfOutlineEntry } from './ZeroDocsReader';
-import { ZeroDocsToolkit } from './ZeroDocsToolkit';
+const ZeroDocsToolkit = React.lazy(() =>
+  import('./ZeroDocsToolkit').then((m) => ({ default: m.ZeroDocsToolkit }))
+);
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -453,10 +455,18 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
           )}
 
           {panelView === 'toolkit' ? (
-            <ZeroDocsToolkit
-              recentDocs={recentDocs}
-              onOpenGeneratedPdf={handleOpenGeneratedPdf}
-            />
+            <Suspense
+              fallback={
+                <div className="p-6 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Loading PDF Toolkit...
+                </div>
+              }
+            >
+              <ZeroDocsToolkit
+                recentDocs={recentDocs}
+                onOpenGeneratedPdf={handleOpenGeneratedPdf}
+              />
+            </Suspense>
           ) : (
             <div className="space-y-4 animate-fadeIn">
               <div

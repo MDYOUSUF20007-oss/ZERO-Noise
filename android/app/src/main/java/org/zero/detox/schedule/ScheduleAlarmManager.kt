@@ -39,6 +39,7 @@ object ScheduleAlarmManager {
     private const val REQ_CODE_WARNING = 4102
     private const val WORK_NAME_LOCK = "zero_schedule_lock_now"
     private const val WORK_NAME_WARN = "zero_schedule_warning"
+    private val DEDUP_LOCK = Any()
 
     data class RecurringScheduleItem(
         val id: String,
@@ -205,23 +206,30 @@ object ScheduleAlarmManager {
     }
 
     @JvmStatic
-    fun markOccurrenceLockFired(context: Context, key: String): Boolean {
+    fun markOccurrenceLockFired(context: Context, key: String): Boolean = synchronized(DEDUP_LOCK) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (prefs.getString(KEY_LAST_FIRED_LOCK, null) == key) {
-            return false
+            return@synchronized false
         }
-        prefs.edit().putString(KEY_LAST_FIRED_LOCK, key).commit()
-        return true
+        prefs.edit().putString(KEY_LAST_FIRED_LOCK, key).apply()
+        return@synchronized true
     }
 
     @JvmStatic
-    fun markOccurrenceWarningFired(context: Context, key: String): Boolean {
+    fun markOccurrenceWarningFired(context: Context, key: String): Boolean = synchronized(DEDUP_LOCK) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (prefs.getString(KEY_LAST_FIRED_WARN, null) == key) {
-            return false
+            return@synchronized false
         }
-        prefs.edit().putString(KEY_LAST_FIRED_WARN, key).commit()
-        return true
+        prefs.edit().putString(KEY_LAST_FIRED_WARN, key).apply()
+        return@synchronized true
+    }
+
+    @JvmStatic
+    fun cancelWarningWork(context: Context) {
+        try {
+            WorkManager.getInstance(context.applicationContext).cancelUniqueWork(WORK_NAME_WARN)
+        } catch (_: Throwable) {}
     }
 
     @JvmStatic
@@ -252,34 +260,36 @@ object ScheduleAlarmManager {
             lockIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        scheduleAlarmSafely(am, next.startMillis, lockPi)
+        val lockExactScheduled = scheduleAlarmSafely(am, next.startMillis, lockPi)
 
-        val lockDelayMs = maxOf(5_000L, next.startMillis - now)
-        val lockWork = OneTimeWorkRequestBuilder<PreLockScheduleWorker>()
-            .setInitialDelay(lockDelayMs, TimeUnit.MILLISECONDS)
-            .setInputData(
-                Data.Builder()
-                    .putString(PreLockScheduleWorker.KEY_ACTION_TYPE, "LOCK_NOW")
-                    .putString(PreLockScheduleWorker.KEY_SCHEDULE_NAME, next.schedule.name)
-                    .putLong(PreLockScheduleWorker.KEY_DURATION_SECONDS, next.durationSeconds)
-                    .putString(PreLockScheduleWorker.KEY_TAG, next.schedule.tag)
-                    .putBoolean(PreLockScheduleWorker.KEY_BURN_THE_BOATS, next.isBurnTheBoats)
-                    .putString(ScheduleAlarmReceiver.EXTRA_OCCURRENCE_KEY, next.occurrenceKey)
-                    .putLong(ScheduleAlarmReceiver.EXTRA_END_MILLIS, next.endMillis)
-                    .build()
-            )
-            .build()
-        try {
-            WorkManager.getInstance(appCtx).enqueueUniqueWork(
-                WORK_NAME_LOCK,
-                ExistingWorkPolicy.REPLACE,
-                lockWork
-            )
-        } catch (t: Throwable) {
-            Log.w(TAG, "WorkManager lock enqueue failed", t)
+        if (!lockExactScheduled) {
+            val lockDelayMs = maxOf(5_000L, next.startMillis - now)
+            val lockWork = OneTimeWorkRequestBuilder<PreLockScheduleWorker>()
+                .setInitialDelay(lockDelayMs, TimeUnit.MILLISECONDS)
+                .setInputData(
+                    Data.Builder()
+                        .putString(PreLockScheduleWorker.KEY_ACTION_TYPE, "LOCK_NOW")
+                        .putString(PreLockScheduleWorker.KEY_SCHEDULE_NAME, next.schedule.name)
+                        .putLong(PreLockScheduleWorker.KEY_DURATION_SECONDS, next.durationSeconds)
+                        .putString(PreLockScheduleWorker.KEY_TAG, next.schedule.tag)
+                        .putBoolean(PreLockScheduleWorker.KEY_BURN_THE_BOATS, next.isBurnTheBoats)
+                        .putString(ScheduleAlarmReceiver.EXTRA_OCCURRENCE_KEY, next.occurrenceKey)
+                        .putLong(ScheduleAlarmReceiver.EXTRA_END_MILLIS, next.endMillis)
+                        .build()
+                )
+                .build()
+            try {
+                WorkManager.getInstance(appCtx).enqueueUniqueWork(
+                    WORK_NAME_LOCK,
+                    ExistingWorkPolicy.REPLACE,
+                    lockWork
+                )
+            } catch (t: Throwable) {
+                Log.w(TAG, "WorkManager lock enqueue failed", t)
+            }
         }
 
-        // 2. Arm Pre-Lock Warning alarm + WorkManager backup if still in future
+        // 2. Arm Pre-Lock Warning alarm + WorkManager fallback (when exact alarms unavailable) if still in future
         if (next.schedule.preLockWarningMinutes > 0 && next.warningMillis > now + 5_000L) {
             val warnIntent = Intent(appCtx, ScheduleAlarmReceiver::class.java).apply {
                 action = ScheduleAlarmReceiver.ACTION_WARNING
@@ -293,28 +303,30 @@ object ScheduleAlarmManager {
                 warnIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            scheduleAlarmSafely(am, next.warningMillis, warnPi)
+            val warnExactScheduled = scheduleAlarmSafely(am, next.warningMillis, warnPi)
 
-            val warnDelayMs = maxOf(5_000L, next.warningMillis - now)
-            val warnWork = OneTimeWorkRequestBuilder<PreLockScheduleWorker>()
-                .setInitialDelay(warnDelayMs, TimeUnit.MILLISECONDS)
-                .setInputData(
-                    Data.Builder()
-                        .putString(PreLockScheduleWorker.KEY_ACTION_TYPE, "WARNING")
-                        .putString(PreLockScheduleWorker.KEY_SCHEDULE_NAME, next.schedule.name)
-                        .putInt(ScheduleAlarmReceiver.EXTRA_WARNING_MINUTES, next.schedule.preLockWarningMinutes)
-                        .putString(ScheduleAlarmReceiver.EXTRA_OCCURRENCE_KEY, next.occurrenceKey)
-                        .build()
-                )
-                .build()
-            try {
-                WorkManager.getInstance(appCtx).enqueueUniqueWork(
-                    WORK_NAME_WARN,
-                    ExistingWorkPolicy.REPLACE,
-                    warnWork
-                )
-            } catch (t: Throwable) {
-                Log.w(TAG, "WorkManager warning enqueue failed", t)
+            if (!warnExactScheduled) {
+                val warnDelayMs = maxOf(5_000L, next.warningMillis - now)
+                val warnWork = OneTimeWorkRequestBuilder<PreLockScheduleWorker>()
+                    .setInitialDelay(warnDelayMs, TimeUnit.MILLISECONDS)
+                    .setInputData(
+                        Data.Builder()
+                            .putString(PreLockScheduleWorker.KEY_ACTION_TYPE, "WARNING")
+                            .putString(PreLockScheduleWorker.KEY_SCHEDULE_NAME, next.schedule.name)
+                            .putInt(ScheduleAlarmReceiver.EXTRA_WARNING_MINUTES, next.schedule.preLockWarningMinutes)
+                            .putString(ScheduleAlarmReceiver.EXTRA_OCCURRENCE_KEY, next.occurrenceKey)
+                            .build()
+                    )
+                    .build()
+                try {
+                    WorkManager.getInstance(appCtx).enqueueUniqueWork(
+                        WORK_NAME_WARN,
+                        ExistingWorkPolicy.REPLACE,
+                        warnWork
+                    )
+                } catch (t: Throwable) {
+                    Log.w(TAG, "WorkManager warning enqueue failed", t)
+                }
             }
         }
 
@@ -361,8 +373,8 @@ object ScheduleAlarmManager {
         } catch (_: Throwable) {}
     }
 
-    private fun scheduleAlarmSafely(am: AlarmManager?, triggerAtMillis: Long, pendingIntent: PendingIntent) {
-        if (am == null) return
+    private fun scheduleAlarmSafely(am: AlarmManager?, triggerAtMillis: Long, pendingIntent: PendingIntent): Boolean {
+        if (am == null) return false
         try {
             val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 am.canScheduleExactAlarms()
@@ -375,12 +387,14 @@ object ScheduleAlarmManager {
                 } else {
                     am.setExact(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
                 }
+                return true
             } else {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
                 } else {
                     am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
                 }
+                return false
             }
         } catch (se: SecurityException) {
             try {
@@ -390,7 +404,10 @@ object ScheduleAlarmManager {
                     am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
                 }
             } catch (_: Throwable) {}
-        } catch (_: Throwable) {}
+            return false
+        } catch (_: Throwable) {
+            return false
+        }
     }
 
     /**

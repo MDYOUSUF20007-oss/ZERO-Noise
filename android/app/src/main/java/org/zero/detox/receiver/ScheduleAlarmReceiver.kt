@@ -14,6 +14,7 @@ import org.zero.detox.data.ParachuteStore
 import org.zero.detox.schedule.ScheduleAlarmManager
 import org.zero.detox.widget.ZeroWidgetUpdater
 import org.zero.detox.worker.PreLockScheduleWorker
+import java.util.concurrent.Executors
 
 /**
  * ScheduleAlarmReceiver:
@@ -30,6 +31,10 @@ class ScheduleAlarmReceiver : BroadcastReceiver() {
         const val EXTRA_OCCURRENCE_KEY = "occurrence_key"
         const val EXTRA_END_MILLIS = "end_millis"
         const val EXTRA_WARNING_MINUTES = "warning_minutes"
+
+        private val alarmExecutor = Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "ZeroScheduleAlarmReceiver").apply { isDaemon = true }
+        }
 
         fun triggerWarningNotification(
             context: Context,
@@ -106,12 +111,17 @@ class ScheduleAlarmReceiver : BroadcastReceiver() {
                 fallbackDurationSeconds
             }
 
+            var ignited = false
             if (remainingSeconds >= 60L) {
                 lockEngine.igniteSession(remainingSeconds, tag.ifBlank { scheduleName }, burnTheBoats)
+                ignited = true
             }
 
             ScheduleAlarmManager.rescheduleAll(context)
-            ZeroWidgetUpdater.requestAllUpdates(context)
+            // igniteSession() already dispatches ZeroWidgetUpdater.requestAllUpdates(context)
+            if (!ignited) {
+                ZeroWidgetUpdater.requestAllUpdates(context)
+            }
         }
 
         private fun ensureChannel(manager: NotificationManager) {
@@ -130,22 +140,37 @@ class ScheduleAlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action ?: return
+        if (action != ACTION_WARNING && action != ACTION_LOCK_NOW) return
+
         val name = intent.getStringExtra(PreLockScheduleWorker.KEY_SCHEDULE_NAME) ?: "Scheduled Focus"
         val occurrenceKey = intent.getStringExtra(EXTRA_OCCURRENCE_KEY) ?: ""
+        val warnMins = intent.getIntExtra(EXTRA_WARNING_MINUTES, 5)
+        val duration = intent.getLongExtra(PreLockScheduleWorker.KEY_DURATION_SECONDS, 3600L)
+        val tag = intent.getStringExtra(PreLockScheduleWorker.KEY_TAG) ?: "Deep Work"
+        val endMillis = intent.getLongExtra(EXTRA_END_MILLIS, 0L)
+        val burnTheBoats = intent.getBooleanExtra(PreLockScheduleWorker.KEY_BURN_THE_BOATS, false)
 
-        when (action) {
-            ACTION_WARNING -> {
-                val warnMins = intent.getIntExtra(EXTRA_WARNING_MINUTES, 5)
-                triggerWarningNotification(context, name, warnMins, occurrenceKey)
-                ZeroWidgetUpdater.requestAllUpdates(context)
+        val appCtx = context.applicationContext
+        val pendingResult = goAsync()
+        try {
+            alarmExecutor.execute {
+                try {
+                    when (action) {
+                        ACTION_WARNING -> {
+                            ScheduleAlarmManager.cancelWarningWork(appCtx)
+                            triggerWarningNotification(appCtx, name, warnMins, occurrenceKey)
+                            ZeroWidgetUpdater.requestAllUpdates(appCtx)
+                        }
+                        ACTION_LOCK_NOW -> {
+                            triggerScheduledLock(appCtx, name, duration, tag, occurrenceKey, endMillis, burnTheBoats)
+                        }
+                    }
+                } finally {
+                    pendingResult.finish()
+                }
             }
-            ACTION_LOCK_NOW -> {
-                val duration = intent.getLongExtra(PreLockScheduleWorker.KEY_DURATION_SECONDS, 3600L)
-                val tag = intent.getStringExtra(PreLockScheduleWorker.KEY_TAG) ?: "Deep Work"
-                val endMillis = intent.getLongExtra(EXTRA_END_MILLIS, 0L)
-                val burnTheBoats = intent.getBooleanExtra(PreLockScheduleWorker.KEY_BURN_THE_BOATS, false)
-                triggerScheduledLock(context, name, duration, tag, occurrenceKey, endMillis, burnTheBoats)
-            }
+        } catch (_: Throwable) {
+            pendingResult.finish()
         }
     }
 }

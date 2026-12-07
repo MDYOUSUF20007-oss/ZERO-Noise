@@ -1,5 +1,5 @@
-﻿import React from 'react';
-import { Clock, Heart, Settings, BarChart3, LayoutGrid } from '../icons';
+import React from 'react';
+import { Timer, Heart, Settings, BarChart3, LayoutGrid } from '../icons';
 import { haptics } from '../utils/haptics';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 
@@ -19,11 +19,11 @@ const TABS: Array<{ id: ZeroNavTab; label: string }> = [
   { id: 'support', label: 'Support' },
 ];
 
-export const LiquidDock: React.FC<LiquidDockProps> = ({
+export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidDock({
   activeTab,
   ticketCount: _ticketCount,
   onSelectTab,
-}) => {
+}) {
   const { isMaterial, isBrutalist } = useInterfaceStyle();
   const isFlatDock = isMaterial || isBrutalist;
   const activeIdx = Math.max(
@@ -35,47 +35,59 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
     <nav
       aria-label="Primary Navigation"
       data-frosted-chrome="true"
-      className="fixed left-3 right-3 z-40 max-w-md mx-auto pointer-events-auto"
+      className={
+        isFlatDock
+          ? 'fixed left-3 right-3 z-40 max-w-md mx-auto pointer-events-auto'
+          : 'fixed left-0 right-0 z-40 flex justify-center pointer-events-none'
+      }
       style={{ bottom: 'calc(16px + var(--zero-safe-bottom))' }}
     >
       <div
-        className={`liquid-dock p-1.5 relative overflow-hidden ${
-          isBrutalist ? 'rounded-[14px]' : isMaterial ? 'rounded-3xl' : 'rounded-[28px]'
+        className={`liquid-dock relative overflow-hidden pointer-events-auto ${
+          isBrutalist
+            ? 'p-1.5 rounded-[14px]'
+            : isMaterial
+            ? 'p-1.5 rounded-3xl'
+            : 'p-1.5 rounded-full inline-flex'
         }`}
+        style={
+          !isFlatDock
+            ? {
+                background: 'rgba(12, 12, 16, 0.72)',
+                backdropFilter: 'blur(24px) saturate(180%)',
+                WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                boxShadow:
+                  'inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px -4px rgba(0, 0, 0, 0.65)',
+              }
+            : undefined
+        }
       >
-        {!isFlatDock && (
-          <div
-            aria-hidden="true"
-            className="absolute top-0 left-5 right-5 h-[1px] pointer-events-none z-20"
-            style={{
-              background:
-                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.32) 20%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0.32) 80%, transparent 100%)',
-              opacity: 'var(--glass-specular-opacity, 0.525)',
-            }}
-          />
-        )}
-        <div className={`grid grid-cols-5 relative ${isBrutalist ? 'gap-1' : ''}`}>
-          {/* Active Destination Indicator: Floating Liquid Lens Pill in Fluent Glass only */}
+        <div
+          className={
+            isFlatDock
+              ? `grid grid-cols-5 relative ${isBrutalist ? 'gap-1' : ''}`
+              : 'flex items-center gap-1.5 relative'
+          }
+        >
+          {/* Active Destination Indicator: Floating Frosted Glass Circle in Fluent Glass only */}
           {!isFlatDock && (
             <div
               aria-hidden="true"
-              className="absolute top-0 bottom-0 left-0 w-1/5 p-0.5 pointer-events-none"
+              className="absolute top-0 left-0 w-12 h-12 pointer-events-none"
               style={{
-                transform: `translate3d(${activeIdx * 100}%, 0, 0)`,
+                transform: `translate3d(${activeIdx * 54}px, 0, 0)`,
                 transition: 'transform 0.28s cubic-bezier(0.34, 1.4, 0.64, 1)',
               }}
             >
               <div
-                className="w-full h-full liquid-dock-item-active rounded-[22px]"
+                className="w-full h-full rounded-full"
                 style={{
                   background:
-                    'linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 38%, var(--accent-soft, rgba(244, 63, 94, 0.16)) 68%, rgba(var(--accent-rgb, 244, 63, 94), 0.28) 100%)',
-                  backdropFilter: 'blur(8px) saturate(210%) brightness(1.14)',
-                  WebkitBackdropFilter: 'blur(8px) saturate(210%) brightness(1.14)',
-                  border: '1px solid rgba(var(--accent-rgb, 244, 63, 94), 0.44)',
-                  borderTopColor: 'rgba(255, 255, 255, 0.50)',
+                    'linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 52%, rgba(255, 255, 255, 0.13) 100%)',
+                  border: '1px solid rgba(255, 255, 255, 0.30)',
                   boxShadow:
-                    'inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 6px 20px -3px var(--liquid-accent-soft-glow, rgba(244, 63, 94, 0.30))',
+                    'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.10), 0 4px 16px -2px rgba(0, 0, 0, 0.45)',
                 }}
               />
             </div>
@@ -92,8 +104,8 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
                 ? 'var(--md-sys-color-on-primary-container)'
                 : 'var(--md-sys-color-on-surface-variant)'
               : active
-              ? 'var(--liquid-accent-tint, var(--accent-primary))'
-              : undefined;
+              ? '#FFFFFF'
+              : 'rgba(255, 255, 255, 0.72)';
             const labelColor = isBrutalist
               ? active
                 ? 'var(--nb-pop-ink, #111111)'
@@ -112,13 +124,15 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
                   haptics.tick(900);
                   onSelectTab(tab.id);
                 }}
+                aria-label={tab.label}
+                title={tab.label}
                 aria-current={active ? 'page' : undefined}
-                className={`relative z-10 min-h-[48px] flex flex-col items-center justify-center py-1.5 px-1 cursor-pointer focus-visible:outline-none liquid-spring ${
+                className={`relative z-10 flex items-center justify-center cursor-pointer focus-visible:outline-none liquid-spring ${
                   isBrutalist
-                    ? 'rounded-[9px]'
+                    ? 'min-h-[48px] flex-col py-1.5 px-1 rounded-[9px]'
                     : isMaterial
-                    ? 'rounded-2xl'
-                    : `rounded-[20px] ${active ? 'text-white' : 'text-zinc-300/90 hover:text-white'}`
+                    ? 'min-h-[48px] flex-col py-1.5 px-1 rounded-2xl'
+                    : `w-12 h-12 rounded-full ${active ? 'text-white' : 'text-white/75 hover:text-white'}`
                 }`}
                 style={
                   isBrutalist && active
@@ -130,6 +144,17 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
                     : isBrutalist
                     ? {
                         border: '2px solid transparent',
+                      }
+                    : !isMaterial && !active
+                    ? {
+                        background:
+                          'linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%)',
+                        border: '1px solid rgba(255, 255, 255, 0.12)',
+                        boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14)',
+                      }
+                    : !isMaterial && active
+                    ? {
+                        border: '1px solid transparent',
                       }
                     : undefined
                 }
@@ -174,7 +199,7 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
                   )}
                   <span className="relative z-10 flex items-center justify-center">
                   {tab.id === 'dial' && (
-                    <Clock
+                    <Timer
                       size={18}
                       strokeWidth={isBrutalist ? 2.35 : active ? 2.25 : 1.85}
                     />
@@ -206,24 +231,22 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
                   )}
                   </span>
                 </div>
-                <span
-                  className={`text-[10px] mt-1 tracking-tight whitespace-nowrap font-sans transition-opacity duration-150 ${
-                    isBrutalist
-                      ? active
-                        ? 'font-extrabold opacity-100'
-                        : 'font-bold opacity-90'
-                      : isMaterial
-                      ? active
+                {isFlatDock && (
+                  <span
+                    className={`text-[10px] mt-1 tracking-tight whitespace-nowrap font-sans transition-opacity duration-150 ${
+                      isBrutalist
+                        ? active
+                          ? 'font-extrabold opacity-100'
+                          : 'font-bold opacity-90'
+                        : active
                         ? 'font-bold opacity-100'
                         : 'font-medium opacity-85'
-                      : active
-                      ? 'font-bold text-white opacity-100'
-                      : 'font-semibold text-zinc-300 opacity-85'
-                  }`}
-                  style={labelColor ? { color: labelColor } : undefined}
-                >
-                  {tab.label}
-                </span>
+                    }`}
+                    style={labelColor ? { color: labelColor } : undefined}
+                  >
+                    {tab.label}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -231,4 +254,4 @@ export const LiquidDock: React.FC<LiquidDockProps> = ({
       </div>
     </nav>
   );
-};
+});

@@ -227,12 +227,9 @@ class BagStore(private val context: Context) {
             // Intent Resolver / Chooser dialogs
             "android",
             "com.android.internal",
-            // WebViews and Chrome Custom Tabs (crucial for payment 3DS, banking verification, in-app links)
+            // WebViews (payment 3DS, banking verification, in-app auth)
             "com.google.android.webview",
             "com.android.webview",
-            "com.android.chrome",
-            "com.sec.android.app.sbrowser",
-            "org.chromium.webview_shell",
             // Camera capture pickers
             "com.google.android.GoogleCamera",
             "com.sec.android.app.camera",
@@ -534,8 +531,8 @@ class BagStore(private val context: Context) {
         // 3. Core Document, PDF, Comic & Media picker packages (reading PDF in WhatsApp, editing video/photos, etc.)
         if (CORE_DOCUMENT_AND_MEDIA_PACKAGES.contains(pkg)) return true
 
-        // 4. Phone Calls are compulsory and always permitted during locks (active call or dialer)
-        if (isCallActive() || getAllowedDialerPackages().contains(pkg)) return true
+        // 4. Phone Calls are compulsory and always permitted during locks (only dialer/in-call packages, never arbitrary apps)
+        if ((isCallActive() && getAllowedDialerPackages().contains(pkg)) || getAllowedDialerPackages().contains(pkg)) return true
 
         // 5. Payment & UPI apps (Samsung Wallet, Navi, Paytm, PhonePe, GPay, etc.) are compulsory and always permitted
         if (getAllowedPaymentPackages().contains(pkg)) return true
