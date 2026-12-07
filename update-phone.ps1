@@ -1,18 +1,45 @@
-# Zero-Noise One-Click Phone Updater
+# Zero-Noise One-Click Phone Updater (Always installs the latest APK)
 Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host "   ZERO-NOISE PHONE INSTALLER / UPDATER   " -ForegroundColor Cyan
 Write-Host "=========================================" -ForegroundColor Cyan
 
-$targetVersion = "v1.0.167"
-$apkPath = "$PSScriptRoot\ZERO-requires-adb-$targetVersion.apk"
-if (-not (Test-Path $apkPath)) {
-    $apkPath = "$PSScriptRoot\ZERO-$targetVersion.apk"
+$repo = "MDYOUSUF20007-oss/ZERO-Noise"
+$apkPath = $null
+$targetVersion = $null
+
+# 1. Check for local APK if run from the repository folder
+if ($PSScriptRoot) {
+    $localApks = Get-ChildItem -Path $PSScriptRoot -Filter "ZERO-requires-adb-v*.apk" -ErrorAction SilentlyContinue
+    if (-not $localApks) {
+        $localApks = Get-ChildItem -Path $PSScriptRoot -Filter "ZERO-v*.apk" -ErrorAction SilentlyContinue
+    }
+    if ($localApks) {
+        $latestLocal = $localApks | Sort-Object {
+            if ($_.Name -match 'v(\d+\.\d+\.\d+)') { [version]$matches[1] } else { [version]"0.0.0" }
+        } -Descending | Select-Object -First 1
+        $apkPath = $latestLocal.FullName
+        if ($latestLocal.Name -match '(v\d+\.\d+\.\d+)') { $targetVersion = $matches[1] }
+        Write-Host "[+] Found local latest APK: $($latestLocal.Name)" -ForegroundColor Green
+    }
 }
 
-if (-not (Test-Path $apkPath)) {
-    Write-Host "[!] Local $targetVersion APK not found. Downloading from GitHub..." -ForegroundColor Yellow
-    $apkPath = "$PSScriptRoot\ZERO-requires-adb-$targetVersion.apk"
-    Invoke-WebRequest -Uri "https://github.com/MDYOUSUF20007-oss/ZERO-Noise/releases/download/$targetVersion/ZERO-requires-adb-$targetVersion.apk" -OutFile $apkPath
+# 2. Otherwise, fetch the latest release APK from GitHub
+if (-not $apkPath) {
+    Write-Host "[*] Fetching latest release info from GitHub..." -ForegroundColor Yellow
+    $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/latest" -Headers @{ "User-Agent" = "Zero-Noise-Updater" }
+    $targetVersion = $release.tag_name
+    $asset = $release.assets | Where-Object { $_.name -like "ZERO-requires-adb-*.apk" } | Select-Object -First 1
+    if (-not $asset) {
+        $asset = $release.assets | Where-Object { $_.name -like "*.apk" } | Select-Object -First 1
+    }
+    if (-not $asset) {
+        Write-Host "[!] No APK asset found in latest release ($targetVersion)." -ForegroundColor Red
+        exit 1
+    }
+    $downloadDir = if ($PSScriptRoot) { $PSScriptRoot } else { $env:TEMP }
+    $apkPath = Join-Path $downloadDir $asset.name
+    Write-Host "[*] Downloading $($asset.name) ($targetVersion)..." -ForegroundColor Cyan
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $apkPath
 }
 
 Write-Host "[+] Target APK: $apkPath" -ForegroundColor Green

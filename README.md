@@ -71,6 +71,20 @@ For complete version changelogs, architecture notes, and checksums, see **[RELEA
 - **In-Place Updates (V1 + V2 + V3 Signed):** All official releases share Zero-Noise's permanent release certificate (`SHA-256: A1:4A:36:...CE:11`). Future updates install directly in-place over previous versions without data loss.
 - **Google Play Protect Notice:** Because GitHub APKs are direct open-source sideloads, Android asks to scan new APK hashes once before installation. Tap **Scan app** to verify cleanly and proceed.
 
+### One-Click Install / Update Latest APK (Windows)
+
+Connect your phone via USB (with **USB Debugging** enabled), then copy and paste either command below:
+
+**PowerShell:**
+```powershell
+irm https://raw.githubusercontent.com/MDYOUSUF20007-oss/ZERO-Noise/main/update-phone.ps1 | iex
+```
+
+**CMD:**
+```bat
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/MDYOUSUF20007-oss/ZERO-Noise/main/update-phone.ps1 | iex"
+```
+
 ---
 
 ## Screenshots
