@@ -1154,7 +1154,6 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun startPomodoroBreak(durationSeconds: Long): Boolean {
-        if (isLockActive()) return false
         val safeSeconds = durationSeconds.coerceIn(1L, 1800L) // up to 30 mins max
         TheVoidActivity.pomodoroBreakUntilElapsed = SystemClock.elapsedRealtime() + (safeSeconds * 1000L)
         return true
@@ -1162,7 +1161,6 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun endPomodoroBreak(): Boolean {
-        if (isLockActive()) return false
         TheVoidActivity.pomodoroBreakUntilElapsed = 0L
         return true
     }
@@ -1180,7 +1178,7 @@ class ZeroNativeBridge(
 
     @JavascriptInterface
     fun launchHomeScreen(): Boolean {
-        if (isLockActive()) return false
+        if (isLockActive() && !isPomodoroBreakActive()) return false
         return try {
             val homeIntent = Intent(Intent.ACTION_MAIN).apply {
                 addCategory(Intent.CATEGORY_HOME)
