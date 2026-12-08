@@ -537,6 +537,7 @@ export function App() {
                   onToggleSchedule={store.toggleSchedule}
                   onToggleScheduleBurnTheBoats={store.toggleScheduleBurnTheBoats}
                   onAddSchedule={store.addSchedule}
+                  onUpdateSchedule={store.updateSchedule}
                   onDeleteSchedule={store.deleteSchedule}
                   onTriggerTestWarning={store.triggerTestWarning}
                   themeConfig={store.themeConfig}

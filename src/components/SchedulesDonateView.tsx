@@ -93,6 +93,7 @@ interface SchedulesDonateViewProps {
   onToggleSchedule: (id: string) => void;
   onToggleScheduleBurnTheBoats?: (id: string) => { ok: boolean; message?: string };
   onAddSchedule: (sched: Omit<RecurringSchedule, 'id'>) => void;
+  onUpdateSchedule?: (id: string, updates: Partial<Omit<RecurringSchedule, 'id'>>) => void;
   onDeleteSchedule: (id: string) => void;
   onTriggerTestWarning: (scheduleName: string) => void;
   themeConfig: ThemeConfig;
@@ -182,6 +183,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
   onToggleSchedule,
   onToggleScheduleBurnTheBoats,
   onAddSchedule,
+  onUpdateSchedule,
   onDeleteSchedule,
   onTriggerTestWarning,
   themeConfig: _themeConfig,
@@ -272,6 +274,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
     overrideKey: sectionOverride?.key,
   }));
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingScheduleId, setEditingScheduleId] = useState<string | null>(null);
   const [showCreditsModal, setShowCreditsModal] = useState(false);
   const [showZeroTubeModal, setShowZeroTubeModal] = useState(false);
   const [selectedZeroTubeVideoId, setSelectedZeroTubeVideoId] = useState<string | undefined>(undefined);
@@ -427,6 +430,30 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const openAddScheduleModal = () => {
+    setEditingScheduleId(null);
+    setNewName('Afternoon Focus');
+    setNewDays([1, 2, 3, 4, 5]);
+    setNewStartTime('14:00');
+    setNewEndTime('16:00');
+    setNewTag('Deep Work');
+    setNewBurnTheBoats(false);
+    setBurnBoatsWarning(null);
+    setShowAddModal(true);
+  };
+
+  const openEditScheduleModal = (sched: RecurringSchedule) => {
+    setEditingScheduleId(sched.id);
+    setNewName(sched.name);
+    setNewDays([...sched.days].sort());
+    setNewStartTime(sched.startTime);
+    setNewEndTime(sched.endTime);
+    setNewTag(sched.tag);
+    setNewBurnTheBoats(Boolean(sched.burnTheBoats));
+    setBurnBoatsWarning(null);
+    setShowAddModal(true);
+  };
+
   const handleCreateSchedule = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim() || newDays.length === 0) return;
@@ -434,17 +461,29 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
     const durationMins = getScheduleDurationMinutes(newStartTime, newEndTime);
     const safeBurn = newBurnTheBoats && durationMins <= 240;
 
-    onAddSchedule({
-      name: newName.trim(),
-      days: newDays,
-      startTime: newStartTime,
-      endTime: newEndTime,
-      tag: newTag,
-      isEnabled: true,
-      preLockWarningMinutes: 5,
-      burnTheBoats: safeBurn,
-    });
+    if (editingScheduleId && onUpdateSchedule) {
+      onUpdateSchedule(editingScheduleId, {
+        name: newName.trim(),
+        days: newDays,
+        startTime: newStartTime,
+        endTime: newEndTime,
+        tag: newTag,
+        burnTheBoats: safeBurn,
+      });
+    } else {
+      onAddSchedule({
+        name: newName.trim(),
+        days: newDays,
+        startTime: newStartTime,
+        endTime: newEndTime,
+        tag: newTag,
+        isEnabled: true,
+        preLockWarningMinutes: 5,
+        burnTheBoats: safeBurn,
+      });
+    }
 
+    setEditingScheduleId(null);
     setNewBurnTheBoats(false);
     setBurnBoatsWarning(null);
     setShowAddModal(false);
@@ -1695,7 +1734,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
               Recurring Schedules (<span className="font-mono tabular-nums">{schedules.length}</span>)
             </span>
             <button
-              onClick={() => setShowAddModal(true)}
+              onClick={openAddScheduleModal}
               className={`px-3.5 py-2 font-semibold text-xs flex items-center gap-1.5 cursor-pointer ${
                 isMaterial
                   ? 'rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-sans font-semibold active:scale-95 transition-transform'
@@ -1970,6 +2009,14 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         title="Simulates 5-minute pre-lock heads-up warning notification"
                       >
                         Test Warning
+                      </button>
+                      <button
+                        onClick={() => openEditScheduleModal(sched)}
+                        className={`${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]' : 'text-zinc-300 hover:text-white'} p-1`}
+                        aria-label={`Edit ${sched.name}`}
+                        title="Edit schedule"
+                      >
+                        <Sliders size={13} />
                       </button>
                       <button
                         onClick={() => onDeleteSchedule(sched.id)}
@@ -4354,16 +4401,18 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
               onRestoreSuccess={onRestoreSuccess}
             />
 
-            {tipSkipRemaining > 0 && (
+            {tipSkipRemaining > Date.now() && (
               <ObsidianCard
                 className={`${isBespoke ? 'font-sans' : 'font-mono'} text-[11px]`}
                 headerClassName="p-4 flex items-center justify-between gap-2"
                 headerContent={
                   <>
                     <span className="text-zinc-300">
-                      Post-session tip popup blocked for{' '}
-                      <strong className="text-white font-mono tabular-nums">{tipSkipRemaining}</strong> more completed{' '}
-                      {tipSkipRemaining === 1 ? 'session' : 'sessions'}.
+                      Post-session tip popup snoozed until{' '}
+                      <strong className="text-white font-mono tabular-nums">
+                        {new Date(tipSkipRemaining).toLocaleDateString()}
+                      </strong>
+                      .
                     </span>
                     {onResetTipPromptBlock && (
                       <button
@@ -4404,7 +4453,9 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
             footerClassName="p-4 space-y-2.5"
             headerContent={
               <>
-                <div className="font-semibold text-sm text-white">Create Recurring Schedule</div>
+                <div className="font-semibold text-sm text-white">
+                  {editingScheduleId ? 'Edit Recurring Schedule' : 'Create Recurring Schedule'}
+                </div>
 
                 <div>
                   <label className="text-[11px] text-zinc-400 block mb-1">Schedule Name</label>
@@ -4627,11 +4678,12 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                       isBespoke ? 'rounded-md transition-colors duration-75' : 'rounded-xl font-black active:scale-95 transition-all'
                     }`}
                   >
-                    Save Schedule
+                    {editingScheduleId ? 'Save Changes' : 'Save Schedule'}
                   </button>
                   <button
                     type="button"
                     onClick={() => {
+                      setEditingScheduleId(null);
                       setNewBurnTheBoats(false);
                       setBurnBoatsWarning(null);
                       setShowAddModal(false);

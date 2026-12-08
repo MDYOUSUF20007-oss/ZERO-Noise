@@ -95,20 +95,20 @@ export const AmbientBackground: React.FC = memo(() => {
       />
       {/* Layer 2: Secondary Cool Silicate Counterbalance Drift */}
       <div
-        className="ambient-mesh-node-2 absolute -bottom-40 -right-28 w-[520px] h-[520px] sm:w-[680px] sm:h-[680px] rounded-full pointer-events-none"
+        className="ambient-mesh-node-2 absolute -bottom-16 -right-12 sm:-bottom-20 sm:-right-16 w-[520px] h-[520px] sm:w-[680px] sm:h-[680px] rounded-full pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle at 58% 58%, rgba(186, 210, 255, 0.14) 0%, rgba(99, 102, 241, 0.09) 36%, rgba(15, 23, 42, 0.04) 58%, transparent 74%)',
-          opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.35)',
+            'radial-gradient(circle at 58% 58%, rgba(186, 210, 255, 0.16) 0%, rgba(99, 102, 241, 0.11) 36%, rgba(15, 23, 42, 0.04) 58%, transparent 74%)',
+          opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.45)',
         }}
       />
-      {/* Layer 3: Center Optical Specular Halo behind dial & frosted cards */}
+      {/* Layer 3: Center & Lower Optical Specular Halo behind dial, bags & dock */}
       <div
-        className="ambient-mesh-node-3 absolute top-1/3 left-1/2 -translate-x-1/2 w-[420px] h-[420px] sm:w-[520px] sm:h-[520px] rounded-full pointer-events-none"
+        className="ambient-mesh-node-3 absolute bottom-[8%] left-1/2 -translate-x-1/2 w-[460px] h-[460px] sm:w-[580px] sm:h-[580px] rounded-full pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.07) 0%, rgba(var(--accent-rgb, 244, 63, 94), 0.07) 38%, transparent 72%)',
-          opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.15)',
+            'radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.08) 0%, rgba(var(--accent-rgb, 244, 63, 94), 0.09) 38%, transparent 72%)',
+          opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.25)',
         }}
       />
     </div>

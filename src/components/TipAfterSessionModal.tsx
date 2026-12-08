@@ -11,7 +11,6 @@ import {
   copyTextSafely,
   handleOpenExternalUrl,
 } from '../utils/supportLinks';
-import { TIP_SNOOZE_SESSIONS } from '../utils/tipPromptPolicy';
 import { ZeroSupporterGoldenBadge } from './AchievementBadgeChip';
 import { ObsidianCard } from './ObsidianCard';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
@@ -392,7 +391,7 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
               className="flex-1 py-2.5 px-3 liquid-pill rounded-2xl text-white/60 hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
             >
               <EyeOff size={13} strokeWidth={1.75} />
-              <span>Block for {TIP_SNOOZE_SESSIONS} Sessions</span>
+              <span>Remind me next week</span>
             </button>
           </div>
         </div>
@@ -733,7 +732,7 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
                 className="flex-1 py-2.5 px-3 rounded-md bg-neutral-950 border border-neutral-800 hover:border-neutral-600 text-neutral-300 hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 transition-colors duration-75"
               >
                 <EyeOff size={13} />
-                <span>Block for {TIP_SNOOZE_SESSIONS} Sessions</span>
+                <span>Remind me next week</span>
               </button>
             </>
           }
@@ -1116,7 +1115,7 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
               className="flex-1 py-2.5 px-3 rounded-xl obsidian-inset-neutral text-zinc-300 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
             >
               <EyeOff size={13} />
-              <span>Block for {TIP_SNOOZE_SESSIONS} Sessions</span>
+              <span>Remind me next week</span>
             </button>
           </>
         }

@@ -35,7 +35,7 @@ import type {
 import { haptics } from '../utils/haptics';
 import { voidAudio } from '../utils/voidAudio';
 import {
-  TIP_SNOOZE_SESSIONS,
+  TIP_SNOOZE_MS,
   evaluatePostSessionTipPrompt,
   normalizeTipSkipCount,
 } from '../utils/tipPromptPolicy';
@@ -1085,7 +1085,15 @@ export function useZeroStore() {
         // Ignore
       }
 
-      const tipDecision = evaluatePostSessionTipPrompt(tipSkipRemainingRef.current);
+      const hasDonorBadge = Boolean(
+        integrityStateRef.current.isZeroSupporter ||
+          integrityStateRef.current.isDeveloper ||
+          integrityStateRef.current.hasClaimedFirstDonationParachute
+      );
+      const tipDecision = evaluatePostSessionTipPrompt(
+        tipSkipRemainingRef.current,
+        hasDonorBadge
+      );
       tipSkipRemainingRef.current = tipDecision.nextSkipRemaining;
       setTipSkipRemaining(tipDecision.nextSkipRemaining);
       safeSetStorageItem(
@@ -1879,6 +1887,12 @@ export function useZeroStore() {
     setSchedules((prev) => [...prev, newSched]);
   };
 
+  const updateSchedule = (id: string, updates: Partial<Omit<RecurringSchedule, 'id'>>) => {
+    setSchedules((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, ...updates } : s))
+    );
+  };
+
   const deleteSchedule = (id: string) => {
     setSchedules((prev) => prev.filter((s) => s.id !== id));
   };
@@ -2614,9 +2628,10 @@ export function useZeroStore() {
   };
 
   const blockTipPromptForFiveSessions = () => {
-    tipSkipRemainingRef.current = TIP_SNOOZE_SESSIONS;
-    setTipSkipRemaining(TIP_SNOOZE_SESSIONS);
-    localStorage.setItem(UI_STORAGE_KEYS.TIP_SKIP_REMAINING, String(TIP_SNOOZE_SESSIONS));
+    const snoozeUntil = Date.now() + TIP_SNOOZE_MS;
+    tipSkipRemainingRef.current = snoozeUntil;
+    setTipSkipRemaining(snoozeUntil);
+    localStorage.setItem(UI_STORAGE_KEYS.TIP_SKIP_REMAINING, String(snoozeUntil));
     setPostSessionTipPrompt(null);
   };
 
@@ -2738,6 +2753,7 @@ export function useZeroStore() {
       toggleSchedule,
       toggleScheduleBurnTheBoats,
       addSchedule,
+      updateSchedule,
       deleteSchedule,
       triggerTestWarning,
       buildBackupJson,
@@ -2836,6 +2852,7 @@ export function useZeroStore() {
       toggleSchedule,
       toggleScheduleBurnTheBoats,
       addSchedule,
+      updateSchedule,
       deleteSchedule,
       triggerTestWarning,
       buildBackupJson,

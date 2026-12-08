@@ -35,7 +35,7 @@ import {
   formatFocusCountdown,
 } from '../src/utils/zeroSuitePolicy.ts';
 import {
-  TIP_SNOOZE_SESSIONS,
+  TIP_SNOOZE_MS,
   evaluatePostSessionTipPrompt,
   normalizeTipSkipCount,
 } from '../src/utils/tipPromptPolicy.ts';
@@ -298,27 +298,32 @@ failIf(skipCount === 0, 'Initial skip count should normalize to 0');
 let decision = evaluatePostSessionTipPrompt(skipCount);
 failIf(decision.shouldShow === true && decision.nextSkipRemaining === 0, 'Popup should show when skip=0');
 
-// User clicks "Block for 5 Sessions"
-skipCount = TIP_SNOOZE_SESSIONS;
-failIf(skipCount === 5, 'TIP_SNOOZE_SESSIONS must equal 5');
+// User clicks "Remind me next week"
+const nowMs = 1_700_000_000_000;
+const snoozeUntil = nowMs + TIP_SNOOZE_MS;
+failIf(TIP_SNOOZE_MS === 7 * 24 * 60 * 60 * 1000, 'TIP_SNOOZE_MS must equal 7 days');
 
-for (let sessionNum = 1; sessionNum <= 5; sessionNum++) {
-  decision = evaluatePostSessionTipPrompt(skipCount);
-  failIf(
-    decision.shouldShow === false,
-    `Session ${sessionNum} after blocking should keep Tip Popup hidden`
-  );
-  failIf(
-    decision.nextSkipRemaining === 5 - sessionNum,
-    `Session ${sessionNum} should leave ${5 - sessionNum} skipped sessions`
-  );
-  skipCount = decision.nextSkipRemaining;
-}
+// Within 7 days -> hidden
+decision = evaluatePostSessionTipPrompt(snoozeUntil, false, nowMs + 3 * 24 * 60 * 60 * 1000);
+failIf(
+  decision.shouldShow === false && decision.nextSkipRemaining === snoozeUntil,
+  'Tip Popup should stay hidden within 7-day snooze window'
+);
 
-// 6th completed session should allow the Tip Popup again
-decision = evaluatePostSessionTipPrompt(skipCount);
-failIf(decision.shouldShow === true && decision.nextSkipRemaining === 0, '6th completed session should show popup again');
-console.log('PASS: Post-Session Tip Prompt & Exact 5-Session Block Countdown Verified');
+// After 7 days -> shown again
+decision = evaluatePostSessionTipPrompt(snoozeUntil, false, snoozeUntil + 1);
+failIf(
+  decision.shouldShow === true && decision.nextSkipRemaining === 0,
+  'Tip Popup should show again after 7-day snooze expires'
+);
+
+// Supporter/donor badge -> never shown
+decision = evaluatePostSessionTipPrompt(0, true, nowMs);
+failIf(
+  decision.shouldShow === false,
+  'Supporter/donor badge holders should never see the Tip Popup'
+);
+console.log('PASS: Post-Session Tip Prompt, 1-Week Snooze & Supporter Suppression Verified');
 
 console.log('\n=== TEST 9: First-Timer Profile Bonus, First ₹50+ Donation Bonus & Profile Sanitization ===');
 failIf(FIRST_DONATION_BONUS_INR === 50, 'First donation bonus threshold must be Rs 50');

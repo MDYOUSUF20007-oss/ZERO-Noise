@@ -7,13 +7,13 @@ export const AMBIENT_DRIFT_CSS = `
       transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
     }
     25% {
-      transform: translate3d(36px, -24px, 0) scale(1.08) rotate(3deg);
+      transform: translate3d(14vw, 10vh, 0) scale(1.08) rotate(3deg);
     }
     50% {
-      transform: translate3d(64px, 28px, 0) scale(1.02) rotate(-2deg);
+      transform: translate3d(22vw, 28vh, 0) scale(1.02) rotate(-2deg);
     }
     75% {
-      transform: translate3d(-14px, 48px, 0) scale(1.11) rotate(3.5deg);
+      transform: translate3d(6vw, 38vh, 0) scale(1.11) rotate(3.5deg);
     }
     100% {
       transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
@@ -25,13 +25,13 @@ export const AMBIENT_DRIFT_CSS = `
       transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
     }
     25% {
-      transform: translate3d(-42px, -30px, 0) scale(1.09) rotate(-3.5deg);
+      transform: translate3d(-16vw, -12vh, 0) scale(1.09) rotate(-3.5deg);
     }
     50% {
-      transform: translate3d(-24px, 40px, 0) scale(0.95) rotate(2.5deg);
+      transform: translate3d(-24vw, -26vh, 0) scale(0.95) rotate(2.5deg);
     }
     75% {
-      transform: translate3d(40px, -18px, 0) scale(1.06) rotate(-2deg);
+      transform: translate3d(-8vw, -8vh, 0) scale(1.06) rotate(-2deg);
     }
     100% {
       transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
@@ -41,19 +41,19 @@ export const AMBIENT_DRIFT_CSS = `
   @keyframes ambientMeshGlideC {
     0% {
       transform: translate3d(0, 0, 0) scale(0.94);
-      opacity: 0.55;
+      opacity: 0.6;
     }
     33% {
-      transform: translate3d(-30px, 36px, 0) scale(1.12);
-      opacity: 0.85;
+      transform: translate3d(-14vw, 18vh, 0) scale(1.14);
+      opacity: 0.9;
     }
     66% {
-      transform: translate3d(34px, -26px, 0) scale(1.03);
-      opacity: 0.65;
+      transform: translate3d(16vw, -14vh, 0) scale(1.04);
+      opacity: 0.7;
     }
     100% {
       transform: translate3d(0, 0, 0) scale(0.94);
-      opacity: 0.55;
+      opacity: 0.6;
     }
   }
 
@@ -67,13 +67,13 @@ export const AMBIENT_DRIFT_CSS = `
   }
 
   html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]) .ambient-mesh-node-1 {
-    animation: ambientMeshGlideA 44s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+    animation: ambientMeshGlideA 24s cubic-bezier(0.42, 0, 0.58, 1) infinite;
   }
   html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]) .ambient-mesh-node-2 {
-    animation: ambientMeshGlideB 52s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+    animation: ambientMeshGlideB 28s cubic-bezier(0.42, 0, 0.58, 1) infinite;
   }
   html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]) .ambient-mesh-node-3 {
-    animation: ambientMeshGlideC 60s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+    animation: ambientMeshGlideC 32s cubic-bezier(0.42, 0, 0.58, 1) infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {
