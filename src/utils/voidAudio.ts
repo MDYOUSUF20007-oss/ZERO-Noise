@@ -52,6 +52,7 @@ class VoidAudioSynthesizer {
   private currentTrack: FocusSoundTrack = 'none';
   private activeNodes: Array<{ stop?: () => void; disconnect: () => void }> = [];
   private volume: number = 0.5;
+  private stopTimeout: ReturnType<typeof setTimeout> | null = null;
 
   private initContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -85,11 +86,16 @@ class VoidAudioSynthesizer {
   }
 
   public stop(): void {
+    if (this.stopTimeout !== null) {
+      clearTimeout(this.stopTimeout);
+      this.stopTimeout = null;
+    }
     if (this.ctx && this.masterGain) {
       // Smooth fade out
       this.masterGain.gain.setTargetAtTime(0.001, this.ctx.currentTime, 0.08);
     }
-    setTimeout(() => {
+    this.stopTimeout = setTimeout(() => {
+      this.stopTimeout = null;
       this.cleanupNodes();
       this.currentTrack = 'none';
       if (this.ctx && this.masterGain) {
@@ -111,6 +117,10 @@ class VoidAudioSynthesizer {
   }
 
   public play(track: FocusSoundTrack): void {
+    if (this.stopTimeout !== null) {
+      clearTimeout(this.stopTimeout);
+      this.stopTimeout = null;
+    }
     if (track === 'none') {
       this.stop();
       return;

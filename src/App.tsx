@@ -10,6 +10,7 @@ import { checkForAppUpdate, isUpdatePromptDue, recordUpdatePromptShown } from '.
 import { checkAndEnforceRoutines } from './utils/routineEngine';
 import { syncYouTubeGuardToNative } from './utils/zeroTubeWhitelist';
 import { handleOpenExternalUrl } from './utils/supportLinks';
+import { ZeroBridge } from './plugins/zeroBridge';
 import {
   type ActionReminderConfig,
   getActionReminderConfig,
@@ -107,6 +108,19 @@ export function App() {
   const lastBackPressRef = useRef<number>(0);
   const hasAutoPromptedRef = useRef(false);
   const onBackActionRef = useRef<() => void>(() => {});
+  const isLockedRef = useRef<boolean>(store.activeLock.isLocked);
+  useEffect(() => {
+    isLockedRef.current = store.activeLock.isLocked;
+    if (store.activeLock.isLocked && globalReminderAlert) {
+      setGlobalReminderAlert(null);
+    }
+  }, [store.activeLock.isLocked, globalReminderAlert]);
+
+  useEffect(() => {
+    if (!showProfileModal && suppressOnboardingForRestore) {
+      setSuppressOnboardingForRestore(false);
+    }
+  }, [showProfileModal, suppressOnboardingForRestore]);
 
   const backupNudgeVisible =
     !backupNudgeDismissed &&
@@ -118,6 +132,7 @@ export function App() {
       if (e.detail) setGlobalReminderConfig(e.detail);
     };
     const handleAlert = (e: CustomEvent<{ text: string }>) => {
+      if (isLockedRef.current) return;
       if (e.detail?.text) {
         setGlobalReminderAlert(e.detail.text);
       }
@@ -231,14 +246,7 @@ export function App() {
       const now = Date.now();
       if (now - lastBackPressRef.current < 2000) {
         try {
-          if (window.ZeroNative?.exitApp) {
-            window.ZeroNative.exitApp();
-          } else {
-            const capAppPlugin = (
-              window as unknown as { Capacitor?: { Plugins?: { App?: { exitApp?: () => void } } } }
-            ).Capacitor?.Plugins?.App;
-            capAppPlugin?.exitApp?.();
-          }
+          ZeroBridge.exitApp();
         } catch {}
       } else {
         lastBackPressRef.current = now;

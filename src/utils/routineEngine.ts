@@ -22,6 +22,25 @@ export function isOvernightSchedule(startTime: string, endTime: string): boolean
   return startMins > endMins;
 }
 
+/**
+ * Returns the YYYY-M-D tag for the schedule occurrence's start day.
+ * For overnight schedules in their post-midnight window, this anchors to yesterday
+ * so escaping early after 00:00 does not flip the dayTag and re-ignite.
+ */
+export function getScheduleOccurrenceDayTag(
+  schedule: RecurringSchedule,
+  now: Date = new Date()
+): string {
+  const anchor = new Date(now);
+  const startMins = parseTimeToMinutes(schedule.startTime);
+  const endMins = parseTimeToMinutes(schedule.endTime);
+  const currentMins = now.getHours() * 60 + now.getMinutes();
+  if (startMins > endMins && currentMins < endMins) {
+    anchor.setDate(anchor.getDate() - 1);
+  }
+  return `${anchor.getFullYear()}-${anchor.getMonth() + 1}-${anchor.getDate()}`;
+}
+
 export function getScheduleDurationMinutes(startTime: string, endTime: string): number {
   const startMins = parseTimeToMinutes(startTime);
   const endMins = parseTimeToMinutes(endTime);

@@ -66,7 +66,7 @@ export function normalizeThemeId(raw?: string | null): CanonicalThemeId {
     return 'material';
   }
   if (cleaned === 'aetherial' || cleaned === 'aetherial_focus' || cleaned === 'cosmic') {
-    return 'fluent';
+    return 'aetherial';
   }
   return 'fluent';
 }
