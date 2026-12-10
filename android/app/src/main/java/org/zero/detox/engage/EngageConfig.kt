@@ -110,7 +110,6 @@ object EngageConfig {
             val allowSms = root.optBoolean("allowSms", false)
 
             val compulsory = HashSet<String>(CORE_DIALER_PACKAGES)
-            compulsory.addAll(CORE_AI_ASSISTANT_PACKAGES)
             compulsory.addAll(extraCompulsoryPackages)
             val compArr: JSONArray? = root.optJSONArray("compulsoryPackages")
             if (compArr != null) {
@@ -201,7 +200,6 @@ class EngageConfigStore(private val context: Context) {
         val extraCompulsory = HashSet<String>()
         extraCompulsory.addAll(bagStore.getAllowedDialerPackages())
         extraCompulsory.addAll(bagStore.getAllowedPaymentPackages())
-        extraCompulsory.addAll(BagStore.COMPULSORY_AI_ASSISTANT_PACKAGES)
         extraCompulsory.addAll(BagStore.SYSTEM_CUSTOMIZATION_GESTURE_PACKAGES)
         val parsedInitial = EngageConfig.parseSessionPayload(rawJson, context.packageName) ?: return null
         if (parsedInitial.allowSms || bagStore.isSmsAllowed()) {

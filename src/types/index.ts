@@ -524,6 +524,8 @@ export interface ZeroNativeBridgeInterface {
   isPomodoroBreakActive?(): boolean;
   getPomodoroBreakSecondsLeft?(): number;
   launchHomeScreen?(): boolean;
+  launchDialerApp?(): boolean;
+  launchEmergencyCall?(number: string): boolean;
   resetVoidBagSession?(): void;
   snoozeBagReminder?(minutes: number): void;
   verifyAuthorIntegrity?(): boolean;

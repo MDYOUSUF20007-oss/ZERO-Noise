@@ -1163,4 +1163,85 @@ public class LockEngineUnitTest {
         assertNull(YouTubeAccessibilityGuard.sanitizeExtractedChannelName("Subscribe"));
         assertNull(YouTubeAccessibilityGuard.sanitizeExtractedChannelName("1.4M subscribers"));
     }
+
+    @Test
+    public void shareChooserPackages_areAllowedWithoutHardLockWhileBlockedTargetsRemainBlocked() {
+        assertTrue(BagStore.isShareChooserPackage("com.android.intentresolver"));
+        assertTrue(BagStore.isShareChooserPackage("com.google.android.intentresolver"));
+        assertTrue(BagStore.isShareChooserPackage("android"));
+        assertTrue(BagStore.isShareChooserPackage("com.samsung.android.app.sharelive"));
+        assertFalse(BagStore.isShareChooserPackage("com.android.settings"));
+        assertFalse(BagStore.isShareChooserPackage("com.instagram.android"));
+
+        String payload = "{"
+            + "\"bagId\":\"work\","
+            + "\"bagName\":\"Work Bag\","
+            + "\"masterTimerSeconds\":3600,"
+            + "\"allowSms\":false,"
+            + "\"compulsoryPackages\":[],"
+            + "\"appConfigs\":{"
+            + "\"com.whatsapp\":{\"mode\":\"unrestricted\"}"
+            + "}"
+            + "}";
+        EngageConfig.SessionPayloadConfig cfg = EngageConfig.parseSessionPayload(payload, "org.zero.detox");
+        assertNotNull(cfg);
+
+        EngageRuntimeEngine engine = new EngageRuntimeEngine("org.zero.detox");
+        engine.configure(cfg, 1L);
+
+        Set<String> empty = Collections.emptySet();
+        // System Share Sheet / Intent Resolver must NOT hard-block when triggered from WhatsApp or Docs
+        EngageRuntimeEngine.TickDecision shareDecision = engine.onForegroundTick(
+            "com.android.intentresolver",
+            1000L,
+            empty,
+            empty,
+            pkg -> Boolean.FALSE
+        );
+        assertEquals(EngageRuntimeEngine.TickAction.NONE, shareDecision.getAction());
+
+        // Selecting a non-whitelisted app from the Share Sheet is still hard-blocked
+        EngageRuntimeEngine.TickDecision blockedTarget = engine.onForegroundTick(
+            "com.instagram.android",
+            2000L,
+            empty,
+            empty,
+            pkg -> Boolean.FALSE
+        );
+        assertEquals(EngageRuntimeEngine.TickAction.BLOCK_HARD, blockedTarget.getAction());
+    }
+
+    @Test
+    public void aiAssistants_areEditableInEngageConfigAndNotForcedUnrestricted() {
+        String payload = "{"
+            + "\"bagId\":\"study\","
+            + "\"bagName\":\"Study Bag\","
+            + "\"masterTimerSeconds\":3600,"
+            + "\"allowSms\":false,"
+            + "\"compulsoryPackages\":[],"
+            + "\"appConfigs\":{"
+            + "\"com.openai.chatgpt\":{\"mode\":\"controlled\",\"quotaSeconds\":600},"
+            + "\"com.anthropic.claude\":{\"mode\":\"hard_block\"}"
+            + "}"
+            + "}";
+        EngageConfig.SessionPayloadConfig cfg = EngageConfig.parseSessionPayload(payload, "org.zero.detox");
+        assertNotNull(cfg);
+
+        assertEquals(EngageConfig.AccessMode.CONTROLLED, cfg.getAppConfigs().get("com.openai.chatgpt").getMode());
+        assertEquals(600L, cfg.getAppConfigs().get("com.openai.chatgpt").getQuotaSeconds());
+        assertEquals(EngageConfig.AccessMode.HARD_BLOCK, cfg.getAppConfigs().get("com.anthropic.claude").getMode());
+
+        EngageRuntimeEngine engine = new EngageRuntimeEngine("org.zero.detox");
+        engine.configure(cfg, 1L);
+        Set<String> empty = Collections.emptySet();
+
+        assertEquals(
+            EngageRuntimeEngine.TickAction.ALLOW,
+            engine.onForegroundTick("com.openai.chatgpt", 1000L, empty, empty, pkg -> Boolean.FALSE).getAction()
+        );
+        assertEquals(
+            EngageRuntimeEngine.TickAction.BLOCK_HARD,
+            engine.onForegroundTick("com.anthropic.claude", 2000L, empty, empty, pkg -> Boolean.FALSE).getAction()
+        );
+    }
 }

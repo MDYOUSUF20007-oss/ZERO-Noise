@@ -186,12 +186,18 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
   const [hourlyBreakBankSecondsLeft, setHourlyBreakBankSecondsLeft] = useState<number>(600);
   const [pomodoroIsBreak, setPomodoroIsBreak] = useState<boolean>(false);
   const [showPomodoroBreakModal, setShowPomodoroBreakModal] = useState<boolean>(false);
+  const breakSessionRemainingRef = useRef<number>(0);
+  const breakSessionDurationRef = useRef<number>(0);
+  const breakBankAtStartRef = useRef<number>(600);
 
   // New hour rollover: replenishes the 10-minute break bank
   useEffect(() => {
     if (currentHourBlock === lastHourBlockRef.current) return;
     const timer = window.setTimeout(() => {
       lastHourBlockRef.current = currentHourBlock;
+      breakSessionRemainingRef.current = 0;
+      breakSessionDurationRef.current = 0;
+      breakBankAtStartRef.current = 600;
       setHourlyBreakBankSecondsLeft(600);
       setPomodoroIsBreak(false);
       setShowPomodoroBreakModal(false);
@@ -204,8 +210,15 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
 
   // Start or resume break using remaining bank seconds
   const handleStartPomodoroBreak = (customDuration?: number) => {
+    if (pomodoroIsBreak) {
+      setShowPomodoroBreakModal(true);
+      return;
+    }
     const duration = customDuration ?? hourlyBreakBankSecondsLeft;
     if (duration <= 0) return;
+    breakBankAtStartRef.current = hourlyBreakBankSecondsLeft;
+    breakSessionDurationRef.current = duration;
+    breakSessionRemainingRef.current = duration;
     haptics.tick(900);
     setPomodoroIsBreak(true);
     setShowPomodoroBreakModal(true);
@@ -217,7 +230,10 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
 
   // Pause break: saves remaining bank time and re-arms focus protection
   const handlePausePomodoroBreak = () => {
+    if (!pomodoroIsBreak && !showPomodoroBreakModal) return;
     haptics.tick(600);
+    breakSessionRemainingRef.current = 0;
+    breakSessionDurationRef.current = 0;
     setPomodoroIsBreak(false);
     setShowPomodoroBreakModal(false);
 
@@ -231,20 +247,20 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
     if (!pomodoroIsBreak) return;
 
     const interval = setInterval(() => {
-      setHourlyBreakBankSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          setPomodoroIsBreak(false);
-          setShowPomodoroBreakModal(false);
-          if (typeof window !== 'undefined' && window.ZeroNative?.endPomodoroBreak) {
-            window.ZeroNative.endPomodoroBreak();
-          }
-          haptics.tick(950);
-          voidAudio.playZenBowl();
-          return 0;
+      breakSessionRemainingRef.current = Math.max(0, breakSessionRemainingRef.current - 1);
+      const sessionDone = breakSessionRemainingRef.current <= 0;
+      setHourlyBreakBankSecondsLeft((prev) => Math.max(0, prev - 1));
+      if (sessionDone) {
+        clearInterval(interval);
+        breakSessionDurationRef.current = 0;
+        setPomodoroIsBreak(false);
+        setShowPomodoroBreakModal(false);
+        if (typeof window !== 'undefined' && window.ZeroNative?.endPomodoroBreak) {
+          window.ZeroNative.endPomodoroBreak();
         }
-        return prev - 1;
-      });
+        haptics.tick(950);
+        voidAudio.playZenBowl();
+      }
     }, 1000);
 
     return () => clearInterval(interval);
@@ -255,14 +271,29 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
     const handleSyncFromNative = () => {
       if (typeof window !== 'undefined' && window.ZeroNative?.isPomodoroBreakActive) {
         const isActive = window.ZeroNative.isPomodoroBreakActive();
-        const nativeSecs = window.ZeroNative.getPomodoroBreakSecondsLeft?.() ?? 0;
+        const nativeSecs = Number(window.ZeroNative.getPomodoroBreakSecondsLeft?.() ?? 0);
 
         if (isActive && nativeSecs > 0) {
+          const syncedBank =
+            breakSessionDurationRef.current > 0
+              ? Math.max(
+                  0,
+                  breakBankAtStartRef.current -
+                    Math.max(0, breakSessionDurationRef.current - nativeSecs)
+                )
+              : Math.min(600, nativeSecs);
+          breakSessionRemainingRef.current = nativeSecs;
           setPomodoroIsBreak(true);
-          setHourlyBreakBankSecondsLeft(Number(nativeSecs));
+          setHourlyBreakBankSecondsLeft(syncedBank);
         } else if (pomodoroIsBreak && (!isActive || nativeSecs <= 0)) {
+          const remainingBank =
+            breakSessionDurationRef.current > 0
+              ? Math.max(0, breakBankAtStartRef.current - breakSessionDurationRef.current)
+              : 0;
+          breakSessionRemainingRef.current = 0;
+          breakSessionDurationRef.current = 0;
           setPomodoroIsBreak(false);
-          setHourlyBreakBankSecondsLeft(0);
+          setHourlyBreakBankSecondsLeft(remainingBank);
           setShowPomodoroBreakModal(false);
           voidAudio.playZenBowl();
         }

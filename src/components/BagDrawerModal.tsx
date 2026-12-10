@@ -4,7 +4,6 @@ import {
   formatRuleSummary,
   resolveEffectiveAppRuleConfig,
   isSystemCustomizationPackage,
-  isCompulsoryAiAssistantPackage,
 } from '../utils/bagAppConfig';
 import { BagAppConfigModal } from './BagAppConfigModal';
 import { ObsidianCard } from './ObsidianCard';
@@ -78,9 +77,9 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
   const filteredApps = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return installedApps.filter((a) => {
-      // Exclude system customization (One Hand Operation +, Good Lock, AOD) and AI assistants from manual picker
-      // (They are automatically whitelisted in background, no need to clutter manual app bags)
-      if (isSystemCustomizationPackage(a.packageName) || isCompulsoryAiAssistantPackage(a.packageName)) {
+      // Exclude background system customization utilities (One Hand Operation +, Good Lock, AOD) from manual picker
+      // (AI assistants remain visible & fully editable in Bags)
+      if (isSystemCustomizationPackage(a.packageName)) {
         return false;
       }
       if (!q) return true;

@@ -151,12 +151,13 @@ class EngageRuntimeEngine(
             return TickDecision(TickAction.NONE, foregroundPkg)
         }
 
-        // Ignore SystemUI, Launchers, and System Customization / Gestures (One Hand Operation +, AOD, Good Lock)
-        // so notifications, lockscreen clocks, edge gestures, or brief Home transitions never corrupt timers
-        // or falsely trigger blocking overlays.
+        // Ignore SystemUI, Launchers, Share Choosers, and System Customization / Gestures
+        // so notifications, lockscreen clocks, share sheets, edge gestures, or brief Home transitions
+        // never corrupt timers or falsely trigger blocking overlays.
         if (foregroundPkg == "com.android.systemui" ||
             launcherPackages.contains(foregroundPkg) ||
-            org.zero.detox.data.BagStore.SYSTEM_CUSTOMIZATION_GESTURE_PACKAGES.contains(foregroundPkg)
+            BagStore.isShareChooserPackage(foregroundPkg) ||
+            BagStore.SYSTEM_CUSTOMIZATION_GESTURE_PACKAGES.contains(foregroundPkg)
         ) {
             return TickDecision(TickAction.NONE, foregroundPkg)
         }

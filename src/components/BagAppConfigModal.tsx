@@ -337,13 +337,13 @@ const BagAppConfigModalContent: React.FC<BagAppConfigModalContentProps> = ({
                     style={isBespoke ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
                   />
                   <span>
-                    COMPULSORY WHITELIST: Essential communication &amp; AI tools (Phone, Messages, Google Gemini, Assistant, ChatGPT, Claude, Perplexity, Copilot, DeepSeek) are forced{' '}
+                    COMPULSORY WHITELIST: Essential communication tools (Phone &amp; Emergency Dialer) are forced{' '}
                     <strong
                       style={{ color: isBespoke ? '#60A5FA' : 'var(--accent-hex, #FFFFFF)' }}
                     >
                       UNRESTRICTED
                     </strong>{' '}
-                    so voice, emergency, and essential AI assistance connect cleanly during lock sessions.
+                    so voice and emergency calls connect cleanly during lock sessions.
                   </span>
                 </div>
               )}

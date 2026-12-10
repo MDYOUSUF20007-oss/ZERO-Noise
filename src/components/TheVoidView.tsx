@@ -90,13 +90,13 @@ interface TheVoidViewProps {
 }
 
 export type PomodoroMode = 'off' | 'flexible_hourly' | '50_10' | '25_5';
-export type VoidClockStyle = 'pixel' | 'mono' | 'ring';
+export type VoidClockStyle = 'pixel' | 'stacked' | 'flip';
 
-const VOID_CLOCK_STYLE_ORDER: VoidClockStyle[] = ['pixel', 'mono', 'ring'];
+const VOID_CLOCK_STYLE_ORDER: VoidClockStyle[] = ['pixel', 'stacked', 'flip'];
 const VOID_CLOCK_STYLE_LABELS: Record<VoidClockStyle, string> = {
   pixel: 'Pixel Matrix',
-  mono: 'Minimalist Mono',
-  ring: 'Progress Ring',
+  stacked: 'Stacked Bands',
+  flip: 'Flip Clock',
 };
 
 interface PixelMatrixTimerSvgProps {
@@ -157,6 +157,121 @@ const PixelMatrixTimerSvg = React.memo(function PixelMatrixTimerSvg({
         />
       ))}
     </svg>
+  );
+});
+
+interface FlipDigitTileProps {
+  digit: string;
+  topBg: string;
+  bottomBg: string;
+  digitColor: string;
+  seamColor: string;
+  hingeColor: string;
+  borderClass: string;
+  roundedClass: string;
+}
+
+const FlipDigitTile = React.memo(function FlipDigitTile({
+  digit,
+  topBg,
+  bottomBg,
+  digitColor,
+  seamColor,
+  hingeColor,
+  borderClass,
+  roundedClass,
+}: FlipDigitTileProps) {
+  const [displayState, setDisplayState] = useState<{
+    curr: string;
+    prev: string;
+    flipId: number;
+    isFlipping: boolean;
+  }>({ curr: digit, prev: digit, flipId: 0, isFlipping: false });
+
+  useEffect(() => {
+    if (digit === displayState.curr) return;
+    setDisplayState((s) => ({
+      curr: digit,
+      prev: s.curr,
+      flipId: s.flipId + 1,
+      isFlipping: true,
+    }));
+    const timer = window.setTimeout(() => {
+      setDisplayState((s) => ({ ...s, prev: s.curr, isFlipping: false }));
+    }, 390);
+    return () => window.clearTimeout(timer);
+  }, [digit, displayState.curr]);
+
+  const digitTextClass =
+    'font-sans font-bold tabular-nums text-[30px] sm:text-[36px] leading-none select-none';
+
+  return (
+    <div
+      className={`relative w-[34px] h-[48px] sm:w-[40px] sm:h-[56px] ${roundedClass} ${borderClass} overflow-hidden shadow-sm`}
+      style={{ perspective: '420px' }}
+    >
+      {/* Static Top Half (new digit) */}
+      <div
+        className="absolute inset-x-0 top-0 h-1/2 overflow-hidden flex items-end justify-center"
+        style={{ backgroundColor: topBg }}
+      >
+        <span className={`${digitTextClass} translate-y-1/2`} style={{ color: digitColor }}>
+          {displayState.curr}
+        </span>
+      </div>
+
+      {/* Static Bottom Half (previous digit during flip, current digit when idle) */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-1/2 overflow-hidden flex items-start justify-center"
+        style={{ backgroundColor: bottomBg }}
+      >
+        <span className={`${digitTextClass} -translate-y-1/2`} style={{ color: digitColor }}>
+          {displayState.isFlipping ? displayState.prev : displayState.curr}
+        </span>
+      </div>
+
+      {/* Animated Top Flap (flips down away) */}
+      {displayState.isFlipping && (
+        <div
+          key={`top-${displayState.flipId}`}
+          className="zero-flip-top-anim absolute inset-x-0 top-0 h-1/2 overflow-hidden flex items-end justify-center z-10"
+          style={{ backgroundColor: topBg }}
+        >
+          <span className={`${digitTextClass} translate-y-1/2`} style={{ color: digitColor }}>
+            {displayState.prev}
+          </span>
+        </div>
+      )}
+
+      {/* Animated Bottom Flap (flips down into place) */}
+      {displayState.isFlipping && (
+        <div
+          key={`bot-${displayState.flipId}`}
+          className="zero-flip-bottom-anim absolute inset-x-0 bottom-0 h-1/2 overflow-hidden flex items-start justify-center z-10"
+          style={{ backgroundColor: bottomBg }}
+        >
+          <span className={`${digitTextClass} -translate-y-1/2`} style={{ color: digitColor }}>
+            {displayState.curr}
+          </span>
+        </div>
+      )}
+
+      {/* Center Split Seam */}
+      <div
+        className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1.5px] z-20 pointer-events-none"
+        style={{ backgroundColor: seamColor }}
+      />
+
+      {/* Mechanical Hinge Pins */}
+      <div
+        className="absolute left-0 top-1/2 -translate-y-1/2 w-[2.5px] h-[7px] rounded-r-[1px] z-30 pointer-events-none"
+        style={{ backgroundColor: hingeColor }}
+      />
+      <div
+        className="absolute right-0 top-1/2 -translate-y-1/2 w-[2.5px] h-[7px] rounded-l-[1px] z-30 pointer-events-none"
+        style={{ backgroundColor: hingeColor }}
+      />
+    </div>
   );
 });
 
@@ -276,11 +391,11 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
   // Feature: AOD Glanceable Pixel Clock Mode
   const [isAodMode, setIsAodMode] = useState<boolean>(false);
 
-  // Feature: Selectable Void Clock Style (Pixel Matrix / Minimalist Mono / Progress Ring)
+  // Feature: Selectable Void Clock Style (Pixel Matrix / Stacked Bands / Flip Clock)
   const [voidClockStyle, setVoidClockStyle] = useState<VoidClockStyle>(() => {
     try {
       const saved = localStorage.getItem('zero_void_clock_style_v1');
-      if (saved === 'pixel' || saved === 'mono' || saved === 'ring') return saved;
+      if (saved === 'pixel' || saved === 'stacked' || saved === 'flip') return saved;
     } catch {
       // Ignore storage errors
     }
@@ -640,12 +755,17 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
   const [showPomodoroBreakModal, setShowPomodoroBreakModal] = useState<boolean>(false);
   const lastAutoTriggeredCycleRef = useRef<number>(-1);
   const breakSessionRemainingRef = useRef<number>(0);
+  const breakSessionDurationRef = useRef<number>(0);
+  const breakBankAtStartRef = useRef<number>(600);
 
   // New hour rollover: replenishes the 10-minute break bank
   useEffect(() => {
     if (currentHourBlock === lastHourBlockRef.current) return;
     const timer = window.setTimeout(() => {
       lastHourBlockRef.current = currentHourBlock;
+      breakSessionRemainingRef.current = 0;
+      breakSessionDurationRef.current = 0;
+      breakBankAtStartRef.current = 600;
       setHourlyBreakBankSecondsLeft(600);
       setPomodoroIsBreak(false);
       setShowPomodoroBreakModal(false);
@@ -658,6 +778,10 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
 
   // Start or resume break using remaining bank seconds
   const handleStartPomodoroBreak = (customDuration?: number) => {
+    if (pomodoroIsBreak) {
+      setShowPomodoroBreakModal(true);
+      return;
+    }
     const maxSpan =
       pomodoroMode === '25_5'
         ? 5 * 60
@@ -666,6 +790,8 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
           : hourlyBreakBankSecondsLeft;
     const duration = customDuration ?? Math.min(maxSpan, hourlyBreakBankSecondsLeft);
     if (duration <= 0) return;
+    breakBankAtStartRef.current = hourlyBreakBankSecondsLeft;
+    breakSessionDurationRef.current = duration;
     breakSessionRemainingRef.current = duration;
     haptics.tick(900);
     setPomodoroIsBreak(true);
@@ -678,7 +804,10 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
 
   // Pause break: saves remaining bank time and re-arms focus protection
   const handlePausePomodoroBreak = () => {
+    if (!pomodoroIsBreak && !showPomodoroBreakModal) return;
     haptics.tick(600);
+    breakSessionRemainingRef.current = 0;
+    breakSessionDurationRef.current = 0;
     setPomodoroIsBreak(false);
     setShowPomodoroBreakModal(false);
 
@@ -694,20 +823,18 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
     const interval = setInterval(() => {
       breakSessionRemainingRef.current = Math.max(0, breakSessionRemainingRef.current - 1);
       const sessionDone = breakSessionRemainingRef.current <= 0;
-      setHourlyBreakBankSecondsLeft((prev) => {
-        const next = Math.max(0, prev - 1);
-        if (next <= 0 || sessionDone) {
-          clearInterval(interval);
-          setPomodoroIsBreak(false);
-          setShowPomodoroBreakModal(false);
-          if (typeof window !== 'undefined' && window.ZeroNative?.endPomodoroBreak) {
-            window.ZeroNative.endPomodoroBreak();
-          }
-          haptics.tick(950);
-          voidAudio.playZenBowl();
+      setHourlyBreakBankSecondsLeft((prev) => Math.max(0, prev - 1));
+      if (sessionDone) {
+        clearInterval(interval);
+        breakSessionDurationRef.current = 0;
+        setPomodoroIsBreak(false);
+        setShowPomodoroBreakModal(false);
+        if (typeof window !== 'undefined' && window.ZeroNative?.endPomodoroBreak) {
+          window.ZeroNative.endPomodoroBreak();
         }
-        return next;
-      });
+        haptics.tick(950);
+        voidAudio.playZenBowl();
+      }
     }, 1000);
 
     return () => clearInterval(interval);
@@ -718,14 +845,29 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
     const handleSyncFromNative = () => {
       if (typeof window !== 'undefined' && window.ZeroNative?.isPomodoroBreakActive) {
         const isActive = window.ZeroNative.isPomodoroBreakActive();
-        const nativeSecs = window.ZeroNative.getPomodoroBreakSecondsLeft?.() ?? 0;
+        const nativeSecs = Number(window.ZeroNative.getPomodoroBreakSecondsLeft?.() ?? 0);
 
         if (isActive && nativeSecs > 0) {
+          const syncedBank =
+            breakSessionDurationRef.current > 0
+              ? Math.max(
+                  0,
+                  breakBankAtStartRef.current -
+                    Math.max(0, breakSessionDurationRef.current - nativeSecs)
+                )
+              : Math.min(600, nativeSecs);
+          breakSessionRemainingRef.current = nativeSecs;
           setPomodoroIsBreak(true);
-          setHourlyBreakBankSecondsLeft(Number(nativeSecs));
+          setHourlyBreakBankSecondsLeft(syncedBank);
         } else if (pomodoroIsBreak && (!isActive || nativeSecs <= 0)) {
+          const remainingBank =
+            breakSessionDurationRef.current > 0
+              ? Math.max(0, breakBankAtStartRef.current - breakSessionDurationRef.current)
+              : 0;
+          breakSessionRemainingRef.current = 0;
+          breakSessionDurationRef.current = 0;
           setPomodoroIsBreak(false);
-          setHourlyBreakBankSecondsLeft(0);
+          setHourlyBreakBankSecondsLeft(remainingBank);
           setShowPomodoroBreakModal(false);
           voidAudio.playZenBowl();
         }
@@ -759,6 +901,8 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
       const breakDuration = Math.min(breakSpan, hourlyBreakBankSecondsLeft);
       const timer = window.setTimeout(() => {
         lastAutoTriggeredCycleRef.current = cycleIndex;
+        breakBankAtStartRef.current = hourlyBreakBankSecondsLeft;
+        breakSessionDurationRef.current = breakDuration;
         breakSessionRemainingRef.current = breakDuration;
         haptics.tick(900);
         setPomodoroIsBreak(true);
@@ -800,13 +944,29 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
       setShowPomodoroBreakModal(true);
       return;
     }
+    const markCurrentCycleIfInBreakWindow = (nextMode: '50_10' | '25_5') => {
+      const focusSpan = nextMode === '25_5' ? 25 * 60 : 50 * 60;
+      const breakSpan = nextMode === '25_5' ? 5 * 60 : 10 * 60;
+      const cycleSpan = focusSpan + breakSpan;
+      const cycleIndex = Math.floor(activeLock.elapsedSeconds / cycleSpan);
+      const cyclePos = activeLock.elapsedSeconds % cycleSpan;
+      if (cyclePos >= focusSpan) {
+        lastAutoTriggeredCycleRef.current = cycleIndex;
+      } else {
+        lastAutoTriggeredCycleRef.current = -1;
+      }
+    };
+
     if (pomodoroMode === 'off') {
       setPomodoroMode('flexible_hourly');
     } else if (pomodoroMode === 'flexible_hourly') {
+      markCurrentCycleIfInBreakWindow('50_10');
       setPomodoroMode('50_10');
     } else if (pomodoroMode === '50_10') {
+      markCurrentCycleIfInBreakWindow('25_5');
       setPomodoroMode('25_5');
     } else {
+      lastAutoTriggeredCycleRef.current = -1;
       setPomodoroMode('off');
     }
   };
@@ -1597,92 +1757,285 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 />
               )}
 
-              {voidClockStyle === 'mono' && (
-                <div
-                  role="img"
-                  aria-label={`Remaining lock time ${timerText}`}
-                  className={`font-mono font-black tracking-tight tabular-nums text-4xl sm:text-5xl leading-none py-1 select-none ${
-                    isBrutalist
-                      ? 'text-[var(--nb-ink)]'
-                      : isMaterial
-                      ? 'text-[var(--md-sys-color-on-surface)]'
-                      : isLightMode
-                      ? 'text-stone-900'
-                      : 'text-white'
-                  }`}
-                  style={
-                    isMaterial || isBrutalist || isLightMode
-                      ? undefined
-                      : {
-                          textShadow: `0 0 22px ${activeAccent}66`,
-                        }
-                  }
-                >
-                  {timerText}
-                </div>
-              )}
+              {voidClockStyle === 'stacked' && (() => {
+                const safeSec = Math.max(0, Math.floor(activeLock.remainingSeconds));
+                const hours = Math.floor(safeSec / 3600).toString().padStart(2, '0');
+                const mins = Math.floor((safeSec % 3600) / 60).toString().padStart(2, '0');
+                const secs = (safeSec % 60).toString().padStart(2, '0');
 
-              {voidClockStyle === 'ring' && (() => {
-                const ringRadius = 66;
-                const ringCircumference = 2 * Math.PI * ringRadius;
-                const ringOffset = ringCircumference * (1 - progressPct / 100);
-                const strokeColor = isBrutalist
-                  ? 'var(--nb-pop-secondary)'
-                  : isMaterial
-                  ? 'var(--md-sys-color-primary)'
-                  : activeAccent;
+                const isDarkStacked = !isLightMode && !(isBrutalist && !isBrutalistNight);
+
+                const bands = [
+                  {
+                    value: hours,
+                    unit: 'H',
+                    clipped: true,
+                    bg: isBrutalist
+                      ? isBrutalistNight
+                        ? '#1C1C1E'
+                        : '#E5E2D7'
+                      : isMaterial
+                      ? 'var(--md-sys-color-surface-container-low)'
+                      : isDarkStacked
+                      ? 'rgba(255, 255, 255, 0.05)'
+                      : 'rgba(255, 255, 255, 0.45)',
+                    digitColor: isBrutalist
+                      ? isBrutalistNight
+                        ? 'rgba(247, 244, 234, 0.55)'
+                        : 'rgba(17, 17, 17, 0.55)'
+                      : isMaterial
+                      ? 'var(--md-sys-color-on-surface-variant)'
+                      : isDarkStacked
+                      ? 'rgba(255, 255, 255, 0.48)'
+                      : 'rgba(20, 20, 20, 0.48)',
+                    unitColor: isBrutalist
+                      ? isBrutalistNight
+                        ? 'rgba(247, 244, 234, 0.55)'
+                        : 'rgba(17, 17, 17, 0.55)'
+                      : isMaterial
+                      ? 'var(--md-sys-color-on-surface-variant)'
+                      : isDarkStacked
+                      ? 'rgba(255, 255, 255, 0.42)'
+                      : 'rgba(20, 20, 20, 0.42)',
+                    zIndex: 10,
+                  },
+                  {
+                    value: mins,
+                    unit: 'Min',
+                    clipped: true,
+                    bg: isBrutalist
+                      ? isBrutalistNight
+                        ? '#252529'
+                        : '#FFFFFF'
+                      : isMaterial
+                      ? 'var(--md-sys-color-surface-container)'
+                      : isDarkStacked
+                      ? 'rgba(255, 255, 255, 0.10)'
+                      : 'rgba(255, 255, 255, 0.65)',
+                    digitColor: isBrutalist
+                      ? isBrutalistNight
+                        ? 'rgba(247, 244, 234, 0.85)'
+                        : '#111111'
+                      : isMaterial
+                      ? 'var(--md-sys-color-on-surface)'
+                      : isDarkStacked
+                      ? 'rgba(255, 255, 255, 0.82)'
+                      : 'rgba(20, 20, 20, 0.80)',
+                    unitColor: isBrutalist
+                      ? isBrutalistNight
+                        ? 'rgba(247, 244, 234, 0.72)'
+                        : 'rgba(17, 17, 17, 0.72)'
+                      : isMaterial
+                      ? 'var(--md-sys-color-on-surface-variant)'
+                      : isDarkStacked
+                      ? 'rgba(255, 255, 255, 0.68)'
+                      : 'rgba(20, 20, 20, 0.65)',
+                    zIndex: 20,
+                  },
+                  {
+                    value: secs,
+                    unit: 'Sec',
+                    clipped: false,
+                    bg: isBrutalist
+                      ? 'var(--nb-pop-secondary)'
+                      : isMaterial
+                      ? 'var(--md-sys-color-primary-container)'
+                      : isDarkStacked
+                      ? `linear-gradient(135deg, ${activeAccent}33, ${activeAccent}18)`
+                      : `linear-gradient(135deg, ${activeAccent}2B, rgba(255, 255, 255, 0.78))`,
+                    digitColor: isBrutalist
+                      ? '#111111'
+                      : isMaterial
+                      ? 'var(--md-sys-color-on-primary-container)'
+                      : isDarkStacked
+                      ? '#FFFFFF'
+                      : '#141414',
+                    unitColor: isBrutalist
+                      ? '#111111'
+                      : isMaterial
+                      ? 'var(--md-sys-color-on-primary-container)'
+                      : activeAccent,
+                    zIndex: 30,
+                  },
+                ];
+
                 return (
                   <div
                     role="img"
-                    aria-label={`Remaining lock time ${timerText}, ${progressPct}% complete`}
-                    className="relative flex items-center justify-center w-40 h-40 my-1 select-none"
+                    aria-label={`Remaining lock time ${timerText}`}
+                    className={`w-full max-w-[250px] sm:max-w-[272px] my-1.5 overflow-hidden select-none flex flex-col ${
+                      isBrutalist
+                        ? 'rounded-[6px] border-2 border-[var(--nb-border-color)] shadow-[4px_4px_0px_0px_var(--nb-border-color)]'
+                        : isMaterial
+                        ? `rounded-[24px] border border-[var(--md-sys-color-outline-variant)] ${
+                            isMaterialDark
+                              ? 'shadow-[0_8px_28px_rgba(0,0,0,0.35)]'
+                              : 'shadow-[0_8px_24px_rgba(0,0,0,0.10)]'
+                          }`
+                        : `rounded-2xl backdrop-blur-xl backdrop-saturate-150 border ${
+                            isDarkStacked
+                              ? 'shadow-[0_8px_32px_rgba(0,0,0,0.45)]'
+                              : 'shadow-[0_8px_24px_rgba(0,0,0,0.08)]'
+                          }`
+                    }`}
+                    style={
+                      !isBrutalist && !isMaterial
+                        ? { borderColor: `${activeAccent}40` }
+                        : undefined
+                    }
                   >
-                    <svg viewBox="0 0 156 156" className="w-full h-full -rotate-90">
-                      <circle
-                        cx="78"
-                        cy="78"
-                        r={ringRadius}
-                        fill="none"
-                        stroke={isLightMode ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)'}
-                        strokeWidth={isBrutalist ? 8 : 6}
-                      />
-                      <circle
-                        cx="78"
-                        cy="78"
-                        r={ringRadius}
-                        fill="none"
-                        stroke={strokeColor}
-                        strokeWidth={isBrutalist ? 8 : 6}
-                        strokeLinecap={isBrutalist ? 'butt' : 'round'}
-                        strokeDasharray={ringCircumference}
-                        strokeDashoffset={ringOffset}
+                    {bands.map((band, idx) => (
+                      <div
+                        key={band.unit}
+                        className={`relative w-full overflow-hidden flex justify-center ${
+                          band.clipped
+                            ? 'h-[52px] sm:h-[58px] items-end'
+                            : 'h-[62px] sm:h-[68px] items-center'
+                        } ${
+                          isBrutalist && idx > 0
+                            ? 'border-t-2 border-[var(--nb-border-color)]'
+                            : ''
+                        }`}
                         style={{
-                          transition: 'stroke-dashoffset 0.6s ease',
+                          background: band.bg,
+                          zIndex: band.zIndex,
+                          boxShadow:
+                            !isBrutalist && idx > 0
+                              ? isMaterial
+                                ? isMaterialDark
+                                  ? '0 -4px 12px rgba(0, 0, 0, 0.25)'
+                                  : '0 -4px 12px rgba(0, 0, 0, 0.05)'
+                                : isDarkStacked
+                                ? '0 -4px 14px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.16)'
+                                : '0 -4px 14px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.65)'
+                              : undefined,
                         }}
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span
-                        className={`font-mono font-bold tabular-nums text-xl tracking-tight ${
-                          isBrutalist
-                            ? 'text-[var(--nb-ink)]'
-                            : isMaterial
-                            ? 'text-[var(--md-sys-color-on-surface)]'
-                            : isLightMode
-                            ? 'text-stone-900'
-                            : 'text-white'
-                        }`}
                       >
-                        {timerText}
-                      </span>
-                      <span
-                        className={`text-[9px] font-mono uppercase tracking-widest mt-0.5 ${
-                          isLightMode ? 'text-stone-500' : 'text-zinc-400'
-                        }`}
-                      >
-                        {progressPct}%
-                      </span>
-                    </div>
+                        <div
+                          className={`w-[152px] sm:w-[168px] flex items-start justify-between ${
+                            band.clipped ? 'translate-y-[8px] sm:translate-y-[9px]' : ''
+                          }`}
+                        >
+                          <span
+                            className="font-sans font-semibold tabular-nums tracking-[-0.04em] text-[52px] sm:text-[58px] leading-[0.84]"
+                            style={{ color: band.digitColor }}
+                          >
+                            {band.value}
+                          </span>
+                          <span
+                            className="font-sans font-medium text-[11px] sm:text-[12px] tracking-wide pt-1"
+                            style={{ color: band.unitColor }}
+                          >
+                            {band.unit}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+
+              {voidClockStyle === 'flip' && (() => {
+                const safeSec = Math.max(0, Math.floor(activeLock.remainingSeconds));
+                const hours = Math.floor(safeSec / 3600).toString().padStart(2, '0');
+                const mins = Math.floor((safeSec % 3600) / 60).toString().padStart(2, '0');
+                const secs = (safeSec % 60).toString().padStart(2, '0');
+
+                const isDarkFlip = !isLightMode && !(isBrutalist && !isBrutalistNight);
+
+                const topBg = isBrutalist
+                  ? isBrutalistNight
+                    ? '#27272B'
+                    : '#FFFFFF'
+                  : isMaterial
+                  ? isMaterialDark
+                    ? '#2E2A28'
+                    : '#FFFFFF'
+                  : isDarkFlip
+                  ? '#1E242D'
+                  : '#FFFFFF';
+
+                const bottomBg = isBrutalist
+                  ? isBrutalistNight
+                    ? '#1C1C20'
+                    : '#EAE6DA'
+                  : isMaterial
+                  ? isMaterialDark
+                    ? '#23201E'
+                    : '#EFEAE4'
+                  : isDarkFlip
+                  ? '#151920'
+                  : '#F0EEE9';
+
+                const digitColor = isBrutalist
+                  ? isBrutalistNight
+                    ? '#F7F4EA'
+                    : '#111111'
+                  : isMaterial
+                  ? isMaterialDark
+                    ? '#F3EDE8'
+                    : '#353B5B'
+                  : isDarkFlip
+                  ? '#FFFFFF'
+                  : '#1C1917';
+
+                const seamColor = isDarkFlip ? 'rgba(0, 0, 0, 0.55)' : 'rgba(0, 0, 0, 0.14)';
+                const hingeColor = isDarkFlip ? 'rgba(255, 255, 255, 0.24)' : 'rgba(0, 0, 0, 0.28)';
+                const borderClass = isBrutalist
+                  ? 'border-2 border-[var(--nb-border-color)]'
+                  : isDarkFlip
+                  ? 'border border-white/10'
+                  : 'border border-black/10';
+                const roundedClass = isBrutalist ? 'rounded-[6px]' : 'rounded-[8px]';
+                const labelClass = `text-[8.5px] sm:text-[9px] font-mono uppercase tracking-[0.16em] mt-1.5 ${
+                  isBrutalist
+                    ? 'text-[var(--nb-ink-muted)] font-bold'
+                    : isMaterial
+                    ? 'text-[var(--md-sys-color-on-surface-variant)]'
+                    : isDarkFlip
+                    ? 'text-zinc-400'
+                    : 'text-stone-500'
+                }`;
+
+                const groups = [
+                  { digits: hours, label: 'HOURS' },
+                  { digits: mins, label: 'MINUTES' },
+                  { digits: secs, label: 'SECONDS' },
+                ];
+
+                return (
+                  <div
+                    role="img"
+                    aria-label={`Remaining lock time ${timerText}`}
+                    className="flex items-center justify-center gap-3 sm:gap-4 py-2 select-none"
+                  >
+                    {groups.map((group) => (
+                      <div key={group.label} className="flex flex-col items-center">
+                        <div className="flex items-center gap-1">
+                          <FlipDigitTile
+                            digit={group.digits[0]}
+                            topBg={topBg}
+                            bottomBg={bottomBg}
+                            digitColor={digitColor}
+                            seamColor={seamColor}
+                            hingeColor={hingeColor}
+                            borderClass={borderClass}
+                            roundedClass={roundedClass}
+                          />
+                          <FlipDigitTile
+                            digit={group.digits[1]}
+                            topBg={topBg}
+                            bottomBg={bottomBg}
+                            digitColor={digitColor}
+                            seamColor={seamColor}
+                            hingeColor={hingeColor}
+                            borderClass={borderClass}
+                            roundedClass={roundedClass}
+                          />
+                        </div>
+                        <span className={labelClass}>{group.label}</span>
+                      </div>
+                    ))}
                   </div>
                 );
               })()}

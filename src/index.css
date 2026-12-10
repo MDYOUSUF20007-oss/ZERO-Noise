@@ -335,3 +335,42 @@ html[data-gpu-safeguard="true"] .zn-hold-sheen {
   border-radius: 20px;
 }
 
+@keyframes zeroFlipTopDown {
+  0% {
+    transform: rotateX(0deg);
+  }
+  100% {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes zeroFlipBottomDown {
+  0% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+.zero-flip-top-anim {
+  transform-origin: 50% 100%;
+  backface-visibility: hidden;
+  animation: zeroFlipTopDown 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.zero-flip-bottom-anim {
+  transform-origin: 50% 0%;
+  backface-visibility: hidden;
+  transform: rotateX(90deg);
+  animation: zeroFlipBottomDown 0.2s cubic-bezier(0, 0, 0.2, 1) 0.17s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zero-flip-top-anim,
+  .zero-flip-bottom-anim {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+

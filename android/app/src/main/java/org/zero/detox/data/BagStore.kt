@@ -223,10 +223,24 @@ class BagStore(private val context: Context) {
             "com.android.gallery3d"
         )
 
+        val SHARE_CHOOSER_PACKAGES = setOf(
+            "android",
+            "com.android.internal",
+            "com.android.intentresolver",
+            "com.google.android.intentresolver",
+            "com.samsung.android.app.sharelive",
+            "com.samsung.android.sharelive",
+            "com.oplus.sharesheet",
+            "com.coloros.sharesheet",
+            "com.vivo.share"
+        )
+
         val COMPANION_HELPER_PACKAGES = setOf(
             // Intent Resolver / Chooser dialogs
             "android",
             "com.android.internal",
+            "com.android.intentresolver",
+            "com.google.android.intentresolver",
             // WebViews (payment 3DS, banking verification, in-app auth)
             "com.google.android.webview",
             "com.android.webview",
@@ -239,9 +253,17 @@ class BagStore(private val context: Context) {
         )
 
         @JvmStatic
+        fun isShareChooserPackage(pkg: String): Boolean {
+            if (pkg.isBlank()) return false
+            if (PROTECTED_SYSTEM_PACKAGES.contains(pkg)) return false
+            return SHARE_CHOOSER_PACKAGES.contains(pkg)
+        }
+
+        @JvmStatic
         fun isCompanionHelperPackage(pkg: String): Boolean {
             if (pkg.isBlank()) return false
             if (PROTECTED_SYSTEM_PACKAGES.contains(pkg)) return false
+            if (SHARE_CHOOSER_PACKAGES.contains(pkg)) return true
             if (COMPANION_HELPER_PACKAGES.contains(pkg)) return true
             if (CORE_DOCUMENT_AND_MEDIA_PACKAGES.contains(pkg)) return true
             return false
@@ -528,6 +550,9 @@ class BagStore(private val context: Context) {
             return true
         }
 
+        // 2b. System Share Sheet / Intent Resolver (target app is still enforced once selected)
+        if (isShareChooserPackage(pkg)) return true
+
         // 3. Core Document, PDF, Comic & Media picker packages (reading PDF in WhatsApp, editing video/photos, etc.)
         if (CORE_DOCUMENT_AND_MEDIA_PACKAGES.contains(pkg)) return true
 
@@ -537,8 +562,12 @@ class BagStore(private val context: Context) {
         // 5. Payment & UPI apps (Samsung Wallet, Navi, Paytm, PhonePe, GPay, etc.) are compulsory and always permitted
         if (getAllowedPaymentPackages().contains(pkg)) return true
 
-        // 6. AI & System Assistants are compulsory and always permitted during locks
-        if (COMPULSORY_AI_ASSISTANT_PACKAGES.contains(pkg)) return true
+        // 6. AI & System Assistants are allowed by default unless explicitly configured as hard_block in EngageConfig
+        if (COMPULSORY_AI_ASSISTANT_PACKAGES.contains(pkg)) {
+            val explicitRule = EngageConfigStore(context).loadActiveConfig()?.appConfigs?.get(pkg)
+            if (explicitRule == null) return true
+            return explicitRule.mode != org.zero.detox.engage.EngageConfig.AccessMode.HARD_BLOCK
+        }
 
         // 7. System customization, lockscreen widgets & gesture utilities (Samsung One Hand Operation +, Good Lock, AOD)
         // are always permitted in background and never blocked or popped over

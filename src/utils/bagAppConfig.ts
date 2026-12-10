@@ -141,7 +141,7 @@ export function isCompulsoryDialerPackage(appOrPkg: BagApp | string | null | und
   if (!appOrPkg) return false;
   const pkg = typeof appOrPkg === 'string' ? appOrPkg.trim() : (appOrPkg.packageName || '').trim();
   if (!pkg) return false;
-  return COMPULSORY_DIALER_SET.has(pkg) || COMPULSORY_AI_ASSISTANT_SET.has(pkg);
+  return COMPULSORY_DIALER_SET.has(pkg);
 }
 
 export function isCompulsoryAiAssistantPackage(appOrPkg: BagApp | string | null | undefined): boolean {
@@ -327,7 +327,6 @@ export function buildEngageSessionPayload(input: {
 }): EngageSessionPayload {
   const compulsorySet = new Set<string>([
     ...COMPULSORY_DIALER_PACKAGES,
-    ...COMPULSORY_AI_ASSISTANT_PACKAGES,
   ]);
   if (input.bag.allowSms) {
     for (const smsPkg of DEFAULT_SMS_PACKAGES) {
@@ -338,7 +337,7 @@ export function buildEngageSessionPayload(input: {
     for (const installed of input.installedApps) {
       const pkg = typeof installed?.packageName === 'string' ? installed.packageName.trim() : '';
       if (!isValidAndroidPackageName(pkg) || isProtectedSystemPackage(pkg)) continue;
-      if (COMPULSORY_DIALER_SET.has(pkg) || COMPULSORY_AI_ASSISTANT_SET.has(pkg)) {
+      if (COMPULSORY_DIALER_SET.has(pkg)) {
         compulsorySet.add(pkg);
       } else if (input.bag.allowSms && DEFAULT_SMS_SET.has(pkg)) {
         compulsorySet.add(pkg);
