@@ -916,6 +916,7 @@ class AccessibilityOverlayController(
     fun destroyAll() {
         hideBlockingOverlay()
         hideNudgeBanner()
+        hideFiveMinuteReminderBanner()
     }
 
     private fun clearBlockingRunnablesAndAnimators() {

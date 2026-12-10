@@ -108,8 +108,6 @@ class LockForegroundService : Service() {
                     val allowedNow = if (fgPkg != null) {
                         if (cachedLauncherPackages.contains(fgPkg)) {
                             false
-                        } else if (bagStore.isPackageAllowedDuringLock(fgPkg)) {
-                            true
                         } else if (TheVoidActivity.activeBagPackage != null && BagStore.isCompanionHelperPackage(fgPkg)) {
                             true
                         } else if (accessibilityActive) {
@@ -136,8 +134,10 @@ class LockForegroundService : Service() {
                 }
             } else {
                 lastKnownForegroundPkg = packageName
-                TheVoidActivity.resetBagSession()
-                cancelReminderNotification()
+                if (!inBagTransitionGrace) {
+                    TheVoidActivity.resetBagSession()
+                    cancelReminderNotification()
+                }
                 if (!isZeroAccessibilityServiceEnabled()) {
                     fallbackEngageEngine.onForegroundTick(
                         foregroundPkg = packageName,

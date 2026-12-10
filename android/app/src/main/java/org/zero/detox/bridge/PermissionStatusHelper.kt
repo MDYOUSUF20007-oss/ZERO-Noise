@@ -103,4 +103,10 @@ object PermissionStatusHelper {
         val cleaned = sha256.replace(":", "").trim().uppercase()
         return ALLOWED_RELEASE_CERT_SHA256_HEX_SET.contains(cleaned)
     }
+
+    @JvmStatic
+    fun canScheduleExactAlarms(sdkInt: Int, canScheduleExact: Boolean): Boolean {
+        if (sdkInt < Build.VERSION_CODES.S) return true
+        return canScheduleExact
+    }
 }

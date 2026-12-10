@@ -174,7 +174,7 @@ class LockEngine @JvmOverloads constructor(
             prefs: SharedPreferences,
             nowWallMs: Long,
             nowElapsedMs: Long
-        ): LockTimingSnapshot {
+        ): LockTimingSnapshot = synchronized(COMPLETION_LOCK) {
             val current = evaluateLockTiming(prefs, nowWallMs, nowElapsedMs)
             if (current.isLocked && current.needsRebootRebase) {
                 val durationMs = current.durationSeconds * 1000L
@@ -184,9 +184,9 @@ class LockEngine @JvmOverloads constructor(
                     .putLong(KEY_BOOT_ANCHOR_ELAPSED_MS, nowElapsedMs)
                     .putBoolean(KEY_REBOOT_REBASED, true)
                     .commit()
-                return evaluateLockTiming(prefs, nowWallMs, nowElapsedMs)
+                return@synchronized evaluateLockTiming(prefs, nowWallMs, nowElapsedMs)
             }
-            return current
+            return@synchronized current
         }
 
         @JvmStatic
@@ -230,28 +230,30 @@ class LockEngine @JvmOverloads constructor(
         val targetEndTime = nowWall + (safeDuration * 1000L)
         val sessionId = "sess_${nowWall}_${nowElapsed}"
 
-        prefs.edit()
-            .putBoolean(KEY_IS_LOCKED, true)
-            .putString(KEY_SESSION_ID, sessionId)
-            .putString(KEY_SESSION_TAG, tag)
-            .putLong(KEY_START_TIME, nowWall)
-            .putLong(KEY_TARGET_END_TIME, targetEndTime)
-            .putLong(KEY_DURATION_SECONDS, safeDuration)
-            .putLong(KEY_BOOT_ANCHOR_ELAPSED_MS, nowElapsed)
-            .putLong(KEY_PRIOR_ELAPSED_MS, 0L)
-            .putBoolean(KEY_REBOOT_REBASED, false)
-            .putBoolean(KEY_BURN_THE_BOATS, safeBurnTheBoats)
-            .commit()
+        synchronized(COMPLETION_LOCK) {
+            prefs.edit()
+                .putBoolean(KEY_IS_LOCKED, true)
+                .putString(KEY_SESSION_ID, sessionId)
+                .putString(KEY_SESSION_TAG, tag)
+                .putLong(KEY_START_TIME, nowWall)
+                .putLong(KEY_TARGET_END_TIME, targetEndTime)
+                .putLong(KEY_DURATION_SECONDS, safeDuration)
+                .putLong(KEY_BOOT_ANCHOR_ELAPSED_MS, nowElapsed)
+                .putLong(KEY_PRIOR_ELAPSED_MS, 0L)
+                .putBoolean(KEY_REBOOT_REBASED, false)
+                .putBoolean(KEY_BURN_THE_BOATS, safeBurnTheBoats)
+                .commit()
 
-        _sessionState.value = SessionState(
-            isLocked = true,
-            sessionTag = tag,
-            startTimeMillis = nowWall,
-            targetEndTimeMillis = targetEndTime,
-            durationSeconds = safeDuration,
-            elapsedSeconds = 0L,
-            remainingSeconds = safeDuration
-        )
+            _sessionState.value = SessionState(
+                isLocked = true,
+                sessionTag = tag,
+                startTimeMillis = nowWall,
+                targetEndTimeMillis = targetEndTime,
+                durationSeconds = safeDuration,
+                elapsedSeconds = 0L,
+                remainingSeconds = safeDuration
+            )
+        }
 
         try {
             val serviceIntent = Intent(context, LockForegroundService::class.java).apply {
@@ -260,7 +262,17 @@ class LockEngine @JvmOverloads constructor(
                 putExtra("EXTRA_TAG", tag)
             }
             ContextCompat.startForegroundService(context, serviceIntent)
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
+                e is android.app.ForegroundServiceStartNotAllowedException
+            ) {
+                synchronized(COMPLETION_LOCK) {
+                    prefs.edit().putBoolean(KEY_IS_LOCKED, false).commit()
+                    _sessionState.value = SessionState(isLocked = false)
+                }
+                return
+            }
+        }
 
         try {
             val voidIntent = Intent(context, MainActivity::class.java).apply {
