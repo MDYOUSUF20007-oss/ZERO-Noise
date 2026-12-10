@@ -638,6 +638,8 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
   const [pomodoroMode, setPomodoroMode] = useState<PomodoroMode>('flexible_hourly');
   const [pomodoroIsBreak, setPomodoroIsBreak] = useState<boolean>(false);
   const [showPomodoroBreakModal, setShowPomodoroBreakModal] = useState<boolean>(false);
+  const lastAutoTriggeredCycleRef = useRef<number>(-1);
+  const breakSessionRemainingRef = useRef<number>(0);
 
   // New hour rollover: replenishes the 10-minute break bank
   useEffect(() => {
@@ -656,8 +658,15 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
 
   // Start or resume break using remaining bank seconds
   const handleStartPomodoroBreak = (customDuration?: number) => {
-    const duration = customDuration ?? hourlyBreakBankSecondsLeft;
+    const maxSpan =
+      pomodoroMode === '25_5'
+        ? 5 * 60
+        : pomodoroMode === '50_10'
+          ? 10 * 60
+          : hourlyBreakBankSecondsLeft;
+    const duration = customDuration ?? Math.min(maxSpan, hourlyBreakBankSecondsLeft);
     if (duration <= 0) return;
+    breakSessionRemainingRef.current = duration;
     haptics.tick(900);
     setPomodoroIsBreak(true);
     setShowPomodoroBreakModal(true);
@@ -683,8 +692,11 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
     if (!pomodoroIsBreak) return;
 
     const interval = setInterval(() => {
+      breakSessionRemainingRef.current = Math.max(0, breakSessionRemainingRef.current - 1);
+      const sessionDone = breakSessionRemainingRef.current <= 0;
       setHourlyBreakBankSecondsLeft((prev) => {
-        if (prev <= 1) {
+        const next = Math.max(0, prev - 1);
+        if (next <= 0 || sessionDone) {
           clearInterval(interval);
           setPomodoroIsBreak(false);
           setShowPomodoroBreakModal(false);
@@ -693,9 +705,8 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
           }
           haptics.tick(950);
           voidAudio.playZenBowl();
-          return 0;
         }
-        return prev - 1;
+        return next;
       });
     }, 1000);
 
@@ -737,11 +748,18 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
     const breakSpan = pomodoroMode === '25_5' ? 5 * 60 : 10 * 60;
     const cycleSpan = focusSpan + breakSpan;
 
+    const cycleIndex = Math.floor(activeLock.elapsedSeconds / cycleSpan);
     const cyclePos = activeLock.elapsedSeconds % cycleSpan;
 
-    if (cyclePos >= focusSpan && hourlyBreakBankSecondsLeft > 0) {
+    if (
+      cyclePos >= focusSpan &&
+      hourlyBreakBankSecondsLeft > 0 &&
+      lastAutoTriggeredCycleRef.current !== cycleIndex
+    ) {
       const breakDuration = Math.min(breakSpan, hourlyBreakBankSecondsLeft);
       const timer = window.setTimeout(() => {
+        lastAutoTriggeredCycleRef.current = cycleIndex;
+        breakSessionRemainingRef.current = breakDuration;
         haptics.tick(900);
         setPomodoroIsBreak(true);
         setShowPomodoroBreakModal(true);

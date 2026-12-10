@@ -49,6 +49,7 @@ import {
   isScheduleWarningActive,
   getScheduleRemainingSeconds,
   getScheduleDurationMinutes,
+  getScheduleOccurrenceDayTag,
 } from '../utils/routineEngine';
 import { syncCompulsoryStudyAppsToNative } from '../utils/compulsoryStudyApps';
 import {
@@ -1487,7 +1488,7 @@ export function useZeroStore() {
 
       const nowPerf = performance.now();
       if (webStartPerfMsRef.current === null) {
-        webStartPerfMsRef.current = nowPerf;
+        webStartPerfMsRef.current = nowPerf - Math.max(0, current.elapsedSeconds || 0) * 1000;
       }
       const startPerf = webStartPerfMsRef.current;
       const nowWall = Date.now();
@@ -2078,10 +2079,10 @@ export function useZeroStore() {
     const checkSchedules = () => {
       if (activeLockRef.current.isLocked) return;
       const now = new Date();
-      const dayTag = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
 
       for (const sched of schedules) {
         if (!sched.isEnabled) continue;
+        const dayTag = getScheduleOccurrenceDayTag(sched, now);
 
         // 1. Pre-lock heads-up banner inside app
         if (isScheduleWarningActive(sched, sched.preLockWarningMinutes || 5, now)) {
@@ -2105,17 +2106,27 @@ export function useZeroStore() {
         // 2. Auto-ignite lock when inside an active schedule window
         if (isScheduleActiveNow(sched, now)) {
           const fireKey = `fire_${sched.id}_${dayTag}_${sched.startTime}`;
+          let firedMap: Record<string, string> = {};
           let alreadyFired = false;
           try {
-            alreadyFired = localStorage.getItem('zero_sched_auto_fired_v1') === fireKey;
+            const raw = localStorage.getItem('zero_sched_auto_fired_v1');
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                firedMap = parsed as Record<string, string>;
+                alreadyFired = firedMap[sched.id] === fireKey;
+              }
+            }
           } catch {
+            firedMap = {};
             alreadyFired = false;
           }
           if (!alreadyFired) {
             const remSecs = getScheduleRemainingSeconds(sched, now);
             if (remSecs >= 60) {
               try {
-                localStorage.setItem('zero_sched_auto_fired_v1', fireKey);
+                firedMap[sched.id] = fireKey;
+                localStorage.setItem('zero_sched_auto_fired_v1', JSON.stringify(firedMap));
               } catch {
                 // Ignore
               }

@@ -509,7 +509,10 @@ export function InterfaceStyleProvider({
         saved === 'crimson' ||
         saved === 'mint' ||
         saved === 'tangerine' ||
-        saved === 'lavender'
+        saved === 'lavender' ||
+        saved === 'bauhaus' ||
+        saved === 'lime' ||
+        saved === 'indigo'
       ) {
         return saved;
       }

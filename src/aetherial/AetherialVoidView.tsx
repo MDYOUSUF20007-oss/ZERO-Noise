@@ -285,6 +285,13 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
     }
   }, [activeLock.remainingSeconds]);
 
+  // Stop ambient audio on unmount
+  useEffect(() => {
+    return () => {
+      voidAudio.stop();
+    };
+  }, []);
+
   const handleToggleAudio = () => {
     haptics.tick(700);
     if (isPlayingAudio) {

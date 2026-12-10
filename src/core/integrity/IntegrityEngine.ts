@@ -1142,6 +1142,10 @@ function persistProtectedState(state: ProtectedIntegrityState): void {
       state.hasClaimedFirstDonationParachute ? '1' : '0'
     );
     localStorage.setItem(
+      PROTECTED_STORAGE_KEYS.DEVELOPER_MODE,
+      state.isDeveloper ? '1' : '0'
+    );
+    localStorage.setItem(
       PROTECTED_STORAGE_KEYS.CONSUMED_NATIVE_EVENTS,
       JSON.stringify(state.consumedNativeEventIds.slice(-500))
     );
@@ -1226,6 +1230,8 @@ function loadProtectedState(): ProtectedIntegrityState {
     localStorage.getItem(PROTECTED_STORAGE_KEYS.CLAIMED_FIRST_TIME_PARACHUTE) === '1';
   const claimedFirstDonation =
     localStorage.getItem(PROTECTED_STORAGE_KEYS.CLAIMED_FIRST_DONATION_PARACHUTE) === '1';
+  const isDeveloper =
+    localStorage.getItem(PROTECTED_STORAGE_KEYS.DEVELOPER_MODE) === '1';
 
   return sanitizeStoredState({
     cumulativeSeconds: Number(
@@ -1238,8 +1244,8 @@ function loadProtectedState(): ProtectedIntegrityState {
     bonusParachutes: Number(localStorage.getItem(PROTECTED_STORAGE_KEYS.BONUS_PARACHUTES) || '0'),
     hasClaimedFirstTimeParachute: claimedFirstTime,
     hasClaimedFirstDonationParachute: claimedFirstDonation,
-    isZeroSupporter: claimedFirstDonation,
-    isDeveloper: false,
+    isZeroSupporter: claimedFirstDonation || isDeveloper,
+    isDeveloper,
     sessions,
     ledger,
     consumedNativeEventIds,
@@ -2222,6 +2228,7 @@ function buildZbakPayload(input: {
     cumulativeSeconds: state.cumulativeSeconds,
     bonusParachutes: state.bonusParachutes,
     usedParachutes: state.usedParachutes,
+    isDeveloper: state.isDeveloper,
   }).currentBalance;
   const reclaimedHours = Number((state.totalReclaimedSeconds / 3600).toFixed(1));
   const badges = evaluateBadges({
