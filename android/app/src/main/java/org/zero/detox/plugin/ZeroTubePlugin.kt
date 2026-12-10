@@ -60,15 +60,17 @@ class ZeroTubePlugin : Plugin() {
     }
 
     private fun ensureNewPipeInitialized() {
-        if (newPipeInitialized.compareAndSet(false, true)) {
+        if (newPipeInitialized.get()) return
+        synchronized(newPipeInitialized) {
+            if (newPipeInitialized.get()) return
             try {
                 NewPipe.init(
                     ZeroTubeDownloader.getInstance(),
                     Localization("en", "IN"),
                     ContentCountry("IN")
                 )
+                newPipeInitialized.set(true)
             } catch (t: Throwable) {
-                newPipeInitialized.set(false)
                 Log.e(TAG, "Failed to initialize NewPipeExtractor", t)
             }
         }

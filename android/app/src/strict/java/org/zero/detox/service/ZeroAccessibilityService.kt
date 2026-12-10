@@ -160,7 +160,9 @@ class ZeroAccessibilityService : AccessibilityService() {
                 overlayController.hideBlockingOverlay()
                 overlayController.hideNudgeBanner()
                 overlayController.hideFiveMinuteReminderBanner()
-                TheVoidActivity.resetBagSession()
+                if (nowElapsed > TheVoidActivity.bagLaunchGraceUntilElapsed) {
+                    TheVoidActivity.resetBagSession()
+                }
                 engageEngine.onForegroundTick(
                     foregroundPkg = packageName,
                     nowElapsedMs = nowElapsed,
@@ -412,7 +414,8 @@ class ZeroAccessibilityService : AccessibilityService() {
         if (inPomodoroBreak) {
             overlayController.hideBlockingOverlay()
             overlayController.hideNudgeBanner()
-            if (eventPkg == "com.android.packageinstaller" ||
+            if (eventPkg == "com.android.settings" ||
+                eventPkg == "com.android.packageinstaller" ||
                 eventPkg == "com.google.android.packageinstaller" ||
                 eventPkg == "com.samsung.android.packageinstaller"
             ) {
@@ -484,18 +487,7 @@ class ZeroAccessibilityService : AccessibilityService() {
             return
         }
 
-        // 4. Dialers, Payment/Wallet apps, System Customization / Gestures, AI Assistants and compulsory/legacy Bag apps
-        if (cachedDialerPackages.contains(eventPkg) ||
-            nowElapsed <= TheVoidActivity.dialerGraceUntilElapsed ||
-            isAlwaysExemptApp(eventPkg)
-        ) {
-            overlayController.hideBlockingOverlay()
-            overlayController.hideNudgeBanner()
-            return
-        }
-        TheVoidActivity.dialerGraceUntilElapsed = 0L
-
-        // 5. Home Launchers: never corrupt controlled app timers in EngageRuntimeEngine,
+        // 4. Home Launchers: never corrupt controlled app timers in EngageRuntimeEngine,
         // and return user to TheVoidActivity if navigating to desktop outside brief launch grace
         if (cachedLauncherPackages.contains(eventPkg)) {
             if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
@@ -508,6 +500,17 @@ class ZeroAccessibilityService : AccessibilityService() {
             }
             return
         }
+
+        // 5. Dialers, Payment/Wallet apps, System Customization / Gestures, AI Assistants and compulsory/legacy Bag apps
+        if (cachedDialerPackages.contains(eventPkg) ||
+            nowElapsed <= TheVoidActivity.dialerGraceUntilElapsed ||
+            isAlwaysExemptApp(eventPkg)
+        ) {
+            overlayController.hideBlockingOverlay()
+            overlayController.hideNudgeBanner()
+            return
+        }
+        TheVoidActivity.dialerGraceUntilElapsed = 0L
 
         val eventType = event.eventType
 
@@ -773,7 +776,7 @@ class ZeroAccessibilityService : AccessibilityService() {
                 if (pkg != packageName &&
                     !cachedLauncherPackages.contains(pkg) &&
                     !isAlwaysExemptApp(pkg) &&
-                    !bagStore.isPackageAllowedDuringLock(pkg)
+                    (!bagStore.isPackageAllowedDuringLock(pkg) || engageConfigStore.isActive())
                 ) {
                     lastObservedAppPackage = pkg
                     return pkg

@@ -120,7 +120,39 @@ class ZeroNativeBridge(
             ).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            activity.startActivity(intent)
+            try {
+                activity.startActivity(intent)
+            } catch (_: Exception) {}
+        }
+    }
+
+    @JavascriptInterface
+    fun canScheduleExactAlarms(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
+        return try {
+            val alarmManager = activity.getSystemService(Context.ALARM_SERVICE) as? android.app.AlarmManager
+            PermissionStatusHelper.canScheduleExactAlarms(
+                Build.VERSION.SDK_INT,
+                alarmManager?.canScheduleExactAlarms() ?: false
+            )
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    @JavascriptInterface
+    fun requestExactAlarmPermission() {
+        if (isLockActive()) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            try {
+                val intent = Intent(
+                    Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.parse("package:${activity.packageName}")
+                ).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                activity.startActivity(intent)
+            } catch (_: Exception) {}
         }
     }
 
@@ -240,7 +272,9 @@ class ZeroNativeBridge(
         val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        activity.startActivity(intent)
+        try {
+            activity.startActivity(intent)
+        } catch (_: Exception) {}
     }
 
     private fun queryRestrictedSettingsAppOpMode(): Int? {
@@ -289,7 +323,9 @@ class ZeroNativeBridge(
         ).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        activity.startActivity(intent)
+        try {
+            activity.startActivity(intent)
+        } catch (_: Exception) {}
     }
 
     private fun computeStrictReady(): Boolean {
@@ -714,15 +750,25 @@ class ZeroNativeBridge(
                     resolver.update(itemUri, values, null, null)
                 }
             } else {
-                val picturesDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)
-                val zeroDir = File(picturesDir, "Zero")
+                val hasWritePerm = androidx.core.content.ContextCompat.checkSelfPermission(
+                    activity,
+                    android.Manifest.permission.WRITE_EXTERNAL_STORAGE
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                val baseDir = if (hasWritePerm) {
+                    android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)
+                } else {
+                    activity.getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES) ?: activity.filesDir
+                }
+                val zeroDir = File(baseDir, "Zero")
                 if (!zeroDir.exists()) zeroDir.mkdirs()
                 val outFile = File(zeroDir, safeFileName)
                 outFile.writeBytes(bytes)
-                val scanIntent = Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE).apply {
-                    data = Uri.fromFile(outFile)
+                if (hasWritePerm) {
+                    val scanIntent = Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE).apply {
+                        data = Uri.fromFile(outFile)
+                    }
+                    activity.sendBroadcast(scanIntent)
                 }
-                activity.sendBroadcast(scanIntent)
             }
 
             activity.runOnUiThread {
