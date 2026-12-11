@@ -19,6 +19,7 @@ import {
   X,
 } from '../../icons';
 import { useInterfaceStyle } from '../../context/interfaceStyleStore';
+import { getZeroSuiteThemeTokens } from '../../utils/zeroSuitePolicy';
 import { haptics } from '../../utils/haptics';
 import {
   formatZeroDocsFileSize,
@@ -82,7 +83,8 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
   recentDocs,
   onOpenGeneratedPdf,
 }) => {
-  const { isBrutalist } = useInterfaceStyle();
+  const { isBrutalist, isMaterial } = useInterfaceStyle();
+  const docsTokens = getZeroSuiteThemeTokens('docs', isBrutalist, isMaterial);
 
   const mergeInputRef = useRef<HTMLInputElement | null>(null);
   const splitInputRef = useRef<HTMLInputElement | null>(null);
@@ -135,9 +137,9 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
         boxShadow: '3px 3px 0 0 var(--nb-shadow-color)',
       }
     : {
-        backgroundColor: 'var(--accent-primary)',
-        color: 'var(--text-on-accent)',
-        boxShadow: '0 6px 18px -4px var(--liquid-accent-soft-glow)',
+        backgroundColor: docsTokens.solidBg,
+        color: docsTokens.onSolid,
+        boxShadow: isMaterial ? undefined : `0 6px 18px -4px ${docsTokens.softBg}`,
       };
 
   const handleModeSwitch = (mode: ZeroDocsToolMode) => {
@@ -540,7 +542,18 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
       <div className="liquid-glass rounded-2xl p-3.5 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl liquid-squircle flex items-center justify-center shrink-0">
+            <div
+              className="w-8 h-8 rounded-xl liquid-squircle flex items-center justify-center shrink-0"
+              style={
+                !isBrutalist
+                  ? {
+                      color: docsTokens.badgeInk,
+                      borderColor: docsTokens.border,
+                      background: docsTokens.badgeBg,
+                    }
+                  : undefined
+              }
+            >
               <Wrench size={15} />
             </div>
             <div>
@@ -555,9 +568,9 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
           <span
             className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold"
             style={{
-              backgroundColor: 'var(--accent-soft)',
-              color: 'var(--accent-primary)',
-              border: '1px solid var(--accent-border)',
+              backgroundColor: docsTokens.badgeBg,
+              color: docsTokens.badgeInk,
+              border: `1px solid ${docsTokens.border}`,
             }}
           >
             LOCAL ENGINE
@@ -578,8 +591,17 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                 key={tool.id}
                 type="button"
                 onClick={() => handleModeSwitch(tool.id)}
-                className={`min-h-[38px] px-2.5 py-1.5 text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring ${
-                  active ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                style={
+                  active && !isBrutalist
+                    ? {
+                        background: docsTokens.badgeBg,
+                        border: `1px solid ${docsTokens.border}`,
+                        color: docsTokens.badgeInk,
+                      }
+                    : undefined
+                }
+                className={`min-h-[38px] px-2.5 py-1.5 text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
+                  active ? (isBrutalist ? 'liquid-pill-active' : '') : 'liquid-pill-inactive'
                 }`}
               >
                 <Icon size={13} />

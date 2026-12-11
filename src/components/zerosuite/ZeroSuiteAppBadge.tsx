@@ -2,6 +2,7 @@ import React from 'react';
 import {
   BRUTALIST_SUITE_COLORS,
   getZeroSuiteAppDescriptor,
+  getZeroSuiteThemeTokens,
   type ZeroSuiteAppId,
 } from '../../utils/zeroSuitePolicy';
 import { useInterfaceStyle } from '../../context/interfaceStyleStore';
@@ -31,9 +32,11 @@ const BRUTALIST_SIZE_CLASSES: Record<NonNullable<ZeroSuiteAppBadgeProps['size']>
  */
 export const ZeroSuiteAppBadge: React.FC<ZeroSuiteAppBadgeProps> = React.memo(
   ({ appId, size = 'md', active = true }) => {
-    const { isBrutalist } = useInterfaceStyle();
+    const { isBrutalist, isMaterial, materialMode } = useInterfaceStyle();
+    const isLightMaterial = isMaterial && materialMode === 'light';
     const app = getZeroSuiteAppDescriptor(appId);
     const brutalPalette = BRUTALIST_SUITE_COLORS[appId];
+    const tokens = getZeroSuiteThemeTokens(appId, isBrutalist, isMaterial, isLightMaterial);
 
     if (isBrutalist) {
       const useWhite = active && brutalPalette.ink === '#FFFFFF';
@@ -60,11 +63,16 @@ export const ZeroSuiteAppBadge: React.FC<ZeroSuiteAppBadgeProps> = React.memo(
         className={`inline-flex items-center justify-center font-display font-extrabold tracking-tight shrink-0 select-none ${SIZE_CLASSES[size]}`}
         style={{
           background: active
-            ? `linear-gradient(145deg, ${app.softBg}, rgba(12, 14, 20, 0.85))`
+            ? tokens.badgeBg
+            : isMaterial
+            ? 'var(--md-sys-color-surface-container)'
             : 'var(--surface-tonal)',
-          border: `1.5px solid ${active ? app.borderHex : 'var(--border-strong)'}`,
-          color: active ? app.accentHex : 'var(--text-secondary)',
-          boxShadow: active ? `inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 12px -4px ${app.softBg}` : undefined,
+          border: `1.5px solid ${active ? tokens.border : 'var(--border-strong)'}`,
+          color: active ? tokens.badgeInk : 'var(--text-secondary)',
+          boxShadow:
+            active && !isMaterial
+              ? `inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 12px -4px ${app.softBg}`
+              : undefined,
         }}
       >
         {app.monogram}

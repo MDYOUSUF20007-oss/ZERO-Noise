@@ -13,6 +13,7 @@ import type { ActiveLecturePayload } from '../zerotube/ZeroTubeVideoCard';
 import {
   BRUTALIST_SUITE_COLORS,
   ZERO_SUITE_APPS,
+  getZeroSuiteThemeTokens,
   type ZeroSuiteAppId,
   type ZeroSuitePairedWorkspace,
 } from '../../utils/zeroSuitePolicy';
@@ -54,7 +55,10 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
     onOpenPairedWorkspace,
     onRemovePairedWorkspace,
   }) => {
-    const { isBrutalist } = useInterfaceStyle();
+    const { isBrutalist, isMaterial, materialMode } = useInterfaceStyle();
+    const isLightMaterial = isMaterial && materialMode === 'light';
+    const suiteTokens = getZeroSuiteThemeTokens('suite', isBrutalist, isMaterial, isLightMaterial);
+    const catalogTokens = getZeroSuiteThemeTokens('catalog', isBrutalist, isMaterial, isLightMaterial);
     const coreApps = ZERO_SUITE_APPS.filter((a) => a.id !== 'suite');
     const latestDoc = recentDocs[0] || null;
     const latestLecture = activeLecture || savedLectures[0] || null;
@@ -112,9 +116,9 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                             border: '1.5px solid var(--nb-border-color)',
                           }
                         : {
-                            backgroundColor: 'var(--accent-soft)',
-                            color: 'var(--accent-primary)',
-                            border: '1px solid var(--accent-border)',
+                            backgroundColor: suiteTokens.badgeBg,
+                            color: suiteTokens.badgeInk,
+                            border: `1px solid ${suiteTokens.border}`,
                           }
                     }
                   >
@@ -173,8 +177,8 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                         boxShadow: '3px 3px 0 0 var(--nb-shadow-color)',
                       }
                     : {
-                        backgroundColor: 'var(--accent-primary)',
-                        color: 'var(--text-on-accent)',
+                        backgroundColor: isMaterial ? catalogTokens.solidBg : 'var(--accent-primary)',
+                        color: isMaterial ? catalogTokens.onSolid : 'var(--text-on-accent)',
                       }
                 }
               >
@@ -241,9 +245,9 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                     {app.tagline}
                   </p>
                   <p
-                    className={`text-[10px] font-mono pt-1 ${isBrutalist ? 'font-bold' : ''}`}
+                    className={`text-[10px] font-mono pt-1 ${isBrutalist || isMaterial ? 'font-bold' : ''}`}
                     style={{
-                      color: isBrutalist ? BRUTALIST_SUITE_COLORS[app.id].paperText : app.accentHex,
+                      color: getZeroSuiteThemeTokens(app.id, isBrutalist, isMaterial, isLightMaterial).text,
                     }}
                   >
                     {getAppStatusLabel(app.id)}
@@ -260,7 +264,11 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span
                 className="text-[10px] font-mono tracking-wider uppercase font-bold"
-                style={{ color: isBrutalist ? 'var(--nb-pop-secondary)' : 'var(--accent-primary)' }}
+                style={{
+                  color: isBrutalist
+                    ? 'var(--nb-pop-secondary)'
+                    : suiteTokens.text,
+                }}
               >
                 CURRENT WORKSPACE CONTINUITY
               </span>

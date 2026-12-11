@@ -82,6 +82,126 @@ export function getZeroSuiteAppDescriptor(id: ZeroSuiteAppId): ZeroSuiteAppDescr
   return ZERO_SUITE_APPS.find((app) => app.id === id) || ZERO_SUITE_APPS[3];
 }
 
+export function getZeroSuiteReadableAccent(id: ZeroSuiteAppId, isLightSurface: boolean): string {
+  return isLightSurface ? BRUTALIST_SUITE_COLORS[id].paperText : getZeroSuiteAppDescriptor(id).accentHex;
+}
+
+export interface ZeroSuiteThemeTokens {
+  softBg: string;
+  text: string;
+  border: string;
+  solidBg: string;
+  onSolid: string;
+  badgeBg: string;
+  badgeInk: string;
+}
+
+const MATERIAL_DUSK_SUITE_ROLES: Record<ZeroSuiteAppId, ZeroSuiteThemeTokens> = {
+  suite: {
+    softBg: 'var(--md-sys-color-primary-container)',
+    text: 'var(--md-sys-color-primary)',
+    border: 'var(--md-sys-color-outline)',
+    solidBg: 'var(--md-sys-color-primary)',
+    onSolid: 'var(--md-sys-color-on-primary)',
+    badgeBg: 'var(--md-sys-color-primary-container)',
+    badgeInk: 'var(--md-sys-color-on-primary-container)',
+  },
+  catalog: {
+    softBg: 'var(--md-sys-color-tertiary-container)',
+    text: 'var(--md-sys-color-tertiary)',
+    border: 'var(--md-sys-color-outline)',
+    solidBg: 'var(--md-sys-color-tertiary)',
+    onSolid: 'var(--md-sys-color-on-tertiary)',
+    badgeBg: 'var(--md-sys-color-tertiary-container)',
+    badgeInk: 'var(--md-sys-color-on-tertiary-container)',
+  },
+  docs: {
+    softBg: 'var(--md-sys-color-secondary-container)',
+    text: 'var(--md-sys-color-secondary)',
+    border: 'var(--md-sys-color-outline)',
+    solidBg: 'var(--md-sys-color-secondary)',
+    onSolid: 'var(--md-sys-color-on-secondary)',
+    badgeBg: 'var(--md-sys-color-secondary-container)',
+    badgeInk: 'var(--md-sys-color-on-secondary-container)',
+  },
+  notes: {
+    softBg: 'var(--md-sys-color-primary-container)',
+    text: 'var(--md-sys-color-primary)',
+    border: 'var(--md-sys-color-outline)',
+    solidBg: 'var(--md-sys-color-primary)',
+    onSolid: 'var(--md-sys-color-on-primary)',
+    badgeBg: 'var(--md-sys-color-primary-container)',
+    badgeInk: 'var(--md-sys-color-on-primary-container)',
+  },
+};
+
+export function getZeroSuiteThemeTokens(
+  id: ZeroSuiteAppId,
+  isBrutalist: boolean,
+  isMaterial: boolean,
+  isLightMaterial = false
+): ZeroSuiteThemeTokens {
+  if (isMaterial) {
+    if (id === 'notes') {
+      return isLightMaterial
+        ? {
+            softBg: 'rgba(139, 92, 246, 0.14)',
+            text: '#5B21B6',
+            border: 'rgba(109, 40, 217, 0.36)',
+            solidBg: '#6D28D9',
+            onSolid: '#FFFFFF',
+            badgeBg: 'rgba(139, 92, 246, 0.14)',
+            badgeInk: '#5B21B6',
+          }
+        : {
+            softBg: 'rgba(167, 139, 250, 0.18)',
+            text: '#C4B5FD',
+            border: 'rgba(167, 139, 250, 0.42)',
+            solidBg: '#8B5CF6',
+            onSolid: '#FFFFFF',
+            badgeBg: 'rgba(167, 139, 250, 0.18)',
+            badgeInk: '#DDD6FE',
+          };
+    }
+    return MATERIAL_DUSK_SUITE_ROLES[id];
+  }
+  if (isBrutalist) {
+    const b = BRUTALIST_SUITE_COLORS[id];
+    return {
+      softBg: b.bg,
+      text: b.paperText,
+      border: 'var(--nb-border-color)',
+      solidBg: b.bg,
+      onSolid: b.ink,
+      badgeBg: b.bg,
+      badgeInk: b.ink,
+    };
+  }
+  const app = getZeroSuiteAppDescriptor(id);
+  return {
+    softBg: app.softBg,
+    text: app.accentHex,
+    border: app.borderHex,
+    solidBg: app.accentHex,
+    onSolid: '#FFFFFF',
+    badgeBg: `linear-gradient(145deg, ${app.softBg}, rgba(12, 14, 20, 0.85))`,
+    badgeInk: app.accentHex,
+  };
+}
+
+/**
+ * Returns the surface fill for non-brutalist suite badges and active pills.
+ * Material Dusk uses a clean M3 tonal tint; Fluent Glass keeps the deep acrylic gradient.
+ */
+export function getZeroSuiteTonalSurface(
+  app: ZeroSuiteAppDescriptor,
+  isMaterial: boolean
+): string {
+  return isMaterial
+    ? app.softBg
+    : `linear-gradient(145deg, ${app.softBg}, rgba(12, 14, 20, 0.85))`;
+}
+
 export interface ZeroTubeChapterItem {
   title: string;
   startTimeSeconds: number;

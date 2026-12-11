@@ -63,6 +63,7 @@ import {
   findActiveChapterIndex,
   formatFocusCountdown,
   getZeroSuiteAppDescriptor,
+  getZeroSuiteThemeTokens,
   resolveVideoChapters,
   type ZeroSuiteAppId,
   type ZeroSuitePairedWorkspace,
@@ -122,6 +123,10 @@ const ZeroSuiteHome = lazy(() =>
   import('./zerosuite/ZeroSuiteHome').then((m) => ({ default: m.ZeroSuiteHome }))
 );
 
+const ZeroBoardPanel = lazy(() =>
+  import('./zeronotes/ZeroBoardPanel').then((m) => ({ default: m.ZeroBoardPanel }))
+);
+
 export type ZeroTubeStudyTab = ZeroSuiteAppId;
 
 interface ZeroTubeModalProps {
@@ -162,7 +167,8 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
   initialTab = 'suite',
   onOpenSettingsStudio,
 }) => {
-  const { isMaterial, isBrutalist } = useInterfaceStyle();
+  const { isMaterial, isBrutalist, materialMode } = useInterfaceStyle();
+  const isLightMaterial = isMaterial && materialMode === 'light';
   const [whitelistedChannels, setWhitelistedChannels] = useState<WhitelistedChannel[]>(() =>
     getWhitelistedChannels()
   );
@@ -210,6 +216,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
   const [sortOrder, setSortOrder] = useState<ZeroTubeSortOrder>('latest');
   const [splitViewEnabled, setSplitViewEnabled] = useState<boolean>(false);
   const [preferredDocId, setPreferredDocId] = useState<string | undefined>(undefined);
+  const [preferredDocPage, setPreferredDocPage] = useState<number | undefined>(undefined);
   const [activePdfDoc, setActivePdfDoc] = useState<{ docId: string; name: string; page: number } | null>(null);
   const [recentDocsList, setRecentDocsList] = useState(() => getRecentZeroDocs());
   const [studyQueue, setStudyQueue] = useState<ZeroTubeQueueItem[]>(() => getStudyQueue());
@@ -1797,6 +1804,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
     Boolean(activeLecture) &&
     (activeTab === 'suite' || activeTab === 'docs' || activeTab === 'notes');
   const activeDescriptor = getZeroSuiteAppDescriptor(activeTab);
+  const activeTokens = getZeroSuiteThemeTokens(activeTab, isBrutalist, isMaterial, isLightMaterial);
 
   return (
     <div
@@ -1804,12 +1812,31 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
       aria-modal="true"
       aria-label={`${activeDescriptor.name} — ZERO Studio`}
       className="fixed inset-0 z-[120] flex flex-col select-none font-sans overflow-hidden animate-fadeIn"
-      style={{
-        backgroundColor: 'var(--bg-primary)',
-        color: 'var(--text-primary)',
-        paddingTop: 'var(--zero-safe-top, 0px)',
-        paddingBottom: 'var(--zero-safe-bottom, 0px)',
-      }}
+      style={
+        {
+          backgroundColor: 'var(--bg-primary)',
+          color: 'var(--text-primary)',
+          paddingTop: 'var(--zero-safe-top, 0px)',
+          paddingBottom: 'var(--zero-safe-bottom, 0px)',
+          ...(isBrutalist
+            ? {
+                '--nb-pop': BRUTALIST_SUITE_COLORS[activeTab].bg,
+                '--nb-pop-ink': BRUTALIST_SUITE_COLORS[activeTab].ink,
+                '--nb-pop-secondary': BRUTALIST_SUITE_COLORS[activeTab].paperText,
+              }
+            : isMaterial
+            ? undefined
+            : {
+                '--accent-primary': activeDescriptor.accentHex,
+                '--accent-soft': activeDescriptor.softBg,
+                '--accent-border': activeDescriptor.borderHex,
+                '--liquid-accent-soft-glow': activeDescriptor.softBg,
+                '--md-sys-color-primary': activeDescriptor.accentHex,
+                '--md-sys-color-primary-container': activeDescriptor.softBg,
+                '--md-sys-color-on-primary-container': activeDescriptor.accentHex,
+              }),
+        } as React.CSSProperties
+      }
     >
       {/* Top ZERO Studio Unified App Header */}
       <div
@@ -1852,9 +1879,9 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                         border: '1.5px solid var(--nb-border-color)',
                       }
                     : {
-                        backgroundColor: activeDescriptor.softBg,
-                        color: activeDescriptor.accentHex,
-                        border: `1px solid ${activeDescriptor.borderHex}`,
+                        backgroundColor: activeTokens.badgeBg,
+                        color: activeTokens.badgeInk,
+                        border: `1px solid ${activeTokens.border}`,
                       }
                 }
               >
@@ -1956,6 +1983,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
             const appMeta = getZeroSuiteAppDescriptor(tabId);
             const isSel = activeTab === tabId;
             const brutalTab = BRUTALIST_SUITE_COLORS[tabId];
+            const tabTokens = getZeroSuiteThemeTokens(tabId, isBrutalist, isMaterial, isLightMaterial);
             return (
               <button
                 key={tabId}
@@ -1971,17 +1999,23 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                   setActiveTab(tabId);
                 }}
                 style={
-                  isBrutalist && isSel
-                    ? {
-                        backgroundColor: brutalTab.bg,
-                        color: brutalTab.ink,
-                        border: '2px solid var(--nb-border-color)',
-                        boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
-                      }
+                  isSel
+                    ? isBrutalist
+                      ? {
+                          backgroundColor: brutalTab.bg,
+                          color: brutalTab.ink,
+                          border: '2px solid var(--nb-border-color)',
+                          boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+                        }
+                      : {
+                          background: tabTokens.badgeBg,
+                          border: `1px solid ${tabTokens.border}`,
+                          color: tabTokens.badgeInk,
+                        }
                     : undefined
                 }
-                className={`min-h-[36px] px-2 py-1 text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring ${
-                  isSel ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                className={`min-h-[36px] px-2 py-1 text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
+                  isSel ? (isBrutalist ? 'liquid-pill-active' : '') : 'liquid-pill-inactive'
                 }`}
               >
                 <ZeroSuiteAppBadge appId={tabId} size="xs" active={isSel} />
@@ -3665,66 +3699,39 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
             >
               <ZeroDocsPanel
                 preferredDocId={preferredDocId}
+                preferredPage={preferredDocPage}
                 onActiveDocChange={handleActiveDocChange}
               />
             </Suspense>
           ) : (
-            /* ZeroNotes Tab with Clickable Lecture Timestamp Jump Chips */
-            <div className="flex flex-col space-y-2.5 min-h-[60vh]">
-              <div className="flex items-center justify-between text-[10px] font-mono tracking-wider px-0.5">
-                <span style={{ color: 'var(--text-secondary)' }}>LECTURE SCRATCHPAD</span>
-                <div className="flex items-center gap-2">
-                  {activeLecture && !activeLecture.isLive && (
-                    <button
-                      type="button"
-                      onClick={handlePinTimestampNote}
-                      className="px-2 py-0.5 rounded-md font-bold cursor-pointer"
-                      style={{
-                        backgroundColor: 'var(--accent-soft)',
-                        color: 'var(--accent-primary)',
-                        border: '1px solid var(--accent-border)',
-                      }}
-                    >
-                      + Pin @{formatTimestampTag(currentTime)}
-                    </button>
-                  )}
-                  <span style={{ color: 'var(--accent-primary)' }}>Auto-Saved Locally</span>
+            /* ZeroBoard (ZeroNotes) Tab: Ink Canvas, Sticky Notes, Highlights & Bookmarks */
+            <Suspense
+              fallback={
+                <div className="liquid-glass py-12 flex flex-col items-center justify-center gap-2.5">
+                  <Loader2 size={24} className="animate-spin" style={{ color: 'var(--accent-primary)' }} />
+                  <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                    Loading ZeroBoard...
+                  </p>
                 </div>
-              </div>
-
-              {noteTimestamps.length > 0 && (
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                  {noteTimestamps.map((ts) => (
-                    <button
-                      key={`${ts.seconds}-${ts.label}`}
-                      type="button"
-                      disabled={!activeLecture}
-                      onClick={() => handleSeekToTimestamp(ts.seconds, !splitViewEnabled)}
-                      title={activeLecture ? `Jump lecture to ${ts.label}` : 'Play a lecture to seek to timestamp'}
-                      className="px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold whitespace-nowrap shrink-0 cursor-pointer liquid-pill-inactive disabled:opacity-50 inline-flex items-center gap-1"
-                    >
-                      <Clock size={10} />
-                      <span>
-                        {ts.label}
-                        {ts.title ? ` • ${ts.title}` : ''}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              <textarea
-                value={studyNotes}
-                onChange={(e) => handleSaveNotes(e.target.value)}
-                placeholder="Write formulas, code snippets, or lecture timestamps like [12:34] while studying..."
-                className="w-full min-h-[320px] flex-1 p-3.5 rounded-2xl text-xs focus:outline-none resize-none font-mono leading-relaxed"
-                style={{
-                  backgroundColor: 'var(--bg-input)',
-                  border: '1px solid var(--border-subtle)',
-                  color: 'var(--text-primary)',
+              }
+            >
+              <ZeroBoardPanel
+                studyNotes={studyNotes}
+                onSaveNotes={handleSaveNotes}
+                activeLecture={activeLecture}
+                currentTime={currentTime}
+                noteTimestamps={noteTimestamps}
+                onPinTimestamp={handlePinTimestampNote}
+                onSeekToTimestamp={handleSeekToTimestamp}
+                onOpenDocPage={(docId, page) => {
+                  setPreferredDocId(docId);
+                  setPreferredDocPage(page);
+                  setActiveTab('docs');
                 }}
+                splitViewEnabled={splitViewEnabled}
+                isBrutalist={isBrutalist}
               />
-            </div>
+            </Suspense>
           )}
         </div>
       </div>

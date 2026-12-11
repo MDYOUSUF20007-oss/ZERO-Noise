@@ -343,11 +343,12 @@ export function App() {
     setShowInteractiveTour(true);
   };
 
-  // Ask for required Android permissions upfront once onboarding is finished (never stacked over Wizard)
+  // Ask for required Android permissions upfront once onboarding & tour are finished (never stacked over Wizard/Tour)
   useEffect(() => {
     if (
       !hasAutoPromptedRef.current &&
       !showOnboardingWizard &&
+      !showInteractiveTour &&
       store.onboardingComplete &&
       !store.activeLock.isLocked &&
       store.permissions.isNativeAndroid &&
@@ -359,6 +360,7 @@ export function App() {
     }
   }, [
     showOnboardingWizard,
+    showInteractiveTour,
     store.onboardingComplete,
     store.activeLock.isLocked,
     store.permissions.isNativeAndroid,

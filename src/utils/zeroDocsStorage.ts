@@ -1,3 +1,4 @@
+import type { StickyColor } from './zeroBoardStorage';
 import {
   clampZeroDocsPage,
   clampZeroDocsScale,
@@ -17,6 +18,7 @@ const STORAGE_KEY_READER_PREFS = 'zero_docs_reader_prefs_v1';
 const STORAGE_KEY_PROGRESS_MAP = 'zero_docs_progress_map_v1';
 const BOOKMARKS_PREFIX = 'zero_docs_bookmarks_v1_';
 const NOTES_PREFIX = 'zero_docs_notes_v1_';
+const HIGHLIGHTS_PREFIX = 'zero_docs_highlights_v1_';
 
 const IDB_NAME = 'zero_docs_pdf_cache_v1';
 const IDB_STORE = 'pdfs';
@@ -336,4 +338,57 @@ export function saveZeroDocsReaderPrefs(prefs: ZeroDocsReaderPrefs): void {
   } catch {
     // Ignore
   }
+}
+
+export interface ZeroDocsHighlightRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface ZeroDocsHighlight {
+  id: string;
+  page: number;
+  text: string;
+  color: StickyColor;
+  rects: ZeroDocsHighlightRect[];
+  stickyId?: string;
+  createdAt: number;
+}
+
+export function getZeroDocsHighlights(docId: string): ZeroDocsHighlight[] {
+  if (typeof localStorage === 'undefined' || !docId) return [];
+  try {
+    const raw = localStorage.getItem(`${HIGHLIGHTS_PREFIX}${docId}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as ZeroDocsHighlight[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveZeroDocsHighlights(docId: string, highlights: ZeroDocsHighlight[]): void {
+  if (typeof localStorage === 'undefined' || !docId) return;
+  try {
+    localStorage.setItem(`${HIGHLIGHTS_PREFIX}${docId}`, JSON.stringify(highlights));
+  } catch {
+    // Ignore quota errors
+  }
+}
+
+export function addZeroDocsHighlight(
+  docId: string,
+  highlight: ZeroDocsHighlight
+): ZeroDocsHighlight[] {
+  const next = [...getZeroDocsHighlights(docId), highlight];
+  saveZeroDocsHighlights(docId, next);
+  return next;
+}
+
+export function removeZeroDocsHighlight(docId: string, highlightId: string): ZeroDocsHighlight[] {
+  const next = getZeroDocsHighlights(docId).filter((h) => h.id !== highlightId);
+  saveZeroDocsHighlights(docId, next);
+  return next;
 }

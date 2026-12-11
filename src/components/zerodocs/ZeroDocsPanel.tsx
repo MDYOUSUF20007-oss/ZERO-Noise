@@ -21,6 +21,7 @@ import {
   type ZeroDocsReaderPrefs,
   type ZeroDocsRecentItem,
 } from '../../utils/zeroDocsPolicy';
+import { getZeroSuiteThemeTokens } from '../../utils/zeroSuitePolicy';
 import {
   cachePdfBytesOffline,
   getRecentZeroDocs,
@@ -55,14 +56,17 @@ interface ActivePdfState {
 
 export interface ZeroDocsPanelProps {
   preferredDocId?: string;
+  preferredPage?: number;
   onActiveDocChange?: (doc: { docId: string; name: string; page: number } | null) => void;
 }
 
 export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
   preferredDocId,
+  preferredPage,
   onActiveDocChange,
 }) => {
-  const { isBrutalist } = useInterfaceStyle();
+  const { isBrutalist, isMaterial } = useInterfaceStyle();
+  const docsTokens = getZeroSuiteThemeTokens('docs', isBrutalist, isMaterial);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pdfDocRef = useRef<PDFDocumentProxy | null>(null);
 
@@ -239,7 +243,7 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
   );
 
   const handleOpenRecentDoc = useCallback(
-    async (item: ZeroDocsRecentItem) => {
+    async (item: ZeroDocsRecentItem, overridePage?: number) => {
       haptics.tick(600);
       setIsLoadingDoc(true);
       setDocError('');
@@ -254,7 +258,7 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
       await openPdfBuffer(cached, {
         name: item.name,
         fileSize: item.fileSize,
-        initialPage: item.lastPage,
+        initialPage: overridePage ?? item.lastPage,
         initialZoom: item.scale,
         skipCacheWrite: true,
       });
@@ -276,17 +280,22 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
     });
   }, [activeDoc, currentPage, onActiveDocChange]);
 
-  // Auto-open paired workspace PDF when requested by ZERO Studio
+  // Auto-open paired workspace PDF when requested by ZERO Studio or ZeroBoard sticky
   useEffect(() => {
     if (!preferredDocId) return;
-    if (activeDoc?.docId === preferredDocId) return;
+    if (activeDoc?.docId === preferredDocId) {
+      if (preferredPage && preferredPage !== activeDoc.initialPage) {
+        setActiveDoc((prev) => (prev ? { ...prev, initialPage: preferredPage } : prev));
+      }
+      return;
+    }
     const match = getRecentZeroDocs().find((r) => r.docId === preferredDocId);
     if (!match) return;
     const timer = window.setTimeout(() => {
-      void handleOpenRecentDoc(match);
+      void handleOpenRecentDoc(match, preferredPage);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [preferredDocId, activeDoc?.docId, handleOpenRecentDoc]);
+  }, [preferredDocId, preferredPage, activeDoc?.docId, activeDoc?.initialPage, handleOpenRecentDoc]);
 
   const handleToggleGapless = useCallback(() => {
     setReaderPrefs((prev) => {
@@ -409,8 +418,17 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                 haptics.tick(450);
                 setPanelView('library');
               }}
-              className={`min-h-[40px] px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring ${
-                panelView === 'library' ? 'liquid-pill-active' : 'liquid-pill-inactive'
+              style={
+                panelView === 'library' && !isBrutalist
+                  ? {
+                      background: docsTokens.badgeBg,
+                      border: `1px solid ${docsTokens.border}`,
+                      color: docsTokens.badgeInk,
+                    }
+                  : undefined
+              }
+              className={`min-h-[40px] px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
+                panelView === 'library' ? (isBrutalist ? 'liquid-pill-active' : '') : 'liquid-pill-inactive'
               }`}
             >
               <BookOpen size={14} />
@@ -423,8 +441,17 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                 haptics.tick(450);
                 setPanelView('toolkit');
               }}
-              className={`min-h-[40px] px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring ${
-                panelView === 'toolkit' ? 'liquid-pill-active' : 'liquid-pill-inactive'
+              style={
+                panelView === 'toolkit' && !isBrutalist
+                  ? {
+                      background: docsTokens.badgeBg,
+                      border: `1px solid ${docsTokens.border}`,
+                      color: docsTokens.badgeInk,
+                    }
+                  : undefined
+              }
+              className={`min-h-[40px] px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
+                panelView === 'toolkit' ? (isBrutalist ? 'liquid-pill-active' : '') : 'liquid-pill-inactive'
               }`}
             >
               <Wrench size={14} />
@@ -484,13 +511,24 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                 style={{
                   borderStyle: isBrutalist ? 'solid' : 'dashed',
                   borderColor: isDragOver
-                    ? 'var(--accent-primary)'
+                    ? docsTokens.text
                     : isBrutalist
                     ? 'var(--nb-border-color)'
-                    : 'var(--accent-border)',
+                    : docsTokens.border,
                 }}
               >
-                <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center liquid-squircle">
+                <div
+                  className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center liquid-squircle"
+                  style={
+                    !isBrutalist
+                      ? {
+                          color: docsTokens.badgeInk,
+                          borderColor: docsTokens.border,
+                          background: docsTokens.badgeBg,
+                        }
+                      : undefined
+                  }
+                >
                   {isLoadingDoc ? <Loader2 size={22} className="animate-spin" /> : <BookOpen size={22} />}
                 </div>
 
@@ -502,9 +540,9 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                     <span
                       className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold"
                       style={{
-                        backgroundColor: 'var(--accent-soft)',
-                        color: 'var(--accent-primary)',
-                        border: '1px solid var(--accent-border)',
+                        backgroundColor: docsTokens.badgeBg,
+                        color: docsTokens.badgeInk,
+                        border: `1px solid ${docsTokens.border}`,
                       }}
                     >
                       100% OFFLINE
@@ -526,7 +564,15 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                     className={`min-h-[44px] px-5 py-2.5 text-xs inline-flex items-center gap-2 cursor-pointer liquid-spring disabled:opacity-60 ${
                       isBrutalist ? 'rounded-[10px] font-extrabold' : 'rounded-full font-bold'
                     }`}
-                    style={primaryBtnStyle}
+                    style={
+                      isBrutalist
+                        ? primaryBtnStyle
+                        : {
+                            backgroundColor: docsTokens.solidBg,
+                            color: docsTokens.onSolid,
+                            boxShadow: isMaterial ? undefined : `0 6px 20px -4px ${docsTokens.softBg}`,
+                          }
+                    }
                   >
                     <FolderOpen size={15} />
                     <span>{isLoadingDoc ? 'Opening PDF...' : 'Open PDF'}</span>
@@ -616,7 +662,18 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                             onClick={() => void handleOpenRecentDoc(item)}
                             className="min-w-0 flex-1 text-left flex items-center gap-2.5 cursor-pointer"
                           >
-                            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 liquid-squircle">
+                            <div
+                              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 liquid-squircle"
+                              style={
+                                !isBrutalist
+                                  ? {
+                                      color: docsTokens.badgeInk,
+                                      borderColor: docsTokens.border,
+                                      background: docsTokens.badgeBg,
+                                    }
+                                  : undefined
+                              }
+                            >
                               <FileText size={16} />
                             </div>
                             <div className="min-w-0 flex-1">
@@ -628,7 +685,7 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                               </p>
                               <p
                                 className="text-[10px] font-mono truncate mt-0.5"
-                                style={{ color: 'var(--accent-primary)' }}
+                                style={{ color: docsTokens.text }}
                               >
                                 Page {item.lastPage}/{item.pageCount} ({pct}%) •{' '}
                                 {formatZeroDocsFileSize(item.fileSize)}
