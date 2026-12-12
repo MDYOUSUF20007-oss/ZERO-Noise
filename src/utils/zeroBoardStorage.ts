@@ -71,6 +71,8 @@ export interface ZeroBoardSticky {
   sourceDocId?: string;
   sourceDocName?: string;
   sourcePage?: number;
+  strokes?: ZeroBoardStroke[];
+  minimized?: boolean;
   updatedAt: number;
 }
 

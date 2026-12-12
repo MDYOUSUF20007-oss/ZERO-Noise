@@ -5,6 +5,8 @@ import {
   CursorClick,
   Eraser,
   Highlighter,
+  Maximize2,
+  Minimize2,
   PenNib,
   Plus,
   RotateCw,
@@ -56,6 +58,10 @@ export interface ZeroBoardPanelProps {
 }
 
 type BoardTool = 'select' | 'pen' | 'highlighter' | 'eraser';
+
+type InkHistoryEntry =
+  | { target: 'board'; action: 'add' | 'erase'; stroke: ZeroBoardStroke }
+  | { target: 'sticky'; stickyId: string; action: 'add' | 'erase'; stroke: ZeroBoardStroke };
 
 const INK_COLORS = [
   { hex: '#FACC15', label: 'Yellow' },
@@ -134,9 +140,15 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
 
   const [stickies, setStickies] = useState<ZeroBoardSticky[]>(() => loadZeroBoardStickies());
   const [strokes, setStrokes] = useState<ZeroBoardStroke[]>(() => loadZeroBoardStrokes());
-  const [redoStrokes, setRedoStrokes] = useState<ZeroBoardStroke[]>([]);
+  const [undoStack, setUndoStack] = useState<InkHistoryEntry[]>([]);
+  const [redoStack, setRedoStack] = useState<InkHistoryEntry[]>([]);
   const [spots, setSpots] = useState<ZeroBoardBookmarkSpot[]>(() => loadZeroBoardSpots());
   const [activeStroke, setActiveStroke] = useState<ZeroBoardStroke | null>(null);
+  const [activeStickyStroke, setActiveStickyStroke] = useState<{
+    stickyId: string;
+    stroke: ZeroBoardStroke;
+  } | null>(null);
+  const isDrawingStickyRef = useRef<string | null>(null);
 
   // Live-sync stickies when ZeroDocs pins a highlight
   useEffect(() => {
@@ -351,6 +363,18 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
     [stickies, persistStickies]
   );
 
+  const handleToggleStickyMinimize = useCallback(
+    (id: string) => {
+      haptics.tick(480);
+      persistStickies(
+        stickies.map((s) =>
+          s.id === id ? { ...s, minimized: !s.minimized, updatedAt: Date.now() } : s
+        )
+      );
+    },
+    [stickies, persistStickies]
+  );
+
   const handleDeleteSticky = useCallback(
     (id: string) => {
       haptics.thud();
@@ -516,16 +540,150 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
   const eraseStrokeAtPoint = useCallback(
     (pt: ZeroBoardPoint) => {
       const threshold = 0.035;
-      const filtered = strokes.filter((stroke) =>
-        !stroke.points.some((p) => Math.hypot(p.x - pt.x, p.y - pt.y) < threshold)
-      );
-      if (filtered.length !== strokes.length) {
+      const erased: ZeroBoardStroke[] = [];
+      const filtered = strokes.filter((stroke) => {
+        const hit = stroke.points.some((p) => Math.hypot(p.x - pt.x, p.y - pt.y) < threshold);
+        if (hit) erased.push(stroke);
+        return !hit;
+      });
+      if (erased.length > 0) {
         haptics.tick(380);
         persistStrokes(filtered);
+        setUndoStack((prev) => [
+          ...prev,
+          ...erased.map((stroke) => ({ target: 'board' as const, action: 'erase' as const, stroke })),
+        ]);
+        setRedoStack([]);
       }
     },
     [strokes, persistStrokes]
   );
+
+  const toStickyNormalizedPoint = useCallback(
+    (svgEl: SVGSVGElement, clientX: number, clientY: number): ZeroBoardPoint | null => {
+      const rect = svgEl.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+      return {
+        x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+        y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)),
+      };
+    },
+    []
+  );
+
+  const eraseStickyStrokeAtPoint = useCallback(
+    (stickyId: string, pt: ZeroBoardPoint) => {
+      const targetSticky = stickies.find((s) => s.id === stickyId);
+      const currentStrokes = targetSticky?.strokes ?? [];
+      if (currentStrokes.length === 0) return;
+
+      const threshold = 0.055;
+      const erased: ZeroBoardStroke[] = [];
+      const filtered = currentStrokes.filter((stroke) => {
+        const hit = stroke.points.some((p) => Math.hypot(p.x - pt.x, p.y - pt.y) < threshold);
+        if (hit) erased.push(stroke);
+        return !hit;
+      });
+
+      if (erased.length > 0) {
+        haptics.tick(380);
+        persistStickies(
+          stickies.map((s) =>
+            s.id === stickyId ? { ...s, strokes: filtered, updatedAt: Date.now() } : s
+          )
+        );
+        setUndoStack((prev) => [
+          ...prev,
+          ...erased.map((stroke) => ({
+            target: 'sticky' as const,
+            stickyId,
+            action: 'erase' as const,
+            stroke,
+          })),
+        ]);
+        setRedoStack([]);
+      }
+    },
+    [stickies, persistStickies]
+  );
+
+  const handleStickyInkPointerDown = useCallback(
+    (e: React.PointerEvent<SVGSVGElement>, stickyId: string) => {
+      if (activeTool === 'select') return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      const pt = toStickyNormalizedPoint(e.currentTarget, e.clientX, e.clientY);
+      if (!pt) return;
+
+      isDrawingStickyRef.current = stickyId;
+      if (activeTool === 'eraser') {
+        eraseStickyStrokeAtPoint(stickyId, pt);
+        return;
+      }
+
+      const preset = STROKE_SIZES.find((s) => s.id === sizePreset) || STROKE_SIZES[1];
+      const stroke: ZeroBoardStroke = {
+        id: `stk_ink_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        tool: activeTool === 'highlighter' ? 'highlighter' : 'pen',
+        color: inkColor,
+        size: activeTool === 'highlighter' ? preset.hl : preset.pen,
+        points: [pt],
+      };
+      setActiveStickyStroke({ stickyId, stroke });
+    },
+    [activeTool, toStickyNormalizedPoint, eraseStickyStrokeAtPoint, sizePreset, inkColor]
+  );
+
+  const handleStickyInkPointerMove = useCallback(
+    (e: React.PointerEvent<SVGSVGElement>, stickyId: string) => {
+      if (isDrawingStickyRef.current !== stickyId || activeTool === 'select') return;
+      e.stopPropagation();
+      const pt = toStickyNormalizedPoint(e.currentTarget, e.clientX, e.clientY);
+      if (!pt) return;
+
+      if (activeTool === 'eraser') {
+        eraseStickyStrokeAtPoint(stickyId, pt);
+        return;
+      }
+
+      setActiveStickyStroke((prev) => {
+        if (!prev || prev.stickyId !== stickyId) return prev;
+        const last = prev.stroke.points[prev.stroke.points.length - 1];
+        if (last && Math.hypot(last.x - pt.x, last.y - pt.y) < 0.006) {
+          return prev;
+        }
+        return {
+          ...prev,
+          stroke: { ...prev.stroke, points: [...prev.stroke.points, pt] },
+        };
+      });
+    },
+    [activeTool, toStickyNormalizedPoint, eraseStickyStrokeAtPoint]
+  );
+
+  const handleStickyInkPointerUp = useCallback(() => {
+    const stickyId = isDrawingStickyRef.current;
+    if (!stickyId) return;
+    isDrawingStickyRef.current = null;
+    if (
+      activeStickyStroke &&
+      activeStickyStroke.stickyId === stickyId &&
+      activeStickyStroke.stroke.points.length > 0
+    ) {
+      const committed = activeStickyStroke.stroke;
+      persistStickies(
+        stickies.map((s) =>
+          s.id === stickyId
+            ? { ...s, strokes: [...(s.strokes ?? []), committed], updatedAt: Date.now() }
+            : s
+        )
+      );
+      setUndoStack((prev) => [...prev, { target: 'sticky', stickyId, action: 'add', stroke: committed }]);
+      setRedoStack([]);
+    }
+    setActiveStickyStroke(null);
+  }, [activeStickyStroke, stickies, persistStickies]);
 
   const handleInkPointerDown = useCallback(
     (e: React.PointerEvent<SVGSVGElement>) => {
@@ -582,32 +740,74 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
     isDrawingRef.current = false;
     if (activeStroke && activeStroke.points.length > 0) {
       persistStrokes([...strokes, activeStroke]);
-      setRedoStrokes([]);
+      setUndoStack((prev) => [...prev, { target: 'board', action: 'add', stroke: activeStroke }]);
+      setRedoStack([]);
     }
     setActiveStroke(null);
   }, [activeStroke, strokes, persistStrokes]);
 
   const handleUndoStroke = useCallback(() => {
-    if (strokes.length === 0) return;
+    if (undoStack.length === 0) return;
     haptics.tick(450);
-    const popped = strokes[strokes.length - 1];
-    persistStrokes(strokes.slice(0, -1));
-    setRedoStrokes((prev) => [...prev, popped]);
-  }, [strokes, persistStrokes]);
+    const entry = undoStack[undoStack.length - 1];
+    setUndoStack((prev) => prev.slice(0, -1));
+    setRedoStack((prev) => [...prev, entry]);
+
+    if (entry.target === 'board') {
+      if (entry.action === 'add') {
+        persistStrokes(strokes.filter((s) => s.id !== entry.stroke.id));
+      } else {
+        persistStrokes([...strokes, entry.stroke]);
+      }
+    } else {
+      persistStickies(
+        stickies.map((s) => {
+          if (s.id !== entry.stickyId) return s;
+          const current = s.strokes ?? [];
+          const nextStrokes =
+            entry.action === 'add'
+              ? current.filter((st) => st.id !== entry.stroke.id)
+              : [...current, entry.stroke];
+          return { ...s, strokes: nextStrokes, updatedAt: Date.now() };
+        })
+      );
+    }
+  }, [undoStack, strokes, stickies, persistStrokes, persistStickies]);
 
   const handleRedoStroke = useCallback(() => {
-    if (redoStrokes.length === 0) return;
+    if (redoStack.length === 0) return;
     haptics.tick(480);
-    const restored = redoStrokes[redoStrokes.length - 1];
-    setRedoStrokes((prev) => prev.slice(0, -1));
-    persistStrokes([...strokes, restored]);
-  }, [redoStrokes, strokes, persistStrokes]);
+    const entry = redoStack[redoStack.length - 1];
+    setRedoStack((prev) => prev.slice(0, -1));
+    setUndoStack((prev) => [...prev, entry]);
+
+    if (entry.target === 'board') {
+      if (entry.action === 'add') {
+        persistStrokes([...strokes, entry.stroke]);
+      } else {
+        persistStrokes(strokes.filter((s) => s.id !== entry.stroke.id));
+      }
+    } else {
+      persistStickies(
+        stickies.map((s) => {
+          if (s.id !== entry.stickyId) return s;
+          const current = s.strokes ?? [];
+          const nextStrokes =
+            entry.action === 'add'
+              ? [...current, entry.stroke]
+              : current.filter((st) => st.id !== entry.stroke.id);
+          return { ...s, strokes: nextStrokes, updatedAt: Date.now() };
+        })
+      );
+    }
+  }, [redoStack, strokes, stickies, persistStrokes, persistStickies]);
 
   const handleClearInk = useCallback(() => {
     if (strokes.length === 0) return;
     haptics.thud();
     persistStrokes([]);
-    setRedoStrokes([]);
+    setUndoStack((prev) => prev.filter((e) => e.target !== 'board'));
+    setRedoStack((prev) => prev.filter((e) => e.target !== 'board'));
   }, [strokes.length, persistStrokes]);
 
   const bookmarkedItems = useMemo(() => {
@@ -813,7 +1013,7 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            disabled={strokes.length === 0}
+            disabled={undoStack.length === 0}
             onClick={handleUndoStroke}
             title="Undo last ink stroke"
             className="px-2 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer liquid-pill-inactive disabled:opacity-40"
@@ -824,7 +1024,7 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
 
           <button
             type="button"
-            disabled={redoStrokes.length === 0}
+            disabled={redoStack.length === 0}
             onClick={handleRedoStroke}
             title="Redo last undone ink stroke"
             className="px-2 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer liquid-pill-inactive disabled:opacity-40"
@@ -1159,7 +1359,7 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
                 top: `${sticky.yPx}px`,
                 width: `${sticky.widthPx ?? 220}px`,
                 maxWidth: '92%',
-                height: sticky.heightPx ? `${sticky.heightPx}px` : undefined,
+                height: !sticky.minimized && sticky.heightPx ? `${sticky.heightPx}px` : undefined,
                 backgroundColor: theme.bg,
                 border: isPulsing ? '2px solid var(--accent-primary)' : `1.5px solid ${theme.border}`,
                 color: theme.text,
@@ -1168,7 +1368,7 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
                   : '0 10px 22px -6px rgba(0,0,0,0.38)',
               }}
               className={`absolute z-20 rounded-xl overflow-hidden flex flex-col transition-shadow ${
-                isDrawMode ? 'pointer-events-none opacity-95' : ''
+                isDrawMode ? 'opacity-95' : ''
               }`}
             >
               {/* Sticky Header / Drag Handle */}
@@ -1180,16 +1380,26 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
                 className="px-2.5 py-1.5 flex items-center justify-between gap-1 cursor-grab active:cursor-grabbing touch-none"
                 style={{ backgroundColor: 'rgba(0,0,0,0.06)' }}
               >
-                <button
-                  type="button"
-                  title="Cycle sticky color"
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={() => handleCycleStickyColor(sticky.id)}
-                  className="w-3.5 h-3.5 rounded-full cursor-pointer border border-black/20"
-                  style={{ backgroundColor: theme.dot }}
-                />
+                <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                  <button
+                    type="button"
+                    title="Cycle sticky color"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => handleCycleStickyColor(sticky.id)}
+                    className="w-3.5 h-3.5 shrink-0 rounded-full cursor-pointer border border-black/20"
+                    style={{ backgroundColor: theme.dot }}
+                  />
+                  {sticky.minimized && (
+                    <span
+                      className="text-[11px] font-semibold truncate opacity-85 select-none"
+                      style={{ color: theme.text }}
+                    >
+                      {stripHtmlToText(sticky.html).split('\n')[0]?.trim() || 'Sticky Note'}
+                    </span>
+                  )}
+                </div>
 
-                <div className="flex items-center gap-1" onPointerDown={(e) => e.stopPropagation()}>
+                <div className="flex items-center gap-1 shrink-0" onPointerDown={(e) => e.stopPropagation()}>
                   {sticky.sourceDocId && sticky.sourcePage && onOpenDocPage && (
                     <button
                       type="button"
@@ -1218,6 +1428,18 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
                   </button>
                   <button
                     type="button"
+                    title={sticky.minimized ? 'Expand sticky' : 'Minimize sticky'}
+                    onClick={() => handleToggleStickyMinimize(sticky.id)}
+                    className="p-1 rounded hover:bg-black/10 cursor-pointer opacity-75 hover:opacity-100"
+                  >
+                    {sticky.minimized ? (
+                      <Maximize2 size={12} color={theme.text} />
+                    ) : (
+                      <Minimize2 size={12} color={theme.text} />
+                    )}
+                  </button>
+                  <button
+                    type="button"
                     title="Delete sticky"
                     onClick={() => handleDeleteSticky(sticky.id)}
                     className="p-1 rounded hover:bg-black/10 cursor-pointer opacity-70 hover:opacity-100"
@@ -1227,30 +1449,108 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
                 </div>
               </div>
 
-              {/* Editable Sticky Body */}
-              <div
-                ref={(el) => {
-                  stickyRefs.current[sticky.id] = el;
-                  if (el && el.innerHTML !== sticky.html && document.activeElement !== el) {
-                    el.innerHTML = sticky.html;
-                  }
-                }}
-                contentEditable={!isDrawMode}
-                suppressContentEditableWarning
-                onInput={(e) => {
-                  const sanitized = sanitizeZeroBoardHtml(e.currentTarget.innerHTML);
-                  persistStickies(
-                    stickies.map((s) =>
-                      s.id === sticky.id ? { ...s, html: sanitized, updatedAt: Date.now() } : s
-                    )
+              {/* Editable Sticky Body + Per-Sticky Ink Layer */}
+              {!sticky.minimized && (
+                <div className="relative flex-1 min-h-[82px] flex flex-col overflow-hidden">
+                <div
+                  ref={(el) => {
+                    stickyRefs.current[sticky.id] = el;
+                    if (el && el.innerHTML !== sticky.html && document.activeElement !== el) {
+                      el.innerHTML = sticky.html;
+                    }
+                  }}
+                  contentEditable={!isDrawMode}
+                  suppressContentEditableWarning
+                  onInput={(e) => {
+                    const sanitized = sanitizeZeroBoardHtml(e.currentTarget.innerHTML);
+                    persistStickies(
+                      stickies.map((s) =>
+                        s.id === sticky.id ? { ...s, html: sanitized, updatedAt: Date.now() } : s
+                      )
+                    );
+                  }}
+                  data-placeholder="Sticky note..."
+                  className="zeroboard-editable flex-1 min-h-[82px] overflow-y-auto px-2.5 py-2 text-xs leading-snug focus:outline-none select-text"
+                />
+
+                {(() => {
+                  const svgW = sticky.widthPx ?? 220;
+                  const svgH = Math.max(82, (sticky.heightPx ?? 132) - 28);
+                  const stickyStrokes = sticky.strokes ?? [];
+                  const currentActive =
+                    activeStickyStroke?.stickyId === sticky.id ? activeStickyStroke.stroke : null;
+                  return (
+                    <svg
+                      viewBox={`0 0 ${svgW} ${svgH}`}
+                      preserveAspectRatio="none"
+                      onPointerDown={(e) => handleStickyInkPointerDown(e, sticky.id)}
+                      onPointerMove={(e) => handleStickyInkPointerMove(e, sticky.id)}
+                      onPointerUp={handleStickyInkPointerUp}
+                      onPointerCancel={handleStickyInkPointerUp}
+                      className={`absolute inset-0 w-full h-full ${
+                        isDrawMode
+                          ? 'z-30 pointer-events-auto touch-none cursor-crosshair'
+                          : 'z-10 pointer-events-none'
+                      }`}
+                    >
+                      {stickyStrokes
+                        .filter((st) => st.tool === 'highlighter')
+                        .map((st) => (
+                          <path
+                            key={st.id}
+                            d={buildSmoothSvgPath(st.points, svgW, svgH)}
+                            fill="none"
+                            stroke={st.color}
+                            strokeWidth={st.size}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            opacity={0.36}
+                          />
+                        ))}
+                      {currentActive && currentActive.tool === 'highlighter' && (
+                        <path
+                          d={buildSmoothSvgPath(currentActive.points, svgW, svgH)}
+                          fill="none"
+                          stroke={currentActive.color}
+                          strokeWidth={currentActive.size}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          opacity={0.36}
+                        />
+                      )}
+                      {stickyStrokes
+                        .filter((st) => st.tool === 'pen')
+                        .map((st) => (
+                          <path
+                            key={st.id}
+                            d={buildSmoothSvgPath(st.points, svgW, svgH)}
+                            fill="none"
+                            stroke={st.color}
+                            strokeWidth={st.size}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            opacity={0.96}
+                          />
+                        ))}
+                      {currentActive && currentActive.tool === 'pen' && (
+                        <path
+                          d={buildSmoothSvgPath(currentActive.points, svgW, svgH)}
+                          fill="none"
+                          stroke={currentActive.color}
+                          strokeWidth={currentActive.size}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          opacity={0.96}
+                        />
+                      )}
+                    </svg>
                   );
-                }}
-                data-placeholder="Sticky note..."
-                className="zeroboard-editable flex-1 min-h-[82px] overflow-y-auto px-2.5 py-2 text-xs leading-snug focus:outline-none select-text"
-              />
+                })()}
+                </div>
+              )}
 
               {/* Resize Handles (Right, Bottom, Corner) */}
-              {!isDrawMode && (
+              {!isDrawMode && !sticky.minimized && (
                 <>
                   <div
                     onPointerDown={(e) => handleStickyResizeStart(e, sticky, 'x')}
@@ -1405,7 +1705,18 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
           type="button"
           onClick={() => {
             haptics.tick(450);
-            setBoardHeight((h) => h + 240);
+            const oldHeight = boardHeight;
+            const newHeight = oldHeight + 240;
+            if (strokes.length > 0 && oldHeight > 0) {
+              const scaleY = oldHeight / newHeight;
+              persistStrokes(
+                strokes.map((st) => ({
+                  ...st,
+                  points: st.points.map((p) => ({ x: p.x, y: p.y * scaleY })),
+                }))
+              );
+            }
+            setBoardHeight(newHeight);
           }}
           className="px-2 py-0.5 rounded-md font-semibold inline-flex items-center gap-1 cursor-pointer liquid-pill-inactive"
         >

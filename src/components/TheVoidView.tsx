@@ -17,6 +17,7 @@ import { getRandomVoidQuote, type VoidQuote } from '../utils/voidQuotes';
 import { computeThemeRuntime, DEFAULT_THEME_CONFIG, hexToRgba } from '../utils/themes';
 import { AppFrictionModal } from './AppFrictionModal';
 import { EscapeTicketDockButton, EscapeTicketModal } from './EscapeTicketSystem';
+import { ZeroSuiteAppBadge } from './zerosuite/ZeroSuiteAppBadge';
 
 const ZeroTubeModal = lazy(() =>
   import('./ZeroTubeModal').then((m) => ({ default: m.ZeroTubeModal }))
@@ -2293,17 +2294,10 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 setStudyHubTab('catalog');
               }}
               title="Open ZeroTube Distraction-Free Study Player"
-              className={`px-2.5 py-1 rounded-lg text-[9.5px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
-                isMaterial
-                  ? 'bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]'
-                  : 'liquid-pill-inactive text-cyan-300 hover:text-white'
-              }`}
+              aria-label="Open ZeroTube Distraction-Free Study Player"
+              className="p-0.5 rounded-xl hover:scale-105 active:scale-95 cursor-pointer transition-transform shrink-0"
             >
-              <svg width="14" height="11" viewBox="0 0 18 13" fill="none" aria-hidden="true" className="shrink-0">
-                <rect x="0.75" y="0.75" width="16.5" height="11.5" rx="3.2" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M7.25 4.1L12.1 6.5L7.25 8.9V4.1Z" fill="currentColor" />
-              </svg>
-              <span>ZeroTube</span>
+              <ZeroSuiteAppBadge appId="zerotube" size="md" />
             </button>
             <button
               type="button"
@@ -2312,14 +2306,10 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 setStudyHubTab('docs');
               }}
               title="Open ZeroDocs Built-In Study PDF Reader"
-              className={`px-2 py-0.5 rounded-lg text-[9px] font-mono flex items-center gap-1 cursor-pointer transition-all ${
-                isMaterial
-                  ? 'bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]'
-                  : 'liquid-pill-inactive text-cyan-300 hover:text-white'
-              }`}
+              aria-label="Open ZeroDocs Built-In Study PDF Reader"
+              className="p-0.5 rounded-xl hover:scale-105 active:scale-95 cursor-pointer transition-transform shrink-0"
             >
-              <BookOpen size={9} />
-              <span>ZeroDocs</span>
+              <ZeroSuiteAppBadge appId="zerodocs" size="md" />
             </button>
             <span className={isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)] font-medium' : 'text-cyan-300'}>
               {pomodoroIsBreak

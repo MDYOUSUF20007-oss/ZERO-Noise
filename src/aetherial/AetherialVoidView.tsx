@@ -7,6 +7,7 @@ import { haptics } from '../utils/haptics';
 import { hexToRgba } from '../utils/themes';
 import { AmbientBackground } from '../components/AmbientBackground';
 import { EscapeTicketDockButton, EscapeTicketModal } from '../components/EscapeTicketSystem';
+import { ZeroSuiteAppBadge } from '../components/zerosuite/ZeroSuiteAppBadge';
 
 const ZeroTubeModal = lazy(() =>
   import('../components/ZeroTubeModal').then((m) => ({ default: m.ZeroTubeModal }))
@@ -846,16 +847,11 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
               haptics.tick(600);
               setStudyHubTab('catalog');
             }}
+            title="Open ZeroTube Distraction-Free Study Player"
             aria-label="Open ZeroTube Distraction-Free Study Player"
-            className="flex flex-col items-center gap-1 p-1 rounded-xl hover:scale-105 active:scale-95 cursor-pointer shrink-0 transition-transform"
+            className="flex flex-col items-center justify-center p-1 rounded-xl hover:scale-105 active:scale-95 cursor-pointer shrink-0 transition-transform"
           >
-            <div
-              className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md bg-gradient-to-br from-[#1e293b] to-[#0f172a] text-white border"
-              style={{ borderColor: `${activeAccent}50` }}
-            >
-              <Play size={18} fill="currentColor" style={{ color: activeAccent }} />
-            </div>
-            <span className="text-[10px] font-medium" style={{ color: activeAccent }}>ZeroTube</span>
+            <ZeroSuiteAppBadge appId="zerotube" size="md" />
           </button>
 
           {/* 5b. ZeroDocs Offline PDF Reader */}
@@ -865,16 +861,11 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
               haptics.tick(620);
               setStudyHubTab('docs');
             }}
+            title="Open ZeroDocs Built-In Study PDF Reader"
             aria-label="Open ZeroDocs Built-In Study PDF Reader"
-            className="flex flex-col items-center gap-1 p-1 rounded-xl hover:scale-105 active:scale-95 cursor-pointer shrink-0 transition-transform"
+            className="flex flex-col items-center justify-center p-1 rounded-xl hover:scale-105 active:scale-95 cursor-pointer shrink-0 transition-transform"
           >
-            <div
-              className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md bg-gradient-to-br from-[#1e293b] to-[#0f172a] text-white border"
-              style={{ borderColor: `${activeAccent}50` }}
-            >
-              <BookOpen size={18} style={{ color: activeAccent }} />
-            </div>
-            <span className="text-[10px] font-medium" style={{ color: activeAccent }}>ZeroDocs</span>
+            <ZeroSuiteAppBadge appId="zerodocs" size="md" />
           </button>
 
           {/* 6. Compulsory Verified Study Apps (Toggleable — no Bag required) */}
