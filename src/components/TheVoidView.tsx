@@ -60,7 +60,6 @@ import {
   ExternalLink,
   GraduationCap,
   Dumbbell,
-  BookOpen,
   Clock,
 } from '../icons';
 
@@ -2297,7 +2296,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               aria-label="Open ZeroTube Distraction-Free Study Player"
               className="p-0.5 rounded-xl hover:scale-105 active:scale-95 cursor-pointer transition-transform shrink-0"
             >
-              <ZeroSuiteAppBadge appId="zerotube" size="md" />
+              <ZeroSuiteAppBadge appId="catalog" size="md" />
             </button>
             <button
               type="button"
@@ -2309,7 +2308,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               aria-label="Open ZeroDocs Built-In Study PDF Reader"
               className="p-0.5 rounded-xl hover:scale-105 active:scale-95 cursor-pointer transition-transform shrink-0"
             >
-              <ZeroSuiteAppBadge appId="zerodocs" size="md" />
+              <ZeroSuiteAppBadge appId="docs" size="md" />
             </button>
             <span className={isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)] font-medium' : 'text-cyan-300'}>
               {pomodoroIsBreak

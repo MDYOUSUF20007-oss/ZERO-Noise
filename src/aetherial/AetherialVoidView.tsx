@@ -33,7 +33,6 @@ import {
   Flame,
   AlertTriangle,
   Moon,
-  BookOpen,
   LayoutGrid,
 } from '../icons';
 
@@ -851,7 +850,7 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
             aria-label="Open ZeroTube Distraction-Free Study Player"
             className="flex flex-col items-center justify-center p-1 rounded-xl hover:scale-105 active:scale-95 cursor-pointer shrink-0 transition-transform"
           >
-            <ZeroSuiteAppBadge appId="zerotube" size="md" />
+            <ZeroSuiteAppBadge appId="catalog" size="md" />
           </button>
 
           {/* 5b. ZeroDocs Offline PDF Reader */}
@@ -865,7 +864,7 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
             aria-label="Open ZeroDocs Built-In Study PDF Reader"
             className="flex flex-col items-center justify-center p-1 rounded-xl hover:scale-105 active:scale-95 cursor-pointer shrink-0 transition-transform"
           >
-            <ZeroSuiteAppBadge appId="zerodocs" size="md" />
+            <ZeroSuiteAppBadge appId="docs" size="md" />
           </button>
 
           {/* 6. Compulsory Verified Study Apps (Toggleable — no Bag required) */}

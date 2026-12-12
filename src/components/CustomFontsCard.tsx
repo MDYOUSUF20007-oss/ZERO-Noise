@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Type, Upload, Trash2, CheckCircle2, Plus, RotateCcw } from 'lucide-react';
+import { Type, Upload, Trash2, CheckCircle2, Plus, RotateCcw } from '../icons';
 import { haptics } from '../utils/haptics';
 import {
   loadCustomFonts,
