@@ -80,7 +80,7 @@ export const aetherialEngine: ThemeEngineDefinition = {
     html, body, #root {
       background-color: #11131b !important;
       color: #e2e1ed !important;
-      font-family: 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, sans-serif !important;
+      font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
       font-weight: 500;
       background-image: none !important;
       -webkit-font-smoothing: antialiased;
@@ -242,10 +242,10 @@ export const aetherialEngine: ThemeEngineDefinition = {
 
     /* Bold Geometric & Architectural Typography */
     body, .font-sans {
-      font-family: 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, sans-serif !important;
+      font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
     }
     h1, h2, h3, h4, .font-display, .font-heading, .liquid-metric {
-      font-family: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Space Grotesk Variable', sans-serif !important;
+      font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
       letter-spacing: -0.025em;
     }
     .font-mono {

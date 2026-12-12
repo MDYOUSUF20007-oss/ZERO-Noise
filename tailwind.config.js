@@ -8,10 +8,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Bricolage Grotesque Variable"', '"Bricolage Grotesque"', '"Space Grotesk Variable"', 'sans-serif'],
-        heading: ['"Bricolage Grotesque Variable"', '"Bricolage Grotesque"', '"Space Grotesk Variable"', 'sans-serif'],
+        display: ['"Noto Naskh Arabic"', '"White NT"', '"Cooper Hewitt"', 'system-ui', '-apple-system', 'sans-serif'],
+        heading: ['"Noto Naskh Arabic"', '"White NT"', '"Cooper Hewitt"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"JetBrains Mono Variable"', '"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
-        sans: ['"Space Grotesk Variable"', '"Space Grotesk"', '"Bricolage Grotesque Variable"', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Noto Naskh Arabic"', '"White NT"', '"Cooper Hewitt"', 'system-ui', '-apple-system', 'sans-serif'],
       },
       colors: {
         zero: {

@@ -50,12 +50,28 @@ html {
   scroll-behavior: smooth;
 }
 
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  src: url('/fonts/noto-naskh-arabic/Nuqun-Regular.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'White NT';
+  src: url('/fonts/white-nt/White NT Bold.otf') format('opentype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 body {
   margin: 0;
   padding: 0;
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--custom-font-family, 'White NT', 'Cooper Hewitt', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -66,7 +82,7 @@ body {
 }
 
 h1, h2, h3, h4, .font-display, .font-heading, .liquid-metric {
-  font-family: 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  font-family: var(--custom-font-family, 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif);
   letter-spacing: -0.02em;
 }
 

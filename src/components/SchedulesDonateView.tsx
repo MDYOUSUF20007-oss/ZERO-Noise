@@ -26,6 +26,7 @@ import type {
   CloudReminderInterval,
 } from '../types';
 import { useInterfaceStyle, AMOLED_ACCENTS } from '../context/interfaceStyleStore';
+import { CustomFontsCard } from './CustomFontsCard';
 import { evaluatePermissionPriority } from '../utils/permissionPriority';
 import { RestrictedSettingsGuideCard } from './RestrictedSettingsGuideCard';
 import { ProfileAvatar } from './ProfileAvatar';
@@ -1719,6 +1720,9 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
               <span className="theme-text-primary font-semibold">Active &amp; Persistent</span>
             </div>
           </div>
+
+          {/* Custom Fonts (Personal / Local Use) */}
+          <CustomFontsCard isBrutalist={isBrutalist} isMaterial={isMaterial} />
         </div>
       )}
 

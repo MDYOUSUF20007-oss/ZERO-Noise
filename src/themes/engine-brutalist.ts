@@ -292,7 +292,7 @@ export const brutalistEngine: ThemeEngineDefinition = {
     html[data-theme="brutalist"] #root {
       background-color: var(--nb-canvas) !important;
       color: var(--nb-ink) !important;
-      font-family: 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, sans-serif !important;
+      font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
       font-weight: 500;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -305,7 +305,7 @@ export const brutalistEngine: ThemeEngineDefinition = {
     html[data-theme="brutalist"] .font-display,
     html[data-theme="brutalist"] .font-heading,
     html[data-theme="brutalist"] .liquid-metric {
-      font-family: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Space Grotesk Variable', sans-serif !important;
+      font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
       letter-spacing: -0.025em;
     }
 

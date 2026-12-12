@@ -1,10 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/bricolage-grotesque'
-import '@fontsource-variable/space-grotesk'
+import '@fontsource/cooper-hewitt/400.css'
+import '@fontsource/cooper-hewitt/500.css'
+import '@fontsource/cooper-hewitt/600.css'
+import '@fontsource/cooper-hewitt/700.css'
 import '@fontsource-variable/jetbrains-mono'
 import './index.css'
 import App from './App.tsx'
+import { applySavedCustomFont } from './utils/customFonts'
 
 try {
   const migrated = localStorage.getItem('zero_classic_default_migrated_v1') === '1';
@@ -20,6 +23,8 @@ try {
 } catch {
   document.documentElement.setAttribute('data-zero-style', 'classic');
 }
+
+applySavedCustomFont();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

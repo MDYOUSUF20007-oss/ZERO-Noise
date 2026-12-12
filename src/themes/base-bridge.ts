@@ -89,7 +89,7 @@ export const BASE_ENGINE_BRIDGE_CSS = `
   html, body, #root {
     background-color: #090A0E !important;
     color: #f0f4f8 !important;
-    font-family: 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, sans-serif !important;
+    font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
     font-weight: 400;
     background-image: none !important;
     -webkit-font-smoothing: antialiased;
@@ -282,10 +282,10 @@ export const BASE_ENGINE_BRIDGE_CSS = `
      Bold Architectural Typography & Natural Letter-casing
      ------------------------------------------------------------- */
   body, .font-sans {
-    font-family: 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, sans-serif !important;
+    font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
   }
   h1, h2, h3, h4, .font-display, .font-heading, .liquid-metric {
-    font-family: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Space Grotesk Variable', sans-serif !important;
+    font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
     letter-spacing: -0.02em;
   }
   .liquid-metric {
