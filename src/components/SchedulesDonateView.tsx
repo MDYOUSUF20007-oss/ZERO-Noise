@@ -1403,10 +1403,6 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     </div>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded-[6px] uppercase shrink-0 font-extrabold border-2 border-[var(--nb-border-color)] bg-[var(--nb-surface)] text-[var(--nb-ink)]">
                       {({
-                        volt: 'Acid Volt',
-                        cobalt: 'Swiss Cobalt',
-                        crimson: 'Crimson Pop',
-                        mint: 'Neo Mint',
                         volt: 'Volt Northline',
                         cobalt: 'Sapphire Flux',
                         crimson: 'Solar Coral',

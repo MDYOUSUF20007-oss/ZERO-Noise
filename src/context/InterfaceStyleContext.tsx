@@ -257,7 +257,7 @@ function mountIsolatedThemeEngine(
     root.setAttribute('data-engine', 'fluent');
     root.setAttribute('data-accent', accent);
 
-    const accentConfig: Record<AccentColorId, { hex: string; rgb: string; tint: string; glow: string; softGlow: string }> = {
+    const accentConfig: Record<string, { hex: string; rgb: string; tint: string; glow: string; softGlow: string }> = {
       crimson: { hex: '#f43f5e', rgb: '244, 63, 94', tint: '#fb7185', glow: 'rgba(244, 63, 94, 0.40)', softGlow: 'rgba(244, 63, 94, 0.18)' },
       emerald: { hex: '#10b981', rgb: '16, 185, 129', tint: '#34d399', glow: 'rgba(16, 185, 129, 0.40)', softGlow: 'rgba(16, 185, 129, 0.18)' },
       silver: { hex: '#e2e8f0', rgb: '226, 232, 240', tint: '#f8fafc', glow: 'rgba(226, 232, 240, 0.35)', softGlow: 'rgba(226, 232, 240, 0.15)' },
