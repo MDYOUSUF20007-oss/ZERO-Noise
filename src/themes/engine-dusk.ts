@@ -5,48 +5,48 @@ export const duskEngine: ThemeEngineDefinition = {
   name: 'Twilight Dusk',
   badge: 'NIGHT COMFORT',
   description: 'Deep Twilight canvas with Warm Porcelain ink and soothing Sunset Peach focus accents for low-fatigue night sessions.',
-  swatchBg: '#24283F',
-  swatchSurface: '#2C314C',
-  swatchAccent: '#E69F86',
-  swatchAccentSecondary: '#F3EDE8',
+  swatchBg: '#14213D',
+  swatchSurface: '#1B2B4E',
+  swatchAccent: '#FF6B5B',
+  swatchAccentSecondary: '#F4EDE0',
   css: `
     :root, html[data-theme="dusk"], html[data-interface-style="dusk"] {
       color-scheme: dark !important;
 
-      /* 60% Canvas: Deep Twilight Indigo (#24283F) */
-      --bg-primary: #24283F;
-      --bg-secondary: #1E2135;
-      --bg-surface: #2C314C;
-      --surface-tonal: #202438;
-      --bg-surface-hover: #333957;
-      --bg-elevated: #2C314C;
-      --bg-modal: #2C314C;
-      --bg-nav: #2C314C;
-      --bg-input: #202438;
+      /* 60% Canvas: Abyssal Navy (#14213D) */
+      --bg-primary: #14213D;
+      --bg-secondary: #0F1A30;
+      --bg-surface: #1B2B4E;
+      --surface-tonal: #172544;
+      --bg-surface-hover: #22355E;
+      --bg-elevated: #1B2B4E;
+      --bg-modal: #1B2B4E;
+      --bg-nav: #1B2B4E;
+      --bg-input: #172544;
 
       --glass-opacity: 0.94;
-      --glass-surface-bg: rgba(44, 49, 76, 0.92);
+      --glass-surface-bg: rgba(27, 43, 78, 0.92);
       --glass-specular-opacity: 0.20;
-      --glass-inset-bg: #202438;
-      --glass-row-bg: #262B43;
-      --glass-dock-bg: #2C314C;
-      --glass-dial-bg: rgba(44, 49, 76, 0.94);
+      --glass-inset-bg: #172544;
+      --glass-row-bg: #182747;
+      --glass-dock-bg: #1B2B4E;
+      --glass-dial-bg: rgba(27, 43, 78, 0.94);
       --glass-glow-mult: 0.20;
 
-      /* 30% Ink & Structure: Warm Porcelain (#F3EDE8) */
-      --text-primary: #F3EDE8;
-      --text-secondary: rgba(243, 237, 232, 0.78);
-      --text-muted: rgba(243, 237, 232, 0.60);
-      --text-on-accent: #24283F;
+      /* 30% Ink & Structure: Warm Cream (#F4EDE0) */
+      --text-primary: #F4EDE0;
+      --text-secondary: rgba(244, 237, 224, 0.78);
+      --text-muted: rgba(244, 237, 224, 0.60);
+      --text-on-accent: #0B0B0C;
 
-      /* 10% Accent: Sunset Peach (#E69F86) */
-      --accent-primary: #E69F86;
-      --accent-secondary: #EEB9A4;
-      --accent-tertiary: #F3EDE8;
-      --accent-soft: rgba(230, 159, 134, 0.16);
-      --accent-border: rgba(230, 159, 134, 0.42);
-      --accent-hex: #E69F86;
-      --accent-rgb: 230, 159, 134;
+      /* 10% Accent: Solar Coral (#FF6B5B) */
+      --accent-primary: #FF6B5B;
+      --accent-secondary: #FF8E82;
+      --accent-tertiary: #F4EDE0;
+      --accent-soft: rgba(255, 107, 91, 0.16);
+      --accent-border: rgba(255, 107, 91, 0.45);
+      --accent-hex: #FF6B5B;
+      --accent-rgb: 255, 107, 91;
 
       /* Hairline Borders: rgba(243, 237, 232, 0.10) */
       --border-subtle: rgba(243, 237, 232, 0.10);
@@ -108,7 +108,7 @@ export const duskEngine: ThemeEngineDefinition = {
     html[data-interface-style="dusk"] #root {
       background: #24283F !important;
       color: #F3EDE8 !important;
-      font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
+      font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
       font-weight: 500;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -128,7 +128,7 @@ export const duskEngine: ThemeEngineDefinition = {
     html[data-interface-style="dusk"] .font-display,
     html[data-interface-style="dusk"] .font-heading,
     html[data-interface-style="dusk"] .liquid-metric {
-      font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
+      font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
       letter-spacing: -0.025em;
     }
 

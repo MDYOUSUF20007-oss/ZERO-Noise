@@ -8,10 +8,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Noto Naskh Arabic"', '"White NT"', '"Cooper Hewitt"', 'system-ui', '-apple-system', 'sans-serif'],
-        heading: ['"Noto Naskh Arabic"', '"White NT"', '"Cooper Hewitt"', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Cooper Hewitt"', 'system-ui', '-apple-system', 'sans-serif'],
+        heading: ['"Cooper Hewitt"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"JetBrains Mono Variable"', '"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
-        sans: ['"Noto Naskh Arabic"', '"White NT"', '"Cooper Hewitt"', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Cooper Hewitt"', 'system-ui', '-apple-system', 'sans-serif'],
       },
       colors: {
         zero: {

@@ -10,7 +10,10 @@ export type BrutalistPaletteId =
   | 'lavender'
   | 'bauhaus'
   | 'lime'
-  | 'indigo';
+  | 'indigo'
+  | 'ember'
+  | 'magenta'
+  | 'cyan';
 export type AccentColorId =
   | 'crimson' // Rose Coral (Primary / Recommended)
   | 'emerald' // Neon Emerald
@@ -20,6 +23,12 @@ export type AccentColorId =
   | 'purple'  // Cosmic Violet
   | 'indigo'  // Electric Indigo
   | 'lime'    // Laser Volt
+  | 'volt'    // Volt Lime (Northline)
+  | 'coral'   // Solar Coral (Tidwell)
+  | 'ember'   // Ember Coral (Ledgerly)
+  | 'cryo'    // Cryo Cyan
+  | 'magenta' // Hyper Magenta
+  | 'mint'    // Glacier Mint
   | 'cyan';   // Backward compatibility alias for azure
 
 // Prevents TypeScript TS2367 errors if any legacy component checks an interface style string

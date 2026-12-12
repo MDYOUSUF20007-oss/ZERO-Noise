@@ -928,7 +928,7 @@ class ZeroNativeBridge(
         parachuteStore.syncLedgerState(
             cumulativeSeconds.coerceIn(0L, 100_000_000L),
             deployedCount.coerceAtLeast(0),
-            bonusCount.coerceIn(0, 10)
+            bonusCount.coerceIn(0, 500)
         )
     }
 

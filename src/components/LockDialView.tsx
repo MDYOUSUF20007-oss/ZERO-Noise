@@ -1467,7 +1467,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
               className="text-[11px] font-sans cursor-pointer transition-colors duration-75 font-semibold"
               style={
                 isBrutalist
-                  ? { color: 'var(--nb-pop-secondary)', fontWeight: 800 }
+                  ? { color: 'var(--nb-text-accent, var(--nb-pop-secondary))', fontWeight: 800 }
                   : isMaterial
                   ? { color: 'var(--md-sys-color-primary)' }
                   : { color: '#d4d4d8' }
@@ -1517,7 +1517,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
               </button>
             </form>
           ) : (
-            <div className="flex gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <div className="flex flex-wrap gap-2 py-0.5">
               {allTags.map((tag) => {
                 const isSelected = selectedTag === tag;
                 return (

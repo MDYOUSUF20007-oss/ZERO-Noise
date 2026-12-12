@@ -1,21 +1,115 @@
 import { type ThemeEngineDefinition } from './types';
 import { BASE_ENGINE_BRIDGE_CSS } from './base-bridge';
 
+export interface FluentGlassPalette {
+  id: string;
+  name: string;
+  accentName: string;
+  base60: string;
+  support30: string;
+  accent10: string;
+  accentSecondary: string;
+  textOnAccent: string;
+}
+
+export const FLUENT_GLASS_PALETTES: FluentGlassPalette[] = [
+  {
+    id: 'volt-northline',
+    name: 'Volt Northline',
+    accentName: 'Volt Lime',
+    base60: '#0B0B0C',
+    support30: '#FFFFFF',
+    accent10: '#C6F432',
+    accentSecondary: '#D9FA66',
+    textOnAccent: '#0B0B0C',
+  },
+  {
+    id: 'tidwell-solar',
+    name: 'Tidwell Solar',
+    accentName: 'Solar Coral',
+    base60: '#14213D',
+    support30: '#F4EDE0',
+    accent10: '#FF6B5B',
+    accentSecondary: '#FF8E82',
+    textOnAccent: '#0B0B0C',
+  },
+  {
+    id: 'fernwood-prism',
+    name: 'Fernwood Prism',
+    accentName: 'Electric Violet',
+    base60: '#1F3D2B',
+    support30: '#E8DCC4',
+    accent10: '#8B5CF6',
+    accentSecondary: '#A78BFA',
+    textOnAccent: '#FFFFFF',
+  },
+  {
+    id: 'ledgerly-ember',
+    name: 'Ledgerly Ember',
+    accentName: 'Ember Coral',
+    base60: '#F3ECE9',
+    support30: '#234E4B',
+    accent10: '#EC6745',
+    accentSecondary: '#F48466',
+    textOnAccent: '#FFFFFF',
+  },
+  {
+    id: 'cryo-cyan',
+    name: 'Cryo Cyan',
+    accentName: 'Cryo Cyan',
+    base60: '#070B12',
+    support30: '#E2E8F0',
+    accent10: '#22D3EE',
+    accentSecondary: '#67E8F9',
+    textOnAccent: '#070B12',
+  },
+  {
+    id: 'hyper-magenta',
+    name: 'Hyper Magenta',
+    accentName: 'Hyper Magenta',
+    base60: '#0B0812',
+    support30: '#F5F3FF',
+    accent10: '#EC4899',
+    accentSecondary: '#F472B6',
+    textOnAccent: '#FFFFFF',
+  },
+  {
+    id: 'solaris-amber',
+    name: 'Solaris Amber',
+    accentName: 'Solaris Amber',
+    base60: '#0D0B08',
+    support30: '#FEF3C7',
+    accent10: '#F59E0B',
+    accentSecondary: '#FBBF24',
+    textOnAccent: '#0D0B08',
+  },
+  {
+    id: 'glacier-mint',
+    name: 'Glacier Mint',
+    accentName: 'Glacier Mint',
+    base60: '#08100E',
+    support30: '#ECFDF5',
+    accent10: '#34D399',
+    accentSecondary: '#6EE7B7',
+    textOnAccent: '#08100E',
+  },
+];
+
 export const fluentEngine: ThemeEngineDefinition = {
   id: 'fluent',
   name: 'Fluent Glass',
   badge: 'LIQUID',
   description: 'Apple VisionOS-inspired translucent silicate glass with Fresnel grazing rims, optical refraction vibrancy, neutral dark slate surfaces and tactile liquid controls.',
-  swatchBg: '#08090c',
-  swatchSurface: '#161b26',
-  swatchAccent: '#f43f5e',
-  swatchAccentSecondary: '#e2e8f0',
+  swatchBg: '#0B0B0C',
+  swatchSurface: '#141518',
+  swatchAccent: '#C6F432',
+  swatchAccentSecondary: '#FFFFFF',
   css: `
     :root, html[data-theme="fluent"] {
       color-scheme: dark !important;
 
-      /* Deep Silicate Night Canvas */
-      --bg-primary: #08090c;
+      /* Midnight Obsidian Canvas (60%) */
+      --bg-primary: #0B0B0C;
       --bg-secondary: #0f1219;
       --bg-surface: rgba(18, 22, 32, 0.385);
       --surface-tonal: rgba(26, 32, 46, 0.44);
@@ -45,20 +139,20 @@ export const fluentEngine: ThemeEngineDefinition = {
       --glass-modal-bg: rgba(11, 14, 22, 0.84);
       --glass-modal-blur: blur(24px) saturate(190%) brightness(1.04);
 
-      /* High-Legibility Optical Typography */
-      --text-primary: #f8fafc;
+      /* High-Legibility Optical Typography (30%) */
+      --text-primary: #FFFFFF;
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
-      --text-on-accent: #ffffff;
+      --text-on-accent: #0B0B0C;
 
-      /* Rose Coral & Radiant Liquid Accent */
-      --accent-primary: #f43f5e;
-      --accent-secondary: #fb7185;
-      --accent-soft: rgba(244, 63, 94, 0.18);
-      --accent-border: rgba(244, 63, 94, 0.55);
-      --accent-glow: rgba(244, 63, 94, 0.40);
-      --accent-hex: #f43f5e;
-      --accent-rgb: 244, 63, 94;
+      /* Volt Lime — Unexpected Liquid Accent (10%) */
+      --accent-primary: #C6F432;
+      --accent-secondary: #D9FA66;
+      --accent-soft: rgba(198, 244, 50, 0.18);
+      --accent-border: rgba(198, 244, 50, 0.55);
+      --accent-glow: rgba(198, 244, 50, 0.40);
+      --accent-hex: #C6F432;
+      --accent-rgb: 198, 244, 50;
 
       /* Fresnel & Grazing Edge Borders */
       --border-subtle: rgba(255, 255, 255, 0.105);
@@ -70,7 +164,7 @@ export const fluentEngine: ThemeEngineDefinition = {
       --status-danger: #f87171;
 
       /* Liquid Glass Backdrop Depth */
-      --app-backdrop-gradient: radial-gradient(circle at 18% 12%, rgba(244, 63, 94, 0.14) 0%, transparent 48%), radial-gradient(circle at 82% 82%, rgba(148, 163, 184, 0.08) 0%, transparent 50%);
+      --app-backdrop-gradient: radial-gradient(circle at 18% 12%, rgba(198, 244, 50, 0.14) 0%, transparent 48%), radial-gradient(circle at 82% 82%, rgba(255, 255, 255, 0.06) 0%, transparent 50%);
       --surface-blur: blur(19px) saturate(172%) brightness(1.05);
       --surface-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.60);
       --surface-gradient: linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(196, 220, 255, 0.03) 38%, rgba(8, 10, 16, 0.14) 100%);
@@ -79,19 +173,19 @@ export const fluentEngine: ThemeEngineDefinition = {
       --radius-btn: 14px;
 
       /* Backwards compatible tokens */
-      --zero-bg-primary: #08090c;
+      --zero-bg-primary: #0B0B0C;
       --zero-surface-1: rgba(18, 22, 32, 0.52);
       --zero-surface-2: rgba(24, 30, 44, 0.70);
       --zero-surface-3: rgba(30, 36, 52, 0.70);
       --zero-border: rgba(255, 255, 255, 0.10);
-      --zero-ink-primary: #f8fafc;
+      --zero-ink-primary: #FFFFFF;
       --zero-ink-muted: #cbd5e1;
-      --zero-accent: #f43f5e;
-      --zero-dial-stroke: #f43f5e;
-      --liquid-accent-glow: rgba(244, 63, 94, 0.40);
-      --liquid-accent-soft-glow: rgba(244, 63, 94, 0.18);
-      --liquid-accent-vibrant: #f43f5e;
-      --liquid-accent-tint: #fb7185;
+      --zero-accent: #C6F432;
+      --zero-dial-stroke: #C6F432;
+      --liquid-accent-glow: rgba(198, 244, 50, 0.40);
+      --liquid-accent-soft-glow: rgba(198, 244, 50, 0.18);
+      --liquid-accent-vibrant: #C6F432;
+      --liquid-accent-tint: #D9FA66;
       --liquid-surface-blur: 19px;
     }
     ${BASE_ENGINE_BRIDGE_CSS}
@@ -134,7 +228,7 @@ export const fluentEngine: ThemeEngineDefinition = {
           inset -1px 0 0 rgba(196, 220, 255, 0.10),
           inset 0 -1px 0 rgba(0, 0, 0, 0.24),
           0 22px 48px -10px rgba(0, 0, 0, 0.72),
-          0 0 26px -6px var(--liquid-accent-soft-glow, rgba(244, 63, 94, 0.22)) !important;
+          0 0 26px -6px var(--liquid-accent-soft-glow, rgba(198, 244, 50, 0.22)) !important;
       }
     }
 
@@ -147,7 +241,7 @@ export const fluentEngine: ThemeEngineDefinition = {
         inset 0 1px 0 rgba(255, 255, 255, 0.52),
         inset 0 -1px 0 rgba(0, 0, 0, 0.30),
         0 10px 26px -6px rgba(0, 0, 0, 0.68),
-        0 0 22px -4px var(--liquid-accent-soft-glow, rgba(244, 63, 94, 0.28)) !important;
+        0 0 22px -4px var(--liquid-accent-soft-glow, rgba(198, 244, 50, 0.28)) !important;
     }
 
     html[data-theme="fluent"]:not([data-glass-engine="eco"]):not([data-gpu-safeguard="true"]) .liquid-dock,
@@ -217,8 +311,8 @@ export const fluentEngine: ThemeEngineDefinition = {
       border-radius: 9999px !important;
       background: linear-gradient(
         90deg,
-        var(--accent-primary, #f43f5e) 0%,
-        var(--accent-secondary, #fb7185) var(--range-progress, 50%),
+        var(--accent-primary, #C6F432) 0%,
+        var(--accent-secondary, #D9FA66) var(--range-progress, 50%),
         rgba(255, 255, 255, 0.08) var(--range-progress, 50%),
         rgba(255, 255, 255, 0.08) 100%
       ) !important;

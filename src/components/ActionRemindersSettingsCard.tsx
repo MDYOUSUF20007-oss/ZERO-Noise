@@ -292,7 +292,7 @@ export const ActionRemindersSettingsCard: React.FC = () => {
                   </div>
                   <span
                     className="text-[10px] font-mono font-bold"
-                    style={{ color: 'var(--accent-primary)' }}
+                    style={{ color: 'var(--accent-hex, var(--accent-primary))' }}
                   >
                     Every {config.intervalMinutes < 60 ? `${config.intervalMinutes}m` : `${config.intervalMinutes / 60}h`}
                   </span>
@@ -371,7 +371,7 @@ export const ActionRemindersSettingsCard: React.FC = () => {
                     value={newItemText}
                     onChange={(e) => setNewItemText(e.target.value)}
                     placeholder="e.g. Do 10 pushups, Drink water..."
-                    className="flex-1 obsidian-input px-3 py-2 rounded-xl text-xs focus:outline-none"
+                    className="flex-1 min-w-0 obsidian-input px-3 py-2 rounded-xl text-xs focus:outline-none"
                     style={{
                       backgroundColor: 'var(--bg-input)',
                       border: '1px solid var(--border-strong)',
@@ -381,7 +381,7 @@ export const ActionRemindersSettingsCard: React.FC = () => {
                   <button
                     type="submit"
                     disabled={!newItemText.trim()}
-                    className="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 liquid-spring cursor-pointer disabled:opacity-40"
+                    className="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0 liquid-spring cursor-pointer disabled:opacity-40"
                     style={{
                       backgroundColor: 'var(--accent-primary)',
                       color: 'var(--text-on-accent)',
@@ -464,7 +464,7 @@ export const ActionRemindersSettingsCard: React.FC = () => {
               >
                 <div
                   className="flex items-center gap-1.5 font-bold"
-                  style={{ color: 'var(--accent-primary)' }}
+                  style={{ color: 'var(--accent-hex, var(--accent-primary))' }}
                 >
                   <Sparkles size={12} />
                   <span>Zero-Guilt Philosophy</span>

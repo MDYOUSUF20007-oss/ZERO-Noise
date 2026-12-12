@@ -89,7 +89,7 @@ export const BASE_ENGINE_BRIDGE_CSS = `
   html, body, #root {
     background-color: #090A0E !important;
     color: #f0f4f8 !important;
-    font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
+    font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
     font-weight: 400;
     background-image: none !important;
     -webkit-font-smoothing: antialiased;
@@ -278,14 +278,122 @@ export const BASE_ENGINE_BRIDGE_CSS = `
     --accent-shift-4: #f8fafc !important;
   }
 
+  /* Volt Lime (Northline 60/30/10) */
+  [data-accent="volt"],
+  html[data-accent="volt"] {
+    --accent-primary: #C6F432 !important;
+    --accent-secondary: #D9FA66 !important;
+    --accent-soft: rgba(198, 244, 50, 0.18) !important;
+    --accent-border: rgba(198, 244, 50, 0.55) !important;
+    --text-on-accent: #0B0B0C !important;
+    --zero-accent: #C6F432 !important;
+    --zero-dial-stroke: #C6F432 !important;
+    --accent-hex: #C6F432 !important;
+    --accent-rgb: 198, 244, 50 !important;
+    --liquid-accent-glow: rgba(198, 244, 50, 0.40) !important;
+    --liquid-accent-soft-glow: rgba(198, 244, 50, 0.18) !important;
+    --liquid-accent-vibrant: #C6F432 !important;
+    --liquid-accent-tint: #D9FA66 !important;
+  }
+
+  /* Solar Coral (Tidwell 60/30/10) */
+  [data-accent="coral"],
+  html[data-accent="coral"] {
+    --accent-primary: #FF6B5B !important;
+    --accent-secondary: #FF8E82 !important;
+    --accent-soft: rgba(255, 107, 91, 0.18) !important;
+    --accent-border: rgba(255, 107, 91, 0.55) !important;
+    --text-on-accent: #0B0B0C !important;
+    --zero-accent: #FF6B5B !important;
+    --zero-dial-stroke: #FF6B5B !important;
+    --accent-hex: #FF6B5B !important;
+    --accent-rgb: 255, 107, 91 !important;
+    --liquid-accent-glow: rgba(255, 107, 91, 0.40) !important;
+    --liquid-accent-soft-glow: rgba(255, 107, 91, 0.18) !important;
+    --liquid-accent-vibrant: #FF6B5B !important;
+    --liquid-accent-tint: #FF8E82 !important;
+  }
+
+  /* Ember Coral (Ledgerly 60/30/10) */
+  [data-accent="ember"],
+  html[data-accent="ember"] {
+    --accent-primary: #EC6745 !important;
+    --accent-secondary: #F48466 !important;
+    --accent-soft: rgba(236, 103, 69, 0.18) !important;
+    --accent-border: rgba(236, 103, 69, 0.55) !important;
+    --text-on-accent: #FFFFFF !important;
+    --zero-accent: #EC6745 !important;
+    --zero-dial-stroke: #EC6745 !important;
+    --accent-hex: #EC6745 !important;
+    --accent-rgb: 236, 103, 69 !important;
+    --liquid-accent-glow: rgba(236, 103, 69, 0.40) !important;
+    --liquid-accent-soft-glow: rgba(236, 103, 69, 0.18) !important;
+    --liquid-accent-vibrant: #EC6745 !important;
+    --liquid-accent-tint: #F48466 !important;
+  }
+
+  /* Cryo Cyan */
+  [data-accent="cryo"],
+  html[data-accent="cryo"] {
+    --accent-primary: #22D3EE !important;
+    --accent-secondary: #67E8F9 !important;
+    --accent-soft: rgba(34, 211, 238, 0.18) !important;
+    --accent-border: rgba(34, 211, 238, 0.55) !important;
+    --text-on-accent: #070B12 !important;
+    --zero-accent: #22D3EE !important;
+    --zero-dial-stroke: #22D3EE !important;
+    --accent-hex: #22D3EE !important;
+    --accent-rgb: 34, 211, 238 !important;
+    --liquid-accent-glow: rgba(34, 211, 238, 0.40) !important;
+    --liquid-accent-soft-glow: rgba(34, 211, 238, 0.18) !important;
+    --liquid-accent-vibrant: #22D3EE !important;
+    --liquid-accent-tint: #67E8F9 !important;
+  }
+
+  /* Hyper Magenta */
+  [data-accent="magenta"],
+  html[data-accent="magenta"] {
+    --accent-primary: #EC4899 !important;
+    --accent-secondary: #F472B6 !important;
+    --accent-soft: rgba(236, 72, 153, 0.18) !important;
+    --accent-border: rgba(236, 72, 153, 0.55) !important;
+    --text-on-accent: #FFFFFF !important;
+    --zero-accent: #EC4899 !important;
+    --zero-dial-stroke: #EC4899 !important;
+    --accent-hex: #EC4899 !important;
+    --accent-rgb: 236, 72, 153 !important;
+    --liquid-accent-glow: rgba(236, 72, 153, 0.40) !important;
+    --liquid-accent-soft-glow: rgba(236, 72, 153, 0.18) !important;
+    --liquid-accent-vibrant: #EC4899 !important;
+    --liquid-accent-tint: #F472B6 !important;
+  }
+
+  /* Glacier Mint */
+  [data-accent="mint"],
+  html[data-accent="mint"] {
+    --accent-primary: #34D399 !important;
+    --accent-secondary: #6EE7B7 !important;
+    --accent-soft: rgba(52, 211, 153, 0.18) !important;
+    --accent-border: rgba(52, 211, 153, 0.55) !important;
+    --text-on-accent: #08100E !important;
+    --zero-accent: #34D399 !important;
+    --zero-dial-stroke: #34D399 !important;
+    --accent-hex: #34D399 !important;
+    --accent-rgb: 52, 211, 153 !important;
+    --liquid-accent-glow: rgba(52, 211, 153, 0.40) !important;
+    --liquid-accent-soft-glow: rgba(52, 211, 153, 0.18) !important;
+    --liquid-accent-vibrant: #34D399 !important;
+    --liquid-accent-tint: #6EE7B7 !important;
+  }
+
   /* -------------------------------------------------------------
      Bold Architectural Typography & Natural Letter-casing
      ------------------------------------------------------------- */
   body, .font-sans {
-    font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
+    font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
   }
   h1, h2, h3, h4, .font-display, .font-heading, .liquid-metric {
-    font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
+    font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
     letter-spacing: -0.02em;
   }
   .liquid-metric {

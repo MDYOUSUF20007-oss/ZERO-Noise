@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Type, Upload, Trash2, CheckCircle2, Plus, RotateCcw } from '../icons';
 import { haptics } from '../utils/haptics';
 import {
+  BUILTIN_FONTS,
   loadCustomFonts,
   saveCustomFonts,
   getActiveCustomFontId,
@@ -22,7 +23,27 @@ export const CustomFontsCard: React.FC<CustomFontsCardProps> = ({
   const [activeId, setActiveId] = useState<string | null>(() => getActiveCustomFontId());
   const [systemFontInput, setSystemFontInput] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [fontSize, setFontSize] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem('zero_font_size_px_v1'));
+      if (!Number.isNaN(saved) && saved >= 20 && saved <= 36) return saved;
+    } catch {
+      // ignore
+    }
+    return 24;
+  });
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleFontSizeChange = (nextSize: number) => {
+    const clamped = Math.min(36, Math.max(20, nextSize));
+    setFontSize(clamped);
+    document.documentElement.style.setProperty('--zero-font-scale', String(clamped / 20));
+    try {
+      localStorage.setItem('zero_font_size_px_v1', String(clamped));
+    } catch {
+      // ignore
+    }
+  };
 
   const handleSelectFont = (id: string | null) => {
     haptics.tick(800);
@@ -144,6 +165,43 @@ export const CustomFontsCard: React.FC<CustomFontsCardProps> = ({
         </span>
       </div>
 
+      {/* Font Size Slider */}
+      <div className="space-y-2 pt-1">
+        <div className="flex items-center justify-between text-xs">
+          <span className="theme-text-secondary font-medium">Font Size</span>
+          <div className="flex items-center gap-2">
+            {fontSize !== 24 && (
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tick(600);
+                  handleFontSizeChange(24);
+                }}
+                className="text-[10px] theme-text-accent underline cursor-pointer"
+              >
+                Reset
+              </button>
+            )}
+            <span className="theme-text-primary font-semibold tabular-nums">{fontSize}px</span>
+          </div>
+        </div>
+        <input
+          type="range"
+          min={20}
+          max={36}
+          step={1}
+          value={fontSize}
+          onChange={(e) => handleFontSizeChange(Number(e.target.value))}
+          aria-label="Font size in pixels"
+          className="w-full accent-[var(--accent-primary,#10b981)] cursor-pointer"
+        />
+        <div className="flex justify-between text-[10px] theme-text-muted">
+          <span>20px</span>
+          <span>24px (Default)</span>
+          <span>36px</span>
+        </div>
+      </div>
+
       {/* Default + Saved Fonts List */}
       <div className="flex flex-wrap gap-2">
         <button
@@ -160,9 +218,32 @@ export const CustomFontsCard: React.FC<CustomFontsCardProps> = ({
           }`}
         >
           <RotateCcw size={12} />
-          <span>Default (White NT)</span>
+          <span>Default (Cooper Hewitt)</span>
           {activeId === null && <CheckCircle2 size={13} />}
         </button>
+
+        {BUILTIN_FONTS.map((builtIn) => {
+          const isSelected = activeId === builtIn.id;
+          return (
+            <button
+              key={builtIn.id}
+              type="button"
+              onClick={() => handleSelectFont(builtIn.id)}
+              className={`px-3 py-2 rounded-xl border text-xs flex items-center gap-1.5 transition-all cursor-pointer ${
+                isSelected
+                  ? isBrutalist
+                    ? 'border-2 border-[var(--nb-border-color)] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] font-bold shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
+                    : isMaterial
+                    ? 'border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-semibold'
+                    : 'theme-pill-active font-semibold'
+                  : 'theme-border theme-bg-secondary/40 theme-text-secondary hover:theme-bg-secondary/70'
+              }`}
+            >
+              <span>{builtIn.name}</span>
+              {isSelected && <CheckCircle2 size={13} />}
+            </button>
+          );
+        })}
 
         {fonts.map((font) => {
           const isSelected = activeId === font.id;

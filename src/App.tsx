@@ -848,6 +848,7 @@ export function App() {
             }}
             onOpenSettingsStudio={() => {
               setShowZeroTubeModal(false);
+              setRulesSectionOverride({ section: 'settings', key: Date.now() });
               setActiveTab('schedules');
             }}
           />

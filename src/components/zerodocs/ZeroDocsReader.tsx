@@ -1080,7 +1080,7 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar shrink-0 max-w-[62%] sm:max-w-none">
+            <div className="flex items-center gap-1 flex-wrap justify-end shrink-0 max-w-[68%] sm:max-w-none">
               <button
                 type="button"
                 onClick={() => {

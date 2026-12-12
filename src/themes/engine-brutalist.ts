@@ -15,10 +15,10 @@ export const brutalistEngine: ThemeEngineDefinition = {
   badge: 'NEO-BRUTAL',
   description:
     'Tactile Neo-Brutalist poster grid with thick ink borders, hard offset block shadows, zero blur and punchy print palettes.',
-  swatchBg: '#FFF6E5',
+  swatchBg: '#F4EDE0',
   swatchSurface: '#FFFFFF',
-  swatchAccent: '#FFE500',
-  swatchAccentSecondary: '#FF4D2E',
+  swatchAccent: '#C6F432',
+  swatchAccentSecondary: '#EC6745',
   css: `
     /* =======================================================================
        NEO-BRUTALISM — DEFAULT DAY PAPER PRINT MODE
@@ -39,12 +39,12 @@ export const brutalistEngine: ThemeEngineDefinition = {
       --nb-shadow-color: #111111;
       --nb-grid-dot: rgba(17, 17, 17, 0.14);
 
-      /* Default Palette: Acid Volt */
-      --nb-pop: #FFE500;
-      --nb-pop-ink: #111111;
-      --nb-pop-secondary: #FF4D2E;
-      --nb-pop-secondary-ink: #111111;
-      --nb-pop-soft: #FFF199;
+      /* Default Palette: Volt Northline */
+      --nb-pop: #C6F432;
+      --nb-pop-ink: #0B0B0C;
+      --nb-pop-secondary: #EC6745;
+      --nb-pop-secondary-ink: #FFFFFF;
+      --nb-pop-soft: #E8FCA6;
       --nb-text-accent: #C92A12;
       --nb-success: #22C55E;
       --nb-warning: #FF9F1C;
@@ -80,7 +80,7 @@ export const brutalistEngine: ThemeEngineDefinition = {
       --accent-secondary: var(--nb-pop-secondary);
       --accent-soft: var(--nb-pop-soft);
       --accent-border: var(--nb-border-color);
-      --accent-hex: var(--nb-pop);
+      --accent-hex: var(--nb-text-accent) !important;
       --accent-rgb: 255, 229, 0;
 
       --border-subtle: var(--nb-border-color);
@@ -292,7 +292,7 @@ export const brutalistEngine: ThemeEngineDefinition = {
     html[data-theme="brutalist"] #root {
       background-color: var(--nb-canvas) !important;
       color: var(--nb-ink) !important;
-      font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
+      font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
       font-weight: 500;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -305,7 +305,7 @@ export const brutalistEngine: ThemeEngineDefinition = {
     html[data-theme="brutalist"] .font-display,
     html[data-theme="brutalist"] .font-heading,
     html[data-theme="brutalist"] .liquid-metric {
-      font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
+      font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
       letter-spacing: -0.025em;
     }
 

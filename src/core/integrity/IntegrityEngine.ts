@@ -1737,7 +1737,14 @@ export function activateDonorUnlockToken(
   // Developer Token: Awards test Escape Tickets & Founder Status (replenishable for UI testing)
   if (verified.payload.tier === 'developer') {
     const devTicketsToAdd = Math.max(1, Math.min(100, verified.payload.devTickets ?? 5));
-    const nextBonus = Math.min(500, currentState.bonusParachutes + devTicketsToAdd);
+    const earnedFromHours = Math.floor(
+      Math.max(0, currentState.cumulativeSeconds) / SECONDS_PER_PARACHUTE
+    );
+    const effectiveBonusFloor = Math.max(
+      currentState.bonusParachutes,
+      Math.max(0, currentState.usedParachutes - earnedFromHours)
+    );
+    const nextBonus = Math.min(500, effectiveBonusFloor + devTicketsToAdd);
     const nextState: ProtectedIntegrityState = {
       ...currentState,
       bonusParachutes: nextBonus,

@@ -23,7 +23,19 @@ export type {
 };
 export { AVAILABLE_THEMES, normalizeThemeId };
 export type GlassEngineType = 'acrylic' | 'eco';
-export type AeroPaletteId = 'orange' | 'espresso' | 'teal' | 'sage' | 'plum' | 'ochre';
+export type AeroPaletteId =
+  | 'orange'
+  | 'espresso'
+  | 'teal'
+  | 'sage'
+  | 'plum'
+  | 'ochre'
+  | 'volt'
+  | 'coral'
+  | 'ember'
+  | 'violet'
+  | 'cryo'
+  | 'magenta';
 
 export interface AmoledAccent {
   id: AccentColorId;
@@ -35,14 +47,18 @@ export interface AmoledAccent {
 }
 
 export const AMOLED_ACCENTS: readonly AmoledAccent[] = [
-  { id: 'crimson', name: 'Rose Coral', subtitle: 'Neon Coral Ruby', color: '#F43F5E', glow: 'rgba(244, 63, 94, 0.40)', bg: '#4C0519' },
-  { id: 'emerald', name: 'Neon Emerald', subtitle: 'Mint Phosphor', color: '#10B981', glow: 'rgba(16, 185, 129, 0.40)', bg: '#022C22' },
-  { id: 'silver', name: 'Ice Platinum', subtitle: 'Monochrome Specular', color: '#E2E8F0', glow: 'rgba(226, 232, 240, 0.35)', bg: '#0F172A' },
-  { id: 'azure', name: 'Liquid Sapphire', subtitle: 'Deep Arctic Sapphire', color: '#0EA5E9', glow: 'rgba(14, 165, 233, 0.40)', bg: '#082F49' },
-  { id: 'amber', name: 'Sunset Amber', subtitle: 'Golden Ember', color: '#F59E0B', glow: 'rgba(245, 158, 11, 0.35)', bg: '#451A03' },
-  { id: 'purple', name: 'Cosmic Violet', subtitle: 'Ultraviolet', color: '#A855F7', glow: 'rgba(168, 85, 247, 0.35)', bg: '#3B0764' },
-  { id: 'indigo', name: 'Electric Indigo', subtitle: 'Royal Twilight', color: '#6366F1', glow: 'rgba(99, 102, 241, 0.35)', bg: '#1E1B4B' },
-  { id: 'lime', name: 'Laser Volt', subtitle: 'Acid Lime', color: '#84CC16', glow: 'rgba(132, 204, 22, 0.35)', bg: '#1A2E05' },
+  { id: 'volt', name: 'Volt Lime', subtitle: 'Northline 60/30/10', color: '#C6F432', glow: 'rgba(198, 244, 50, 0.40)', bg: '#0B0B0C' },
+  { id: 'coral', name: 'Solar Coral', subtitle: 'Tidwell 60/30/10', color: '#FF6B5B', glow: 'rgba(255, 107, 91, 0.40)', bg: '#14213D' },
+  { id: 'ember', name: 'Ember Coral', subtitle: 'Ledgerly 60/30/10', color: '#EC6745', glow: 'rgba(236, 103, 69, 0.40)', bg: '#234E4B' },
+  { id: 'purple', name: 'Electric Violet', subtitle: 'Fernwood 60/30/10', color: '#8B5CF6', glow: 'rgba(139, 92, 246, 0.40)', bg: '#1F3D2B' },
+  { id: 'crimson', name: 'Crimson Pulse', subtitle: 'Neon Ruby', color: '#F43F5E', glow: 'rgba(244, 63, 94, 0.40)', bg: '#4C0519' },
+  { id: 'cryo', name: 'Cryo Cyan', subtitle: 'Arctic Frost', color: '#22D3EE', glow: 'rgba(34, 211, 238, 0.40)', bg: '#070B12' },
+  { id: 'azure', name: 'Sapphire Flux', subtitle: 'Deep Cobalt', color: '#3B82F6', glow: 'rgba(59, 130, 246, 0.40)', bg: '#082F49' },
+  { id: 'mint', name: 'Glacier Mint', subtitle: 'Alpine Phosphor', color: '#34D399', glow: 'rgba(52, 211, 153, 0.40)', bg: '#08100E' },
+  { id: 'amber', name: 'Solaris Amber', subtitle: 'Molten Gold', color: '#F59E0B', glow: 'rgba(245, 158, 11, 0.38)', bg: '#451A03' },
+  { id: 'magenta', name: 'Hyper Magenta', subtitle: 'Neon Pulse', color: '#EC4899', glow: 'rgba(236, 72, 153, 0.40)', bg: '#0B0812' },
+  { id: 'indigo', name: 'Obsidian Indigo', subtitle: 'Royal Twilight', color: '#6366F1', glow: 'rgba(99, 102, 241, 0.38)', bg: '#1E1B4B' },
+  { id: 'silver', name: 'Titanium Ice', subtitle: 'Monochrome Specular', color: '#E2E8F0', glow: 'rgba(226, 232, 240, 0.35)', bg: '#0F172A' },
 ] as const;
 
 export function isAmoledAccent(val: unknown): val is AccentColorId {

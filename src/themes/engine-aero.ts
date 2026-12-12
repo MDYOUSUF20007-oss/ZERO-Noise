@@ -105,7 +105,7 @@ export const aeroEngine: ThemeEngineDefinition = {
     html[data-interface-style="aero"] #root {
       background: #F3EDE8 !important;
       color: #353B5B !important;
-      font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
+      font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
       font-weight: 500;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -118,7 +118,7 @@ export const aeroEngine: ThemeEngineDefinition = {
     html[data-interface-style="aero"] .font-display,
     html[data-interface-style="aero"] .font-heading,
     html[data-interface-style="aero"] .liquid-metric {
-      font-family: 'Noto Naskh Arabic', 'White NT', 'Cooper Hewitt', system-ui, -apple-system, sans-serif !important;
+      font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
       letter-spacing: -0.025em;
     }
 

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import type { GithubContributor } from '../types';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { ObsidianCard } from './ObsidianCard';
@@ -84,8 +85,8 @@ export function CreditsModal({ isOpen, onClose }: CreditsModalProps) {
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+  return createPortal(
+    <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 pb-24">
       <div
         className={`absolute inset-0 zn-backdrop-enter ${
           isBrutalist
@@ -99,10 +100,10 @@ export function CreditsModal({ isOpen, onClose }: CreditsModalProps) {
         onClick={onClose}
       />
 
-      <div className="relative max-w-lg w-full max-h-[85vh] flex flex-col zn-modal-enter">
+      <div className="relative max-w-lg w-full max-h-[calc(100vh-7.5rem)] flex flex-col zn-modal-enter">
         <ObsidianCard
           ambientGlow={!isBrutalist}
-          className={`${isBrutalist ? 'rounded-[12px]' : 'rounded-[26px] shadow-2xl'} max-h-[85vh] ${
+          className={`${isBrutalist ? 'rounded-[12px]' : 'rounded-[26px] shadow-2xl'} max-h-[calc(100vh-7.5rem)] ${
             isModernFont ? 'font-sans' : 'font-mono'
           }`}
           headerClassName="p-5 sm:p-6 overflow-y-auto space-y-5"
@@ -261,9 +262,9 @@ export function CreditsModal({ isOpen, onClose }: CreditsModalProps) {
                       href={c.html_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="liquid-row liquid-spring p-3 flex items-center justify-between text-xs group"
+                      className="liquid-row liquid-spring p-3 flex items-center justify-between gap-2 text-xs group"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
                         <img
                           src={c.avatar_url}
                           alt={c.login}
@@ -273,13 +274,13 @@ export function CreditsModal({ isOpen, onClose }: CreditsModalProps) {
                             backgroundColor: 'var(--bg-input)',
                           }}
                         />
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <div
-                            className="font-bold flex items-center gap-1.5 truncate"
+                            className="font-bold flex items-center gap-1 min-w-0"
                             style={{ color: 'var(--text-primary)' }}
                           >
-                            <span>{c.login}</span>
-                            <ExternalLink size={11} className="opacity-50 group-hover:opacity-100 transition-opacity" />
+                            <span className="truncate">{c.login}</span>
+                            <ExternalLink size={11} className="shrink-0 opacity-50 group-hover:opacity-100 transition-opacity" />
                           </div>
                           <div className="text-[11px] truncate" style={{ color: 'var(--text-secondary)' }}>
                             {c.role || 'Contributor'}
@@ -383,6 +384,7 @@ export function CreditsModal({ isOpen, onClose }: CreditsModalProps) {
           }
         />
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

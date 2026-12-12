@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import {
   FIRST_DONATION_BONUS_INR,
   KOFI_URL,
@@ -957,7 +957,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         boxShadow: '0 0 10px var(--liquid-accent-soft-glow, rgba(244, 63, 94, 0.2))',
                       }}
                     >
-                      {AMOLED_ACCENTS.find((a) => a.id === accent)?.name ?? 'Rose Coral'}
+                      {AMOLED_ACCENTS.find((a) => a.id === accent)?.name ?? 'Volt Lime'}
                     </span>
                   </div>
 
@@ -1407,26 +1407,36 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         cobalt: 'Swiss Cobalt',
                         crimson: 'Crimson Pop',
                         mint: 'Neo Mint',
-                        tangerine: 'Tangy Orange',
-                        lavender: 'Pop Lavender',
-                        bauhaus: 'Bauhaus Red',
-                        lime: 'Toxic Lime',
-                        indigo: 'Electric Indigo',
-                      } as Record<string, string>)[brutalistPalette] ?? 'Acid Volt'}
+                        volt: 'Volt Northline',
+                        cobalt: 'Sapphire Flux',
+                        crimson: 'Solar Coral',
+                        mint: 'Glacier Mint',
+                        tangerine: 'Ember Coral',
+                        lavender: 'Electric Violet',
+                        bauhaus: 'Bauhaus Signal',
+                        lime: 'Acid Lime',
+                        indigo: 'Obsidian Indigo',
+                        ember: 'Solaris Amber',
+                        magenta: 'Hyper Magenta',
+                        cyan: 'Cryo Cyan',
+                      } as Record<string, string>)[brutalistPalette] ?? 'Volt Northline'}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {[
-                      { id: 'volt', name: 'Acid Volt', color: '#FFE500', secondary: '#FF4D2E', note: 'Yellow + Vermilion' },
-                      { id: 'cobalt', name: 'Swiss Cobalt', color: '#38BDF8', secondary: '#FF7A00', note: 'Cyan + Tangerine' },
-                      { id: 'crimson', name: 'Crimson Pop', color: '#FF3366', secondary: '#FFE500', note: 'Crimson + Canary' },
-                      { id: 'mint', name: 'Neo Mint', color: '#34D399', secondary: '#A855F7', note: 'Mint + Violet' },
-                      { id: 'tangerine', name: 'Tangy Orange', color: '#FB923C', secondary: '#3B82F6', note: 'Orange + Royal' },
-                      { id: 'lavender', name: 'Pop Lavender', color: '#C084FC', secondary: '#FACC15', note: 'Lilac + Gold' },
-                      { id: 'bauhaus', name: 'Bauhaus Red', color: '#EF4444', secondary: '#38BDF8', note: 'Signal Red + Sky' },
-                      { id: 'lime', name: 'Toxic Lime', color: '#A3E635', secondary: '#EC4899', note: 'Lime + Magenta' },
-                      { id: 'indigo', name: 'Electric Indigo', color: '#6366F1', secondary: '#FDE047', note: 'Indigo + Canary' },
+                      { id: 'volt', name: 'Volt Northline', color: '#C6F432', secondary: '#EC6745', note: 'Volt Lime + Ember' },
+                      { id: 'cobalt', name: 'Sapphire Flux', color: '#3B82F6', secondary: '#FF6B5B', note: 'Cobalt + Coral' },
+                      { id: 'crimson', name: 'Solar Coral', color: '#FF6B5B', secondary: '#F4EDE0', note: 'Tidwell 60/30/10' },
+                      { id: 'mint', name: 'Glacier Mint', color: '#34D399', secondary: '#8B5CF6', note: 'Mint + Violet' },
+                      { id: 'tangerine', name: 'Ember Coral', color: '#EC6745', secondary: '#234E4B', note: 'Ledgerly 60/30/10' },
+                      { id: 'lavender', name: 'Electric Violet', color: '#8B5CF6', secondary: '#E8DCC4', note: 'Fernwood 60/30/10' },
+                      { id: 'bauhaus', name: 'Bauhaus Signal', color: '#EF4444', secondary: '#22D3EE', note: 'Signal Red + Cryo' },
+                      { id: 'lime', name: 'Acid Lime', color: '#84CC16', secondary: '#EC4899', note: 'Lime + Magenta' },
+                      { id: 'indigo', name: 'Obsidian Indigo', color: '#6366F1', secondary: '#C6F432', note: 'Indigo + Volt' },
+                      { id: 'ember', name: 'Solaris Amber', color: '#F59E0B', secondary: '#14213D', note: 'Amber + Navy' },
+                      { id: 'magenta', name: 'Hyper Magenta', color: '#EC4899', secondary: '#C6F432', note: 'Magenta + Volt' },
+                      { id: 'cyan', name: 'Cryo Cyan', color: '#22D3EE', secondary: '#0B0B0C', note: 'Cryo + Obsidian' },
                     ].map((p) => {
                       const isSelected = brutalistPalette === p.id;
                       return (
@@ -1583,6 +1593,12 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         sage: 'Sage Moss',
                         plum: 'Dusk Plum',
                         ochre: 'Warm Ochre',
+                        volt: 'Volt Lime',
+                        coral: 'Solar Coral',
+                        ember: 'Ember Coral',
+                        violet: 'Electric Violet',
+                        cryo: 'Cryo Cyan',
+                        magenta: 'Hyper Magenta',
                       } as Record<string, string>)[aeroPalette] ?? 'Sunset Peach'}
                     </span>
                   </div>
@@ -1595,6 +1611,12 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                       { id: 'sage', name: 'Sage Moss', color: '#5B7A63', note: 'Botanical Sage Seed' },
                       { id: 'plum', name: 'Dusk Plum', color: '#7B527A', note: 'Velvet Plum Seed' },
                       { id: 'ochre', name: 'Warm Ochre', color: '#9A6B2F', note: 'Golden Ochre Seed' },
+                      { id: 'volt', name: 'Volt Lime', color: '#C6F432', note: 'Northline 60/30/10' },
+                      { id: 'coral', name: 'Solar Coral', color: '#FF6B5B', note: 'Tidwell 60/30/10' },
+                      { id: 'ember', name: 'Ember Coral', color: '#EC6745', note: 'Ledgerly 60/30/10' },
+                      { id: 'violet', name: 'Electric Violet', color: '#8B5CF6', note: 'Fernwood 60/30/10' },
+                      { id: 'cryo', name: 'Cryo Cyan', color: '#22D3EE', note: 'Arctic Frost Seed' },
+                      { id: 'magenta', name: 'Hyper Magenta', color: '#EC4899', note: 'Neon Pulse Seed' },
                     ].map((p) => {
                       const isSelected = aeroPalette === p.id;
                       return (
@@ -3073,7 +3095,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     <span>OS PERMISSIONS &amp; SETUP</span>
                   </div>
                   <span
-                    className={`text-[10px] px-2.5 py-0.5 obsidian-inset-neutral text-zinc-300 ${
+                    className={`text-[10px] px-2.5 py-0.5 obsidian-inset-neutral text-zinc-300 whitespace-nowrap shrink-0 ${
                       isBespoke ? 'rounded-sm font-mono' : 'rounded-full'
                     }`}
                   >
@@ -3767,7 +3789,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                   </button>
                 </div>
                 <pre
-                  className={`p-2.5 obsidian-inset-neutral font-mono text-[10px] text-zinc-200 overflow-x-auto no-scrollbar ${
+                  className={`p-2.5 obsidian-inset-neutral font-mono text-[10px] text-zinc-200 whitespace-pre-wrap break-all ${
                     isBespoke ? 'rounded-md' : 'rounded-xl'
                   }`}
                 >
@@ -3818,7 +3840,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     <span>Burn All Escape Tickets (Optional)</span>
                   </div>
                   <span
-                    className={`text-[9px] font-semibold uppercase px-2 py-0.5 border font-mono ${
+                    className={`text-[9px] font-semibold uppercase px-2 py-0.5 border font-mono whitespace-nowrap shrink-0 ${
                       isBespoke ? 'rounded-sm' : 'rounded-full font-black'
                     } ${
                       remainingEscapeTickets > 0
@@ -4719,6 +4741,10 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
               setShowZeroTubeModal(false);
               setSelectedZeroTubeVideoId(undefined);
               setSelectedZeroTubeTab('catalog');
+            }}
+            onOpenSettingsStudio={() => {
+              setShowZeroTubeModal(false);
+              setActiveSection('settings');
             }}
             initialVideoId={selectedZeroTubeVideoId}
             initialTab={selectedZeroTubeTab}

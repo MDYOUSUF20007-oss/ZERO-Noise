@@ -62,6 +62,43 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
             : undefined
         }
       >
+        {!isFlatDock && (
+          <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden rounded-full">
+            {/* Edge-only orbiting glow: masked strictly to the outer 2px rim */}
+            <div
+              className="absolute inset-0 rounded-full p-[2px] pointer-events-none"
+              style={{
+                mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                maskComposite: 'exclude',
+                WebkitMaskComposite: 'xor',
+              }}
+            >
+              <div
+                className="absolute left-1/2 top-1/2 w-[220%] aspect-square -translate-x-1/2 -translate-y-1/2 animate-[spin_10s_linear_infinite]"
+                style={{
+                  background:
+                    'conic-gradient(from 0deg at 50% 50%, rgba(var(--accent-rgb, 244, 63, 94), 0.75) 0deg, transparent 70deg, rgba(186, 210, 255, 0.55) 180deg, transparent 250deg, rgba(var(--accent-rgb, 244, 63, 94), 0.75) 360deg)',
+                  opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 2.0)',
+                }}
+              />
+            </div>
+            {/* Subtle edge-only mesh texture */}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                backgroundImage:
+                  'radial-gradient(rgba(255, 255, 255, 0.16) 0.75px, transparent 0.75px)',
+                backgroundSize: '8px 8px',
+                maskImage:
+                  'radial-gradient(ellipse 88% 72% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.85) 100%)',
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 88% 72% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.85) 100%)',
+                opacity: 0.45,
+              }}
+            />
+          </div>
+        )}
         <div
           className={
             isFlatDock
@@ -128,9 +165,9 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
                 aria-current={active ? 'page' : undefined}
                 className={`relative z-10 flex items-center justify-center cursor-pointer focus-visible:outline-none liquid-spring ${
                   isBrutalist
-                    ? 'min-h-[48px] flex-col py-1.5 px-1 rounded-[9px]'
+                    ? 'min-h-[48px] flex-col py-1.5 px-0.5 rounded-[9px]'
                     : isMaterial
-                    ? 'min-h-[48px] flex-col py-1.5 px-1 rounded-2xl'
+                    ? 'min-h-[48px] flex-col py-1.5 px-0.5 rounded-2xl'
                     : `w-12 h-12 rounded-full ${active ? 'text-white' : 'text-white/75 hover:text-white'}`
                 }`}
                 style={
@@ -225,7 +262,7 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
                 </div>
                 {isFlatDock && (
                   <span
-                    className={`text-[10px] mt-1 tracking-tight whitespace-nowrap font-sans transition-opacity duration-150 ${
+                    className={`mt-1 tracking-tight whitespace-nowrap truncate max-w-full px-0.5 font-sans transition-opacity duration-150 ${
                       isBrutalist
                         ? active
                           ? 'font-extrabold opacity-100'
@@ -234,7 +271,12 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
                         ? 'font-bold opacity-100'
                         : 'font-medium opacity-85'
                     }`}
-                    style={labelColor ? { color: labelColor } : undefined}
+                    style={{
+                      ...(labelColor ? { color: labelColor } : {}),
+                      fontSize: '8.5px',
+                      lineHeight: '1.1',
+                      letterSpacing: '-0.03em',
+                    }}
                   >
                     {tab.label}
                   </span>

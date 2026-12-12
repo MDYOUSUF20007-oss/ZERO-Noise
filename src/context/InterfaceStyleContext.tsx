@@ -146,24 +146,30 @@ function mountIsolatedThemeEngine(
     }
     const paletteTokens: Record<
       BrutalistPaletteId,
-      { hex: string; rgb: string; secondary: string; soft: string }
+      { hex: string; rgb: string; secondary: string; soft: string; textAccent: string }
     > = {
-      volt: { hex: '#FFE500', rgb: '255, 229, 0', secondary: '#FF4D2E', soft: '#FFF199' },
-      cobalt: { hex: '#38BDF8', rgb: '56, 189, 248', secondary: '#FF7A00', soft: '#CBEFFD' },
-      crimson: { hex: '#FF3366', rgb: '255, 51, 102', secondary: '#FFE500', soft: '#FFE0EA' },
-      mint: { hex: '#34D399', rgb: '52, 211, 153', secondary: '#A855F7', soft: '#D1FAE5' },
-      tangerine: { hex: '#FB923C', rgb: '251, 146, 60', secondary: '#3B82F6', soft: '#FFEDD5' },
-      lavender: { hex: '#C084FC', rgb: '192, 132, 252', secondary: '#FACC15', soft: '#F3E8FF' },
-      bauhaus: { hex: '#EF4444', rgb: '239, 68, 68', secondary: '#38BDF8', soft: '#FEE2E2' },
-      lime: { hex: '#A3E635', rgb: '163, 230, 53', secondary: '#EC4899', soft: '#ECFCCB' },
-      indigo: { hex: '#6366F1', rgb: '99, 102, 241', secondary: '#FDE047', soft: '#E0E7FF' },
+      volt: { hex: '#C6F432', rgb: '198, 244, 50', secondary: '#EC6745', soft: '#E8FCA6', textAccent: '#0B0B0C' },
+      cobalt: { hex: '#3B82F6', rgb: '59, 130, 246', secondary: '#FF6B5B', soft: '#DBEAFE', textAccent: '#1E3A8A' },
+      crimson: { hex: '#FF6B5B', rgb: '255, 107, 91', secondary: '#F4EDE0', soft: '#FFE4E0', textAccent: '#14213D' },
+      mint: { hex: '#34D399', rgb: '52, 211, 153', secondary: '#8B5CF6', soft: '#D1FAE5', textAccent: '#064E3B' },
+      tangerine: { hex: '#EC6745', rgb: '236, 103, 69', secondary: '#234E4B', soft: '#FDE3DC', textAccent: '#234E4B' },
+      lavender: { hex: '#8B5CF6', rgb: '139, 92, 246', secondary: '#E8DCC4', soft: '#EDE9FE', textAccent: '#1F3D2B' },
+      bauhaus: { hex: '#EF4444', rgb: '239, 68, 68', secondary: '#22D3EE', soft: '#FEE2E2', textAccent: '#991B1B' },
+      lime: { hex: '#84CC16', rgb: '132, 204, 22', secondary: '#EC4899', soft: '#ECFCCB', textAccent: '#365314' },
+      indigo: { hex: '#6366F1', rgb: '99, 102, 241', secondary: '#C6F432', soft: '#E0E7FF', textAccent: '#312E81' },
+      ember: { hex: '#F59E0B', rgb: '245, 158, 11', secondary: '#14213D', soft: '#FEF3C7', textAccent: '#78350F' },
+      magenta: { hex: '#EC4899', rgb: '236, 72, 153', secondary: '#C6F432', soft: '#FCE7F3', textAccent: '#831843' },
+      cyan: { hex: '#22D3EE', rgb: '34, 211, 238', secondary: '#0B0B0C', soft: '#CFFAFE', textAccent: '#164E63' },
     };
     const cfg = paletteTokens[brutalistPalette] || paletteTokens.volt;
     root.style.setProperty('--nb-pop', cfg.hex);
     root.style.setProperty('--nb-pop-secondary', cfg.secondary);
     root.style.setProperty('--accent-primary', cfg.hex);
     root.style.setProperty('--accent-secondary', cfg.secondary);
-    root.style.setProperty('--accent-hex', cfg.hex);
+    root.style.setProperty(
+      '--accent-hex',
+      brutalistMode === 'night' ? cfg.secondary : cfg.textAccent
+    );
     root.style.setProperty('--accent-rgb', cfg.rgb);
     root.style.setProperty('--zero-accent', cfg.hex);
     root.style.setProperty('--zero-dial-stroke', cfg.secondary);
@@ -207,6 +213,30 @@ function mountIsolatedThemeEngine(
         ? resolvedMode === 'light'
           ? '#7B527A'
           : '#D8B2D6'
+        : aeroPalette === 'volt'
+        ? resolvedMode === 'light'
+          ? '#65A30D'
+          : '#C6F432'
+        : aeroPalette === 'coral'
+        ? resolvedMode === 'light'
+          ? '#E11D48'
+          : '#FF6B5B'
+        : aeroPalette === 'ember'
+        ? resolvedMode === 'light'
+          ? '#C2410C'
+          : '#EC6745'
+        : aeroPalette === 'violet'
+        ? resolvedMode === 'light'
+          ? '#6D28D9'
+          : '#8B5CF6'
+        : aeroPalette === 'cryo'
+        ? resolvedMode === 'light'
+          ? '#0891B2'
+          : '#22D3EE'
+        : aeroPalette === 'magenta'
+        ? resolvedMode === 'light'
+          ? '#BE185D'
+          : '#EC4899'
         : aeroPalette === 'ochre'
         ? resolvedMode === 'light'
           ? '#9A6B2F'

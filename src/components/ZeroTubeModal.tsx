@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Play,
@@ -212,6 +213,23 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
 
   // Suite Navigation & Study Filters (ZERO Studio: Suite | ZeroTube | ZeroDocs | ZeroNotes)
   const [activeTab, setActiveTab] = useState<ZeroTubeStudyTab>(initialTab);
+
+  useEffect(() => {
+    if (isOpen) {
+      setActiveTab(initialTab);
+    }
+  }, [isOpen, initialTab]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
   const [durationFilter, setDurationFilter] = useState<ZeroTubeDurationFilter>('all');
   const [sortOrder, setSortOrder] = useState<ZeroTubeSortOrder>('latest');
   const [splitViewEnabled, setSplitViewEnabled] = useState<boolean>(false);
@@ -1806,7 +1824,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
   const activeDescriptor = getZeroSuiteAppDescriptor(activeTab);
   const activeTokens = getZeroSuiteThemeTokens(activeTab, isBrutalist, isMaterial, isLightMaterial);
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -2014,12 +2032,14 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                         }
                     : undefined
                 }
-                className={`min-h-[36px] px-2 py-1 text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
+                className={`min-h-[36px] px-1 sm:px-2 py-1 font-bold flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
                   isSel ? (isBrutalist ? 'liquid-pill-active' : '') : 'liquid-pill-inactive'
                 }`}
               >
-                <ZeroSuiteAppBadge appId={tabId} size="xs" active={isSel} />
-                <span className="truncate">
+                <span className="hidden min-[410px]:inline-flex shrink-0">
+                  <ZeroSuiteAppBadge appId={tabId} size="xs" active={isSel} />
+                </span>
+                <span className="truncate" style={{ fontSize: '10.5px' }}>
                   {tabId === 'notes' && noteTimestamps.length > 0
                     ? `Notes (${noteTimestamps.length})`
                     : appMeta.shortName}
@@ -2964,7 +2984,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
               </form>
 
               {/* Whitelist Channel Pill Bar (YouTube Filter Chips Style) */}
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -3444,7 +3464,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             }
                           }}
                           className="text-[10px] font-mono flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                          style={{ color: 'var(--accent-primary)' }}
+                          style={{ color: 'var(--accent-hex, var(--accent-primary))' }}
                         >
                           <RefreshCw
                             size={10}
@@ -3790,6 +3810,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
           </div>
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 };
