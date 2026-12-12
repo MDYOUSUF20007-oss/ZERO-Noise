@@ -63,10 +63,28 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
         }
       >
         {!isFlatDock && (
-          <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden rounded-full">
-            {/* Edge-only orbiting glow: masked strictly to the outer 2px rim */}
+          <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden rounded-[inherit]">
+            {/* Layer 1: Dual organic interior caustic pools (pre-feathered gradients, 0 blur cost) */}
             <div
-              className="absolute inset-0 rounded-full p-[2px] pointer-events-none"
+              className="dock-ambient-drift-a absolute -top-6 left-1/2 -ml-24 w-48 h-24 pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(ellipse 68% 62% at 50% 50%, rgba(var(--accent-rgb, 244, 63, 94), 0.28) 0%, rgba(var(--accent-rgb, 244, 63, 94), 0.11) 42%, transparent 76%)',
+                opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.45)',
+              }}
+            />
+            <div
+              className="dock-ambient-drift-b absolute -bottom-6 left-1/2 -ml-24 w-48 h-24 pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(ellipse 66% 60% at 50% 50%, rgba(186, 210, 255, 0.22) 0%, rgba(99, 102, 241, 0.09) 44%, transparent 76%)',
+                opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.35)',
+              }}
+            />
+
+            {/* Layer 2: Edge-only orbiting sheen masked strictly to the outer 1.5px rim */}
+            <div
+              className="absolute inset-0 rounded-[inherit] p-[1.5px] pointer-events-none"
               style={{
                 mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
                 WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
@@ -75,26 +93,27 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
               }}
             >
               <div
-                className="absolute left-1/2 top-1/2 w-[220%] aspect-square -translate-x-1/2 -translate-y-1/2 animate-[spin_10s_linear_infinite]"
+                className="dock-rim-orbit absolute left-1/2 top-1/2 w-[240%] aspect-square pointer-events-none"
                 style={{
                   background:
-                    'conic-gradient(from 0deg at 50% 50%, rgba(var(--accent-rgb, 244, 63, 94), 0.75) 0deg, transparent 70deg, rgba(186, 210, 255, 0.55) 180deg, transparent 250deg, rgba(var(--accent-rgb, 244, 63, 94), 0.75) 360deg)',
-                  opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 2.0)',
+                    'conic-gradient(from 0deg at 50% 50%, rgba(var(--accent-rgb, 244, 63, 94), 0.72) 0deg, rgba(255, 255, 255, 0.28) 32deg, transparent 85deg, rgba(186, 210, 255, 0.56) 180deg, rgba(255, 255, 255, 0.20) 212deg, transparent 265deg, rgba(var(--accent-rgb, 244, 63, 94), 0.72) 360deg)',
+                  opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.85)',
                 }}
               />
             </div>
-            {/* Subtle edge-only mesh texture */}
+
+            {/* Layer 3: Subtle edge-only micro-grain texture */}
             <div
-              className="absolute inset-0 pointer-events-none"
+              className="absolute inset-0 rounded-[inherit] pointer-events-none"
               style={{
                 backgroundImage:
-                  'radial-gradient(rgba(255, 255, 255, 0.16) 0.75px, transparent 0.75px)',
+                  'radial-gradient(rgba(255, 255, 255, 0.14) 0.75px, transparent 0.75px)',
                 backgroundSize: '8px 8px',
                 maskImage:
-                  'radial-gradient(ellipse 88% 72% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.85) 100%)',
+                  'radial-gradient(ellipse 88% 72% at 50% 50%, transparent 56%, rgba(0, 0, 0, 0.85) 100%)',
                 WebkitMaskImage:
-                  'radial-gradient(ellipse 88% 72% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.85) 100%)',
-                opacity: 0.45,
+                  'radial-gradient(ellipse 88% 72% at 50% 50%, transparent 56%, rgba(0, 0, 0, 0.85) 100%)',
+                opacity: 0.32,
               }}
             />
           </div>
@@ -106,7 +125,7 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
               : 'flex items-center gap-1.5 relative'
           }
         >
-          {/* Active Destination Indicator: Floating Frosted Glass Circle in Fluent Glass only */}
+          {/* Active Destination Ambient Bloom + Floating Frosted Glass Circle in Fluent Glass */}
           {!isFlatDock && (
             <div
               aria-hidden="true"
@@ -117,7 +136,16 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
               }}
             >
               <div
-                className="w-full h-full rounded-full"
+                aria-hidden="true"
+                className="absolute -inset-2.5 rounded-full pointer-events-none"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 55%, rgba(var(--accent-rgb, 244, 63, 94), 0.34) 0%, rgba(186, 210, 255, 0.12) 45%, transparent 74%)',
+                  opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.7)',
+                }}
+              />
+              <div
+                className="relative w-full h-full rounded-full"
                 style={{
                   background:
                     'linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 52%, rgba(255, 255, 255, 0.13) 100%)',
