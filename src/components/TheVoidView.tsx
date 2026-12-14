@@ -1257,10 +1257,19 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                   ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] border border-[var(--md-sys-color-primary)]'
                   : 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)] border border-[var(--md-sys-color-outline-variant)]'
                 : actionReminderConfig.enabled
-                ? 'liquid-pill-active'
+                ? 'border'
                 : 'liquid-pill-inactive text-zinc-400 hover:text-white'
             }`}
-            style={!isMaterial && !isBrutalist && actionReminderConfig.enabled ? { color: activeAccent } : undefined}
+            style={
+              !isMaterial && !isBrutalist && actionReminderConfig.enabled
+                ? {
+                    color: activeAccent,
+                    borderColor: `${activeAccent}88`,
+                    backgroundColor: `${activeAccent}22`,
+                    boxShadow: `0 0 12px ${activeAccent}35`,
+                  }
+                : undefined
+            }
           >
             <Dumbbell size={13} strokeWidth={isBrutalist ? 2.4 : 1.75} />
             {actionReminderConfig.enabled && (
@@ -1354,10 +1363,19 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                   ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] border border-[var(--md-sys-color-primary)]'
                   : 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)] border border-[var(--md-sys-color-outline-variant)] opacity-75'
                 : flipToFocusEnabled
-                ? 'liquid-pill-active'
+                ? 'border'
                 : 'liquid-pill-inactive text-zinc-500'
             }`}
-            style={!isMaterial && !isBrutalist && flipToFocusEnabled ? { color: activeAccent } : undefined}
+            style={
+              !isMaterial && !isBrutalist && flipToFocusEnabled
+                ? {
+                    color: activeAccent,
+                    borderColor: `${activeAccent}88`,
+                    backgroundColor: `${activeAccent}22`,
+                    boxShadow: `0 0 12px ${activeAccent}35`,
+                  }
+                : undefined
+            }
           >
             <Smartphone size={13} strokeWidth={isBrutalist ? 2.4 : 1.75} />
           </button>
@@ -2275,15 +2293,20 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               className={`px-2.5 py-1 rounded-lg text-[9.5px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
                 isMaterial
                   ? 'bg-[var(--md-sys-color-primary-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-primary-container)]'
-                  : 'liquid-pill-active'
+                  : 'border liquid-spring'
               }`}
+              style={
+                !isMaterial && !isBrutalist
+                  ? {
+                      color: activeAccent,
+                      borderColor: `${activeAccent}88`,
+                      backgroundColor: `${activeAccent}22`,
+                      boxShadow: `0 0 12px ${activeAccent}35`,
+                    }
+                  : undefined
+              }
             >
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
-                <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.4" stroke="currentColor" strokeWidth="1.6" />
-                <rect x="9" y="1.5" width="5.5" height="5.5" rx="1.4" fill="currentColor" />
-                <rect x="1.5" y="9" width="5.5" height="5.5" rx="1.4" fill="currentColor" fillOpacity="0.45" stroke="currentColor" strokeWidth="1.4" />
-                <rect x="9" y="9" width="5.5" height="5.5" rx="1.4" stroke="currentColor" strokeWidth="1.6" />
-              </svg>
+              <ZeroSuiteAppBadge appId="suite" size="xs" />
               <span>Studio</span>
             </button>
             <button
