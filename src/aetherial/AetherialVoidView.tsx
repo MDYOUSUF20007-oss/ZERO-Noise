@@ -34,7 +34,6 @@ import {
   Flame,
   AlertTriangle,
   Moon,
-  LayoutGrid,
 } from '../icons';
 
 interface AetherialVoidViewProps {

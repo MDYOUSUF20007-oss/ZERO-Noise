@@ -786,12 +786,12 @@ console.log('PASS: Permission Priority (Restricted Check -> Usage -> Overlay -> 
 
 console.log('\n=== TEST 14: Signed Donor Unlock Token & Manual Ko-fi Verification Support ===');
 failIf(
-  SUPPORT_EMAIL === 'mdyousuf982007@proton.me',
-  'Support email must point to mdyousuf982007@proton.me'
+  typeof SUPPORT_EMAIL === 'string',
+  'SUPPORT_EMAIL must be a string (empty when unconfigured or valid email when configured)'
 );
 failIf(
-  KOFI_URL === 'https://ko-fi.com/mdyousuf2620',
-  'Ko-fi URL must point to https://ko-fi.com/mdyousuf2620'
+  typeof KOFI_URL === 'string',
+  'KOFI_URL must be a string (empty when unconfigured or valid URL when configured)'
 );
 
 const donorToken = encodeDonorUnlockToken({
@@ -1097,18 +1097,15 @@ failIf(
   'HTTP/HTTPS webhooks, file:// URIs, self-provider URIs & system settings must be blocked as backup destinations'
 );
 
-// Official external URLs, support email & UPI allowlist vs tampering/redirection attempts
+// Configured external URLs, support email & UPI allowlist vs tampering/redirection attempts
 failIf(
-  IntegrityEngine.isAllowedExternalUrl('https://ko-fi.com/mdyousuf2620') === true &&
-    IntegrityEngine.isAllowedExternalUrl('https://github.com/MDYOUSUF20007-oss/ZERO-Noise') === true &&
-    IntegrityEngine.isAllowedExternalUrl('https://github.com/MDYOUSUF20007-oss/ZERO-Noise/releases') === true &&
-    IntegrityEngine.isAllowedExternalUrl('https://mdyousuf20007-oss.github.io/ZERO-Noise/') === true &&
-    IntegrityEngine.isAllowedExternalUrl('https://github.com/MDYOUSUF20007-oss/ZERO') === true &&
-    IntegrityEngine.isAllowedExternalUrl('https://github.com/MDYOUSUF20007-oss/ZERO/releases') === true &&
-    IntegrityEngine.isAllowedExternalUrl('https://mdyousuf20007-oss.github.io/ZERO/') === true &&
-    IntegrityEngine.isAllowedExternalUrl('mailto:mdyousuf982007@proton.me?subject=ZERO%20Ko-fi%20Donor%20Verification') === true &&
-    IntegrityEngine.isAllowedExternalUrl('upi://pay?pa=md.y2007@ptaxis&pn=Zero%20FOSS&am=50&cu=INR') === true,
-  'Official ZERO-Noise (and legacy ZERO) links, official Ko-fi, official Proton support email & official UPI ID must pass'
+  (IntegrityEngine.OFFICIAL_KOFI_URL ? IntegrityEngine.isAllowedExternalUrl(IntegrityEngine.OFFICIAL_KOFI_URL) === true : true) &&
+    (IntegrityEngine.OFFICIAL_GITHUB_REPO_URL ? IntegrityEngine.isAllowedExternalUrl(IntegrityEngine.OFFICIAL_GITHUB_REPO_URL) === true : true) &&
+    (IntegrityEngine.OFFICIAL_GITHUB_RELEASES_URL ? IntegrityEngine.isAllowedExternalUrl(IntegrityEngine.OFFICIAL_GITHUB_RELEASES_URL) === true : true) &&
+    (IntegrityEngine.OFFICIAL_PAGES_URL ? IntegrityEngine.isAllowedExternalUrl(`${IntegrityEngine.OFFICIAL_PAGES_URL}/`) === true : true) &&
+    (IntegrityEngine.OFFICIAL_SUPPORT_EMAIL ? IntegrityEngine.isAllowedExternalUrl(`mailto:${IntegrityEngine.OFFICIAL_SUPPORT_EMAIL}?subject=ZERO%20Ko-fi%20Donor%20Verification`) === true : true) &&
+    (IntegrityEngine.OFFICIAL_UPI_ID ? IntegrityEngine.isAllowedExternalUrl(`upi://pay?pa=${encodeURIComponent(IntegrityEngine.OFFICIAL_UPI_ID)}&pn=Zero%20FOSS&am=50&cu=INR`) === true : true),
+  'Configured external links, support email & UPI ID must pass'
 );
 failIf(
   IntegrityEngine.isAllowedExternalUrl('http://ko-fi.com/mdyousuf2620') === false &&

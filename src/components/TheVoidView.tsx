@@ -378,7 +378,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
   } | null>(null);
 
   // ZERO Studio (ZeroTube & ZeroDocs) Distraction-Free Study Suite state
-  const [studyHubTab, setStudyHubTab] = useState<'closed' | 'suite' | 'catalog' | 'docs'>('closed');
+  const [studyHubTab, setStudyHubTab] = useState<'closed' | 'suite' | 'catalog' | 'docs' | 'notes'>('closed');
   const [studyAppsConfig, setStudyAppsConfig] = useState<CompulsoryStudyAppsConfig>(() =>
     getCompulsoryStudyAppsConfig()
   );
