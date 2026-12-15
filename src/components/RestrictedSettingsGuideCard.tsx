@@ -108,7 +108,7 @@ export const RestrictedSettingsGuideCard: React.FC<RestrictedSettingsGuideCardPr
               : 'If Google blocks first try (Android 13–16)'}
           </span>
           {isBlockedNow && (
-            <span className="font-mono text-[9px] font-semibold uppercase px-2 py-0.5 rounded-sm bg-black border border-blue-500/60 text-blue-400 shrink-0">
+            <span className="font-mono text-[10px] font-semibold uppercase px-2 py-0.5 rounded-sm bg-black border border-blue-500/60 text-blue-400 shrink-0">
               Unlock Now
             </span>
           )}
@@ -172,7 +172,7 @@ export const RestrictedSettingsGuideCard: React.FC<RestrictedSettingsGuideCardPr
         </span>
         {isBlockedNow && (
           <span
-            className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border shrink-0"
+            className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full border shrink-0"
             style={{
               background: 'rgba(var(--accent-rgb, 255, 255, 255), 0.14)',
               borderColor: 'rgba(var(--accent-rgb, 255, 255, 255), 0.42)',
@@ -216,7 +216,7 @@ export const RestrictedSettingsGuideCard: React.FC<RestrictedSettingsGuideCardPr
           <span>Open Zero App Info</span>
           <ExternalLink size={11} className="opacity-75" />
         </button>
-        <p className="text-[9px] text-zinc-500 text-center">
+        <p className="text-[10px] text-zinc-500 text-center">
           Xiaomi / HyperOS: scroll to bottom of App Info.
         </p>
       </div>

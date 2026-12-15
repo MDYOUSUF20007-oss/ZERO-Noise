@@ -1962,7 +1962,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                     ? 'true'
                     : undefined
                 }
-                className={`px-2 py-0.5 text-[9px] font-mono font-bold inline-flex items-center gap-1 shrink-0 ${
+                className={`px-2 py-0.5 text-[10px] font-mono font-bold inline-flex items-center gap-1 shrink-0 ${
                   isBrutalist ? 'rounded-[6px] font-extrabold' : 'rounded-full'
                 }`}
                 style={
@@ -2422,7 +2422,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             } as React.CSSProperties}
                           >
                             <RotateCcw size={16} />
-                            <span className="text-[9px] font-mono">-10s</span>
+                            <span className="text-[10px] font-mono">-10s</span>
                           </button>
                         )}
                         <button
@@ -2459,7 +2459,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             } as React.CSSProperties}
                           >
                             <RotateCw size={16} />
-                            <span className="text-[9px] font-mono">+10s</span>
+                            <span className="text-[10px] font-mono">+10s</span>
                           </button>
                         )}
                       </div>
@@ -2806,7 +2806,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                         {activeLecture.uploaderName}
                       </span>
                       <span
-                        className="text-[9px] font-mono px-1.5 py-0.5 rounded-full"
+                        className="text-[10px] font-mono px-1.5 py-0.5 rounded-full"
                         style={{
                           backgroundColor: 'var(--surface-tonal)',
                           color: 'var(--text-muted)',
@@ -2821,7 +2821,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                       {resumedAtSeconds !== null && resumedAtSeconds >= 3 && (
                         <div className="flex items-center gap-1">
                           <span
-                            className="text-[9px] font-mono px-1.5 py-0.5 rounded-full"
+                            className="text-[10px] font-mono px-1.5 py-0.5 rounded-full"
                             style={{
                               backgroundColor: 'var(--accent-soft)',
                               color: 'var(--accent-primary)',
@@ -2834,7 +2834,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             type="button"
                             data-no-rim="true"
                             onClick={handleRestartFromBeginning}
-                            className="text-[9px] font-mono underline opacity-80 hover:opacity-100 cursor-pointer"
+                            className="text-[10px] font-mono underline opacity-80 hover:opacity-100 cursor-pointer"
                             style={{ color: 'var(--text-secondary)' }}
                             title="Restart lecture from 00:00"
                           >

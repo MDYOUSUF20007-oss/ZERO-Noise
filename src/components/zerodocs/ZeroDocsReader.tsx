@@ -1668,7 +1668,7 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
                                       setActiveDrawer('none');
                                     }
                                   }}
-                                  className="mt-1 px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold cursor-pointer"
+                                  className="mt-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold cursor-pointer"
                                   style={{ backgroundColor: 'rgba(0,0,0,0.08)' }}
                                 >
                                   p.{st.sourcePage}

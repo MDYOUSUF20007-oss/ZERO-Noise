@@ -379,7 +379,7 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
                       </span>
                     ) : (
                       <span
-                        className={`font-mono text-[9px] font-semibold uppercase px-2 py-0.5 rounded-sm border shrink-0 ${
+                        className={`font-mono text-[10px] font-semibold uppercase px-2 py-0.5 rounded-sm border shrink-0 ${
                           isBlockedNow
                             ? 'bg-neutral-950 border-red-500/60 text-red-400'
                             : 'bg-neutral-950 border-blue-500/60 text-blue-400'
@@ -451,7 +451,7 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
                         <CheckCircle2 size={10} /> GRANTED
                       </span>
                     ) : isStep2Active ? (
-                      <span className="font-mono text-[9px] font-semibold uppercase px-2 py-0.5 rounded-sm border bg-neutral-950 border-blue-500/60 text-blue-400 shrink-0">
+                      <span className="font-mono text-[10px] font-semibold uppercase px-2 py-0.5 rounded-sm border bg-neutral-950 border-blue-500/60 text-blue-400 shrink-0">
                         STEP 2
                       </span>
                     ) : (
@@ -508,7 +508,7 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
                         <CheckCircle2 size={10} /> GRANTED
                       </span>
                     ) : isStep3Active ? (
-                      <span className="font-mono text-[9px] font-semibold uppercase px-2 py-0.5 rounded-sm border bg-neutral-950 border-blue-500/60 text-blue-400 shrink-0">
+                      <span className="font-mono text-[10px] font-semibold uppercase px-2 py-0.5 rounded-sm border bg-neutral-950 border-blue-500/60 text-blue-400 shrink-0">
                         OPTIONAL
                       </span>
                     ) : (
@@ -660,12 +660,12 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
                       <CheckCircle2 size={10} /> GRANTED
                     </span>
                   ) : isBlockedNow ? (
-                    <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border border-red-700/70 bg-red-950/50 text-red-300 shrink-0">
+                    <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full border border-red-700/70 bg-red-950/50 text-red-300 shrink-0">
                       BLOCKED
                     </span>
                   ) : (
                     <span
-                      className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border shrink-0"
+                      className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full border shrink-0"
                       style={{
                         background: 'rgba(var(--accent-rgb, 255, 255, 255), 0.12)',
                         borderColor: 'rgba(var(--accent-rgb, 255, 255, 255), 0.35)',
@@ -748,7 +748,7 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
                     </span>
                   ) : isStep2Active ? (
                     <span
-                      className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border shrink-0"
+                      className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full border shrink-0"
                       style={{
                         background: 'rgba(var(--accent-rgb, 255, 255, 255), 0.12)',
                         borderColor: 'rgba(var(--accent-rgb, 255, 255, 255), 0.35)',
@@ -821,7 +821,7 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
                     </span>
                   ) : isStep3Active ? (
                     <span
-                      className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border shrink-0"
+                      className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full border shrink-0"
                       style={{
                         background: 'rgba(var(--accent-rgb, 255, 255, 255), 0.12)',
                         borderColor: 'rgba(var(--accent-rgb, 255, 255, 255), 0.35)',

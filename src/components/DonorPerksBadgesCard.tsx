@@ -186,7 +186,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
                     ? 'text-[10px] font-medium uppercase px-2.5 py-0.5 rounded-full liquid-pill text-zinc-300'
                     : isBespoke
                     ? 'text-[10px] font-mono uppercase px-2 py-0.5 rounded-sm bg-neutral-950 border border-neutral-800 text-neutral-300'
-                    : 'text-[9px] font-black uppercase px-2 py-0.5 rounded-full obsidian-inset-neutral text-zinc-300'
+                    : 'text-[10px] font-black uppercase px-2 py-0.5 rounded-full obsidian-inset-neutral text-zinc-300'
                 }
               >
                 Status: Standard
@@ -706,7 +706,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
                       className={
                         isBespoke
                           ? 'text-[10px] font-mono px-2 py-0.5 rounded-sm bg-neutral-950 border border-neutral-800 text-neutral-300'
-                          : 'text-[9px] font-bold px-2 py-0.5 rounded-full'
+                          : 'text-[10px] font-bold px-2 py-0.5 rounded-full'
                       }
                       style={
                         isBespoke

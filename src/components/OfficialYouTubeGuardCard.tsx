@@ -156,7 +156,7 @@ export const OfficialYouTubeGuardCard: React.FC<OfficialYouTubeGuardCardProps> =
         </div>
 
         <span
-          className={`px-2.5 py-0.5 text-[9px] font-mono font-bold inline-flex items-center gap-1 shrink-0 ${
+          className={`px-2.5 py-0.5 text-[10px] font-mono font-bold inline-flex items-center gap-1 shrink-0 ${
             anyEnabled ? 'liquid-pill-active' : 'liquid-pill-inactive'
           }`}
         >
@@ -304,7 +304,7 @@ export const OfficialYouTubeGuardCard: React.FC<OfficialYouTubeGuardCardProps> =
               >
                 Official App Study Mode
               </span>
-              <span className="text-[9px] font-mono px-2 py-0.5 liquid-pill-inactive">
+              <span className="text-[10px] font-mono px-2 py-0.5 liquid-pill-inactive">
                 {whitelistCount} {whitelistCount === 1 ? 'channel' : 'channels'}
               </span>
             </div>

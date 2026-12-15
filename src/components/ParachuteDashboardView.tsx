@@ -1026,7 +1026,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                     {heatmapView.totalHours}h
                   </div>
                   <div
-                    className={`mt-0.5 text-[8px] tracking-[0.16em] uppercase ${
+                    className={`mt-0.5 text-[10px] tracking-[0.16em] uppercase ${
                       isMaterial
                         ? 'text-[var(--md-sys-color-on-surface-variant)] font-medium'
                         : isModernFont
@@ -1149,7 +1149,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                             ? 'px-2 py-0.5 rounded-full liquid-pill text-[10px] font-sans font-medium uppercase'
                             : isBespoke
                             ? 'px-1.5 py-0.5 rounded-sm bg-black border border-neutral-800 text-[10px] font-sans font-medium uppercase text-neutral-100 hover:border-neutral-700 transition-colors duration-75'
-                            : 'px-1.5 py-0.5 rounded bg-zinc-800 border border-white/15 text-[9px] font-bold uppercase text-white hover:border-white/30'
+                            : 'px-1.5 py-0.5 rounded bg-zinc-800 border border-white/15 text-[10px] font-bold uppercase text-white hover:border-white/30'
                         }
                       >
                         Today
@@ -1205,7 +1205,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                           title={cell.detailLabel}
                         >
                           <span
-                            className="text-[9px] font-bold leading-none"
+                            className="text-[10px] font-bold leading-none"
                             style={{
                               color:
                                 isAero
@@ -1232,7 +1232,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                             {cell.hourLabel}
                           </span>
                           <span
-                            className="text-[8px] mt-1 font-extrabold leading-none truncate max-w-full"
+                            className="text-[10px] mt-1 font-extrabold leading-none truncate max-w-full"
                             style={{
                               color:
                                 isAero
@@ -1294,7 +1294,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                         title={cell.detailLabel}
                       >
                         <span
-                          className="text-[9px] font-bold uppercase leading-none font-sans"
+                          className="text-[10px] font-bold uppercase leading-none font-sans"
                           style={{
                             color:
                               isAero
@@ -1345,7 +1345,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
 
                         <div className="flex items-center gap-0.5">
                           <span
-                            className="text-[8px] font-bold"
+                            className="text-[10px] font-bold"
                             style={{
                               color:
                                 isAero
@@ -1400,7 +1400,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
               {/* VIEW 3: MONTHLY (Calendar Grid) */}
               {heatmapTimeframe === 'monthly' && (
                 <div className="space-y-1.5">
-                  <div className="grid grid-cols-7 gap-1 text-center text-[9px] font-sans font-semibold text-neutral-400 uppercase">
+                  <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-sans font-semibold text-neutral-400 uppercase">
                     {WEEKDAY_INITIALS.map((d, i) => (
                       <div key={i}>{d}</div>
                     ))}
@@ -1465,7 +1465,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                           </span>
                           {cell.seconds > 0 && (
                             <span
-                              className="text-[7px] font-bold mt-0.5 leading-none"
+                              className="text-[10px] font-bold mt-0.5 leading-none"
                               style={{
                                 color:
                                   isAero
@@ -1516,7 +1516,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                       >
                         {heatmapView.totalHours}h
                       </div>
-                      <div className={`text-[9px] font-sans uppercase ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'} mt-0.5`}>
+                      <div className={`text-[10px] font-sans uppercase ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'} mt-0.5`}>
                         All Hours
                       </div>
                     </div>
@@ -1540,7 +1540,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                       >
                         {heatmapView.activeCount}d
                       </div>
-                      <div className={`text-[9px] font-sans uppercase ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'} mt-0.5`}>
+                      <div className={`text-[10px] font-sans uppercase ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'} mt-0.5`}>
                         Active
                       </div>
                     </div>
@@ -1569,7 +1569,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                           ? `${heatmapView.mergedBestDay.hours}h`
                           : '0h'}
                       </div>
-                      <div className={`text-[9px] font-sans uppercase ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'} mt-0.5`}>
+                      <div className={`text-[10px] font-sans uppercase ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'} mt-0.5`}>
                         Best Day
                       </div>
                     </div>
@@ -1596,7 +1596,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                       >
                         {heatmapView.mergedLongestStreak}d
                       </div>
-                      <div className={`text-[9px] font-sans uppercase ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'} mt-0.5`}>
+                      <div className={`text-[10px] font-sans uppercase ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'} mt-0.5`}>
                         Max Streak
                       </div>
                     </div>
@@ -1604,7 +1604,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
 
                   {/* Continuous Mon..Sun Matrix Across ALL Session History */}
                   <div className="flex gap-1.5 items-start">
-                    <div className="grid grid-rows-7 gap-1 py-1 text-[8px] font-sans font-bold text-neutral-500 shrink-0 leading-3">
+                    <div className="grid grid-rows-7 gap-1 py-1 text-[10px] font-sans font-bold text-neutral-500 shrink-0 leading-3">
                       <span className="h-3 flex items-center">M</span>
                       <span className="h-3" />
                       <span className="h-3 flex items-center">W</span>
@@ -1875,7 +1875,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                       ? 'text-[10px] font-sans px-2.5 py-0.5 rounded-full liquid-row font-semibold uppercase'
                       : isBespoke
                       ? 'text-[10px] font-mono px-2 py-0.5 rounded-sm bg-neutral-950 border border-neutral-800 text-neutral-100 font-semibold uppercase'
-                      : 'text-[9px] font-mono px-2 py-0.5 rounded-md obsidian-inset text-white font-bold uppercase'
+                      : 'text-[10px] font-mono px-2 py-0.5 rounded-md obsidian-inset text-white font-bold uppercase'
                   }
                   style={
                     isFluentGlass
@@ -2008,7 +2008,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                 : 'font-mono font-bold text-white'
             }`}
           >
-            <span>Insights &amp; Escape Tickets</span>
+            <span>Insights &amp; Escape Card</span>
           </h1>
           <p
             className={`text-xs font-medium ${
@@ -2395,7 +2395,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                               ? 'bg-blue-600 border-blue-500 text-white'
                               : 'bg-black border-neutral-800 text-neutral-400'
                           }`
-                        : `px-2 py-0.5 rounded-md text-[9px] font-black uppercase shrink-0 ${
+                        : `px-2 py-0.5 rounded-md text-[10px] font-black uppercase shrink-0 ${
                             safeWidgets.syncOverviewWithTimeframe
                               ? 'obsidian-pill-active'
                               : 'bg-zinc-900 border border-white/10 text-zinc-400'
@@ -2475,10 +2475,10 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                           isMaterial
                             ? 'px-2.5 py-0.5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-[10px] font-sans font-bold uppercase tracking-wide'
                             : isFluentGlass
-                            ? 'px-2.5 py-0.5 rounded-full liquid-pill-active text-[9px] font-sans font-semibold uppercase tracking-wide'
+                            ? 'px-2.5 py-0.5 rounded-full liquid-pill-active text-[10px] font-sans font-semibold uppercase tracking-wide'
                             : isBespoke
                             ? 'px-2 py-0.5 rounded-sm bg-neutral-950 border border-neutral-800 text-blue-400 text-[10px] font-mono font-semibold uppercase tracking-wide'
-                            : 'px-2 py-0.5 rounded-md obsidian-pill-active text-[9px] font-black uppercase tracking-widest shadow-sm'
+                            : 'px-2 py-0.5 rounded-md obsidian-pill-active text-[10px] font-black uppercase tracking-widest shadow-sm'
                         }
                       >
                         {profileRank.title}
@@ -2552,7 +2552,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                   >
                     {profile.dailyGoalHours}h/day
                   </div>
-                  <div className={`mt-1 text-[8px] font-sans tracking-[0.16em] uppercase ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'}`}>
+                  <div className={`mt-1 text-[10px] font-sans tracking-[0.16em] uppercase ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'}`}>
                     TARGET
                   </div>
                 </div>
@@ -2710,7 +2710,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                   <div className={`text-xs font-semibold ${isMaterial ? 'text-[var(--md-sys-color-on-surface)]' : 'text-white'}`}>
                     {hasClaimedFirstTimeParachute
                       ? 'Make Your Interactive Profile'
-                      : 'Make Profile & Claim +1 Free Ticket'}
+                      : 'Make Profile & Claim +1 Free Credit'}
                   </div>
                   <div className={`text-[11px] mt-0.5 ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'}`}>
                     Personalized rank card &amp; daily target meter
@@ -2841,7 +2841,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                         : 'font-mono text-zinc-400'
                     }`}
                   >
-                    Emergency Escape Tickets
+                    Emergency Escape Credits
                   </div>
                   <div className="text-3xl flex items-baseline gap-2">
                     <span
@@ -2856,7 +2856,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                       {parachuteMetrics.currentBalance}
                     </span>
                     <span className={`text-xs font-sans font-normal ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'}`}>
-                      {parachuteMetrics.currentBalance === 1 ? 'Ticket Ready' : 'Tickets Ready'}
+                      {parachuteMetrics.currentBalance === 1 ? 'Credit Ready' : 'Credits Ready'}
                     </span>
                   </div>
                 </div>
@@ -2893,7 +2893,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                   {parachuteMetrics.progressPercentage}%
                 </div>
                 <div
-                  className={`mt-1 text-[8px] tracking-wider uppercase ${
+                  className={`mt-1 text-[10px] tracking-wider uppercase ${
                     isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'
                   } ${isModernFont ? 'font-sans' : 'font-mono'}`}
                 >
@@ -2920,7 +2920,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                       : 'font-mono text-zinc-300 font-semibold'
                   }
                 >
-                  Next Escape Ticket Progress
+                  Next Escape Credit Progress
                 </span>
                 <span
                   className={`tabular-nums font-semibold ${
@@ -3042,7 +3042,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                   : { color: 'var(--accent-hex, #FFFFFF)' }
               }
             >
-              {onOpenTicketModal ? 'View Ticket ->' : '35h Milestone'}
+              {onOpenTicketModal ? 'View Card ->' : '35h Milestone'}
             </span>
           </>
         }
@@ -3118,7 +3118,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                 }`
           }
         >
-          Ticket Log
+          Credit Log
         </button>
         <button
           onClick={() => setActiveTab('sessions')}
@@ -3207,7 +3207,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
               isMaterial ? 'font-sans text-[var(--md-sys-color-on-surface-variant)]' : isModernFont ? 'font-sans text-neutral-400' : 'font-mono text-zinc-400'
             }`}
           >
-            Immutable log of Escape Tickets earned via 35-hour milestones and emergency exits.
+            Immutable log of Escape Card Credits earned via 35-hour milestones and emergency exits.
           </div>
 
           {ledger.length === 0 ? (
@@ -3228,10 +3228,10 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
               }
               headerContent={
                 <span>
-                  No escape ticket transactions yet. Complete 35 hours of blockage to earn your first ticket!
+                  No escape credit transactions yet. Complete 35 hours of blockage to earn your first credit!
                 </span>
               }
-              footerContent={<span>35h monotonic focus = +1 Emergency Escape Ticket</span>}
+              footerContent={<span>35h monotonic focus = +1 Escape Card Credit</span>}
             />
           ) : (
             <div className={isModernFont ? 'space-y-3' : 'space-y-2.5'}>
@@ -3483,7 +3483,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                                   ? 'text-[10px] font-sans px-2 py-0.5 liquid-row text-zinc-300 rounded-full'
                                   : isBespoke
                                   ? 'text-[10px] font-mono px-1.5 py-0.5 bg-neutral-950 text-neutral-300 border border-neutral-800 rounded-sm'
-                                  : 'text-[9px] px-1.5 py-0.5 obsidian-inset-neutral text-zinc-300 rounded'
+                                  : 'text-[10px] px-1.5 py-0.5 obsidian-inset-neutral text-zinc-300 rounded'
                               }
                             >
                               {sess.weightMultiplier}x sleep
@@ -3527,7 +3527,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                       <span className={`${isFluentGlass || isMaterial ? 'font-sans' : 'font-mono'} tabular-nums`}>
                         {sess.dateStr}
                       </span>{' '}
-                      • {sess.status === 'completed' ? 'Completed' : 'Used Escape Ticket'}
+                      • {sess.status === 'completed' ? 'Completed' : 'Used Escape Credit'}
                     </span>
                     <span
                       className={
@@ -3541,7 +3541,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                           ? 'text-[10px] font-sans uppercase px-2 py-0.5 rounded-full liquid-row text-zinc-300 font-medium'
                           : isBespoke
                           ? 'text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-sm bg-neutral-950 border border-neutral-800 text-neutral-300 font-medium'
-                          : 'text-[9px] uppercase px-1.5 py-0.5 rounded bg-zinc-900 border border-white/10 text-zinc-300 font-bold'
+                          : 'text-[10px] uppercase px-1.5 py-0.5 rounded bg-zinc-900 border border-white/10 text-zinc-300 font-bold'
                       }
                     >
                       {isAborted ? 'escaped' : sess.status}

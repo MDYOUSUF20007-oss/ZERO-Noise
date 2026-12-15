@@ -14,14 +14,14 @@ interface ZeroSuiteAppBadgeProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<ZeroSuiteAppBadgeProps['size']>, string> = {
-  xs: 'w-5 h-5 rounded-md text-[9px]',
+  xs: 'w-5 h-5 rounded-md text-[10px]',
   sm: 'w-6 h-6 rounded-lg text-[10px]',
   md: 'w-8 h-8 rounded-xl text-[12px]',
   lg: 'w-11 h-11 rounded-2xl text-[15px]',
 };
 
 const BRUTALIST_SIZE_CLASSES: Record<NonNullable<ZeroSuiteAppBadgeProps['size']>, string> = {
-  xs: 'w-5 h-5 rounded-[5px] text-[9px]',
+  xs: 'w-5 h-5 rounded-[5px] text-[10px]',
   sm: 'w-6 h-6 rounded-[6px] text-[10px]',
   md: 'w-8 h-8 rounded-[8px] text-[12px]',
   lg: 'w-11 h-11 rounded-[10px] text-[15px]',

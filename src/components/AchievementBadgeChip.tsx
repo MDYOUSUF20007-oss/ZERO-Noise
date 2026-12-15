@@ -108,7 +108,7 @@ export const ZeroSupporterGoldenBadge: React.FC<{
       <span
         data-gold-badge="true"
         className={`inline-flex items-center gap-1 rounded-[6px] font-mono font-extrabold uppercase tracking-wider shrink-0 ${
-          compact ? 'px-2 py-0.5 text-[9px]' : 'px-2.5 py-0.5 text-[10px]'
+          compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[10px]'
         }`}
         style={{
           backgroundColor: isDeveloper ? 'var(--nb-pop-secondary)' : 'var(--nb-pop)',
@@ -132,7 +132,7 @@ export const ZeroSupporterGoldenBadge: React.FC<{
             ? 'bg-gradient-to-r from-purple-500/25 via-cyan-400/25 to-sky-400/30 text-cyan-100 border border-purple-400/40 shadow-[0_0_12px_rgba(168,85,247,0.35)]'
             : 'bg-gradient-to-r from-white/15 via-cyan-300/15 to-sky-400/20 text-cyan-100 border border-cyan-300/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
         } shrink-0 ${
-          compact ? 'px-2 py-0.5 text-[9px]' : 'px-2.5 py-0.5 text-[10px]'
+          compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[10px]'
         }`}
       >
         <Crown size={compact ? 10 : 11} strokeWidth={1.75} className={`shrink-0 ${isDeveloper ? 'text-purple-300' : 'text-cyan-300'}`} />
@@ -148,7 +148,7 @@ export const ZeroSupporterGoldenBadge: React.FC<{
         className={`inline-flex items-center gap-1 rounded-sm font-mono font-semibold uppercase tracking-wider bg-neutral-950 ${
           isDeveloper ? 'text-purple-400 border border-purple-500' : 'text-blue-400 border border-blue-500'
         } shrink-0 ${
-          compact ? 'px-2 py-0.5 text-[9px]' : 'px-2.5 py-0.5 text-[10px]'
+          compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[10px]'
         }`}
       >
         <Crown size={compact ? 10 : 11} className={`shrink-0 ${isDeveloper ? 'text-purple-400' : 'text-blue-500'}`} />
@@ -165,7 +165,7 @@ export const ZeroSupporterGoldenBadge: React.FC<{
           ? 'bg-gradient-to-r from-purple-400 via-amber-300 to-cyan-300 text-black border border-purple-200 shadow-[0_0_16px_rgba(168,85,247,0.65)]'
           : 'bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 text-black border border-amber-100 shadow-[0_0_16px_rgba(251,191,36,0.55)]'
       } shrink-0 ${
-        compact ? 'px-2 py-0.5 text-[9px]' : 'px-2.5 py-0.5 text-[10px]'
+        compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[10px]'
       }`}
     >
       <Crown size={compact ? 10 : 11} className="shrink-0" />
@@ -183,7 +183,7 @@ export const AchievementBadgePill: React.FC<{
   if (isBrutalist) {
     return (
       <span
-        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] font-mono text-[9px] font-extrabold uppercase tracking-wide"
+        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] font-mono text-[10px] font-extrabold uppercase tracking-wide"
         style={
           badge.unlocked
             ? {
@@ -225,7 +225,7 @@ export const AchievementBadgePill: React.FC<{
   if (isBespoke) {
     return (
       <span
-        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm font-mono text-[9px] font-semibold uppercase tracking-wide border ${
+        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm font-mono text-[10px] font-semibold uppercase tracking-wide border ${
           badge.unlocked
             ? 'bg-neutral-950 text-blue-400 border-blue-500/70'
             : 'bg-neutral-950 text-neutral-500 border-neutral-800'
@@ -239,7 +239,7 @@ export const AchievementBadgePill: React.FC<{
 
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[9px] font-black uppercase tracking-wide ${
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[10px] font-black uppercase tracking-wide ${
         badge.unlocked
           ? badge.tierColor === 'gold'
             ? style.pill
@@ -315,7 +315,7 @@ export const AchievementBadgeCard: React.FC<{
             </div>
           </div>
           <span
-            className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-[5px] shrink-0"
+            className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded-[5px] shrink-0"
             style={
               badge.unlocked
                 ? {
@@ -351,7 +351,7 @@ export const AchievementBadgeCard: React.FC<{
                 }}
               />
             </div>
-            <div className="text-[9px]" style={{ color: 'var(--nb-ink-muted)' }}>
+            <div className="text-[10px]" style={{ color: 'var(--nb-ink-muted)' }}>
               {badge.progressText}
             </div>
           </div>
@@ -558,7 +558,7 @@ export const AchievementBadgeCard: React.FC<{
           </div>
         </div>
         <span
-          className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded shrink-0 ${
+          className={`text-[10px] font-black uppercase px-1.5 py-0.5 rounded shrink-0 ${
             badge.unlocked
               ? isGoldUnlocked
                 ? 'bg-amber-400 text-black'
@@ -583,7 +583,7 @@ export const AchievementBadgeCard: React.FC<{
               }}
             />
           </div>
-          <div className="text-[9px] text-zinc-400">{badge.progressText}</div>
+          <div className="text-[10px] text-zinc-400">{badge.progressText}</div>
         </div>
       )}
 

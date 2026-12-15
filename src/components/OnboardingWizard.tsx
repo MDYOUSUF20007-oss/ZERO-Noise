@@ -652,7 +652,7 @@ export function OnboardingWizard({
                           {opt.title}
                           {opt.badge && (
                             <span
-                              className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold"
+                              className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
                               style={{
                                 backgroundColor: 'rgba(56, 189, 248, 0.22)',
                                 border: '1px solid rgba(56, 189, 248, 0.45)',

@@ -341,12 +341,12 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                       <span
                         className={
                           isBrutalist
-                            ? 'font-mono text-[9px] font-extrabold px-2 py-0.5 rounded-[6px] bg-[var(--nb-pop-soft)] border-[1.5px] border-[var(--nb-border-color)] text-[var(--nb-ink)]'
+                            ? 'font-mono text-[10px] font-extrabold px-2 py-0.5 rounded-[6px] bg-[var(--nb-pop-soft)] border-[1.5px] border-[var(--nb-border-color)] text-[var(--nb-ink)]'
                             : isFluentGlass
-                            ? 'font-sans text-[9px] font-semibold px-2.5 py-0.5 rounded-full liquid-inset text-cyan-200'
+                            ? 'font-sans text-[10px] font-semibold px-2.5 py-0.5 rounded-full liquid-inset text-cyan-200'
                             : isBespoke
-                            ? 'font-mono text-[9px] font-semibold px-2 py-0.5 rounded-sm bg-neutral-950 border border-neutral-800 text-blue-400'
-                            : 'text-[9px] font-bold px-2 py-0.5 rounded-full'
+                            ? 'font-mono text-[10px] font-semibold px-2 py-0.5 rounded-sm bg-neutral-950 border border-neutral-800 text-blue-400'
+                            : 'text-[10px] font-bold px-2 py-0.5 rounded-full'
                         }
                         style={
                           isModernFont
@@ -879,7 +879,7 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                     ? 'flex justify-between font-sans tabular-nums text-[10px] text-zinc-400'
                     : isBespoke
                     ? 'flex justify-between font-mono tabular-nums text-[10px] text-neutral-400'
-                    : 'flex justify-between text-[9px] text-zinc-400'
+                    : 'flex justify-between text-[10px] text-zinc-400'
                 }
               >
                 <span>1h Light</span>

@@ -192,7 +192,7 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
                       <Gift size={14} strokeWidth={1.75} className="shrink-0" />
                       <span>1st Tip ₹{FIRST_DONATION_BONUS_INR}+ = +1 Ticket &amp; Gold</span>
                     </div>
-                    <span className="liquid-pill-active text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-lg shrink-0">
+                    <span className="liquid-pill-active text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-lg shrink-0">
                       Min ₹{FIRST_DONATION_BONUS_INR} (1st Tip Only)
                     </span>
                   </div>
@@ -507,7 +507,7 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
                             <Gift size={14} className="shrink-0" />
                             <span>1st Tip ₹{FIRST_DONATION_BONUS_INR}+ = +1 Ticket &amp; Gold Crest</span>
                           </div>
-                          <span className="font-mono text-[9px] font-semibold uppercase px-2 py-0.5 rounded-sm bg-black border border-blue-500/60 text-blue-400 shrink-0">
+                          <span className="font-mono text-[10px] font-semibold uppercase px-2 py-0.5 rounded-sm bg-black border border-blue-500/60 text-blue-400 shrink-0">
                             Min ₹{FIRST_DONATION_BONUS_INR} (1st Tip Only)
                           </span>
                         </div>
@@ -892,7 +892,7 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
                           <Gift size={13} className="shrink-0" />
                           <span>1st Tip ₹{FIRST_DONATION_BONUS_INR}+ = +1 Ticket &amp; Gold Badge</span>
                         </div>
-                        <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded obsidian-pill-active shrink-0">
+                        <span className="text-[10px] font-black uppercase px-1.5 py-0.5 rounded obsidian-pill-active shrink-0">
                           Min ₹{FIRST_DONATION_BONUS_INR} (1st Tip Only)
                         </span>
                       </div>

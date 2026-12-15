@@ -159,7 +159,7 @@ export const AetherialAnalyticsView: React.FC<AetherialAnalyticsViewProps> = ({
             </svg>
             <div className="absolute flex flex-col items-center justify-center text-center">
               <span className="text-xs font-bold text-[#e2e1ed] leading-none">64%</span>
-              <span className="text-[9px] text-[#87929a] leading-none mt-0.5">of cap</span>
+              <span className="text-[10px] text-[#87929a] leading-none mt-0.5">of cap</span>
             </div>
           </div>
         </div>

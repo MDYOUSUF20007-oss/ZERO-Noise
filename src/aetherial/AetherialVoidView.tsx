@@ -486,7 +486,7 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
               </div>
             </div>
 
-            <p className="mt-8 text-[9px] font-mono tracking-widest text-zinc-500 uppercase animate-pulse">
+            <p className="mt-8 text-[10px] font-mono tracking-widest text-zinc-500 uppercase animate-pulse">
               TAP ANYWHERE TO RETURN TO THE VOID
             </p>
           </div>
@@ -725,7 +725,7 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
               <span className="text-[10px] font-mono font-semibold" style={{ color: activeAccent }}>
                 — {currentQuote.author}
               </span>
-              <span className="text-[9px] font-mono text-[#87929a]">Tap for next</span>
+              <span className="text-[10px] font-mono text-[#87929a]">Tap for next</span>
             </div>
           </div>
         </button>
@@ -945,11 +945,11 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
               type="button"
               onClick={() => {
                 haptics.thud();
-                setTamperWarning('Monk Mode is active. Escape tickets are strictly disabled for this session.');
+                setTamperWarning('Monk Mode is active. Escape Card credits are strictly disabled for this session.');
                 setTimeout(() => setTamperWarning(null), 3500);
               }}
               className="py-3 px-4 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-xs font-semibold text-amber-300 transition-all cursor-pointer flex items-center justify-center gap-1.5 border border-amber-500/30 active:scale-95 flex-1"
-              title="Monk Mode is active. Escape tickets are strictly disabled."
+              title="Monk Mode is active. Escape Card credits are strictly disabled."
             >
               <Flame size={14} className="text-amber-400" />
               <span>Monk Mode • Locked</span>
@@ -1062,7 +1062,7 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
                       </div>
                       <div className="truncate">
                         <div className="text-xs font-medium text-[#e2e1ed] truncate">{opt.appName}</div>
-                        <div className="text-[9px] text-[#87929a]">Open App</div>
+                        <div className="text-[10px] text-[#87929a]">Open App</div>
                       </div>
                     </button>
                   );

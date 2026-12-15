@@ -80,7 +80,7 @@ export const ZeroTubeContinueWatching: React.FC<ZeroTubeContinueWatchingProps> =
                     <Play size={20} style={{ color: 'var(--accent-primary)' }} />
                   )}
                   <span
-                    className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold"
+                    className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
                     style={{
                       backgroundColor: 'var(--bg-primary)',
                       color: 'var(--accent-primary)',

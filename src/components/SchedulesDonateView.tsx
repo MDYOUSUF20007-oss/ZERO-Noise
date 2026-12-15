@@ -821,7 +821,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                       >
                         <span className="whitespace-nowrap">{engineDef.name}</span>
                         <span
-                          className={`text-[9px] uppercase px-2 py-0.5 rounded-full font-mono border whitespace-nowrap shrink-0 ${
+                          className={`text-[10px] uppercase px-2 py-0.5 rounded-full font-mono border whitespace-nowrap shrink-0 ${
                             isSelected
                               ? isBrutalist
                                 ? 'border-[1.5px] border-[#111111] bg-white text-[#111111] font-bold'
@@ -919,7 +919,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         </>
                       )}
                       <span
-                        className={`text-[9px] ml-auto font-mono ${
+                        className={`text-[10px] ml-auto font-mono ${
                           isSelected && isBrutalist ? 'text-[#111111] font-bold' : 'theme-text-muted'
                         }`}
                       >
@@ -1715,7 +1715,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         {fpsOption.label}
                       </span>
                       <span
-                        className={`text-[9px] leading-tight mt-0.5 ${
+                        className={`text-[10px] leading-tight mt-0.5 ${
                           isActive ? 'opacity-75' : 'theme-text-muted'
                         }`}
                       >
@@ -2574,7 +2574,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                           <span className="font-mono tabular-nums">0.25x</span> Sleep Ticket Credit
                         </span>
                         <span
-                          className={`text-[9px] obsidian-pill-active px-1.5 py-0.5 uppercase ${
+                          className={`text-[10px] obsidian-pill-active px-1.5 py-0.5 uppercase ${
                             isBespoke ? 'rounded-sm font-semibold' : 'rounded font-black'
                           }`}
                         >
@@ -2722,7 +2722,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-white tracking-wide flex items-center gap-1.5">
                         <span>ZERO: Engage</span>
-                        <span className="text-[9px] px-1.5 py-0.2 rounded bg-white/10 text-zinc-300 font-mono">Tile Preview</span>
+                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-white/10 text-zinc-300 font-mono">Tile Preview</span>
                       </div>
                       <div className="text-[11px] text-zinc-400 truncate">
                         {Math.floor(qsDuration / 60)}m • #{qsTag}
@@ -2895,7 +2895,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     </span>
                     {!hasClaimedFirstTimeParachute && (
                       <span
-                        className={`text-[9px] font-semibold uppercase px-2 py-0.5 inline-flex items-center gap-1 ${
+                        className={`text-[10px] font-semibold uppercase px-2 py-0.5 inline-flex items-center gap-1 ${
                           isFluentGlass
                             ? 'liquid-pill-active rounded-full font-bold'
                             : `obsidian-pill-active ${isBespoke ? 'rounded-sm' : 'rounded-full font-black'}`
@@ -3138,7 +3138,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                             <button
                               type="button"
                               onClick={() => window.ZeroNative?.openAppSettingsDetails()}
-                              className={`text-[9px] px-2 py-0.5 obsidian-inset-neutral text-zinc-300 hover:text-white inline-flex items-center gap-1 ${
+                              className={`text-[10px] px-2 py-0.5 obsidian-inset-neutral text-zinc-300 hover:text-white inline-flex items-center gap-1 ${
                                 isBespoke ? 'rounded-sm' : 'rounded-full'
                               }`}
                             >
@@ -3146,7 +3146,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                             </button>
                           )}
                           <span
-                            className={`text-[9px] px-2 py-0.5 border font-mono ${
+                            className={`text-[10px] px-2 py-0.5 border font-mono ${
                               isBespoke ? 'rounded-sm' : 'rounded-full'
                             } ${
                               hasNativeBridge && !coreGranted && isBlockedNow
@@ -3238,7 +3238,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         {hasNativeBridge ? (
                           hasOverlayPerm ? (
                             <span
-                              className={`text-[9px] px-2 py-0.5 border font-mono ${
+                              className={`text-[10px] px-2 py-0.5 border font-mono ${
                                 isBespoke
                                   ? 'rounded-sm bg-blue-600/15 text-blue-400 border-blue-500/40'
                                   : 'rounded-full font-bold'
@@ -3257,7 +3257,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                             </span>
                           ) : isStep2Active ? (
                             <span
-                              className={`text-[9px] px-2 py-0.5 border font-bold font-mono ${
+                              className={`text-[10px] px-2 py-0.5 border font-bold font-mono ${
                                 isBespoke
                                   ? 'rounded-sm bg-blue-600/15 text-blue-400 border-blue-500/40'
                                   : 'rounded-full font-black'
@@ -3287,7 +3287,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                           )
                         ) : (
                           <span
-                            className={`text-[9px] px-2 py-0.5 border obsidian-inset-neutral text-zinc-400 font-mono ${
+                            className={`text-[10px] px-2 py-0.5 border obsidian-inset-neutral text-zinc-400 font-mono ${
                               isBespoke ? 'rounded-sm' : 'rounded-full'
                             }`}
                           >
@@ -3335,7 +3335,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         {hasNativeBridge ? (
                           hasNotifPerm ? (
                             <span
-                              className={`text-[9px] px-2 py-0.5 border font-mono ${
+                              className={`text-[10px] px-2 py-0.5 border font-mono ${
                                 isBespoke
                                   ? 'rounded-sm bg-blue-600/15 text-blue-400 border-blue-500/40'
                                   : 'rounded-full font-bold'
@@ -3354,7 +3354,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                             </span>
                           ) : isStep3Active ? (
                             <span
-                              className={`text-[9px] px-2 py-0.5 border font-bold font-mono ${
+                              className={`text-[10px] px-2 py-0.5 border font-bold font-mono ${
                                 isBespoke
                                   ? 'rounded-sm bg-blue-600/15 text-blue-400 border-blue-500/40'
                                   : 'rounded-full font-black'
@@ -3384,7 +3384,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                           )
                         ) : (
                           <span
-                            className={`text-[9px] px-2 py-0.5 border obsidian-inset-neutral text-zinc-400 font-mono ${
+                            className={`text-[10px] px-2 py-0.5 border obsidian-inset-neutral text-zinc-400 font-mono ${
                               isBespoke ? 'rounded-sm' : 'rounded-full'
                             }`}
                           >
@@ -3421,7 +3421,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                   <div className="flex items-center justify-between text-xs font-semibold text-zinc-100">
                     <span>4. Hardware Kiosk (Optional ADB)</span>
                     <span
-                      className={`text-[9px] px-2 py-0.5 border font-mono ${
+                      className={`text-[10px] px-2 py-0.5 border font-mono ${
                         isBespoke ? 'rounded-sm' : 'rounded-full'
                       } ${
                         isDeviceOwner
@@ -3634,7 +3634,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                   </div>
                   {appBuildInfo && (
                     <span
-                      className={`text-[9px] font-semibold uppercase px-2 py-0.5 border font-mono ${
+                      className={`text-[10px] font-semibold uppercase px-2 py-0.5 border font-mono ${
                         isBespoke ? 'rounded-sm' : 'rounded-full font-black'
                       } ${
                         appBuildInfo.isOfficialReleaseKey
@@ -3854,7 +3854,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     <span>Burn All Escape Tickets (Optional)</span>
                   </div>
                   <span
-                    className={`text-[9px] font-semibold uppercase px-2 py-0.5 border font-mono whitespace-nowrap shrink-0 ${
+                    className={`text-[10px] font-semibold uppercase px-2 py-0.5 border font-mono whitespace-nowrap shrink-0 ${
                       isBespoke ? 'rounded-sm' : 'rounded-full font-black'
                     } ${
                       remainingEscapeTickets > 0
@@ -4200,7 +4200,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                           </span>
                         </div>
                         <span
-                          className={`text-[9px] font-semibold uppercase px-1.5 py-0.5 obsidian-inset-neutral text-zinc-200 shrink-0 font-mono ${
+                          className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 obsidian-inset-neutral text-zinc-200 shrink-0 font-mono ${
                             isBespoke ? 'rounded-sm' : 'rounded font-bold'
                           }`}
                         >

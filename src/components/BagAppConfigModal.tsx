@@ -427,7 +427,7 @@ const BagAppConfigModalContent: React.FC<BagAppConfigModalContentProps> = ({
                         <div className="text-[10px] font-mono font-bold uppercase tracking-wider">
                           {opt.label}
                         </div>
-                        <div className="text-[9px] mt-0.5 opacity-80">{opt.desc}</div>
+                        <div className="text-[10px] mt-0.5 opacity-80">{opt.desc}</div>
                       </button>
                     );
                   })}
@@ -873,7 +873,7 @@ const BagAppConfigModalContent: React.FC<BagAppConfigModalContentProps> = ({
                             <div className="text-[10px] font-mono font-bold uppercase">
                               {act.label}
                             </div>
-                            <div className="text-[9px] font-mono mt-0.5 opacity-80">
+                            <div className="text-[10px] font-mono mt-0.5 opacity-80">
                               {act.desc}
                             </div>
                           </button>

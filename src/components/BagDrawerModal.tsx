@@ -733,10 +733,10 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
                                   <span
                                     className={
                                       isMaterial
-                                        ? 'px-2 py-0.5 rounded-full bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)] text-[9px] font-bold uppercase shrink-0'
+                                        ? 'px-2 py-0.5 rounded-full bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)] text-[10px] font-bold uppercase shrink-0'
                                         : isBespoke
-                                        ? 'px-1.5 py-0.5 rounded-sm bg-red-950/60 border border-red-500/50 text-red-300 text-[9px] font-mono font-semibold uppercase shrink-0'
-                                        : 'px-2 py-0.5 rounded-lg bg-red-950/55 border border-red-500/50 text-red-300 text-[9px] font-black uppercase shrink-0'
+                                        ? 'px-1.5 py-0.5 rounded-sm bg-red-950/60 border border-red-500/50 text-red-300 text-[10px] font-mono font-semibold uppercase shrink-0'
+                                        : 'px-2 py-0.5 rounded-lg bg-red-950/55 border border-red-500/50 text-red-300 text-[10px] font-black uppercase shrink-0'
                                     }
                                   >
                                     {modeBadge}
@@ -745,12 +745,12 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
                                   <span
                                     className={
                                       isMaterial
-                                        ? 'px-2 py-0.5 rounded-full bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)] text-[9px] font-bold uppercase shrink-0'
+                                        ? 'px-2 py-0.5 rounded-full bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)] text-[10px] font-bold uppercase shrink-0'
                                         : isFluentGlass
-                                        ? 'px-2 py-0.5 rounded-lg bg-cyan-400/20 border border-cyan-300/35 text-cyan-100 text-[9px] font-mono font-semibold uppercase shrink-0'
+                                        ? 'px-2 py-0.5 rounded-lg bg-cyan-400/20 border border-cyan-300/35 text-cyan-100 text-[10px] font-mono font-semibold uppercase shrink-0'
                                         : isBespoke
-                                        ? 'px-1.5 py-0.5 rounded-sm bg-blue-600 border border-blue-500 text-white text-[9px] font-mono font-semibold uppercase shrink-0'
-                                        : 'px-2 py-0.5 rounded-lg obsidian-pill-active text-[9px] font-black uppercase shrink-0'
+                                        ? 'px-1.5 py-0.5 rounded-sm bg-blue-600 border border-blue-500 text-white text-[10px] font-mono font-semibold uppercase shrink-0'
+                                        : 'px-2 py-0.5 rounded-lg obsidian-pill-active text-[10px] font-black uppercase shrink-0'
                                     }
                                   >
                                     {modeBadge}
@@ -770,10 +770,10 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
                                     }
                                     className={
                                       isMaterial
-                                        ? 'px-2 py-0.5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-[9px] font-bold uppercase shrink-0'
+                                        ? 'px-2 py-0.5 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] text-[10px] font-bold uppercase shrink-0'
                                         : isBespoke
-                                        ? 'px-1.5 py-0.5 rounded-sm bg-black border border-blue-500/45 text-blue-300 text-[9px] font-mono font-semibold uppercase shrink-0'
-                                        : 'px-2 py-0.5 rounded-lg border text-[9px] font-bold uppercase shrink-0'
+                                        ? 'px-1.5 py-0.5 rounded-sm bg-black border border-blue-500/45 text-blue-300 text-[10px] font-mono font-semibold uppercase shrink-0'
+                                        : 'px-2 py-0.5 rounded-lg border text-[10px] font-bold uppercase shrink-0'
                                     }
                                   >
                                     {modeBadge}

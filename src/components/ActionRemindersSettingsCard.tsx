@@ -151,7 +151,7 @@ export const ActionRemindersSettingsCard: React.FC = () => {
                     Movement &amp; Action Reminders
                   </h3>
                   <span
-                    className={`px-2 py-0.5 text-[9px] font-mono font-bold ${
+                    className={`px-2 py-0.5 text-[10px] font-mono font-bold ${
                       config.voiceEnabled ? 'liquid-pill-active' : 'liquid-pill-inactive'
                     }`}
                   >

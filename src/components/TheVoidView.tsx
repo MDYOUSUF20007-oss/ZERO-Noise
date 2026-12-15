@@ -17,6 +17,7 @@ import { getRandomVoidQuote, type VoidQuote } from '../utils/voidQuotes';
 import { computeThemeRuntime, DEFAULT_THEME_CONFIG, hexToRgba } from '../utils/themes';
 import { AppFrictionModal } from './AppFrictionModal';
 import { EscapeTicketDockButton, EscapeTicketModal } from './EscapeTicketSystem';
+import { GlassAlarmClock } from './GlassAlarmClock';
 import { ZeroSuiteAppBadge } from './zerosuite/ZeroSuiteAppBadge';
 
 const ZeroTubeModal = lazy(() =>
@@ -91,13 +92,14 @@ interface TheVoidViewProps {
 }
 
 export type PomodoroMode = 'off' | 'flexible_hourly' | '50_10' | '25_5';
-export type VoidClockStyle = 'pixel' | 'stacked' | 'flip';
+export type VoidClockStyle = 'pixel' | 'stacked' | 'flip' | 'glass';
 
-const VOID_CLOCK_STYLE_ORDER: VoidClockStyle[] = ['pixel', 'stacked', 'flip'];
+const VOID_CLOCK_STYLE_ORDER: VoidClockStyle[] = ['pixel', 'stacked', 'flip', 'glass'];
 const VOID_CLOCK_STYLE_LABELS: Record<VoidClockStyle, string> = {
   pixel: 'Pixel Matrix',
   stacked: 'Stacked Bands',
   flip: 'Flip Clock',
+  glass: 'Glass Alarm',
 };
 
 interface PixelMatrixTimerSvgProps {
@@ -420,7 +422,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
   const [voidClockStyle, setVoidClockStyle] = useState<VoidClockStyle>(() => {
     try {
       const saved = localStorage.getItem('zero_void_clock_style_v1');
-      if (saved === 'pixel' || saved === 'stacked' || saved === 'flip') return saved;
+      if (saved === 'pixel' || saved === 'stacked' || saved === 'flip' || saved === 'glass') return saved;
     } catch {
       // Ignore storage errors
     }
@@ -1181,7 +1183,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               </div>
             </div>
 
-            <p className="mt-8 text-[9px] font-mono tracking-widest uppercase animate-pulse text-zinc-500">
+            <p className="mt-8 text-[10px] font-mono tracking-widest uppercase animate-pulse text-zinc-500">
               TAP ANYWHERE TO RETURN TO THE VOID
             </p>
           </div>
@@ -1322,7 +1324,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             <Bookmark size={13} strokeWidth={isBrutalist ? 2.4 : 1.75} />
             {parkedThoughts.length > 0 && (
               <span
-                className={`absolute -top-1 -right-1 w-3.5 h-3.5 text-[8px] font-bold flex items-center justify-center ${
+                className={`absolute -top-1 -right-1 w-3.5 h-3.5 text-[10px] font-bold flex items-center justify-center ${
                   isBrutalist
                     ? 'rounded-[4px] bg-[var(--nb-pop-secondary)] text-[#111111] border border-[var(--nb-border-color)]'
                     : 'rounded-full bg-amber-500 text-black shadow'
@@ -1483,7 +1485,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 <span className="text-sm">{track.emoji}</span>
                 <div className="min-w-0">
                   <div className="text-[11px] font-sans truncate">{track.name}</div>
-                  <div className="text-[9px] text-zinc-400 truncate">
+                  <div className="text-[10px] text-zinc-400 truncate">
                     {track.id === 'gamma40' ? '40Hz Beats' : track.id === 'none' ? 'Mute' : 'Noise'}
                   </div>
                 </div>
@@ -1660,7 +1662,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
           >
             {/* System Clock (5x7 Dot-Matrix Pixel Layout) */}
             <div className="flex flex-col items-center justify-center pt-0.5 pb-2">
-              <span className={`text-[9.5px] font-mono tracking-widest uppercase mb-1 ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)] font-bold' : isLightMode ? 'text-stone-500' : 'text-zinc-400'}`}>
+              <span className={`text-[10px] font-mono tracking-widest uppercase mb-1 ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)] font-bold' : isLightMode ? 'text-stone-500' : 'text-zinc-400'}`}>
                 SYSTEM TIME // SYNCED
               </span>
               <svg
@@ -1734,7 +1736,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             {/* Countdown Timer (5x7 Dot-Matrix Pixel Layout) */}
             <div className="flex flex-col items-center justify-center pt-2 pb-1">
               <span
-                className={`text-[9.5px] font-mono tracking-widest uppercase mb-1.5 flex items-center gap-1.5 ${
+                className={`text-[10px] font-mono tracking-widest uppercase mb-1.5 flex items-center gap-1.5 ${
                   isBrutalist
                     ? 'text-[var(--nb-ink-secondary)] font-extrabold'
                     : isMaterial
@@ -1746,6 +1748,18 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 <Lock size={10} style={{ color: isBrutalist ? 'var(--nb-pop-secondary)' : isMaterial ? 'var(--md-sys-color-primary)' : activeAccent }} />
                 <span>COUNTDOWN TIMER // SEALED</span>
               </span>
+              {voidClockStyle === 'glass' && (
+                <GlassAlarmClock
+                  remainingSeconds={activeLock.remainingSeconds}
+                  activeAccent={activeAccent}
+                  isLightMode={isLightMode}
+                  isBrutalist={isBrutalist}
+                  isBrutalistNight={isBrutalistNight}
+                  isMaterial={isMaterial}
+                  isMaterialDark={isMaterialDark}
+                />
+              )}
+
               {voidClockStyle === 'pixel' && (
                 <PixelMatrixTimerSvg
                   layout={timerPixelLayout}
@@ -2008,7 +2022,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                   ? 'border border-white/10'
                   : 'border border-black/10';
                 const roundedClass = isBrutalist ? 'rounded-[6px]' : 'rounded-[8px]';
-                const labelClass = `text-[8.5px] sm:text-[9px] font-mono uppercase tracking-[0.16em] mt-1.5 ${
+                const labelClass = `text-[10px] sm:text-[10px] font-mono uppercase tracking-[0.16em] mt-1.5 ${
                   isBrutalist
                     ? 'text-[var(--nb-ink-muted)] font-bold'
                     : isMaterial
@@ -2215,7 +2229,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               >
                 — {currentQuote.author}
               </span>
-              <span className={`text-[9px] font-mono uppercase tracking-widest ${isBrutalist ? 'text-[var(--nb-ink-muted)] font-bold' : isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : isLightMode ? 'text-stone-500' : 'text-zinc-500'}`}>
+              <span className={`text-[10px] font-mono uppercase tracking-widest ${isBrutalist ? 'text-[var(--nb-ink-muted)] font-bold' : isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : isLightMode ? 'text-stone-500' : 'text-zinc-500'}`}>
                 Tap for next
               </span>
             </div>
@@ -2565,11 +2579,11 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 type="button"
                 onClick={() => {
                   haptics.thud();
-                  setTamperWarning('Monk Mode is active. Escape tickets are strictly disabled for this session.');
+                  setTamperWarning('Monk Mode is active. Escape Card credits are strictly disabled for this session.');
                   setTimeout(() => setTamperWarning(null), 3500);
                 }}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-[var(--md-sys-color-tertiary-container)] border border-[var(--md-sys-color-tertiary)] text-[var(--md-sys-color-on-tertiary-container)] text-xs font-sans font-semibold cursor-pointer active:scale-95"
-                title="Monk Mode is active. Escape tickets are strictly locked."
+                title="Monk Mode is active. Escape Card credits are strictly locked."
               >
                 <Flame size={13} />
                 <span>Monk Mode</span>
@@ -2617,7 +2631,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               type="button"
               onClick={() => {
                 haptics.thud();
-                setTamperWarning('Monk Mode is active. Escape tickets are strictly disabled for this session.');
+                setTamperWarning('Monk Mode is active. Escape Card credits are strictly disabled for this session.');
                 setTimeout(() => setTamperWarning(null), 3500);
               }}
               className={`flex items-center justify-center gap-2 py-3 px-4 text-xs font-sans font-semibold transition-all cursor-pointer active:scale-95 flex-1 ${
@@ -2625,7 +2639,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                   ? 'rounded-[10px] bg-[var(--nb-pop-secondary)] border-2 border-[var(--nb-border-color)] text-[#111111] font-extrabold shadow-[3px_3px_0_0_var(--nb-shadow-color)]'
                   : 'rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300'
               }`}
-              title="Monk Mode is active. Escape tickets are strictly disabled."
+              title="Monk Mode is active. Escape Card credits are strictly disabled."
             >
               <Flame size={14} className={isBrutalist ? 'text-[#111111]' : 'text-amber-400'} />
               <span>Monk Mode • Locked</span>
@@ -3049,7 +3063,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                       </div>
                       <div className="truncate">
                         <div className="text-xs font-medium text-zinc-200 truncate">{opt.appName}</div>
-                        <div className="text-[9px] text-zinc-400">Open App</div>
+                        <div className="text-[10px] text-zinc-400">Open App</div>
                       </div>
                     </button>
                   );

@@ -1181,7 +1181,7 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
                   border: `1px solid ${sw.dot}`,
                 }}
               >
-                <span className="text-[9px] font-bold text-black/80">H</span>
+                <span className="text-[10px] font-bold text-black/80">H</span>
               </button>
             ))}
             <button
@@ -1439,7 +1439,7 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
                         haptics.tick(500);
                         onOpenDocPage(sticky.sourceDocId!, sticky.sourcePage!);
                       }}
-                      className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold hover:bg-black/15 cursor-pointer"
+                      className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold hover:bg-black/15 cursor-pointer"
                       style={{ backgroundColor: 'rgba(0,0,0,0.08)', color: theme.text }}
                     >
                       p.{sticky.sourcePage}

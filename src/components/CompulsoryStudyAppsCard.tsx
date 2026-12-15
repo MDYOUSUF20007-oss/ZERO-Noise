@@ -303,7 +303,7 @@ export const CompulsoryStudyAppsCard: React.FC<CompulsoryStudyAppsCardProps> = (
                     >
                       Compulsory Study Apps
                     </h3>
-                    <span className="liquid-pill-active px-2 py-0.5 text-[9px] font-mono font-bold">
+                    <span className="liquid-pill-active px-2 py-0.5 text-[10px] font-mono font-bold">
                       {config.apps.length}/{MAX_COMPULSORY_STUDY_APPS} SLOTS
                     </span>
                   </div>
@@ -631,7 +631,7 @@ export const CompulsoryStudyAppsCard: React.FC<CompulsoryStudyAppsCardProps> = (
                               {app.appName}
                             </p>
                             <p
-                              className="text-[9px] font-mono truncate"
+                              className="text-[10px] font-mono truncate"
                               style={{ color: 'var(--text-muted)' }}
                             >
                               {app.packageName}

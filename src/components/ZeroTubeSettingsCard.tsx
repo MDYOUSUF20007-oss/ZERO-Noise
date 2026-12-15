@@ -157,7 +157,7 @@ export const ZeroTubeSettingsCard: React.FC<ZeroTubeSettingsCardProps> = ({
                 >
                   <span>ZERO Studio // Unified Study Suite</span>
                   <span
-                    className="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold inline-flex items-center gap-1 shrink-0"
+                    className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold inline-flex items-center gap-1 shrink-0"
                     style={{
                       backgroundColor: 'var(--accent-soft)',
                       color: 'var(--accent-primary)',
@@ -367,7 +367,7 @@ export const ZeroTubeSettingsCard: React.FC<ZeroTubeSettingsCardProps> = ({
                       )}
                       {ch.id && (
                         <div
-                          className="text-[9px] font-mono truncate"
+                          className="text-[10px] font-mono truncate"
                           style={{ color: 'var(--text-muted)' }}
                         >
                           {ch.id}

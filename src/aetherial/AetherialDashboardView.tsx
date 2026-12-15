@@ -319,7 +319,7 @@ export const AetherialDashboardView: React.FC<AetherialDashboardViewProps> = ({
           {/* Escape Passes */}
           <div className="rounded-xl bg-[#191b24]/90 p-3.5 flex flex-col justify-between shadow-sm border border-white/5">
             <div className="flex items-center justify-between text-[#87929a] mb-1">
-              <span className="text-[11px] uppercase tracking-wider font-semibold">Passes</span>
+              <span className="text-[11px] uppercase tracking-wider font-semibold">Credits</span>
               <Ticket size={16} className="text-[#4edea3]" />
             </div>
             <div className="flex items-baseline gap-1">
@@ -328,7 +328,7 @@ export const AetherialDashboardView: React.FC<AetherialDashboardViewProps> = ({
               </span>
               <span className="text-xs text-[#4edea3] font-semibold">left</span>
             </div>
-            <span className="text-[10px] text-[#87929a] mt-1">Emergency use</span>
+            <span className="text-[10px] text-[#87929a] mt-1">Escape Card</span>
           </div>
 
           {/* Streak */}

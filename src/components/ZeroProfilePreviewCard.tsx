@@ -114,7 +114,7 @@ export const ZeroProfilePreviewCard: React.FC<ZeroProfilePreviewCardProps> = ({
                 {dailyGoalHours}h/day
               </div>
               <div
-                className="mt-1 text-[9px] font-mono font-extrabold tracking-widest uppercase"
+                className="mt-1 text-[10px] font-mono font-extrabold tracking-widest uppercase"
                 style={{ color: 'var(--nb-ink-muted)' }}
               >
                 TARGET
@@ -178,7 +178,7 @@ export const ZeroProfilePreviewCard: React.FC<ZeroProfilePreviewCardProps> = ({
               >
                 {dailyGoalHours}h/day
               </div>
-              <div className="mt-1 text-[9px] font-sans font-bold tracking-wider uppercase text-[var(--md-sys-color-on-surface-variant)]">
+              <div className="mt-1 text-[10px] font-sans font-bold tracking-wider uppercase text-[var(--md-sys-color-on-surface-variant)]">
                 TARGET
               </div>
             </div>
@@ -229,7 +229,7 @@ export const ZeroProfilePreviewCard: React.FC<ZeroProfilePreviewCardProps> = ({
               <div className="text-sm font-bold font-sans tabular-nums text-cyan-200 leading-none">
                 {dailyGoalHours}h/day
               </div>
-              <div className="mt-1 text-[9px] font-sans tracking-widest uppercase text-zinc-400">
+              <div className="mt-1 text-[10px] font-sans tracking-widest uppercase text-zinc-400">
                 TARGET
               </div>
             </div>
@@ -278,7 +278,7 @@ export const ZeroProfilePreviewCard: React.FC<ZeroProfilePreviewCardProps> = ({
               <div className="text-sm font-bold font-mono tabular-nums text-blue-400 leading-none">
                 {dailyGoalHours}h/day
               </div>
-              <div className="mt-1 text-[9px] font-mono tracking-widest uppercase text-neutral-400">
+              <div className="mt-1 text-[10px] font-mono tracking-widest uppercase text-neutral-400">
                 TARGET
               </div>
             </div>
@@ -356,7 +356,7 @@ export const ZeroProfilePreviewCard: React.FC<ZeroProfilePreviewCardProps> = ({
             >
               {dailyGoalHours}h/day
             </div>
-            <div className="mt-1 text-[9px] font-mono tracking-[0.18em] uppercase text-zinc-400">
+            <div className="mt-1 text-[10px] font-mono tracking-[0.18em] uppercase text-zinc-400">
               TARGET
             </div>
           </div>

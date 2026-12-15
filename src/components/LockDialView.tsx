@@ -995,7 +995,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                           {profile.displayName}
                         </span>
                         <span
-                          className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full border shrink-0"
+                          className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full border shrink-0"
                           style={{
                             backgroundColor: 'var(--accent-soft, rgba(244, 63, 94, 0.16))',
                             borderColor: 'var(--accent-border, rgba(244, 63, 94, 0.45))',
@@ -1169,7 +1169,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                 className="text-[10px] font-medium mt-0.5"
                 style={{ color: 'var(--md-sys-color-on-surface-variant)' }}
               >
-                {parachuteMetrics.currentBalance === 1 ? 'Ticket' : 'Tickets'}
+                {parachuteMetrics.currentBalance === 1 ? 'Credit' : 'Credits'}
               </span>
             </div>
           </button>
@@ -1207,14 +1207,14 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                   {parachuteMetrics.currentBalance > 0 && (
                     <span
                       data-force-white="true"
-                      className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-0.5 rounded-full bg-[#090A0E] border border-white/25 text-[9px] font-mono font-semibold leading-[13px] text-white text-center flex items-center justify-center"
+                      className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-0.5 rounded-full bg-[#090A0E] border border-white/25 text-[10px] font-mono font-semibold leading-[13px] text-white text-center flex items-center justify-center"
                     >
                       {parachuteMetrics.currentBalance}
                     </span>
                   )}
                 </div>
                 <span className="text-[10px] leading-none font-medium text-zinc-200">
-                  {parachuteMetrics.currentBalance === 1 ? 'Ticket' : 'Tickets'}
+                  {parachuteMetrics.currentBalance === 1 ? 'Credit' : 'Credits'}
                 </span>
               </>
             }
@@ -1733,14 +1733,14 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
             onTouchStart={startHold}
             onTouchEnd={cancelHold}
             onTouchCancel={cancelHold}
-            className={`relative w-full py-3 font-display font-bold text-[15px] tracking-tight overflow-hidden select-none flex items-center justify-center cursor-pointer liquid-spring ${
-              isHolding ? 'scale-[0.98]' : 'active:scale-[0.98]'
+            className={`group relative w-full py-3 font-display font-bold text-[15px] tracking-tight overflow-hidden select-none flex items-center justify-center cursor-pointer liquid-spring transition-transform duration-200 ${
+              isHolding ? 'scale-[0.98]' : 'hover:-translate-y-[1px] active:scale-[0.98]'
             } ${
               isBrutalist
                 ? 'h-13 min-h-[52px] rounded-[10px]'
                 : isMaterial
                 ? 'h-13 min-h-[52px] rounded-2xl'
-                : 'h-12 rounded-2xl'
+                : 'h-[52px] min-h-[52px] rounded-full'
             }`}
             style={
               isBrutalist
@@ -1759,16 +1759,41 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                   }
                 : {
                     touchAction: 'none',
-                    backgroundColor: 'var(--accent-primary, #f43f5e)',
-                    backgroundImage:
-                      'linear-gradient(155deg, rgba(255, 255, 255, 0.26) 0%, transparent 52%, rgba(0, 0, 0, 0.16) 100%)',
-                    color: 'var(--text-on-accent, #ffffff)',
-                    border: '1px solid rgba(255, 255, 255, 0.24)',
-                    boxShadow:
-                      'inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 28px -6px var(--liquid-accent-glow, rgba(244, 63, 94, 0.40))',
+                    backgroundColor: 'rgba(248, 249, 251, 0.74)',
+                    backdropFilter: 'blur(24px) saturate(160%)',
+                    WebkitBackdropFilter: 'blur(24px) saturate(160%)',
+                    color: 'rgba(42, 40, 65, 0.94)',
+                    border: '1px solid rgba(255, 255, 255, 0.85)',
+                    boxShadow: isHolding
+                      ? '0 2px 6px -1px rgba(15, 23, 42, 0.12), 0 8px 20px -4px rgba(15, 23, 42, 0.14), inset 0 2px 5px rgba(255, 255, 255, 0.98), inset 0 -3px 6px rgba(255, 255, 255, 0.92), inset 4px 0 8px rgba(255, 255, 255, 0.8), inset -4px 0 8px rgba(255, 255, 255, 0.7)'
+                      : '0 4px 10px -2px rgba(15, 23, 42, 0.10), 0 12px 28px -6px rgba(15, 23, 42, 0.12), 0 24px 48px -12px rgba(15, 23, 42, 0.08), inset 0 2px 4px rgba(255, 255, 255, 0.95), inset 0 -3px 6px rgba(255, 255, 255, 0.92), inset 4px 0 8px rgba(255, 255, 255, 0.75), inset -4px 0 8px rgba(255, 255, 255, 0.65)',
                   }
             }
           >
+            {!isBrutalist && !isMaterial && (
+              <>
+                {/* Internal Glass Aurora Mesh */}
+                <div
+                  aria-hidden="true"
+                  className="zn-glass-aurora-drift absolute -inset-4 pointer-events-none transition-opacity duration-200"
+                  style={{
+                    opacity: isHolding ? 1 : 0.88,
+                    filter: 'blur(16px)',
+                    background:
+                      'radial-gradient(circle at 18% 50%, rgba(205, 195, 225, 0.24) 0%, transparent 45%), radial-gradient(circle at 60% 25%, rgba(59, 130, 246, 0.45) 0%, transparent 48%), radial-gradient(circle at 56% 78%, rgba(249, 115, 91, 0.46) 0%, transparent 48%), radial-gradient(circle at 48% 55%, rgba(124, 110, 230, 0.34) 0%, transparent 45%), radial-gradient(circle at 86% 35%, rgba(245, 194, 155, 0.48) 0%, transparent 42%)',
+                  }}
+                />
+                {/* Top Glossy Specular Sheen */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 pointer-events-none transition-opacity duration-200 group-hover:opacity-100 opacity-90"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.08) 46%, rgba(255, 255, 255, 0) 60%)',
+                  }}
+                />
+              </>
+            )}
             <div
               ref={holdBarRef}
               className="absolute inset-0 origin-left pointer-events-none overflow-hidden"
@@ -1780,7 +1805,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                   ? 'var(--nb-pop-secondary, #FF4D2E)'
                   : isMaterial
                   ? 'rgba(255, 255, 255, 0.22)'
-                  : 'linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.36) 100%)',
+                  : 'linear-gradient(90deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.58) 100%)',
                 transition: 'opacity 0.12s ease',
               }}
             >
@@ -1799,7 +1824,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                   ? 'var(--nb-pop-ink, #111111)'
                   : isMaterial
                   ? 'var(--md-sys-color-on-primary)'
-                  : 'var(--text-on-accent, #ffffff)',
+                  : 'rgba(45, 42, 62, 0.9)',
               }}
             >
               {isHolding ? (

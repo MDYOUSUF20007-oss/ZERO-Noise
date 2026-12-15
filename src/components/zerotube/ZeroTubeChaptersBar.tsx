@@ -15,7 +15,7 @@ export const ZeroTubeChaptersBar: React.FC<ZeroTubeChaptersBarProps> = React.mem
 
     return (
       <div className="space-y-1 pt-1">
-        <div className="flex items-center gap-1.5 px-0.5 text-[9px] font-mono uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+        <div className="flex items-center gap-1.5 px-0.5 text-[10px] font-mono uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
           <ListVideo size={10} style={{ color: 'var(--accent-primary)' }} />
           <span>Chapters ({chapters.length})</span>
           {activeIdx >= 0 && chapters[activeIdx] && (

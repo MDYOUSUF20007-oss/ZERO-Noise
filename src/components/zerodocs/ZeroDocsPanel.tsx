@@ -552,7 +552,7 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                       ZeroDocs
                     </h3>
                     <span
-                      className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold"
+                      className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
                       style={{
                         backgroundColor: docsTokens.badgeBg,
                         color: docsTokens.badgeInk,

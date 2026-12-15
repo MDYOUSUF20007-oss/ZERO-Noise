@@ -266,7 +266,7 @@ export const CustomFontsCard: React.FC<CustomFontsCardProps> = ({
                 className="px-3 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <span>{font.name}</span>
-                <span className="text-[9px] opacity-65 uppercase">
+                <span className="text-[10px] opacity-65 uppercase">
                   {font.source === 'uploaded' ? 'File' : 'System'}
                 </span>
                 {isSelected && <CheckCircle2 size={13} />}

@@ -105,7 +105,7 @@ export const ZeroTubeVideoCard: React.FC<ZeroTubeVideoCardProps> = React.memo(
 
             {isCurrent ? (
               <span
-                className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold"
+                className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
                 style={{
                   backgroundColor: 'var(--accent-primary)',
                   color: 'var(--text-on-accent)',
@@ -117,7 +117,7 @@ export const ZeroTubeVideoCard: React.FC<ZeroTubeVideoCardProps> = React.memo(
               savedProgress &&
               savedProgress.currentTime >= 3 && (
                 <span
-                  className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold"
+                  className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
                   style={{
                     backgroundColor: 'var(--bg-primary)',
                     color: 'var(--accent-primary)',
