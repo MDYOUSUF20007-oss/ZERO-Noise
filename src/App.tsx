@@ -694,21 +694,14 @@ export function App() {
         >
           <ObsidianCard
             data-amoled-banner="true"
-            accentOverride={{ hex: '#8B5CF6', rgb: '139, 92, 246' }}
-            ambientGlow={!isBespoke}
-            className={
-              isBespoke || isFluentGlass ? 'font-sans text-xs' : 'font-mono text-xs shadow-2xl'
-            }
+            ambientGlow={false}
+            className="font-sans text-xs zn-card"
             headerClassName="p-3 flex items-center justify-between gap-2"
-            style={
-              isBespoke || isFluentGlass
-                ? undefined
-                : {
-                    backgroundColor: '#000000',
-                    borderColor: 'rgba(139, 92, 246, 0.7)',
-                    color: '#FFFFFF',
-                  }
-            }
+            style={{
+              background: 'var(--zn-surface-glass, rgba(24, 24, 29, 0.70))',
+              borderColor: 'var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
+              color: 'var(--zn-text-primary, #F7F7FA)',
+            }}
             headerContent={
               <>
                 <span className="amoled-banner-title font-bold">{restoreToast}</span>
@@ -947,10 +940,19 @@ export function App() {
       {/* 7-Day Recurring Local Backup Reminder Nudge */}
       {backupNudgeVisible && (
         <div className="fixed bottom-24 right-4 z-40 max-w-sm pointer-events-auto zn-modal-enter">
-          <div className="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-700 shadow-2xl space-y-2">
+          <div
+            className="zn-card p-3.5 rounded-2xl shadow-2xl space-y-2"
+            style={{
+              background: 'var(--zn-surface-glass-strong, rgba(16, 16, 21, 0.88))',
+              backdropFilter: 'blur(22px) saturate(140%)',
+              WebkitBackdropFilter: 'blur(22px) saturate(140%)',
+              border: '1px solid var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
+              boxShadow: 'var(--zn-specular-top, inset 0 1px 0 rgba(255, 255, 255, 0.13))',
+            }}
+          >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                <Upload size={14} className="text-blue-400" />
+                <Upload size={14} className="text-white/80" />
                 Backup Due (7 Days)
               </span>
               <button
@@ -971,14 +973,14 @@ export function App() {
                   setBackupNudgeDismissed(true);
                   store.exportZbakData();
                 }}
-                className="flex-1 py-1.5 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold text-center"
+                className="zn-btn-pearl flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold text-center cursor-pointer"
               >
                 Save .zbak
               </button>
               <button
                 type="button"
                 onClick={() => setBackupNudgeDismissed(true)}
-                className="py-1.5 px-3 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white text-xs"
+                className="py-1.5 px-3 rounded-lg bg-white/[0.055] border border-white/10 text-zinc-300 hover:text-white text-xs cursor-pointer"
               >
                 Later
               </button>
@@ -990,10 +992,24 @@ export function App() {
       {/* Auto-Updater Release Prompt Modal */}
       {showUpdateModal && updateInfo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="max-w-md w-full bg-zinc-950 border border-zinc-700 rounded-2xl p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
+          <div
+            className="zn-card max-w-md w-full rounded-2xl p-6 shadow-2xl space-y-4"
+            style={{
+              background: 'var(--zn-surface-glass-strong, rgba(16, 16, 21, 0.88))',
+              backdropFilter: 'blur(22px) saturate(140%)',
+              WebkitBackdropFilter: 'blur(22px) saturate(140%)',
+              border: '1px solid var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
+              boxShadow: 'var(--zn-specular-top, inset 0 1px 0 rgba(255, 255, 255, 0.13))',
+            }}
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-white/10">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-blue-500/20 text-blue-400">
+                <div
+                  className="p-2 rounded-xl text-white"
+                  style={{
+                    background: 'var(--zn-aurora-gradient-primary, linear-gradient(135deg, #7B42F6 0%, #E03A8C 52%, #FF8A4C 100%))',
+                  }}
+                >
                   <Download size={18} />
                 </div>
                 <div>
@@ -1012,7 +1028,7 @@ export function App() {
                 <X size={16} />
               </button>
             </div>
-            <div className="text-xs text-zinc-300 max-h-40 overflow-y-auto space-y-1.5 p-3 rounded-xl bg-zinc-900 border border-zinc-800 whitespace-pre-wrap font-mono">
+            <div className="text-xs text-zinc-300 max-h-40 overflow-y-auto space-y-1.5 p-3 rounded-xl bg-white/[0.04] border border-white/10 whitespace-pre-wrap font-mono">
               {updateInfo.releaseNotes}
             </div>
             <div className="flex items-center justify-end gap-2 pt-2">
@@ -1035,7 +1051,7 @@ export function App() {
                   recordUpdatePromptShown();
                   setShowUpdateModal(false);
                 }}
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors flex items-center gap-1.5"
+                className="zn-btn-pearl px-4 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5"
               >
                 <Download size={14} />
                 <span>Download APK</span>

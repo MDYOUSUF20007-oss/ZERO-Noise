@@ -119,32 +119,12 @@
   justify-content: center;
   gap: 14px;
   padding: max(env(safe-area-inset-top, 16px), 16px) 16px max(env(safe-area-inset-bottom, 20px), 20px);
-  background: rgba(5, 7, 12, 0.88);
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  background: rgba(6, 6, 8, 0.88);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
   animation: znWdFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   user-select: none;
   overflow-y: auto;
-}
-
-.zn-wd-overlay--light {
-  background: rgba(242, 236, 228, 0.9);
-}
-
-.zn-wd-overlay--dusk {
-  background: rgba(18, 21, 35, 0.9);
-}
-
-.zn-wd-overlay--brutalist-paper {
-  background: rgba(255, 246, 229, 0.92);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-.zn-wd-overlay--brutalist-night {
-  background: rgba(18, 19, 24, 0.92);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 .zn-wd-close-row {

@@ -335,7 +335,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
         style.getPropertyValue('--accent-hex').trim();
       if (computedAccent) return computedAccent;
     }
-    return isBrutalist ? '#FF4D2E' : '#0ea5e9';
+    return isBrutalist ? '#FF4D2E' : '#E03A8C';
   }, [
     isBrutalist,
     isBrutalistPaper,
@@ -1093,10 +1093,10 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               paddingBottom: 'calc(0.75rem + var(--zero-safe-bottom))',
             }
           : ({
-              backgroundColor: themeRuntime.cssVars['--zero-bg-primary'] || '#08090c',
+              backgroundColor: 'var(--zn-bg-void, #060608)',
               backgroundImage: voidBackgroundImage,
               backgroundSize: themeRuntime.cssVars['--zero-bg-size'],
-              color: themeRuntime.cssVars['--zero-ink-primary'] || '#f8fafc',
+              color: 'var(--zn-text-primary, #F7F7FA)',
               paddingTop: 'calc(0.75rem + var(--zero-safe-top))',
               paddingBottom: 'calc(0.75rem + var(--zero-safe-bottom))',
               ...themeRuntime.cssVars,
@@ -1196,7 +1196,8 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             aria-hidden="true"
             className="ambient-mesh-node-1 fixed -top-24 -left-20 w-84 h-84 rounded-full pointer-events-none blur-3xl transition-all duration-700"
             style={{
-              background: `radial-gradient(circle at 45% 45%, ${hexToRgba(activeAccent, 0.42)} 0%, ${hexToRgba(activeAccent, 0.14)} 45%, transparent 72%)`,
+              background:
+                'radial-gradient(circle at 45% 45%, rgba(224, 58, 140, 0.26) 0%, rgba(123, 66, 246, 0.14) 45%, transparent 72%)',
               opacity: gpuThermalSafeguard ? 0.15 : Math.max(0.2, fluentOrbIntensity * 0.75),
             }}
           />
@@ -1205,7 +1206,8 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             aria-hidden="true"
             className="ambient-mesh-node-2 fixed -bottom-28 -right-20 w-80 h-80 rounded-full pointer-events-none blur-3xl transition-all duration-700"
             style={{
-              background: `radial-gradient(circle at 55% 55%, ${hexToRgba(activeAccent, 0.35)} 0%, ${hexToRgba(activeAccent, 0.10)} 42%, transparent 70%)`,
+              background:
+                'radial-gradient(circle at 55% 55%, rgba(255, 138, 76, 0.22) 0%, rgba(224, 58, 140, 0.10) 42%, transparent 70%)',
               opacity: gpuThermalSafeguard ? 0.12 : Math.max(0.15, fluentOrbIntensity * 0.55),
             }}
           />
@@ -1247,21 +1249,27 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                     border: '1px solid var(--md-sys-color-outline-variant)',
                   }
                 : {
-                    backgroundColor: isLightMode ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.06)',
-                    color: activeAccent,
-                    border: `1px solid ${activeAccent}40`,
+                    backgroundColor: isLightMode
+                      ? 'rgba(0,0,0,0.06)'
+                      : 'var(--zn-surface-glass, rgba(24, 24, 29, 0.70))',
+                    color: isLightMode ? '#18181b' : 'var(--zn-text-primary, #F7F7FA)',
+                    border: '1px solid rgba(224, 58, 140, 0.35)',
+                    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.10)',
                   }
             }
           >
             <span
               className="w-1.5 h-1.5 rounded-full animate-pulse"
-              style={{
-                backgroundColor: isBrutalist
-                  ? 'var(--nb-pop-ink, #111111)'
+              style={
+                isBrutalist
+                  ? { backgroundColor: 'var(--nb-pop-ink, #111111)' }
                   : isMaterial
-                  ? 'var(--md-sys-color-on-primary-container)'
-                  : activeAccent,
-              }}
+                  ? { backgroundColor: 'var(--md-sys-color-on-primary-container)' }
+                  : {
+                      background:
+                        'var(--zn-aurora-gradient-primary, linear-gradient(135deg, #7B42F6 0%, #E03A8C 52%, #FF8A4C 100%))',
+                    }
+              }
             />
             <span>VOID ARMED</span>
           </div>
@@ -1524,7 +1532,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               ? 'rounded-[24px] bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)]'
               : isLightMode
               ? 'rounded-[24px] bg-amber-50/70 border border-stone-300 shadow-stone-300/30'
-              : 'rounded-[24px] liquid-glass border border-white/10 shadow-2xl'
+              : 'rounded-[24px] zn-card border border-[var(--zn-border-hairline,rgba(255,255,255,0.09))] shadow-2xl'
           }`}
           style={
             !isMaterial && !isBrutalist && themeRuntime.family === 'matte'
@@ -1862,8 +1870,8 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                       : isMaterial
                       ? 'var(--md-sys-color-primary-container)'
                       : isDarkStacked
-                      ? `linear-gradient(135deg, ${activeAccent}33, ${activeAccent}18)`
-                      : `linear-gradient(135deg, ${activeAccent}2B, rgba(255, 255, 255, 0.78))`,
+                      ? 'linear-gradient(135deg, rgba(123, 66, 246, 0.24) 0%, rgba(224, 58, 140, 0.22) 52%, rgba(255, 138, 76, 0.18) 100%)'
+                      : 'linear-gradient(135deg, rgba(123, 66, 246, 0.16), rgba(255, 255, 255, 0.78))',
                     digitColor: isBrutalist
                       ? '#111111'
                       : isMaterial
@@ -1875,7 +1883,9 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                       ? '#111111'
                       : isMaterial
                       ? 'var(--md-sys-color-on-primary-container)'
-                      : activeAccent,
+                      : isDarkStacked
+                      ? 'rgba(247, 247, 250, 0.85)'
+                      : '#141414',
                     zIndex: 30,
                   },
                 ];
@@ -2157,7 +2167,8 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                     : {
                         transform: `scaleX(${progressPct / 100})`,
                         transformOrigin: 'left',
-                        background: activeAccent,
+                        background:
+                          'var(--zn-aurora-gradient-primary, linear-gradient(135deg, #7B42F6 0%, #E03A8C 52%, #FF8A4C 100%))',
                         boxShadow: 'none',
                       }
                 }

@@ -60,7 +60,7 @@ export const IntentionRitualModal: React.FC<IntentionRitualModalProps> = ({
           aria-hidden="true"
           className="absolute w-80 h-80 rounded-full pointer-events-none blur-3xl opacity-40 transition-transform duration-1000"
           style={{
-            background: 'radial-gradient(circle, var(--accent-primary, #38bdf8) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(224, 58, 140, 0.35) 0%, rgba(123, 66, 246, 0.18) 45%, transparent 70%)',
             transform: phase === 'inhale' ? 'scale(1.2)' : 'scale(0.85)',
           }}
         />
@@ -80,12 +80,12 @@ export const IntentionRitualModal: React.FC<IntentionRitualModalProps> = ({
                     opacity: phase === 'inhale' ? 1 : 0.45,
                   }
                 : {
-                    border: '2px solid var(--accent-primary, #38bdf8)',
+                    border: '2px solid rgba(224, 58, 140, 0.72)',
                     transform: phase === 'inhale' ? 'scale(1.15)' : 'scale(0.85)',
                     opacity: phase === 'inhale' ? 0.9 : 0.35,
                     boxShadow:
                       phase === 'inhale'
-                        ? '0 0 45px var(--accent-primary, rgba(56,189,248,0.5))'
+                        ? '0 0 45px rgba(224, 58, 140, 0.45)'
                         : '0 0 15px transparent',
                   }
             }

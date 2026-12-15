@@ -14,67 +14,9 @@ export interface EscapeTicketDockButtonProps {
   isAero?: boolean;
 }
 
-const ACCENT_COLOR_MAP: Record<string, string> = {
-  crimson: '#F43F5E',
-  emerald: '#10B981',
-  silver: '#E2E8F0',
-  azure: '#0EA5E9',
-  cyan: '#00F0FF',
-  amber: '#F59E0B',
-  purple: '#A855F7',
-  indigo: '#6366F1',
-  lime: '#84CC16',
-};
-
-function getTicketThemeMode(explicitIsAero?: boolean) {
-  const docEl = typeof document !== 'undefined' ? document.documentElement : null;
-  const docTheme = docEl?.getAttribute('data-theme');
-  const docStyle = docEl?.getAttribute('data-interface-style');
-  const matMode = docEl?.getAttribute('data-material-mode');
-  const isBrutalist = docTheme === 'brutalist';
-  const isBrutalistNight = isBrutalist && docEl?.getAttribute('data-brutalist-mode') === 'night';
-  const isBrutalistPaper = isBrutalist && !isBrutalistNight;
-  const isMaterial =
-    !isBrutalist &&
-    (Boolean(explicitIsAero) ||
-      docTheme === 'material' ||
-      docTheme === 'aero' ||
-      docTheme === 'dusk' ||
-      docStyle === 'aero' ||
-      docStyle === 'dusk');
-  const isMaterialDark =
-    isMaterial &&
-    ((docTheme === 'material' && matMode === 'dark') ||
-      docTheme === 'dusk' ||
-      docStyle === 'dusk');
-  const isMaterialLight = isMaterial && !isMaterialDark;
-  return { isMaterial, isMaterialLight, isMaterialDark, isBrutalist, isBrutalistPaper, isBrutalistNight };
-}
-
-function resolveTicketAccent(explicitAccent?: string, isMaterial?: boolean, isBrutalistPaper?: boolean): string {
+function resolveTicketAccent(explicitAccent?: string): string {
   if (explicitAccent && explicitAccent.trim().length > 0) return explicitAccent.trim();
-  if (typeof document !== 'undefined') {
-    const docStyle = getComputedStyle(document.documentElement);
-    if (document.documentElement.getAttribute('data-theme') === 'brutalist') {
-      const nbSec = docStyle.getPropertyValue('--nb-pop-secondary').trim();
-      const nbPop = docStyle.getPropertyValue('--nb-pop').trim();
-      const candidate = isBrutalistPaper
-        ? nbSec && !isLightHex(nbSec)
-          ? nbSec
-          : '#E11D48'
-        : nbPop || nbSec || '#FFE500';
-      if (candidate.startsWith('#')) return candidate;
-    }
-    const activeAccentAttr = document.documentElement.getAttribute('data-accent');
-    if (activeAccentAttr && ACCENT_COLOR_MAP[activeAccentAttr]) {
-      return ACCENT_COLOR_MAP[activeAccentAttr];
-    }
-    const cssVarHex = docStyle.getPropertyValue('--accent-hex').trim();
-    if (cssVarHex && cssVarHex.startsWith('#')) return cssVarHex;
-    const cssVar = docStyle.getPropertyValue('--accent-primary').trim();
-    if (cssVar && cssVar.startsWith('#')) return cssVar;
-  }
-  return isMaterial ? '#E69F86' : '#F43F5E';
+  return '#E03A8C';
 }
 
 function isLightHex(hex: string): boolean {
@@ -96,48 +38,16 @@ export const EscapeTicketDockButton: React.FC<EscapeTicketDockButtonProps> = Rea
     accentColor: explicitAccent,
     className = '',
     style,
-    isAero = false,
+    isAero: _isAero = false,
   }) => {
-    const { isMaterial, isMaterialLight, isMaterialDark, isBrutalist, isBrutalistPaper, isBrutalistNight } =
-      getTicketThemeMode(isAero);
     if (!ticketCount || ticketCount <= 0) return null;
 
-    const primaryAccent = resolveTicketAccent(explicitAccent, isMaterial, isBrutalistPaper);
-    const onAccentColor = isLightHex(primaryAccent) ? '#111111' : '#FFFFFF';
-    const bodyBg = isBrutalistPaper
-      ? '#FFFFFF'
-      : isBrutalistNight
-      ? '#1C1D24'
-      : isMaterialLight
-      ? '#F7F3ED'
-      : isMaterialDark
-      ? '#252940'
-      : '#0E121B';
-    const stubBg = isBrutalistPaper
-      ? '#F6ECDA'
-      : isBrutalistNight
-      ? '#252730'
-      : isMaterialLight
-      ? '#EDE6DC'
-      : isMaterialDark
-      ? '#2D324D'
-      : '#141925';
-    const borderStroke = isBrutalistPaper
-      ? '#111111'
-      : isBrutalistNight
-      ? '#F7F4EA'
-      : isMaterialLight
-      ? 'rgba(35, 40, 63, 0.16)'
-      : isMaterialDark
-      ? 'rgba(243, 237, 232, 0.16)'
-      : 'rgba(255, 255, 255, 0.14)';
-    const labelColor = isBrutalistPaper
-      ? '#111111'
-      : isBrutalistNight
-      ? '#F7F4EA'
-      : isMaterialLight
-      ? '#23283F'
-      : '#F8FAFC';
+    const primaryAccent = resolveTicketAccent(explicitAccent);
+    const onAccentColor = isLightHex(primaryAccent) ? '#0A0A0D' : '#FFFFFF';
+    const bodyBg = '#0E0E12';
+    const stubBg = '#15151B';
+    const borderStroke = 'rgba(255, 255, 255, 0.12)';
+    const labelColor = '#F7F7FA';
 
     return (
       <button
@@ -147,16 +57,14 @@ export const EscapeTicketDockButton: React.FC<EscapeTicketDockButtonProps> = Rea
           onOpen();
         }}
         aria-label={`Open Escape Ticket (${ticketCount} available)`}
-        className={`zn-dock-ticket-btn ${
-          isBrutalist ? 'zn-dock-ticket-btn--brutalist' : isMaterialLight ? 'zn-dock-ticket-btn--light' : ''
-        } ${className}`}
+        className={`zn-dock-ticket-btn ${className}`}
         style={style}
       >
         <span
           className="zn-dock-ticket-shell"
           style={{
             backgroundColor: bodyBg,
-            border: `${isBrutalist ? '2px' : '1px'} solid ${borderStroke}`,
+            border: `1px solid ${borderStroke}`,
           }}
         >
           <span className="zn-dock-ticket-stub" style={{ backgroundColor: stubBg }}>
@@ -256,7 +164,7 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
   onClose,
   onEscapeConfirmed,
   accentColor: explicitAccent,
-  isAero = false,
+  isAero: _isAero = false,
   parachuteMetrics,
   isZeroSupporter = false,
   hasClaimedFirstTimeParachute = false,
@@ -264,9 +172,7 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
   onOpenSupport,
   onOpenInsights,
 }) => {
-  const { isMaterial, isMaterialLight, isMaterialDark, isBrutalist, isBrutalistPaper, isBrutalistNight } =
-    getTicketThemeMode(isAero);
-  const primaryAccent = resolveTicketAccent(explicitAccent, isMaterial, isBrutalistPaper);
+  const primaryAccent = resolveTicketAccent(explicitAccent);
   const onAccentColor = isLightHex(primaryAccent) ? '#111111' : '#FFFFFF';
 
   const isRedeemMode = Boolean(onEscapeConfirmed);
@@ -418,87 +324,17 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
     }
   };
 
-  // Western Digital Hardware Surface Tokens
-  const bgMainTop = isBrutalistPaper
-    ? '#FFFFFF'
-    : isBrutalistNight
-    ? '#1C1D24'
-    : isMaterialLight
-    ? '#FAF6F0'
-    : isMaterialDark
-    ? '#272B43'
-    : '#0E121B';
-  const bgMainBot = isBrutalistPaper
-    ? '#FFFFFF'
-    : isBrutalistNight
-    ? '#1C1D24'
-    : isMaterialLight
-    ? '#EFE8DE'
-    : isMaterialDark
-    ? '#1D2033'
-    : '#080B11';
-  const bgStubTop = isBrutalistPaper
-    ? '#F6ECDA'
-    : isBrutalistNight
-    ? '#252730'
-    : isMaterialLight
-    ? '#ECE4D9'
-    : isMaterialDark
-    ? '#2E334E'
-    : '#131824';
-  const bgStubBot = isBrutalistPaper
-    ? '#F6ECDA'
-    : isBrutalistNight
-    ? '#252730'
-    : isMaterialLight
-    ? '#E2D8CA'
-    : isMaterialDark
-    ? '#22263C'
-    : '#0B0E17';
-  const textStrong = isBrutalistPaper
-    ? '#111111'
-    : isBrutalistNight
-    ? '#F7F4EA'
-    : isMaterialLight
-    ? '#1F2437'
-    : '#F8FAFC';
-  const textSub = isBrutalistPaper
-    ? '#27272A'
-    : isBrutalistNight
-    ? '#E4E1D6'
-    : isMaterialLight
-    ? 'rgba(31, 36, 55, 0.62)'
-    : 'rgba(226, 232, 240, 0.62)';
-  const textDim = isBrutalistPaper
-    ? '#52525B'
-    : isBrutalistNight
-    ? '#ACA99E'
-    : isMaterialLight
-    ? 'rgba(31, 36, 55, 0.42)'
-    : 'rgba(226, 232, 240, 0.42)';
-  const ruleLine = isBrutalistPaper
-    ? '#111111'
-    : isBrutalistNight
-    ? '#F7F4EA'
-    : isMaterialLight
-    ? 'rgba(31, 36, 55, 0.13)'
-    : 'rgba(255, 255, 255, 0.11)';
-  const ribStroke = isBrutalistPaper
-    ? 'rgba(17, 17, 17, 0.35)'
-    : isBrutalistNight
-    ? 'rgba(247, 244, 234, 0.32)'
-    : isMaterialLight
-    ? 'rgba(31, 36, 55, 0.14)'
-    : 'rgba(255, 255, 255, 0.1)';
-  const cardBorder = isBrutalistPaper
-    ? '#111111'
-    : isBrutalistNight
-    ? '#F7F4EA'
-    : isMaterialLight
-    ? 'rgba(31, 36, 55, 0.16)'
-    : isMaterialDark
-    ? 'rgba(243, 237, 232, 0.16)'
-    : 'rgba(255, 255, 255, 0.14)';
+  // Aurora Glass Hardware Surface Tokens
+  const bgMainTop = '#121218';
+  const bgMainBot = '#08080C';
+  const bgStubTop = '#181820';
+  const bgStubBot = '#0D0D12';
+  const textStrong = '#F7F7FA';
+  const textSub = 'rgba(247, 247, 250, 0.64)';
+  const textDim = 'rgba(247, 247, 250, 0.40)';
+  const ruleLine = 'rgba(255, 255, 255, 0.11)';
+  const ribStroke = 'rgba(255, 255, 255, 0.10)';
+  const cardBorder = 'rgba(255, 255, 255, 0.14)';
 
   const isEscaped = phase === 'escaped';
   const isReady = ripProgress >= 0.65 && !isEscaped;
@@ -525,15 +361,7 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
         willChange: 'transform',
       };
 
-  const overlayClass = isBrutalistPaper
-    ? 'zn-wd-overlay zn-wd-overlay--brutalist-paper'
-    : isBrutalistNight
-    ? 'zn-wd-overlay zn-wd-overlay--brutalist-night'
-    : isMaterialLight
-    ? 'zn-wd-overlay zn-wd-overlay--light'
-    : isMaterialDark
-    ? 'zn-wd-overlay zn-wd-overlay--dusk'
-    : 'zn-wd-overlay';
+  const overlayClass = 'zn-wd-overlay';
 
   return (
     <div
@@ -560,12 +388,11 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
             className="zn-wd-close-btn"
             style={{
               backgroundColor: bgMainTop,
-              border: `${isBrutalist ? '2px' : '1px'} solid ${cardBorder}`,
+              border: `1px solid ${cardBorder}`,
               color: textStrong,
-              boxShadow: isBrutalist ? '3px 3px 0 0 var(--nb-shadow-color, #111111)' : undefined,
             }}
           >
-            <X size={15} strokeWidth={isBrutalist ? 2.4 : 2} />
+            <X size={15} strokeWidth={2} />
           </button>
         </div>
       )}
@@ -573,15 +400,7 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
       {/* Slim Vertical WD SSD Ticket (300 × 450) */}
       <div
         ref={stageRef}
-        className={`zn-wd-stage ${
-          isBrutalist
-            ? 'zn-wd-stage--brutalist'
-            : isMaterialLight
-            ? 'zn-wd-stage--light'
-            : ''
-        } ${
-          isEscaped ? 'zn-wd-stage--escaped' : ''
-        }`}
+        className={`zn-wd-stage ${isEscaped ? 'zn-wd-stage--escaped' : ''}`}
       >
         <svg
           className="zn-wd-svg"
@@ -601,7 +420,7 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
             </linearGradient>
 
             <linearGradient id={sheenId} x1="0" y1="0" x2="0.85" y2="1">
-              <stop offset="0%" stopColor={isMaterialLight ? 'rgba(255,255,255,0.52)' : 'rgba(255,255,255,0.08)'} />
+              <stop offset="0%" stopColor="rgba(255,255,255,0.08)" />
               <stop offset="48%" stopColor="rgba(255,255,255,0)" />
             </linearGradient>
 
@@ -623,9 +442,7 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
           {/* ================= UPPER SLIM WD FACE ================= */}
           <g clipPath={`url(#${mainClipId})`}>
             <rect x="0" y="0" width="300" height={SEAM_Y} fill={`url(#${mainBgId})`} />
-            {!isBrutalist && (
-              <rect x="0" y="0" width="300" height={SEAM_Y} fill={`url(#${sheenId})`} pointerEvents="none" />
-            )}
+            <rect x="0" y="0" width="300" height={SEAM_Y} fill={`url(#${sheenId})`} pointerEvents="none" />
 
             {/* Clean Top Mark & 4 Stepped WD Heatsink Ribs */}
             <text
@@ -735,7 +552,7 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
             <path
               d={`M 24 8 L 136 8 A 14 14 0 0 0 164 8 L 276 8 A 14 14 0 0 1 290 22 L 290 312 A 14 14 0 0 0 ${SEAM_END_X} ${SEAM_Y} L ${SEAM_START_X} ${SEAM_Y} A 14 14 0 0 0 10 312 L 10 22 A 14 14 0 0 1 24 8`}
               stroke={cardBorder}
-              strokeWidth={isBrutalist ? '2.8' : '1.5'}
+              strokeWidth="1.5"
             />
           </g>
 
@@ -762,22 +579,10 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
                 strokeLinejoin="round"
                 fill="none"
               />
-              {isBrutalist ? (
-                <rect
-                  x={tearX - 3.5}
-                  y={SEAM_Y - 3.5}
-                  width="7"
-                  height="7"
-                  fill={primaryAccent}
-                  stroke={cardBorder}
-                  strokeWidth="1.5"
-                />
-              ) : (
-                <>
-                  <circle cx={tearX} cy={SEAM_Y} r="4" fill={primaryAccent} fillOpacity="0.35" />
-                  <circle cx={tearX} cy={SEAM_Y} r="1.8" fill="#FFFFFF" />
-                </>
-              )}
+              <>
+                <circle cx={tearX} cy={SEAM_Y} r="4" fill={primaryAccent} fillOpacity="0.35" />
+                <circle cx={tearX} cy={SEAM_Y} r="1.8" fill="#FFFFFF" />
+              </>
             </g>
           )}
 
@@ -797,9 +602,7 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
           <g style={stubStyle}>
             <g clipPath={`url(#${stubClipId})`}>
               <rect x="0" y={SEAM_Y} width="300" height={450 - SEAM_Y} fill={`url(#${stubBgId})`} />
-              {!isBrutalist && (
-                <rect x="0" y={SEAM_Y} width="300" height={450 - SEAM_Y} fill={`url(#${sheenId})`} pointerEvents="none" />
-              )}
+              <rect x="0" y={SEAM_Y} width="300" height={450 - SEAM_Y} fill={`url(#${sheenId})`} pointerEvents="none" />
 
               {isRedeemMode && effectiveTicketCount > 0 ? (
                 <>
@@ -810,9 +613,9 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
                     width="34"
                     height="82"
                     rx="10"
-                    fill={isBrutalistPaper ? '#FFFFFF' : isBrutalistNight ? '#121318' : isMaterialLight ? '#DED5C8' : '#05070B'}
+                    fill="#060608"
                     stroke={ruleLine}
-                    strokeWidth={isBrutalist ? '2' : '1.1'}
+                    strokeWidth="1.1"
                   />
 
                   {ripProgress > 0.01 && (
@@ -875,7 +678,7 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
               <path
                 d={`M ${SEAM_START_X} ${SEAM_Y} L ${SEAM_END_X} ${SEAM_Y} A 14 14 0 0 0 290 340 L 290 428 A 14 14 0 0 1 276 442 L 24 442 A 14 14 0 0 1 10 428 L 10 340 A 14 14 0 0 0 ${SEAM_START_X} ${SEAM_Y}`}
                 stroke={cardBorder}
-                strokeWidth={isBrutalist ? '2.8' : '1.5'}
+                strokeWidth="1.5"
               />
             </g>
           </g>
@@ -927,11 +730,7 @@ const EscapeTicketModalInner: React.FC<EscapeTicketModalProps> = ({
                   haptics.tick(650);
                   onOpenProfile();
                 }}
-                className="min-h-[40px] px-4 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                style={{
-                  backgroundColor: primaryAccent,
-                  color: onAccentColor,
-                }}
+                className="zn-btn-pearl min-h-[40px] px-4 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Sparkles size={13} />
                 <span>Claim Gift (+1)</span>

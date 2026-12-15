@@ -15,12 +15,7 @@ import {
   Undo2,
   X,
 } from '../../icons';
-import { useInterfaceStyle } from '../../context/interfaceStyleStore';
 import { formatTimestampTag, type ZeroDocsTimestampMatch } from '../../utils/zeroDocsPolicy';
-import {
-  BRUTALIST_SUITE_COLORS,
-  getZeroSuiteThemeTokens,
-} from '../../utils/zeroSuitePolicy';
 import { haptics } from '../../utils/haptics';
 import {
   loadZeroBoardScratchHtml,
@@ -123,7 +118,7 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
   onSeekToTimestamp,
   onOpenDocPage,
   splitViewEnabled,
-  isBrutalist = false,
+  isBrutalist: _isBrutalist = false,
 }) => {
   const boardRef = useRef<HTMLDivElement | null>(null);
   const scratchRef = useRef<HTMLDivElement | null>(null);
@@ -836,29 +831,17 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
     return [...stickyBookmarks, ...spotBookmarks].sort((a, b) => a.yPx - b.yPx);
   }, [stickies, spots]);
 
-  const {
-    isMaterial,
-    materialMode,
-    isAero,
-    isDusk,
-    isBrutalist: isBrutalistStyle,
-  } = useInterfaceStyle();
-  const isLightMaterial = isMaterial && materialMode === 'light';
-  const showBoardRimGlow = !(isBrutalist || isBrutalistStyle || isMaterial || isAero || isDusk);
   const isDrawMode = activeTool !== 'select';
-  const notesTokens = getZeroSuiteThemeTokens('notes', isBrutalist, isMaterial, isLightMaterial);
-  const brutalNotes = BRUTALIST_SUITE_COLORS.notes;
-  const notesAccentText = isBrutalist ? brutalNotes.paperText : notesTokens.text;
 
   return (
     <div className="flex flex-col space-y-2.5 min-h-[64vh]">
       {/* Header Row */}
       <div className="flex items-center justify-between text-[10px] font-mono tracking-wider px-0.5 flex-wrap gap-1.5">
         <div className="flex items-center gap-2">
-          <span className="font-bold" style={{ color: 'var(--text-secondary)' }}>
+          <span className="font-bold" style={{ color: 'var(--zn-text-secondary, var(--text-secondary))' }}>
             ZEROBOARD
           </span>
-          <span className="font-semibold" style={{ color: notesAccentText }}>
+          <span className="font-semibold" style={{ color: 'var(--zn-text-muted, var(--text-muted))' }}>
             • Auto-Saved
           </span>
         </div>
@@ -867,20 +850,7 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
             <button
               type="button"
               onClick={onPinTimestamp}
-              className="px-2 py-0.5 rounded-md font-bold cursor-pointer"
-              style={
-                isBrutalist
-                  ? {
-                      backgroundColor: brutalNotes.bg,
-                      color: brutalNotes.ink,
-                      border: '1.5px solid var(--nb-border-color)',
-                    }
-                  : {
-                      backgroundColor: notesTokens.badgeBg,
-                      color: notesTokens.badgeInk,
-                      border: `1px solid ${notesTokens.border}`,
-                    }
-              }
+              className="zn-chip-active px-2 py-0.5 rounded-md font-bold cursor-pointer"
             >
               + Pin @{formatTimestampTag(currentTime)}
             </button>
@@ -912,13 +882,7 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
 
       {/* Primary ZeroBoard Toolbar: Mode + Stickies + Text Format + Bookmarks */}
       <div
-        className={`p-2 flex flex-wrap items-center justify-between gap-2 ${
-          isBrutalist ? 'rounded-[12px]' : 'rounded-2xl'
-        }`}
-        style={{
-          backgroundColor: 'var(--bg-input)',
-          border: '1px solid var(--border-subtle)',
-        }}
+        className="zn-card p-2 rounded-2xl flex flex-wrap items-center justify-between gap-2"
       >
         {/* Left: Select/Type vs Draw Tools */}
         <div className="flex items-center gap-1 flex-wrap">
@@ -928,17 +892,8 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
               haptics.tick(450);
               setActiveTool('select');
             }}
-            style={
-              activeTool === 'select' && isMaterial
-                ? {
-                    backgroundColor: notesTokens.badgeBg,
-                    color: notesTokens.badgeInk,
-                    border: `1px solid ${notesTokens.border}`,
-                  }
-                : undefined
-            }
             className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-all ${
-              activeTool === 'select' ? (isMaterial ? '' : 'liquid-pill-active') : 'liquid-pill-inactive'
+              activeTool === 'select' ? 'zn-chip-active' : 'liquid-pill-inactive'
             }`}
           >
             <CursorClick size={13} />
@@ -951,17 +906,8 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
               haptics.tick(520);
               setActiveTool(activeTool === 'pen' ? 'select' : 'pen');
             }}
-            style={
-              activeTool === 'pen' && isMaterial
-                ? {
-                    backgroundColor: notesTokens.badgeBg,
-                    color: notesTokens.badgeInk,
-                    border: `1px solid ${notesTokens.border}`,
-                  }
-                : undefined
-            }
             className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-all ${
-              activeTool === 'pen' ? (isMaterial ? '' : 'liquid-pill-active') : 'liquid-pill-inactive'
+              activeTool === 'pen' ? 'zn-chip-active' : 'liquid-pill-inactive'
             }`}
           >
             <PenNib size={13} />
@@ -974,17 +920,8 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
               haptics.tick(520);
               setActiveTool(activeTool === 'highlighter' ? 'select' : 'highlighter');
             }}
-            style={
-              activeTool === 'highlighter' && isMaterial
-                ? {
-                    backgroundColor: notesTokens.badgeBg,
-                    color: notesTokens.badgeInk,
-                    border: `1px solid ${notesTokens.border}`,
-                  }
-                : undefined
-            }
             className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-all ${
-              activeTool === 'highlighter' ? (isMaterial ? '' : 'liquid-pill-active') : 'liquid-pill-inactive'
+              activeTool === 'highlighter' ? 'zn-chip-active' : 'liquid-pill-inactive'
             }`}
           >
             <Highlighter size={13} />
@@ -997,17 +934,8 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
               haptics.tick(450);
               setActiveTool(activeTool === 'eraser' ? 'select' : 'eraser');
             }}
-            style={
-              activeTool === 'eraser' && isMaterial
-                ? {
-                    backgroundColor: notesTokens.badgeBg,
-                    color: notesTokens.badgeInk,
-                    border: `1px solid ${notesTokens.border}`,
-                  }
-                : undefined
-            }
             className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-all ${
-              activeTool === 'eraser' ? (isMaterial ? '' : 'liquid-pill-active') : 'liquid-pill-inactive'
+              activeTool === 'eraser' ? 'zn-chip-active' : 'liquid-pill-inactive'
             }`}
             title="Tap ink strokes to erase"
           >
@@ -1043,22 +971,7 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
           <button
             type="button"
             onClick={handleAddSticky}
-            data-force-white={isBrutalist ? 'true' : undefined}
-            className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer liquid-spring"
-            style={
-              isBrutalist
-                ? {
-                    backgroundColor: brutalNotes.bg,
-                    color: brutalNotes.ink,
-                    border: '2px solid var(--nb-border-color)',
-                    boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
-                  }
-                : {
-                    backgroundColor: notesTokens.badgeBg,
-                    color: notesTokens.badgeInk,
-                    border: `1px solid ${notesTokens.border}`,
-                  }
-            }
+            className="zn-btn-pearl px-2.5 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer liquid-spring"
           >
             <StickyNote size={12} />
             <span>+ Sticky</span>
@@ -1073,7 +986,7 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
               setShowSpotInput((prev) => !prev);
             }}
             className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ${
-              placeBookmarkMode ? 'liquid-pill-active' : 'liquid-pill-inactive'
+              placeBookmarkMode ? 'zn-chip-active' : 'liquid-pill-inactive'
             }`}
             title="Tap anywhere on the board to drop a bookmark"
           >
@@ -1126,7 +1039,7 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
                   setSizePreset(sz.id);
                 }}
                 className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold cursor-pointer ${
-                  sizePreset === sz.id ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                  sizePreset === sz.id ? 'zn-chip-active' : 'liquid-pill-inactive'
                 }`}
               >
                 {sz.label}
@@ -1308,42 +1221,17 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
       <div
         ref={boardRef}
         onClick={handleBoardClickForBookmark}
-        className={`relative w-full overflow-hidden select-none ${
-          isBrutalist ? 'rounded-[14px]' : 'rounded-2xl'
-        } ${placeBookmarkMode ? 'cursor-crosshair ring-2 ring-[var(--accent-primary)]' : ''}`}
+        className={`zn-card relative w-full overflow-hidden select-none rounded-2xl ${
+          placeBookmarkMode ? 'cursor-crosshair ring-2 ring-white/40' : ''
+        }`}
         style={{
           minHeight: `${boardHeight}px`,
           height: `${boardHeight}px`,
-          backgroundColor: 'var(--bg-input)',
-          border: '1px solid var(--border-subtle)',
-          backgroundImage: 'radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px)',
+          backgroundColor: 'var(--zn-bg-elevated, var(--bg-input))',
+          backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px)',
           backgroundSize: '20px 20px',
         }}
       >
-        {/* Ultra-subtle Fluent Glass edge-only rim glow */}
-        {showBoardRimGlow && (
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 rounded-[inherit] p-[1px] pointer-events-none overflow-hidden z-20"
-            style={{
-              mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-              WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-              maskComposite: 'exclude',
-              WebkitMaskComposite: 'xor',
-            }}
-          >
-            <div
-              className="dock-rim-orbit absolute left-1/2 top-1/2 w-[240%] aspect-square pointer-events-none"
-              style={{
-                minWidth: `${Math.ceil(boardHeight * 2.4)}px`,
-                background:
-                  'conic-gradient(from 0deg at 50% 50%, rgba(139, 92, 246, 0.28) 0deg, rgba(255, 255, 255, 0.12) 24deg, transparent 72deg, transparent 170deg, rgba(139, 92, 246, 0.24) 195deg, rgba(255, 255, 255, 0.10) 216deg, transparent 260deg, transparent 345deg, rgba(139, 92, 246, 0.28) 360deg)',
-                opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 0.42)',
-              }}
-            />
-          </div>
-        )}
-
         {/* Main Scratchpad Card (Rich Text + Lecture Pins) */}
         <div className="relative z-10 p-3 sm:p-4">
           <div
@@ -1354,9 +1242,9 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
             data-placeholder="Type formulas, notes, or [12:34] lecture timestamps here..."
             className="zeroboard-editable w-full min-h-[150px] p-3 rounded-xl text-xs font-mono leading-relaxed focus:outline-none select-text"
             style={{
-              backgroundColor: 'var(--surface-tonal)',
-              border: isBrutalist ? '1.5px dashed var(--nb-border-color)' : '1px dashed var(--border-subtle)',
-              color: 'var(--text-primary)',
+              backgroundColor: 'var(--zn-surface-glass, var(--surface-tonal))',
+              border: '1px dashed var(--zn-border-hairline, var(--border-subtle))',
+              color: 'var(--zn-text-primary, var(--text-primary))',
             }}
           />
         </div>

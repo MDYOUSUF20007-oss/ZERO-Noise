@@ -204,9 +204,8 @@ export const ZeroTubeVideoCard: React.FC<ZeroTubeVideoCardProps> = React.memo(
               onClick={() => onEnqueue(payload)}
               disabled={isQueued || isCurrent}
               className={`px-2.5 py-1 rounded-xl text-[10px] font-mono font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-65 ${
-                isQueued ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                isQueued ? 'zn-chip-active' : 'liquid-pill-inactive'
               }`}
-              style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
             >
               {isQueued ? <Check size={10} /> : <ListPlus size={10} />}
               <span>{isCurrent ? 'Now Playing' : isQueued ? 'Queued' : '+ Queue'}</span>

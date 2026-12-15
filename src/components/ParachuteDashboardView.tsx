@@ -251,54 +251,39 @@ function getHeatmapCellStyle(
     const ringShadow = isSelected
       ? '0 0 0 2px #FFFFFF'
       : isToday
-      ? '0 0 0 1.5px var(--liquid-accent-vibrant)'
+      ? '0 0 0 1.5px rgba(224, 58, 140, 0.85)'
       : undefined;
 
     switch (level) {
       case 1:
         return {
-          background: 'color-mix(in srgb, var(--liquid-accent-vibrant) 20%, rgba(255, 255, 255, 0.04))',
-          borderTop: '1px solid rgba(255, 255, 255, 0.24)',
-          borderLeft: '1px solid color-mix(in srgb, var(--liquid-accent-vibrant) 35%, transparent)',
-          borderRight: '1px solid color-mix(in srgb, var(--liquid-accent-vibrant) 15%, transparent)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+          background: 'rgba(123, 66, 246, 0.22)',
+          border: '1px solid rgba(123, 66, 246, 0.32)',
           boxShadow: ringShadow,
         };
       case 2:
         return {
-          background: 'color-mix(in srgb, var(--liquid-accent-vibrant) 40%, rgba(255, 255, 255, 0.06))',
-          borderTop: '1px solid rgba(255, 255, 255, 0.35)',
-          borderLeft: '1px solid color-mix(in srgb, var(--liquid-accent-vibrant) 55%, transparent)',
-          borderRight: '1px solid color-mix(in srgb, var(--liquid-accent-vibrant) 25%, transparent)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          background: 'linear-gradient(135deg, rgba(25, 195, 156, 0.35) 0%, rgba(123, 66, 246, 0.45) 58%, rgba(224, 58, 140, 0.38) 100%)',
+          border: '1px solid rgba(123, 66, 246, 0.48)',
           boxShadow: ringShadow,
         };
       case 3:
         return {
-          background: 'color-mix(in srgb, var(--liquid-accent-vibrant) 65%, rgba(255, 255, 255, 0.12))',
-          borderTop: '1px solid rgba(255, 255, 255, 0.55)',
-          borderLeft: '1px solid color-mix(in srgb, var(--liquid-accent-vibrant) 75%, transparent)',
-          borderRight: '1px solid color-mix(in srgb, var(--liquid-accent-vibrant) 40%, transparent)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.12)',
-          boxShadow: ringShadow ?? '0 0 12px var(--liquid-accent-soft-glow)',
+          background: 'var(--zn-aurora-gradient-cool, linear-gradient(135deg, #19C39C 0%, #7B42F6 58%, #E03A8C 100%))',
+          border: '1px solid rgba(255, 255, 255, 0.28)',
+          boxShadow: ringShadow ?? '0 0 10px rgba(123, 66, 246, 0.35)',
         };
       case 4:
         return {
-          background: 'var(--accent-primary, #00f0ff)',
-          borderTop: '1px solid #FFFFFF',
-          borderLeft: '1px solid rgba(255, 255, 255, 0.95)',
-          borderRight: '1px solid rgba(255, 255, 255, 0.75)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.45)',
-          boxShadow: ringShadow ?? '0 6px 20px var(--liquid-accent-glow), inset 0 1.5px 2px #ffffff',
+          background: 'var(--zn-aurora-gradient-primary, linear-gradient(135deg, #7B42F6 0%, #E03A8C 52%, #FF8A4C 100%))',
+          border: '1px solid rgba(255, 255, 255, 0.45)',
+          boxShadow: ringShadow ?? '0 4px 16px rgba(224, 58, 140, 0.45)',
         };
       case 0:
       default:
         return {
-          background: 'rgba(255, 255, 255, 0.035)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.12)',
-          borderLeft: '1px solid rgba(255, 255, 255, 0.07)',
-          borderRight: '1px solid rgba(255, 255, 255, 0.04)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.02)',
+          background: 'rgba(255, 255, 255, 0.04)',
+          border: '1px solid var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
           boxShadow: ringShadow,
         };
     }
@@ -2960,14 +2945,19 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                     isMaterial
                       ? 'h-full rounded-full bg-[var(--md-sys-color-primary)] transition-all duration-300'
                       : isFluentGlass
-                      ? 'h-full rounded-full liquid-shimmer-bar'
+                      ? 'h-full rounded-full zn-aurora-fill transition-all duration-300'
                       : isBespoke
                       ? 'h-full rounded-none bg-blue-600 transition-all duration-75'
                       : 'h-full rounded-full transition-all duration-500'
                   }
                   style={{
                     width: `${parachuteMetrics.progressPercentage}%`,
-                    ...(isFluentGlass || isMaterial
+                    ...(isFluentGlass
+                      ? {
+                          background:
+                            'var(--zn-aurora-gradient-primary, linear-gradient(135deg, #7B42F6 0%, #E03A8C 52%, #FF8A4C 100%))',
+                        }
+                      : isMaterial
                       ? {}
                       : {
                           background: isBrutalist
@@ -3251,7 +3241,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                             : isFluentGlass
                             ? `w-7 h-7 rounded-lg flex items-center justify-center font-sans font-semibold text-xs shrink-0 ${
                                 isEarned
-                                  ? 'liquid-inset text-cyan-200'
+                                  ? 'bg-[#7B42F6]/20 border border-[#7B42F6]/35 text-[#F7F7FA]'
                                   : 'bg-red-950/60 border border-red-500/40 text-red-300'
                               }`
                             : isBespoke
