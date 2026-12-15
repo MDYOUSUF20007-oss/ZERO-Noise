@@ -409,6 +409,7 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
         }}
       >
         <ObsidianCard
+          ambientDrift
           className="w-full max-w-md max-h-full font-sans zn-modal-enter"
           headerClassName="p-5 flex-1 min-h-0 overflow-y-auto space-y-4"
           footerClassName="p-5 flex flex-col sm:flex-row gap-2.5"
@@ -753,6 +754,7 @@ export const TipAfterSessionModal: React.FC<TipAfterSessionModalProps> = ({
     >
       <ObsidianCard
         ambientGlow={!isBrutalist}
+        ambientDrift={!isBrutalist}
         className={`w-full max-w-md max-h-full zn-modal-enter ${isBrutalist ? 'font-sans' : 'font-mono'}`}
         headerClassName="p-5 flex-1 min-h-0 overflow-y-auto space-y-4"
         footerClassName="p-4 flex flex-col sm:flex-row gap-2"

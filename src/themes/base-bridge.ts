@@ -87,25 +87,25 @@ export const AMBIENT_DRIFT_CSS = `
       transform: translate3d(18%, -10%, 0) scale(1.08);
     }
     66% {
-      transform: translate3d(34%, 8%, 0) scale(1.02);
+      transform: translate3d(52%, 8%, 0) scale(1.06);
     }
     100% {
-      transform: translate3d(-26%, 6%, 0) scale(0.96);
+      transform: translate3d(-48%, 6%, 0) scale(0.95);
     }
   }
 
   @keyframes dockAmbientDriftB {
     0% {
-      transform: translate3d(28%, -8%, 0) scale(1.05);
+      transform: translate3d(48%, -8%, 0) scale(1.06);
     }
     38% {
-      transform: translate3d(-16%, 10%, 0) scale(0.94);
+      transform: translate3d(-18%, 10%, 0) scale(0.94);
     }
     72% {
-      transform: translate3d(-32%, -6%, 0) scale(1.08);
+      transform: translate3d(-52%, -6%, 0) scale(1.1);
     }
     100% {
-      transform: translate3d(28%, -8%, 0) scale(1.05);
+      transform: translate3d(48%, -8%, 0) scale(1.06);
     }
   }
 
@@ -135,15 +135,15 @@ export const AMBIENT_DRIFT_CSS = `
   }
 
   html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]):not([data-glass-engine="eco"]) .dock-ambient-drift-a {
-    animation: dockAmbientDriftA 16s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    animation: dockAmbientDriftA 7.5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
   }
 
   html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]):not([data-glass-engine="eco"]) .dock-ambient-drift-b {
-    animation: dockAmbientDriftB 21s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    animation: dockAmbientDriftB 9.5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
   }
 
   html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]):not([data-glass-engine="eco"]) .dock-rim-orbit {
-    animation: dockRimOrbit 18s linear infinite;
+    animation: dockRimOrbit 8.5s linear infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -10,6 +10,7 @@ export interface ObsidianCardProps {
   footerContent?: ReactNode; // Tier 2: Footer status bar, quote, helper note, timestamps
   overlays?: ReactNode; // Optional background shimmer/watermark bounded inside card
   ambientGlow?: boolean;
+  ambientDrift?: boolean;
   fullWidth?: boolean;
   staggerIndex?: number;
   className?: string;

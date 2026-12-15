@@ -28,6 +28,7 @@ import {
   type CompulsoryStudyAppsConfig,
 } from '../utils/compulsoryStudyApps';
 import { ActionReminderModal } from './ActionReminderModal';
+import { ExtendSessionConfirmModal } from './ExtendSessionConfirmModal';
 import { ActionReminderAlertModal } from './ActionReminderAlertModal';
 import {
   type ActionReminderConfig,
@@ -350,6 +351,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
   const [showEscapeTicketModal, setShowEscapeTicketModal] = useState<boolean>(false);
   const [emergencyNumber, setEmergencyNumber] = useState<string>('');
   const [tamperWarning, setTamperWarning] = useState<string | null>(null);
+  const [pendingExtension, setPendingExtension] = useState<{ label: string; sec: number } | null>(null);
 
   const effectiveTicketCount = activeLock.burnTheBoats ? 0 : (parachuteMetrics.currentBalance || 0);
 
@@ -2062,6 +2064,16 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               </div>
 
               {/* Session Extension Controls: +15m, +30m, +1h */}
+              <ExtendSessionConfirmModal
+                pendingExtension={pendingExtension}
+                onConfirm={(sec) => {
+                  haptics.tick(850);
+                  onExtendLock?.(sec);
+                  setPendingExtension(null);
+                }}
+                onCancel={() => setPendingExtension(null)}
+                accentColor={activeAccent}
+              />
               <div className="flex items-center justify-center gap-2 mt-2.5">
                 {[
                   { label: '+15m', sec: 15 * 60 },
@@ -2082,8 +2094,8 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                           setTimeout(() => setTamperWarning(null), 3000);
                           return;
                         }
-                        haptics.tick(850);
-                        onExtendLock?.(sec);
+                        haptics.tick(600);
+                        setPendingExtension({ label, sec });
                       }}
                       title={
                         wouldExceedBurnBoats
@@ -2286,32 +2298,6 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             <button
               type="button"
               onClick={() => {
-                haptics.tick(580);
-                setStudyHubTab('suite');
-              }}
-              title="Open ZERO Studio Unified Study Suite"
-              className={`px-2.5 py-1 rounded-lg text-[9.5px] font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
-                isMaterial
-                  ? 'bg-[var(--md-sys-color-primary-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-primary-container)]'
-                  : 'border liquid-spring'
-              }`}
-              style={
-                !isMaterial && !isBrutalist
-                  ? {
-                      color: activeAccent,
-                      borderColor: `${activeAccent}88`,
-                      backgroundColor: `${activeAccent}22`,
-                      boxShadow: `0 0 12px ${activeAccent}35`,
-                    }
-                  : undefined
-              }
-            >
-              <ZeroSuiteAppBadge appId="suite" size="xs" />
-              <span>Studio</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
                 haptics.tick(600);
                 setStudyHubTab('catalog');
               }}
@@ -2332,6 +2318,18 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               className="p-0.5 rounded-xl hover:scale-105 active:scale-95 cursor-pointer transition-transform shrink-0"
             >
               <ZeroSuiteAppBadge appId="docs" size="md" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                haptics.tick(580);
+                setStudyHubTab('notes');
+              }}
+              title="Open ZeroNotes Study Scratchpad"
+              aria-label="Open ZeroNotes Study Scratchpad"
+              className="p-0.5 rounded-xl hover:scale-105 active:scale-95 cursor-pointer transition-transform shrink-0"
+            >
+              <ZeroSuiteAppBadge appId="notes" size="md" />
             </button>
             <span className={isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)] font-medium' : 'text-cyan-300'}>
               {pomodoroIsBreak
@@ -2831,7 +2829,8 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 <Bookmark
                   size={16}
                   strokeWidth={isBrutalist ? 2.4 : 2}
-                  className={isBrutalist ? 'text-[var(--nb-ink)]' : 'text-cyan-400'}
+                  className={isBrutalist ? 'text-[var(--nb-ink)]' : undefined}
+                  style={!isBrutalist ? { color: activeAccent } : undefined}
                 />
                 <div>
                   <h3 className="text-sm font-bold text-white uppercase tracking-wider">
@@ -2870,7 +2869,17 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               <button
                 type="submit"
                 disabled={!newThoughtInput.trim()}
-                className="px-3.5 py-2 rounded-xl liquid-pill-active disabled:opacity-40 text-white text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1"
+                className="px-3.5 py-2 rounded-xl border liquid-spring disabled:opacity-40 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1"
+                style={
+                  !isBrutalist
+                    ? {
+                        color: activeAccent,
+                        borderColor: `${activeAccent}88`,
+                        backgroundColor: `${activeAccent}22`,
+                        boxShadow: `0 0 12px ${activeAccent}35`,
+                      }
+                    : undefined
+                }
               >
                 <Plus size={13} strokeWidth={isBrutalist ? 2.5 : 2} />
                 <span>Park</span>

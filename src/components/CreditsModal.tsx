@@ -103,7 +103,8 @@ export function CreditsModal({ isOpen, onClose }: CreditsModalProps) {
       <div className="relative max-w-lg w-full max-h-[calc(100vh-7.5rem)] flex flex-col zn-modal-enter">
         <ObsidianCard
           ambientGlow={!isBrutalist}
-          className={`${isBrutalist ? 'rounded-[12px]' : 'rounded-[26px] shadow-2xl'} max-h-[calc(100vh-7.5rem)] ${
+          ambientDrift={!isBrutalist}
+          className={`${isBrutalist ? 'rounded-[12px]' : 'shadow-2xl'} max-h-[calc(100vh-7.5rem)] ${
             isModernFont ? 'font-sans' : 'font-mono'
           }`}
           headerClassName="p-5 sm:p-6 overflow-y-auto space-y-5"

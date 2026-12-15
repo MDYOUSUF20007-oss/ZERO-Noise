@@ -249,6 +249,7 @@ const BagAppConfigModalContent: React.FC<BagAppConfigModalContentProps> = ({
     >
       <ObsidianCard
         ambientGlow={!isBespoke}
+        ambientDrift={!isBespoke}
         className={`w-full max-w-md max-h-full zn-modal-enter ${isModernFont ? 'font-sans' : 'font-mono'}`}
         headerClassName="p-5 flex-1 min-h-0 flex flex-col space-y-4 overflow-hidden"
         footerClassName="p-4 flex items-center gap-2"

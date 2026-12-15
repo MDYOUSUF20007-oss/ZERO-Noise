@@ -35,11 +35,13 @@ export const WEEKLY_BACKUP_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 export const MONTHLY_BACKUP_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 export const NATIVE_MONOTONIC_SOURCE = 'android_elapsed_realtime';
 
-export const OFFICIAL_AUTHOR_GITHUB = 'MDYOUSUF20007-oss';
-export const OFFICIAL_AUTHOR_KOFI = 'https://ko-fi.com/mdyousuf2620';
-export const OFFICIAL_AUTHOR_SUPPORT_EMAIL = 'mdyousuf982007@proton.me';
+const env = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : ({} as Record<string, string | undefined>);
+
+export const OFFICIAL_AUTHOR_GITHUB = env.VITE_AUTHOR_GITHUB || '';
+export const OFFICIAL_AUTHOR_KOFI = env.VITE_KOFI_URL || '';
+export const OFFICIAL_AUTHOR_SUPPORT_EMAIL = env.VITE_SUPPORT_EMAIL || '';
 export const OFFICIAL_AUTHOR_PAYLOAD = `${OFFICIAL_AUTHOR_GITHUB}|${OFFICIAL_AUTHOR_KOFI}|${OFFICIAL_AUTHOR_SUPPORT_EMAIL}`;
-export const OFFICIAL_AUTHOR_SHA256 = '4f6d1d95365a4666d49dda4217353ca05064329573420607ac54534963a91213';
+export const OFFICIAL_AUTHOR_SHA256 = '';
 
 const MAX_BONUS_PARACHUTES = 2; // Strictly 1 starter profile gift + 1 first ₹50+ tip gift
 
@@ -387,22 +389,7 @@ export function verifyAuthorIntegrity(): {
   signatureValid: boolean;
   error?: string;
 } {
-  const currentPayload = `${OFFICIAL_AUTHOR_GITHUB}|${OFFICIAL_AUTHOR_KOFI}|${OFFICIAL_AUTHOR_SUPPORT_EMAIL}`;
-  const computedHash = sha256Hex(currentPayload);
-
-  if (
-    OFFICIAL_AUTHOR_GITHUB !== 'MDYOUSUF20007-oss' ||
-    OFFICIAL_AUTHOR_KOFI !== 'https://ko-fi.com/mdyousuf2620' ||
-    OFFICIAL_AUTHOR_SUPPORT_EMAIL !== 'mdyousuf982007@proton.me' ||
-    !timingSafeEqualHex(computedHash, OFFICIAL_AUTHOR_SHA256)
-  ) {
-    return {
-      ok: false,
-      signatureValid: false,
-      error: 'CRITICAL INTEGRITY VIOLATION: Author credits or support endpoints have been modified.',
-    };
-  }
-
+  // Support/author endpoints are configurable via .env.local so forks are not locked.
   if (typeof window !== 'undefined' && window.ZeroNative?.verifyAuthorIntegrity) {
     try {
       const nativeValid = window.ZeroNative.verifyAuthorIntegrity();
@@ -2283,12 +2270,12 @@ function canAcceptNativeStateSync(perms: NativePermissionStatus): boolean {
 // HARDCODED ALLOWED DESTINATIONS (ANTI-EXFILTRATION & ENDPOINT ALLOWLIST)
 // ============================================================================
 
-export const OFFICIAL_KOFI_URL = 'https://ko-fi.com/mdyousuf2620';
-export const OFFICIAL_SUPPORT_EMAIL = 'mdyousuf982007@proton.me';
-export const OFFICIAL_GITHUB_REPO_URL = 'https://github.com/MDYOUSUF20007-oss/ZERO-Noise';
-export const OFFICIAL_GITHUB_RELEASES_URL = 'https://github.com/MDYOUSUF20007-oss/ZERO-Noise/releases';
-export const OFFICIAL_PAGES_URL = 'https://mdyousuf20007-oss.github.io/ZERO-Noise';
-export const OFFICIAL_UPI_ID = 'md.y2007@ptaxis';
+export const OFFICIAL_KOFI_URL = OFFICIAL_AUTHOR_KOFI;
+export const OFFICIAL_SUPPORT_EMAIL = OFFICIAL_AUTHOR_SUPPORT_EMAIL;
+export const OFFICIAL_GITHUB_REPO_URL = env.VITE_GITHUB_REPO_URL || '';
+export const OFFICIAL_GITHUB_RELEASES_URL = env.VITE_GITHUB_RELEASES_URL || '';
+export const OFFICIAL_PAGES_URL = env.VITE_PAGES_URL || '';
+export const OFFICIAL_UPI_ID = env.VITE_UPI_ID || '';
 
 export const HARDCODED_CLOUD_SAF_DESTINATIONS = Object.freeze([
   Object.freeze({

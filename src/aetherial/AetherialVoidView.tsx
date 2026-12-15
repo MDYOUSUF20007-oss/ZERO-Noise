@@ -8,6 +8,7 @@ import { hexToRgba } from '../utils/themes';
 import { AmbientBackground } from '../components/AmbientBackground';
 import { EscapeTicketDockButton, EscapeTicketModal } from '../components/EscapeTicketSystem';
 import { ZeroSuiteAppBadge } from '../components/zerosuite/ZeroSuiteAppBadge';
+import { ExtendSessionConfirmModal } from '../components/ExtendSessionConfirmModal';
 
 const ZeroTubeModal = lazy(() =>
   import('../components/ZeroTubeModal').then((m) => ({ default: m.ZeroTubeModal }))
@@ -80,8 +81,9 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showEmergencyModal, setShowEmergencyModal] = useState(false);
   const [showEscapeTicketModal, setShowEscapeTicketModal] = useState(false);
-  const [studyHubTab, setStudyHubTab] = useState<'closed' | 'suite' | 'catalog' | 'docs'>('closed');
+  const [studyHubTab, setStudyHubTab] = useState<'closed' | 'notes' | 'catalog' | 'docs'>('closed');
   const [tamperWarning, setTamperWarning] = useState<string | null>(null);
+  const [pendingExtension, setPendingExtension] = useState<{ label: string; sec: number } | null>(null);
 
   // AOD Glanceable Clock Mode
   const [isAodMode, setIsAodMode] = useState<boolean>(false);
@@ -645,6 +647,16 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
         </div>
 
         {/* Session Extension Controls: +15m, +30m, +1h */}
+        <ExtendSessionConfirmModal
+          pendingExtension={pendingExtension}
+          onConfirm={(sec) => {
+            haptics.tick(850);
+            onExtendLock?.(sec);
+            setPendingExtension(null);
+          }}
+          onCancel={() => setPendingExtension(null)}
+          accentColor={activeAccent}
+        />
         <div className="flex items-center justify-center gap-2">
           {[
             { label: '+15m', sec: 15 * 60 },
@@ -665,8 +677,8 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
                     setTimeout(() => setTamperWarning(null), 3000);
                     return;
                   }
-                  haptics.tick(850);
-                  onExtendLock?.(sec);
+                  haptics.tick(600);
+                  setPendingExtension({ label, sec });
                 }}
                 title={
                   wouldExceedBurnBoats
@@ -820,23 +832,18 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
             <span className="text-[10px] font-medium text-[#4edea3]">Pay</span>
           </button>
 
-          {/* 5. ZERO Studio Suite Hub */}
+          {/* 5. Zero Notes Study Workspace */}
           <button
             type="button"
             onClick={() => {
               haptics.tick(580);
-              setStudyHubTab('suite');
+              setStudyHubTab('notes');
             }}
-            aria-label="Open ZERO Studio Study Suite"
-            className="flex flex-col items-center gap-1 p-1 rounded-xl hover:scale-105 active:scale-95 cursor-pointer shrink-0 transition-transform"
+            title="Open Zero Notes Study Workspace"
+            aria-label="Open Zero Notes Study Workspace"
+            className="flex flex-col items-center justify-center p-1 rounded-xl hover:scale-105 active:scale-95 cursor-pointer shrink-0 transition-transform"
           >
-            <div
-              className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md bg-gradient-to-br from-[#1e293b] to-[#0f172a] text-white border"
-              style={{ borderColor: `${activeAccent}66` }}
-            >
-              <LayoutGrid size={18} style={{ color: activeAccent }} />
-            </div>
-            <span className="text-[10px] font-medium" style={{ color: activeAccent }}>Studio</span>
+            <ZeroSuiteAppBadge appId="notes" size="md" />
           </button>
 
           {/* 5b. ZeroTube Study Player */}

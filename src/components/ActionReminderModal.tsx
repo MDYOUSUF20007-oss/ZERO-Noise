@@ -133,8 +133,9 @@ export const ActionReminderModal: React.FC<ActionReminderModalProps> = ({
       >
         <ObsidianCard
           ambientGlow={!isBrutalist}
+          ambientDrift={!isBrutalist}
           className={`w-full max-h-[88vh] select-none ${
-            isBrutalist ? 'rounded-[12px]' : 'rounded-[28px] shadow-2xl'
+            isBrutalist ? 'rounded-[12px]' : 'shadow-2xl'
           } ${isModernFont ? 'font-sans' : 'font-mono'}`}
           headerClassName="p-5 flex-1 min-h-0 flex flex-col space-y-4 overflow-y-auto"
           footerClassName="p-4 flex items-center gap-2"

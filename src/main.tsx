@@ -24,18 +24,17 @@ try {
 }
 
 try {
-  const migrated = localStorage.getItem('zero_classic_default_migrated_v1') === '1';
   const savedStyle = localStorage.getItem('zero_interface_style_v1');
   // Normalise legacy 'liquid_glass' → 'fluent_glass' on first read
   const resolvedStyle = savedStyle === 'liquid_glass' ? 'fluent_glass' : savedStyle;
   document.documentElement.setAttribute(
     'data-zero-style',
-    migrated && (resolvedStyle === 'bespoke' || resolvedStyle === 'fluent_glass')
+    resolvedStyle === 'bespoke' || resolvedStyle === 'fluent_glass' || resolvedStyle === 'classic'
       ? resolvedStyle
-      : 'classic'
+      : 'fluent_glass'
   );
 } catch {
-  document.documentElement.setAttribute('data-zero-style', 'classic');
+  document.documentElement.setAttribute('data-zero-style', 'fluent_glass');
 }
 
 applySavedCustomFont();

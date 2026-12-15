@@ -3,6 +3,7 @@ import { ArrowUpRight, X } from '../icons';
 import { haptics } from '../utils/haptics';
 import type { AppBrandVisual } from '../utils/appBrandColors';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
+import { ModalAmbientDrift, ButtonEdgeDrift } from './ModalAmbientDrift';
 
 interface AppFrictionModalProps {
   appName: string;
@@ -58,10 +59,13 @@ export const AppFrictionModal: React.FC<AppFrictionModalProps> = ({
       }`}
     >
       <div
-        className={`relative w-full max-w-sm modal-glass p-5 sm:p-6 text-center space-y-4 ${
-          isBrutalist ? 'rounded-[12px]' : 'rounded-[24px] shadow-2xl border border-white/10'
+        className={`relative overflow-hidden w-full max-w-sm p-5 sm:p-6 text-center space-y-4 ${
+          isBrutalist
+            ? 'modal-glass rounded-[12px]'
+            : 'rounded-2xl bg-zinc-900/80 backdrop-blur-xl border border-white/15 shadow-2xl'
         }`}
       >
+        {!isBrutalist && <ModalAmbientDrift />}
         {/* Close Button */}
         <button
           type="button"
@@ -69,42 +73,45 @@ export const AppFrictionModal: React.FC<AppFrictionModalProps> = ({
             haptics.thud();
             onCancel();
           }}
-          className={`absolute top-4 right-4 w-7 h-7 liquid-pill-inactive flex items-center justify-center cursor-pointer ${
-            isBrutalist ? 'rounded-[8px]' : 'rounded-full text-zinc-400 hover:text-white'
+          className={`relative z-10 ml-auto -mb-2 w-7 h-7 flex items-center justify-center cursor-pointer transition-colors ${
+            isBrutalist ? 'liquid-pill-inactive rounded-[8px]' : 'rounded-lg text-white/60 hover:text-white/90 hover:bg-white/10'
           }`}
         >
           <X size={14} strokeWidth={isBrutalist ? 2.4 : 2} />
         </button>
 
         {/* App Icon Badge */}
-        <div className="flex flex-col items-center">
+        <div className="relative z-10 flex flex-col items-center">
           <div
             className={`w-14 h-14 flex items-center justify-center text-xl font-bold mb-2 ${
-              isBrutalist ? 'rounded-[10px]' : 'rounded-2xl shadow-lg'
+              isBrutalist
+                ? 'rounded-[10px]'
+                : 'rounded-2xl bg-white/[0.08] backdrop-blur-md border border-white/15 shadow-lg'
             }`}
             style={{
-              backgroundColor: visual.bgColor,
-              color: visual.textColor,
-              border: isBrutalist ? '2px solid var(--nb-border-color)' : `1px solid ${visual.borderColor}`,
+              backgroundColor: isBrutalist ? visual.bgColor : undefined,
+              color: isBrutalist ? visual.textColor : 'var(--accent-primary)',
+              border: isBrutalist ? '2px solid var(--nb-border-color)' : undefined,
               boxShadow: isBrutalist ? '3px 3px 0 0 var(--nb-shadow-color)' : undefined,
             }}
           >
-            {visual.initial}
+            <span className={!isBrutalist ? 'opacity-80' : undefined}>{visual.initial}</span>
           </div>
           <h3 className="text-base font-bold text-white tracking-wide">
             {appName}
           </h3>
           <span
             className={`text-[10px] uppercase tracking-widest mt-0.5 ${
-              isBrutalist ? 'font-bold text-[var(--nb-ink-secondary)]' : 'font-medium text-cyan-300'
+              isBrutalist ? 'font-bold text-[var(--nb-ink-secondary)]' : 'font-medium'
             }`}
+            style={!isBrutalist ? { color: 'var(--accent-primary)' } : undefined}
           >
             Allowed Bag App
           </span>
         </div>
 
         {/* Mindful Friction Prompt */}
-        <div className="p-3.5 liquid-inset rounded-xl text-xs text-zinc-200 leading-relaxed text-left">
+        <div className="relative z-10 p-3.5 liquid-inset rounded-xl text-xs text-zinc-200 leading-relaxed text-left">
           <p className="font-medium text-white mb-1">
             {isVideoApp ? 'Productive Intent Verification' : 'Take a breath.'}
           </p>
@@ -114,8 +121,9 @@ export const AppFrictionModal: React.FC<AppFrictionModalProps> = ({
                 To prevent accidental distraction on video platforms, confirm your study intention by typing{' '}
                 <strong
                   className={`font-mono select-all ${
-                    isBrutalist ? 'font-extrabold text-[var(--nb-ink)]' : 'text-cyan-300'
+                    isBrutalist ? 'font-extrabold text-[var(--nb-ink)]' : ''
                   }`}
+                  style={!isBrutalist ? { color: 'var(--accent-primary)' } : undefined}
                 >
                   &quot;I am productive.&quot;
                 </strong>{' '}
@@ -146,7 +154,7 @@ export const AppFrictionModal: React.FC<AppFrictionModalProps> = ({
         </div>
 
         {/* Action Controls */}
-        <div className="space-y-2 pt-1">
+        <div className="relative z-10 space-y-2 pt-1">
           <button
             type="button"
             disabled={!intentPassed || secondsLeft > 0}
@@ -155,23 +163,34 @@ export const AppFrictionModal: React.FC<AppFrictionModalProps> = ({
               haptics.tick(900);
               onConfirm();
             }}
-            className={`w-full py-3 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all ${
-              isBrutalist ? 'rounded-[10px]' : 'rounded-xl shadow-md'
+            className={`relative overflow-hidden w-full py-3 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all ${
+              isBrutalist ? 'rounded-[10px]' : 'rounded-xl backdrop-blur-md shadow-lg'
             } ${
               intentPassed && secondsLeft === 0
                 ? isBrutalist
                   ? 'liquid-pill-active cursor-pointer'
-                  : 'liquid-pill-active cursor-pointer active:scale-95'
+                  : 'text-white border cursor-pointer hover:brightness-110 active:scale-95'
                 : isBrutalist
                 ? 'bg-[var(--nb-surface-alt)] text-[var(--nb-ink-muted)] border-2 border-[var(--nb-border-color)] cursor-not-allowed opacity-60'
-                : 'bg-zinc-800 text-zinc-500 border border-white/5 cursor-not-allowed opacity-60'
+                : 'bg-white/[0.06] text-white/40 border border-white/10 cursor-not-allowed'
             }`}
+            style={
+              !isBrutalist && intentPassed && secondsLeft === 0
+                ? {
+                    backgroundColor: 'rgba(var(--accent-rgb, 52, 211, 153), 0.22)',
+                    borderColor: 'rgba(255, 255, 255, 0.14)',
+                    boxShadow:
+                      'inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px -4px rgba(0, 0, 0, 0.45)',
+                  }
+                : undefined
+            }
           >
-            <span>Proceed to {appName}</span>
+            {!isBrutalist && intentPassed && secondsLeft === 0 && <ButtonEdgeDrift />}
+            <span className="relative z-10">Proceed to {appName}</span>
             {secondsLeft > 0 ? (
-              <span className="font-mono tabular-nums opacity-75">({secondsLeft}s)</span>
+              <span className="relative z-10 font-mono tabular-nums opacity-75">({secondsLeft}s)</span>
             ) : (
-              <ArrowUpRight size={14} strokeWidth={isBrutalist ? 2.4 : 2} />
+              <ArrowUpRight size={14} strokeWidth={isBrutalist ? 2.4 : 2} className="relative z-10" />
             )}
           </button>
 

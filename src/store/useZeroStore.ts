@@ -546,10 +546,10 @@ export function useZeroStore() {
       if (saved) {
         return normalizeInterfaceStyle(saved);
       }
-      localStorage.setItem(UI_STORAGE_KEYS.INTERFACE_STYLE, 'aero');
-      return 'aero';
+      localStorage.setItem(UI_STORAGE_KEYS.INTERFACE_STYLE, 'fluent_glass');
+      return 'fluent_glass';
     } catch {
-      return 'aero';
+      return 'fluent_glass';
     }
   });
   const interfaceStyleRef = useRef<InterfaceStyle>(interfaceStyle);
@@ -2624,8 +2624,8 @@ export function useZeroStore() {
     setActiveBagIdState(DEFAULT_BAGS[0].id);
     setThemeState('amoled');
     setThemeConfigState(DEFAULT_THEME_CONFIG);
-    setInterfaceStyleState('aero');
-    localStorage.setItem(UI_STORAGE_KEYS.INTERFACE_STYLE, 'aero');
+    setInterfaceStyleState('fluent_glass');
+    localStorage.setItem(UI_STORAGE_KEYS.INTERFACE_STYLE, 'fluent_glass');
     setWidgetsConfigState(DEFAULT_WIDGETS_CONFIG);
     setTipSkipRemaining(0);
     tipSkipRemainingRef.current = 0;

@@ -1229,7 +1229,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                                   : '#71717A',
                             }}
                           >
-                            {cell.hourLabel}h
+                            {cell.hourLabel}
                           </span>
                           <span
                             className="text-[8px] mt-1 font-extrabold leading-none truncate max-w-full"

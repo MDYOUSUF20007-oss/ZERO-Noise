@@ -1,6 +1,7 @@
 ﻿import React, { type CSSProperties } from 'react';
 import type { ObsidianCardProps } from './ObsidianCard';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
+import { ModalAmbientDrift } from './ModalAmbientDrift';
 
 export type GlassCardProps = ObsidianCardProps;
 
@@ -14,6 +15,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   footerContent,
   overlays,
   ambientGlow: _ambientGlow = false,
+  ambientDrift = false,
   fullWidth = true,
   staggerIndex,
   className = '',
@@ -43,8 +45,14 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   const staggerClass = typeof staggerIndex === 'number' ? 'zn-stagger-item' : '';
 
   const sharedClassName = `relative flex flex-col justify-between ${widthClass} ${
-    isBrutalist ? 'rounded-[12px]' : isMaterial ? 'rounded-[20px]' : 'rounded-[22px]'
-  } overflow-hidden liquid-glass font-sans ${staggerClass} ${interactiveClasses} ${className}`;
+    isBrutalist
+      ? 'rounded-[12px]'
+      : isMaterial
+      ? 'rounded-[20px]'
+      : ambientDrift
+      ? 'rounded-2xl bg-zinc-900/80 backdrop-blur-xl border border-white/15 shadow-2xl'
+      : 'rounded-[22px]'
+  } overflow-hidden ${ambientDrift && !isFlatEngine ? '' : 'liquid-glass'} font-sans ${staggerClass} ${interactiveClasses} ${className}`;
 
   // Strip opaque classic/bespoke style overrides so active theme surface styling stays clean
   const cleanedStyle: CSSProperties | undefined = style
@@ -94,6 +102,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
         </>
       )}
 
+      {ambientDrift && !isFlatEngine && <ModalAmbientDrift />}
       {overlays}
 
       {/* Tier 1: Primary Content */}

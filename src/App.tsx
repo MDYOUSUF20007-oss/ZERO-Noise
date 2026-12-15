@@ -420,7 +420,13 @@ export function App() {
             />
           )}
         </Suspense>
-      </InterfaceStyleProvider>
+        {store.parachuteRewardEvent && (
+        <ParachuteRewardAnimation
+          reward={store.parachuteRewardEvent}
+          onDismiss={store.dismissParachuteRewardAnimation}
+        />
+      )}
+    </InterfaceStyleProvider>
     );
   }
 
@@ -804,13 +810,6 @@ export function App() {
           />
         )}
 
-        {store.parachuteRewardEvent && (
-          <ParachuteRewardAnimation
-            reward={store.parachuteRewardEvent}
-            onDismiss={store.dismissParachuteRewardAnimation}
-          />
-        )}
-
         {showTicketModal && (
           <EscapeTicketModal
             isOpen={showTicketModal}
@@ -1044,6 +1043,12 @@ export function App() {
             </div>
           </div>
         </div>
+      )}
+      {store.parachuteRewardEvent && (
+        <ParachuteRewardAnimation
+          reward={store.parachuteRewardEvent}
+          onDismiss={store.dismissParachuteRewardAnimation}
+        />
       )}
     </InterfaceStyleProvider>
   );

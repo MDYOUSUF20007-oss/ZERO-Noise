@@ -358,7 +358,7 @@ export function InterfaceStyleProvider({
   const isBespokeActive = interfaceStyleProp === 'bespoke' || interfaceStyleProp === 'minimalist';
 
   const [accent, setAccentState] = useState<AccentColorId>(() => {
-    if (typeof window === 'undefined') return 'crimson';
+    if (typeof window === 'undefined') return 'azure';
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY_ACCENT);
       if (saved === 'cyan') return 'azure';
@@ -369,7 +369,7 @@ export function InterfaceStyleProvider({
     if (isAmoledAccent(materialYouSeedProp)) {
       return (materialYouSeedProp === 'cyan' ? 'azure' : materialYouSeedProp) as AccentColorId;
     }
-    return 'crimson';
+    return 'azure';
   });
 
   const [aeroPalette, setAeroPaletteState] = useState<AeroPaletteId>(() => {
@@ -551,15 +551,15 @@ export function InterfaceStyleProvider({
   });
 
   const [theme, setThemeState] = useState<CanonicalThemeId>(() => {
-    if (typeof window === 'undefined') return 'brutalist';
+    if (typeof window === 'undefined') return 'fluent';
     try {
       for (const oldKey of LEGACY_STORAGE_KEYS) {
         window.localStorage.removeItem(oldKey);
       }
       const saved = window.localStorage.getItem(STORAGE_KEY_THEME);
-      return normalizeThemeId(saved);
+      return saved ? normalizeThemeId(saved) : 'fluent';
     } catch {
-      return 'brutalist';
+      return 'fluent';
     }
   });
 

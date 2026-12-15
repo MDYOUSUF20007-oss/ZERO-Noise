@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Dumbbell, X, ArrowRight, Volume2, VolumeX } from '../icons';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { ObsidianCard } from './ObsidianCard';
+import { ButtonEdgeDrift } from './ModalAmbientDrift';
 import { haptics } from '../utils/haptics';
 
 export interface ActionReminderAlertModalProps {
@@ -58,7 +59,8 @@ export const ActionReminderAlertModal: React.FC<ActionReminderAlertModalProps> =
       >
         <ObsidianCard
           ambientGlow={!isBrutalist}
-          className={`${isBrutalist ? 'rounded-[12px]' : 'rounded-[26px] shadow-2xl'} ${
+          ambientDrift={!isBrutalist}
+          className={`${isBrutalist ? 'rounded-[12px]' : 'shadow-2xl'} ${
             isModernFont ? 'font-sans' : 'font-mono'
           }`}
           headerClassName="p-6 flex flex-col items-center text-center space-y-5"
@@ -66,9 +68,16 @@ export const ActionReminderAlertModal: React.FC<ActionReminderAlertModalProps> =
             <>
               {/* Top Header Badge & Sound/Close Controls */}
               <div className="flex items-center justify-between w-full">
-                <div className="liquid-pill-active px-3 py-1 flex items-center gap-1.5 text-[10px] font-mono tracking-wider font-bold">
-                  <Dumbbell size={12} strokeWidth={isBrutalist ? 2.4 : 2.2} />
-                  <span>Movement Nudge</span>
+                <div
+                  className={
+                    isBrutalist
+                      ? 'liquid-pill-active px-3 py-1 flex items-center gap-1.5 text-[10px] font-mono tracking-wider font-bold'
+                      : 'px-3 py-1 rounded-xl bg-white/[0.08] backdrop-blur-md border border-white/15 flex items-center gap-1.5 text-[10px] font-mono tracking-wider font-semibold'
+                  }
+                  style={!isBrutalist ? { color: 'var(--accent-primary)' } : undefined}
+                >
+                  <Dumbbell size={12} strokeWidth={isBrutalist ? 2.4 : 2.2} className={!isBrutalist ? 'opacity-80' : undefined} />
+                  <span className={!isBrutalist ? 'text-white/90' : undefined}>Movement Nudge</span>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -94,8 +103,10 @@ export const ActionReminderAlertModal: React.FC<ActionReminderAlertModalProps> =
                   <button
                     type="button"
                     onClick={handleDismiss}
-                    className={`w-8 h-8 liquid-pill-inactive liquid-spring flex items-center justify-center cursor-pointer ${
-                      isBrutalist ? 'rounded-[8px]' : 'rounded-full'
+                    className={`w-8 h-8 flex items-center justify-center cursor-pointer transition-colors ${
+                      isBrutalist
+                        ? 'liquid-pill-inactive liquid-spring rounded-[8px]'
+                        : 'rounded-lg text-white/60 hover:text-white/90 hover:bg-white/10'
                     }`}
                     aria-label="Close"
                   >
@@ -121,8 +132,10 @@ export const ActionReminderAlertModal: React.FC<ActionReminderAlertModalProps> =
               <button
                 type="button"
                 onClick={handleDismiss}
-                className={`w-full py-3.5 px-4 font-sans text-sm flex items-center justify-center gap-2 liquid-spring cursor-pointer ${
-                  isBrutalist ? 'rounded-[10px] font-extrabold' : 'rounded-2xl font-bold'
+                className={`relative overflow-hidden w-full py-3.5 px-4 font-sans text-sm flex items-center justify-center gap-2 liquid-spring cursor-pointer ${
+                  isBrutalist
+                    ? 'rounded-[10px] font-extrabold'
+                    : 'rounded-2xl font-bold backdrop-blur-md text-white border hover:brightness-110 active:scale-95 shadow-lg'
                 }`}
                 style={
                   isBrutalist
@@ -133,15 +146,16 @@ export const ActionReminderAlertModal: React.FC<ActionReminderAlertModalProps> =
                         boxShadow: '3px 3px 0 0 var(--nb-shadow-color)',
                       }
                     : {
-                        backgroundColor: 'var(--accent-primary)',
-                        color: 'var(--text-on-accent)',
+                        backgroundColor: 'rgba(var(--accent-rgb, 52, 211, 153), 0.22)',
+                        borderColor: 'rgba(255, 255, 255, 0.14)',
                         boxShadow:
-                          '0 10px 26px -6px var(--liquid-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+                          'inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px -4px rgba(0, 0, 0, 0.45)',
                       }
                 }
               >
-                <span>Make Next Move</span>
-                <ArrowRight size={15} strokeWidth={isBrutalist ? 2.4 : 2} />
+                {!isBrutalist && <ButtonEdgeDrift />}
+                <span className="relative z-10">Make Next Move</span>
+                <ArrowRight size={15} strokeWidth={isBrutalist ? 2.4 : 2} className="relative z-10" />
               </button>
             </>
           }

@@ -415,7 +415,9 @@ export function computeHeatmapView(params: {
   const hourlyCells: HourlyHeatmapCell[] = hourlyBuckets.map((b) => {
     const minutes = Math.round(b.seconds / 60);
     const hours = Number((b.seconds / 3600).toFixed(2));
-    const hourLabel = `${String(b.hour).padStart(2, '0')}`;
+    const period = b.hour < 12 ? 'AM' : 'PM';
+    const hour12 = b.hour % 12 === 0 ? 12 : b.hour % 12;
+    const hourLabel = `${hour12} ${period}`;
     const level: 0 | 1 | 2 | 3 | 4 =
       b.seconds <= 0
         ? 0
@@ -434,7 +436,7 @@ export function computeHeatmapView(params: {
       minutes,
       sessionCount: b.sessionCount,
       level,
-      detailLabel: `${hourLabel}:00–${hourLabel}:59 • ${formatDurationCompact(b.seconds)} (${b.sessionCount} ${
+      detailLabel: `${hour12}:00 ${period}–${hour12}:59 ${period} • ${formatDurationCompact(b.seconds)} (${b.sessionCount} ${
         b.sessionCount === 1 ? 'session' : 'sessions'
       })`,
     };

@@ -199,6 +199,7 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
       <ObsidianCard
         onSubmit={handleSubmit}
         ambientGlow={!isBespoke && !isMaterial && !isBrutalist}
+        ambientDrift={!isBespoke && !isMaterial && !isBrutalist}
         className={`w-full max-w-md max-h-full zn-modal-enter ${isModernFont ? 'font-sans' : 'font-mono'}`}
         headerClassName={
           isModernFont

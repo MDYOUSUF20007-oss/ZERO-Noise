@@ -63,6 +63,7 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
       >
         <ObsidianCard
           ambientGlow
+          ambientDrift
           className="w-full max-w-md max-h-full font-sans zn-modal-enter"
           headerClassName="p-5 flex-1 min-h-0 overflow-y-auto space-y-4"
           footerClassName="p-4 flex items-center gap-2.5"

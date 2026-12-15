@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Trophy, Check, Bookmark } from '../icons';
 import { haptics } from '../utils/haptics';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
+import { ModalAmbientDrift, ButtonEdgeDrift } from './ModalAmbientDrift';
 
 interface SessionVictoryModalProps {
   durationSeconds: number;
@@ -62,17 +63,20 @@ export const SessionVictoryModal: React.FC<SessionVictoryModalProps> = ({
       }`}
     >
       <div
-        className={`relative w-full max-w-sm modal-glass p-6 text-center space-y-4 ${
-          isBrutalist ? 'rounded-[12px]' : 'rounded-[26px] shadow-2xl border border-white/10'
+        className={`relative overflow-hidden w-full max-w-sm p-6 text-center space-y-4 ${
+          isBrutalist
+            ? 'modal-glass rounded-[12px]'
+            : 'rounded-2xl bg-zinc-900/80 backdrop-blur-xl border border-white/15 shadow-2xl'
         }`}
       >
+        {!isBrutalist && <ModalAmbientDrift />}
         {/* Victory Icon Emblem */}
-        <div className="flex flex-col items-center">
+        <div className="relative z-10 flex flex-col items-center">
           <div
             className={`w-16 h-16 flex items-center justify-center mb-2 ${
               isBrutalist
                 ? 'rounded-[10px]'
-                : 'rounded-2xl liquid-glass shadow-lg border border-amber-400/30 bg-amber-500/10'
+                : 'rounded-2xl bg-white/[0.08] backdrop-blur-md border border-white/15 shadow-lg'
             }`}
             style={
               isBrutalist
@@ -81,20 +85,21 @@ export const SessionVictoryModal: React.FC<SessionVictoryModalProps> = ({
                     border: '2px solid var(--nb-border-color)',
                     boxShadow: '3px 3px 0 0 var(--nb-shadow-color)',
                   }
-                : undefined
+                : { color: 'var(--accent-primary)' }
             }
           >
             <Trophy
               size={28}
               strokeWidth={isBrutalist ? 2.4 : 2}
-              className={isBrutalist ? '' : 'text-amber-400 animate-bounce'}
+              className={isBrutalist ? '' : 'opacity-80 animate-bounce'}
               style={isBrutalist ? { color: 'var(--nb-pop-ink)' } : undefined}
             />
           </div>
           <span
             className={`text-[10px] uppercase tracking-widest ${
-              isBrutalist ? 'font-extrabold text-[var(--nb-ink-secondary)]' : 'font-bold text-amber-300'
+              isBrutalist ? 'font-extrabold text-[var(--nb-ink-secondary)]' : 'font-bold'
             }`}
+            style={!isBrutalist ? { color: 'var(--accent-primary)' } : undefined}
           >
             Session Victorious
           </span>
@@ -107,7 +112,7 @@ export const SessionVictoryModal: React.FC<SessionVictoryModalProps> = ({
         </div>
 
         {/* Reflection Note Input */}
-        <div className="text-left space-y-1.5 pt-1">
+        <div className="relative z-10 text-left space-y-1.5 pt-1">
           <label className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider block">
             What did you build or accomplish?
           </label>
@@ -126,7 +131,7 @@ export const SessionVictoryModal: React.FC<SessionVictoryModalProps> = ({
         </div>
 
         {/* Focus Flow Rating */}
-        <div className="text-left space-y-1.5">
+        <div className="relative z-10 text-left space-y-1.5">
           <label className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider block">
             Session Flow State:
           </label>
@@ -165,15 +170,16 @@ export const SessionVictoryModal: React.FC<SessionVictoryModalProps> = ({
         {/* Unsealed Parked Thoughts */}
         {parkedThoughts.length > 0 && (
           <div
-            className={`text-left space-y-1.5 p-3 liquid-inset ${
-              isBrutalist ? 'rounded-[8px]' : 'rounded-xl border border-cyan-400/20 bg-cyan-500/5'
+            className={`relative z-10 text-left space-y-1.5 p-3 liquid-inset ${
+              isBrutalist ? 'rounded-[8px]' : 'rounded-xl border border-white/15 bg-white/[0.04]'
             }`}
           >
             <div className="flex items-center justify-between">
               <span
                 className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${
-                  isBrutalist ? 'text-[var(--nb-ink)]' : 'text-cyan-300'
+                  isBrutalist ? 'text-[var(--nb-ink)]' : ''
                 }`}
+                style={!isBrutalist ? { color: 'var(--accent-primary)' } : undefined}
               >
                 <Bookmark size={11} strokeWidth={isBrutalist ? 2.4 : 2} />
                 <span>Unsealed Parked Thoughts ({parkedThoughts.length})</span>
@@ -182,7 +188,10 @@ export const SessionVictoryModal: React.FC<SessionVictoryModalProps> = ({
             <ul className="space-y-1 max-h-24 overflow-y-auto pr-1">
               {parkedThoughts.map((t) => (
                 <li key={t.id} className="text-xs text-zinc-300 flex items-start gap-1.5">
-                  <span className={isBrutalist ? 'text-[var(--nb-ink)] mt-0.5 font-bold' : 'text-cyan-400 mt-0.5'}>
+                  <span
+                    className={isBrutalist ? 'text-[var(--nb-ink)] mt-0.5 font-bold' : 'mt-0.5'}
+                    style={!isBrutalist ? { color: 'var(--accent-primary)' } : undefined}
+                  >
                     •
                   </span>
                   <span className="break-words">{t.text}</span>
@@ -193,16 +202,29 @@ export const SessionVictoryModal: React.FC<SessionVictoryModalProps> = ({
         )}
 
         {/* Buttons */}
-        <div className="space-y-2 pt-2">
+        <div className="relative z-10 space-y-2 pt-2">
           <button
             type="button"
             onClick={handleFinish}
-            className={`w-full py-3 liquid-pill-active font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer ${
-              isBrutalist ? 'rounded-[10px]' : 'rounded-xl active:scale-95 shadow-md'
+            className={`relative overflow-hidden w-full py-3 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+              isBrutalist
+                ? 'liquid-pill-active rounded-[10px]'
+                : 'rounded-xl backdrop-blur-md text-white border hover:brightness-110 active:scale-95 shadow-lg'
             }`}
+            style={
+              !isBrutalist
+                ? {
+                    backgroundColor: 'rgba(var(--accent-rgb, 52, 211, 153), 0.22)',
+                    borderColor: 'rgba(255, 255, 255, 0.14)',
+                    boxShadow:
+                      'inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px -4px rgba(0, 0, 0, 0.45)',
+                  }
+                : undefined
+            }
           >
-            <Check size={14} strokeWidth={isBrutalist ? 2.5 : 2} />
-            <span>Save to Focus Diary</span>
+            {!isBrutalist && <ButtonEdgeDrift />}
+            <Check size={14} strokeWidth={isBrutalist ? 2.5 : 2} className="relative z-10" />
+            <span className="relative z-10">Save to Focus Diary</span>
           </button>
 
           <button
