@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  BRUTALIST_SUITE_COLORS,
-  getZeroSuiteAppDescriptor,
-  getZeroSuiteThemeTokens,
-  type ZeroSuiteAppId,
-} from '../../utils/zeroSuitePolicy';
-import { useInterfaceStyle } from '../../context/interfaceStyleStore';
+import { getZeroSuiteAppDescriptor, type ZeroSuiteAppId } from '../../utils/zeroSuitePolicy';
 
 interface ZeroSuiteAppBadgeProps {
   appId: ZeroSuiteAppId;
@@ -20,62 +14,53 @@ const SIZE_CLASSES: Record<NonNullable<ZeroSuiteAppBadgeProps['size']>, string> 
   lg: 'w-11 h-11 rounded-2xl text-[15px]',
 };
 
-const BRUTALIST_SIZE_CLASSES: Record<NonNullable<ZeroSuiteAppBadgeProps['size']>, string> = {
-  xs: 'w-5 h-5 rounded-[5px] text-[9px]',
-  sm: 'w-6 h-6 rounded-[6px] text-[10px]',
-  md: 'w-8 h-8 rounded-[8px] text-[12px]',
-  lg: 'w-11 h-11 rounded-[10px] text-[15px]',
+const AURORA_BADGE_TINTS: Record<ZeroSuiteAppId, { gradient: string; opacity: number }> = {
+  suite: { gradient: 'var(--zn-aurora-gradient-primary)', opacity: 0.34 },
+  catalog: { gradient: 'var(--zn-aurora-gradient-primary)', opacity: 0.28 },
+  docs: { gradient: 'var(--zn-aurora-gradient-cool)', opacity: 0.28 },
+  notes: { gradient: 'var(--zn-aurora-gradient-cool)', opacity: 0.34 },
 };
 
 /**
- * Creative Cloud-inspired 2-letter rounded-square suite monogram badge (Zs, Zt, Zd, Zn).
+ * Cohesive Aurora Glass 2-letter rounded-square suite monogram badge (Zs, Zt, Zd, Zn).
  */
 export const ZeroSuiteAppBadge: React.FC<ZeroSuiteAppBadgeProps> = React.memo(
   ({ appId, size = 'md', active = true }) => {
-    const { isBrutalist, isMaterial, materialMode } = useInterfaceStyle();
-    const isLightMaterial = isMaterial && materialMode === 'light';
     const app = getZeroSuiteAppDescriptor(appId);
-    const brutalPalette = BRUTALIST_SUITE_COLORS[appId];
-    const tokens = getZeroSuiteThemeTokens(appId, isBrutalist, isMaterial, isLightMaterial);
-
-    if (isBrutalist) {
-      const useWhite = active && brutalPalette.ink === '#FFFFFF';
-      return (
-        <span
-          aria-hidden="true"
-          data-force-white={useWhite ? 'true' : undefined}
-          className={`inline-flex items-center justify-center font-display font-black tracking-tight shrink-0 select-none ${BRUTALIST_SIZE_CLASSES[size]}`}
-          style={{
-            backgroundColor: active ? brutalPalette.bg : 'var(--nb-surface-alt)',
-            border: '2px solid var(--nb-border-color)',
-            color: active ? brutalPalette.ink : brutalPalette.paperText,
-            boxShadow: active ? '2px 2px 0 0 var(--nb-shadow-color)' : 'none',
-          }}
-        >
-          {app.monogram}
-        </span>
-      );
-    }
+    const tint = AURORA_BADGE_TINTS[appId];
 
     return (
       <span
         aria-hidden="true"
-        className={`inline-flex items-center justify-center font-display font-extrabold tracking-tight shrink-0 select-none ${SIZE_CLASSES[size]}`}
+        className={`relative overflow-hidden inline-flex items-center justify-center font-display font-extrabold tracking-tight shrink-0 select-none ${SIZE_CLASSES[size]}`}
         style={{
-          background: active
-            ? tokens.badgeBg
-            : isMaterial
-            ? 'var(--md-sys-color-surface-container)'
-            : 'var(--surface-tonal)',
-          border: `1.5px solid ${active ? tokens.border : 'var(--border-strong)'}`,
-          color: active ? tokens.badgeInk : 'var(--text-secondary)',
-          boxShadow:
-            active && !isMaterial
-              ? `inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 12px -4px ${app.softBg}`
-              : undefined,
+          backgroundColor: active
+            ? 'var(--zn-surface-glass-strong, rgba(16, 16, 21, 0.88))'
+            : 'var(--zn-surface-pill, rgba(255, 255, 255, 0.055))',
+          border: `1px solid ${
+            active
+              ? 'var(--zn-border-strong, rgba(255, 255, 255, 0.17))'
+              : 'var(--zn-border-hairline, rgba(255, 255, 255, 0.09))'
+          }`,
+          color: active
+            ? 'var(--zn-text-primary, #F7F7FA)'
+            : 'var(--zn-text-secondary, rgba(247, 247, 250, 0.64))',
+          boxShadow: active
+            ? 'var(--zn-specular-top, inset 0 1px 0 rgba(255, 255, 255, 0.13)), 0 6px 16px -6px rgba(0, 0, 0, 0.55)'
+            : undefined,
         }}
       >
-        {app.monogram}
+        {active && (
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: tint.gradient,
+              opacity: tint.opacity,
+            }}
+          />
+        )}
+        <span className="relative z-10">{app.monogram}</span>
       </span>
     );
   }

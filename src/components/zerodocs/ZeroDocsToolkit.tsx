@@ -18,8 +18,6 @@ import {
   Wrench,
   X,
 } from '../../icons';
-import { useInterfaceStyle } from '../../context/interfaceStyleStore';
-import { getZeroSuiteThemeTokens } from '../../utils/zeroSuitePolicy';
 import { haptics } from '../../utils/haptics';
 import {
   formatZeroDocsFileSize,
@@ -83,9 +81,6 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
   recentDocs,
   onOpenGeneratedPdf,
 }) => {
-  const { isBrutalist, isMaterial } = useInterfaceStyle();
-  const docsTokens = getZeroSuiteThemeTokens('docs', isBrutalist, isMaterial);
-
   const mergeInputRef = useRef<HTMLInputElement | null>(null);
   const splitInputRef = useRef<HTMLInputElement | null>(null);
   const imagesInputRef = useRef<HTMLInputElement | null>(null);
@@ -125,26 +120,10 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
     };
   }, []);
 
-  const primaryBtnClass = `min-h-[42px] px-4 py-2 text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer liquid-spring disabled:opacity-50 ${
-    isBrutalist ? 'rounded-[10px] font-extrabold' : 'rounded-full font-bold'
-  }`;
+  const primaryBtnClass =
+    'zn-btn-pearl min-h-[42px] px-4 py-2 rounded-full text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer liquid-spring disabled:opacity-50';
 
-  const primaryBtnStyle: React.CSSProperties = isBrutalist
-    ? {
-        backgroundColor: 'var(--nb-pop)',
-        color: 'var(--nb-pop-ink)',
-        border: '2px solid var(--nb-border-color)',
-        boxShadow: '3px 3px 0 0 var(--nb-shadow-color)',
-      }
-    : ({
-        backgroundColor: isMaterial ? docsTokens.solidBg : 'rgba(14, 165, 233, 0.22)',
-        color: isMaterial ? docsTokens.onSolid : '#E0F2FE',
-        border: isMaterial ? undefined : '1px solid rgba(14, 165, 233, 0.36)',
-        boxShadow: isMaterial
-          ? undefined
-          : 'inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px -4px rgba(0, 0, 0, 0.45)',
-        '--btn-rim-color': '#0EA5E9',
-      } as React.CSSProperties);
+  const primaryBtnStyle: React.CSSProperties | undefined = undefined;
 
   const handleModeSwitch = (mode: ZeroDocsToolMode) => {
     haptics.tick(480);
@@ -494,14 +473,7 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
   };
 
   return (
-    <div
-      className="space-y-3.5 animate-fadeIn"
-      style={
-        !isBrutalist && !isMaterial
-          ? ({ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties)
-          : undefined
-      }
-    >
+    <div className="space-y-3.5 animate-fadeIn">
       {/* Hidden native/web file pickers */}
       <input
         ref={mergeInputRef}
@@ -550,28 +522,24 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
       />
 
       {/* Offline Toolkit Header & Sub-Tool Selector */}
-      <div className="liquid-glass rounded-2xl p-3.5 space-y-3">
+      <div className="zn-card rounded-2xl p-3.5 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <div
               className="w-8 h-8 rounded-xl liquid-squircle flex items-center justify-center shrink-0"
-              style={
-                !isBrutalist
-                  ? {
-                      color: docsTokens.badgeInk,
-                      borderColor: docsTokens.border,
-                      background: docsTokens.badgeBg,
-                    }
-                  : undefined
-              }
+              style={{
+                color: 'var(--zn-text-primary, #F7F7FA)',
+                borderColor: 'var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
+                background: 'var(--zn-surface-pill, rgba(255, 255, 255, 0.055))',
+              }}
             >
               <Wrench size={15} />
             </div>
             <div>
-              <h3 className="text-sm font-display font-bold" style={{ color: 'var(--text-primary)' }}>
+              <h3 className="text-sm font-display font-bold" style={{ color: 'var(--zn-text-primary, var(--text-primary))' }}>
                 ZeroDocs PDF Toolkit
               </h3>
-              <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+              <p className="text-[11px]" style={{ color: 'var(--zn-text-secondary, var(--text-secondary))' }}>
                 100% offline client-side processing • No uploads, no OCR
               </p>
             </div>
@@ -579,9 +547,9 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
           <span
             className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold"
             style={{
-              backgroundColor: docsTokens.badgeBg,
-              color: docsTokens.badgeInk,
-              border: `1px solid ${docsTokens.border}`,
+              backgroundColor: 'var(--zn-surface-pill, rgba(255, 255, 255, 0.055))',
+              color: 'var(--zn-text-secondary, var(--text-secondary))',
+              border: '1px solid var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
             }}
           >
             LOCAL ENGINE
@@ -602,18 +570,8 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                 key={tool.id}
                 type="button"
                 onClick={() => handleModeSwitch(tool.id)}
-                style={
-                  active && !isBrutalist
-                    ? ({
-                        background: docsTokens.badgeBg,
-                        border: `1px solid ${docsTokens.border}`,
-                        color: docsTokens.badgeInk,
-                        '--btn-rim-color': '#0EA5E9',
-                      } as React.CSSProperties)
-                    : ({ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties)
-                }
                 className={`min-h-[38px] px-2.5 py-1.5 text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
-                  active ? (isBrutalist ? 'liquid-pill-active' : '') : 'liquid-pill-inactive'
+                  active ? 'zn-chip-active' : 'liquid-pill-inactive'
                 }`}
               >
                 <Icon size={13} />
@@ -696,11 +654,10 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                   <div className="flex items-center gap-2 min-w-0">
                     <span
                       className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0"
-                      style={
-                        isBrutalist
-                          ? { backgroundColor: docsTokens.badgeBg, color: docsTokens.badgeInk }
-                          : { backgroundColor: docsTokens.softBg, color: docsTokens.badgeInk }
-                      }
+                      style={{
+                        backgroundColor: 'var(--zn-surface-pill, rgba(255, 255, 255, 0.055))',
+                        color: 'var(--zn-text-secondary, var(--text-secondary))',
+                      }}
                     >
                       #{idx + 1}
                     </span>
@@ -737,7 +694,7 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                       onClick={() => setMergeQueue((q) => q.filter((x) => x.id !== item.id))}
                       aria-label="Remove PDF"
                       className="p-1.5 liquid-pill-inactive cursor-pointer"
-                      style={{ color: 'var(--status-danger)', '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
+                      style={{ color: 'var(--status-danger)' }}
                     >
                       <Trash2 size={12} />
                     </button>
@@ -945,7 +902,7 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                       }}
                       aria-label="Remove image"
                       className="p-1.5 liquid-pill-inactive cursor-pointer"
-                      style={{ color: 'var(--status-danger)', '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
+                      style={{ color: 'var(--status-danger)' }}
                     >
                       <Trash2 size={12} />
                     </button>
@@ -1096,7 +1053,7 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                         onClick={() => setOrganizePages((prev) => prev.filter((item) => item.id !== pg.id))}
                         aria-label="Delete page"
                         className="p-1.5 liquid-pill-inactive cursor-pointer disabled:opacity-35"
-                        style={{ color: 'var(--status-danger)', '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
+                        style={{ color: 'var(--status-danger)' }}
                       >
                         <Trash2 size={11} />
                       </button>

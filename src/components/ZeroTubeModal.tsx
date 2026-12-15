@@ -37,7 +37,6 @@ import {
   Columns2,
 } from '../icons';
 import { haptics } from '../utils/haptics';
-import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { OfficialYouTubeGuardCard } from './OfficialYouTubeGuardCard';
 import { ZeroTubeVideoCard, type ActiveLecturePayload } from './zerotube/ZeroTubeVideoCard';
 import { ZeroTubeFeedSkeleton } from './zerotube/ZeroTubeFeedSkeleton';
@@ -60,12 +59,10 @@ import { ZeroStudioAmbientLayer } from './zerosuite/ZeroStudioAmbientLayer';
 import { extractNoteTimestamps, formatTimestampTag } from '../utils/zeroDocsPolicy';
 import { getRecentZeroDocs } from '../utils/zeroDocsStorage';
 import {
-  BRUTALIST_SUITE_COLORS,
   filterAndSortFeedVideos,
   findActiveChapterIndex,
   formatFocusCountdown,
   getZeroSuiteAppDescriptor,
-  getZeroSuiteThemeTokens,
   resolveVideoChapters,
   type ZeroSuiteAppId,
   type ZeroSuitePairedWorkspace,
@@ -169,8 +166,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
   initialTab = 'suite',
   onOpenSettingsStudio,
 }) => {
-  const { isMaterial, isBrutalist, isAero, isDusk, materialMode } = useInterfaceStyle();
-  const isLightMaterial = isMaterial && materialMode === 'light';
   const [whitelistedChannels, setWhitelistedChannels] = useState<WhitelistedChannel[]>(() =>
     getWhitelistedChannels()
   );
@@ -1823,127 +1818,29 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
     Boolean(activeLecture) &&
     (activeTab === 'suite' || activeTab === 'docs' || activeTab === 'notes');
   const activeDescriptor = getZeroSuiteAppDescriptor(activeTab);
-  const activeTokens = getZeroSuiteThemeTokens(activeTab, isBrutalist, isMaterial, isLightMaterial);
-
-  const isFluentGlass = !(isBrutalist || isMaterial || isAero || isDusk);
-  const studioRimActive = false;
-  const studioStaticRim =
-    (activeTab === 'catalog' && Boolean(activeLecture) && isPlaying) || activeTab === 'docs';
 
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`${activeDescriptor.name} — ZERO Studio`}
-      data-zero-studio-rim={studioRimActive ? 'true' : undefined}
-      data-zero-studio-static-rim={studioStaticRim ? 'true' : undefined}
       className="fixed inset-0 z-[120] flex flex-col select-none font-sans overflow-hidden animate-fadeIn"
-      style={
-        {
-          backgroundColor: 'var(--bg-primary)',
-          color: 'var(--text-primary)',
-          paddingTop: 'var(--zero-safe-top, 0px)',
-          paddingBottom: 'var(--zero-safe-bottom, 0px)',
-          ...(isBrutalist
-            ? {
-                '--nb-pop': BRUTALIST_SUITE_COLORS[activeTab].bg,
-                '--nb-pop-ink': BRUTALIST_SUITE_COLORS[activeTab].ink,
-                '--nb-pop-secondary': BRUTALIST_SUITE_COLORS[activeTab].paperText,
-              }
-            : isMaterial
-            ? undefined
-            : {
-                '--accent-primary': activeDescriptor.accentHex,
-                '--accent-secondary': activeDescriptor.tintHex,
-                '--accent-soft': activeDescriptor.softBg,
-                '--accent-border': activeDescriptor.borderHex,
-                '--accent-hex': activeDescriptor.accentHex,
-                '--accent-rgb': activeDescriptor.accentRgb,
-                '--accent-glow': activeDescriptor.borderHex,
-                '--liquid-accent-vibrant': activeDescriptor.accentHex,
-                '--liquid-accent-tint': activeDescriptor.tintHex,
-                '--liquid-accent-glow': activeDescriptor.borderHex,
-                '--liquid-accent-soft-glow': activeDescriptor.softBg,
-                '--md-sys-color-primary': activeDescriptor.accentHex,
-                '--md-sys-color-primary-container': activeDescriptor.softBg,
-                '--md-sys-color-on-primary-container': activeDescriptor.accentHex,
-              }),
-        } as React.CSSProperties
-      }
+      style={{
+        backgroundColor: 'var(--zn-bg-void, #060608)',
+        color: 'var(--zn-text-primary, #F7F7FA)',
+        paddingTop: 'var(--zero-safe-top, 0px)',
+        paddingBottom: 'var(--zero-safe-bottom, 0px)',
+      }}
     >
-      {/* Per-App Fluent Glass Ambient Drift Layer */}
+      {/* Unified Aurora Glass Ambient Wash Layer */}
       <ZeroStudioAmbientLayer activeTab={activeTab} />
-      {studioRimActive && (
-        <style>{`
-          @property --studio-rim-angle {
-            syntax: '<angle>';
-            inherits: false;
-            initial-value: 0deg;
-          }
-          @keyframes studioRimOrbit {
-            to {
-              --studio-rim-angle: 360deg;
-            }
-          }
-          [data-zero-studio-rim="true"] .dock-rim-orbit {
-            animation-duration: 17s !important;
-          }
-          [data-zero-studio-static-rim="true"] .dock-rim-orbit,
-          [data-zero-studio-static-rim="true"] button:not([role="tab"]):not([data-no-rim="true"])::after {
-            animation: none !important;
-          }
-          :where([data-zero-studio-rim="true"] button:not([role="tab"]):not([data-no-rim="true"])) {
-            position: relative;
-          }
-          [data-zero-studio-rim="true"] button:not([role="tab"]):not([data-no-rim="true"]) {
-            transition: filter 160ms ease, transform 160ms ease;
-          }
-          [data-zero-studio-rim="true"] button:not([role="tab"]):not([data-no-rim="true"]):hover:not(:disabled) {
-            filter: brightness(1.08);
-          }
-          [data-zero-studio-rim="true"] button:not([role="tab"]):not([data-no-rim="true"])::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            padding: 1.5px;
-            pointer-events: none;
-            background: conic-gradient(
-              from var(--studio-rim-angle),
-              transparent 0deg,
-              color-mix(in srgb, var(--btn-rim-color, var(--accent-primary, #f43f5e)) 36%, transparent) 45deg,
-              color-mix(in srgb, var(--btn-rim-color, var(--accent-primary, #f43f5e)) 62%, transparent) 95deg,
-              color-mix(in srgb, var(--btn-rim-color, var(--accent-primary, #f43f5e)) 24%, transparent) 145deg,
-              transparent 200deg,
-              transparent 360deg
-            );
-            opacity: calc(var(--ambient-glow-opacity, 0.35) * 1.45);
-            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            mask-composite: exclude;
-            -webkit-mask-composite: xor;
-          }
-          [data-zero-studio-rim="true"] button:not([role="tab"]):not([data-no-rim="true"]):disabled::after {
-            opacity: calc(var(--ambient-glow-opacity, 0.35) * 0.65);
-          }
-          html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]):not([data-glass-engine="eco"]) [data-zero-studio-rim="true"]:not([data-zero-studio-static-rim="true"]) button:not([role="tab"]):not([data-no-rim="true"])::after {
-            animation: studioRimOrbit 17s linear infinite;
-          }
-        `}</style>
-      )}
 
       {/* Top ZERO Studio Unified App Header */}
       <div
-        className={`relative z-10 px-3.5 sm:px-4 py-2.5 flex flex-col gap-2 shrink-0 ${
-          isMaterial || isBrutalist || isAero || isDusk ? '' : 'backdrop-blur-md'
-        }`}
+        className="relative z-10 px-3.5 sm:px-4 py-2.5 flex flex-col gap-2 shrink-0 backdrop-blur-md"
         style={{
-          borderBottom: isBrutalist ? '2.5px solid var(--nb-border-color)' : '1px solid var(--border-subtle)',
-          backgroundColor: isBrutalist
-            ? 'var(--nb-surface)'
-            : isMaterial
-            ? 'var(--md-sys-color-surface-container)'
-            : 'var(--glass-dock-bg, var(--surface-tonal))',
+          borderBottom: '1px solid var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
+          backgroundColor: 'var(--zn-surface-glass-strong, rgba(16, 16, 21, 0.88))',
         }}
       >
         <div className="flex items-center justify-between gap-2">
@@ -1952,32 +1849,17 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
             <div className="min-w-0 flex items-center gap-1.5 flex-wrap">
               <span
                 className="text-sm font-display font-bold tracking-tight truncate"
-                style={{ color: 'var(--text-primary)' }}
+                style={{ color: 'var(--zn-text-primary, #F7F7FA)' }}
               >
                 {activeTab === 'suite' ? 'ZERO Studio' : activeDescriptor.name}
               </span>
               <span
-                data-force-white={
-                  isBrutalist && BRUTALIST_SUITE_COLORS[activeTab].ink === '#FFFFFF'
-                    ? 'true'
-                    : undefined
-                }
-                className={`px-2 py-0.5 text-[9px] font-mono font-bold inline-flex items-center gap-1 shrink-0 ${
-                  isBrutalist ? 'rounded-[6px] font-extrabold' : 'rounded-full'
-                }`}
-                style={
-                  isBrutalist
-                    ? {
-                        backgroundColor: BRUTALIST_SUITE_COLORS[activeTab].bg,
-                        color: BRUTALIST_SUITE_COLORS[activeTab].ink,
-                        border: '1.5px solid var(--nb-border-color)',
-                      }
-                    : {
-                        backgroundColor: activeTokens.badgeBg,
-                        color: activeTokens.badgeInk,
-                        border: `1px solid ${activeTokens.border}`,
-                      }
-                }
+                className="px-2 py-0.5 text-[9px] font-mono font-bold inline-flex items-center gap-1 shrink-0 rounded-full"
+                style={{
+                  backgroundColor: 'var(--zn-surface-pill, rgba(255, 255, 255, 0.055))',
+                  color: 'var(--zn-text-secondary, rgba(247, 247, 250, 0.64))',
+                  border: '1px solid var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
+                }}
               >
                 <ShieldCheck size={9} />
                 {activeTab === 'suite' ? 'Suite' : activeTab === 'docs' ? 'PDF Engine' : activeTab === 'notes' ? 'Scratchpad' : 'Study Feed'}
@@ -1995,9 +1877,8 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                   if (activeTab !== 'catalog') setActiveTab('catalog');
                 }}
                 aria-label="Toggle Study Queue"
-                style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                 className={`min-h-[34px] px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer shrink-0 liquid-spring ${
-                  showQueueDrawer ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                  showQueueDrawer ? 'zn-chip-active' : 'liquid-pill-inactive'
                 }`}
               >
                 <ListOrdered size={11} />
@@ -2013,9 +1894,8 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                 if (activeTab !== 'catalog') setActiveTab('catalog');
               }}
               aria-label="Toggle Study Playlists"
-              style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
               className={`min-h-[34px] px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer shrink-0 liquid-spring ${
-                showPlaylistsDrawer ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                showPlaylistsDrawer ? 'zn-chip-active' : 'liquid-pill-inactive'
               }`}
             >
               <ListVideo size={11} />
@@ -2029,9 +1909,8 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                 setShowAppGuardPanel((prev) => !prev);
               }}
               aria-label="Toggle YouTube App Guard"
-              style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
               className={`min-h-[34px] px-2.5 py-1 rounded-xl text-[10px] font-bold flex items-center gap-1 cursor-pointer shrink-0 liquid-spring ${
-                showAppGuardPanel ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                showAppGuardPanel ? 'zn-chip-active' : 'liquid-pill-inactive'
               }`}
             >
               <Shield size={11} />
@@ -2046,11 +1925,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                   haptics.tick(600);
                   onOpenSettingsStudio();
                 }}
-                style={
-                  activeTab === 'suite'
-                    ? ({ '--btn-rim-color': 'rgba(255, 255, 255, 0.55)' } as React.CSSProperties)
-                    : undefined
-                }
                 className="w-8 h-8 rounded-full liquid-pill-inactive liquid-spring flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <Settings size={14} />
@@ -2068,11 +1942,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                 }
                 onClose();
               }}
-              style={
-                activeTab === 'suite'
-                  ? ({ '--btn-rim-color': 'rgba(255, 255, 255, 0.55)' } as React.CSSProperties)
-                  : undefined
-              }
               className="w-8 h-8 rounded-full liquid-pill-inactive liquid-spring flex items-center justify-center shrink-0 cursor-pointer"
             >
               <X size={15} />
@@ -2080,7 +1949,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
           </div>
         </div>
 
-        {/* Creative Cloud-Style Suite App Switcher: Studio | ZeroTube | ZeroDocs | Notes */}
+        {/* Unified Suite App Switcher: Studio | ZeroTube | ZeroDocs | Notes */}
         <div
           role="tablist"
           aria-label="ZERO Studio Suite Apps"
@@ -2089,15 +1958,12 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
           {(['suite', 'catalog', 'docs', 'notes'] as ZeroSuiteAppId[]).map((tabId) => {
             const appMeta = getZeroSuiteAppDescriptor(tabId);
             const isSel = activeTab === tabId;
-            const brutalTab = BRUTALIST_SUITE_COLORS[tabId];
-            const tabTokens = getZeroSuiteThemeTokens(tabId, isBrutalist, isMaterial, isLightMaterial);
             return (
               <button
                 key={tabId}
                 type="button"
                 role="tab"
                 aria-selected={isSel}
-                data-force-white={isBrutalist && isSel && brutalTab.ink === '#FFFFFF' ? 'true' : undefined}
                 onClick={() => {
                   haptics.tick(tabId === 'docs' ? 520 : 500);
                   if (tabId === 'suite') {
@@ -2105,50 +1971,12 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                   }
                   setActiveTab(tabId);
                 }}
-                style={
-                  isSel
-                    ? isBrutalist
-                      ? {
-                          backgroundColor: brutalTab.bg,
-                          color: brutalTab.ink,
-                          border: '2px solid var(--nb-border-color)',
-                          boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
-                        }
-                      : {
-                          background: tabTokens.badgeBg,
-                          border: `1px solid ${tabTokens.border}`,
-                          color: tabTokens.badgeInk,
-                        }
-                    : undefined
-                }
                 className={`relative overflow-hidden min-h-[36px] px-1 sm:px-2 py-1 font-bold flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
-                  isSel ? '' : 'liquid-pill-inactive'
+                  isSel ? 'zn-chip-active' : 'liquid-pill-inactive'
                 }`}
               >
-                {!(isBrutalist || isMaterial || isAero || isDusk) && (
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-[inherit] p-[1px] pointer-events-none overflow-hidden"
-                    style={{
-                      mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                      WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                      maskComposite: 'exclude',
-                      WebkitMaskComposite: 'xor',
-                    }}
-                  >
-                    <div
-                      className="dock-rim-orbit absolute left-1/2 top-1/2 w-[240%] aspect-square pointer-events-none"
-                      style={{
-                        background: `conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(${appMeta.accentRgb}, 0.38) 45deg, rgba(${appMeta.accentRgb}, 0.64) 95deg, rgba(${appMeta.accentRgb}, 0.24) 145deg, transparent 200deg, transparent 360deg)`,
-                        opacity: isSel
-                          ? 'calc(var(--ambient-glow-opacity, 0.35) * 1.45)'
-                          : 'calc(var(--ambient-glow-opacity, 0.35) * 1.05)',
-                      }}
-                    />
-                  </div>
-                )}
                 <span className="hidden min-[410px]:inline-flex shrink-0">
-                  <ZeroSuiteAppBadge appId={tabId} size="xs" active />
+                  <ZeroSuiteAppBadge appId={tabId} size="xs" active={isSel} />
                 </span>
                 <span className="truncate" style={{ fontSize: '10.5px' }}>
                   {tabId === 'notes' && noteTimestamps.length > 0
@@ -2200,19 +2028,14 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
               ? 'hidden'
               : isVideoFullscreen
               ? 'fixed inset-0 z-[200] flex flex-col justify-center bg-black'
-              : `relative z-10 w-full shrink-0 ${
-                  isBrutalist || isMaterial || isAero || isDusk ? '' : 'backdrop-blur-md'
-                }`
+              : 'relative z-10 w-full shrink-0 backdrop-blur-md'
           }
           style={
             isVideoFullscreen || !showExpandedPlayer
               ? undefined
               : {
-                  backgroundColor:
-                    isBrutalist || isMaterial || isAero || isDusk
-                      ? 'var(--bg-primary)'
-                      : 'var(--glass-dock-bg, rgba(12, 16, 26, 0.59))',
-                  borderBottom: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--zn-surface-glass-strong, rgba(16, 16, 21, 0.88))',
+                  borderBottom: '1px solid var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
                 }
           }
         >
@@ -2335,7 +2158,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                         backgroundColor: 'rgba(10, 10, 14, 0.78)',
                         border: '1px solid var(--accent-border)',
                         color: 'var(--accent-primary)',
-                        '--btn-rim-color': '#F43F5E',
                       } as React.CSSProperties}
                     >
                       <Lock size={12} />
@@ -2379,7 +2201,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             style={{
                               backgroundColor: 'rgba(24, 24, 30, 0.8)',
                               border: '1px solid rgba(255,255,255,0.18)',
-                              '--btn-rim-color': '#F43F5E',
                             } as React.CSSProperties}
                           >
                             <Unlock size={12} />
@@ -2393,7 +2214,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             style={{
                               backgroundColor: 'var(--accent-primary)',
                               color: 'var(--text-on-accent)',
-                              '--btn-rim-color': '#F43F5E',
                             } as React.CSSProperties}
                           >
                             <Minimize2 size={13} />
@@ -2418,7 +2238,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             style={{
                               backgroundColor: 'rgba(20, 20, 26, 0.72)',
                               border: '1px solid rgba(255,255,255,0.2)',
-                              '--btn-rim-color': '#F43F5E',
                             } as React.CSSProperties}
                           >
                             <RotateCcw size={16} />
@@ -2435,7 +2254,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                           style={{
                             backgroundColor: 'var(--accent-primary)',
                             color: 'var(--text-on-accent)',
-                            '--btn-rim-color': '#F43F5E',
                           } as React.CSSProperties}
                         >
                           {isPlaying ? (
@@ -2455,7 +2273,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             style={{
                               backgroundColor: 'rgba(20, 20, 26, 0.72)',
                               border: '1px solid rgba(255,255,255,0.2)',
-                              '--btn-rim-color': '#F43F5E',
                             } as React.CSSProperties}
                           >
                             <RotateCw size={16} />
@@ -2498,7 +2315,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             style={{
                               backgroundColor: 'rgba(24, 24, 30, 0.8)',
                               border: '1px solid rgba(255,255,255,0.18)',
-                              '--btn-rim-color': '#F43F5E',
                             } as React.CSSProperties}
                           >
                             {playbackSpeed}x
@@ -2511,7 +2327,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                               style={{
                                 backgroundColor: 'rgba(24, 24, 30, 0.8)',
                                 border: '1px solid rgba(255,255,255,0.18)',
-                                '--btn-rim-color': '#F43F5E',
                               } as React.CSSProperties}
                             >
                               <MonitorPlay size={12} />
@@ -2549,7 +2364,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                       style={{
                         backgroundColor: 'var(--accent-primary)',
                         color: 'var(--text-on-accent)',
-                        '--btn-rim-color': '#F43F5E',
                       } as React.CSSProperties}
                     >
                       <Minimize2 size={13} />
@@ -2609,7 +2423,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                       style={{
                         backgroundColor: 'var(--accent-primary)',
                         color: 'var(--text-on-accent)',
-                        '--btn-rim-color': '#F43F5E',
                       } as React.CSSProperties}
                     >
                       {isPlaying ? (
@@ -2630,7 +2443,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             backgroundColor: 'var(--bg-surface)',
                             border: '1px solid var(--border-subtle)',
                             color: 'var(--text-primary)',
-                            '--btn-rim-color': '#F43F5E',
                           } as React.CSSProperties}
                         >
                           <RotateCcw size={11} />
@@ -2644,7 +2456,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             backgroundColor: 'var(--bg-surface)',
                             border: '1px solid var(--border-subtle)',
                             color: 'var(--text-primary)',
-                            '--btn-rim-color': '#F43F5E',
                           } as React.CSSProperties}
                         >
                           <RotateCw size={11} />
@@ -2669,7 +2480,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                         border: `1px solid ${playbackSpeed !== 1 || showSpeedPicker ? 'var(--accent-border)' : 'var(--border-subtle)'}`,
                         color:
                           playbackSpeed !== 1 || showSpeedPicker ? 'var(--accent-primary)' : 'var(--text-primary)',
-                        '--btn-rim-color': '#F43F5E',
                       } as React.CSSProperties}
                     >
                       {playbackSpeed}x
@@ -2686,7 +2496,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                         border: `1px solid ${sleepTimerMode !== 'off' ? 'var(--accent-border)' : 'var(--border-subtle)'}`,
                         color:
                           sleepTimerMode !== 'off' ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                        '--btn-rim-color': '#F43F5E',
                       } as React.CSSProperties}
                     >
                       <Timer size={11} />
@@ -2709,7 +2518,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                           backgroundColor: 'var(--bg-surface)',
                           border: '1px solid var(--border-subtle)',
                           color: 'var(--text-primary)',
-                          '--btn-rim-color': '#F43F5E',
                         } as React.CSSProperties}
                       >
                         <MonitorPlay size={11} />
@@ -2730,7 +2538,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                           color: audioOnlyMode
                             ? 'var(--accent-primary)'
                             : 'var(--text-secondary)',
-                          '--btn-rim-color': '#F43F5E',
                         } as React.CSSProperties}
                       >
                         <Headphones size={11} />
@@ -2748,7 +2555,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                           backgroundColor: 'var(--bg-surface)',
                           border: '1px solid var(--border-subtle)',
                           color: 'var(--text-secondary)',
-                          '--btn-rim-color': '#F43F5E',
                         } as React.CSSProperties}
                       >
                         <Maximize2 size={12} />
@@ -2768,9 +2574,8 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                           setPlaybackSpeed(spd);
                           setShowSpeedPicker(false);
                         }}
-                        style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                         className={`px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold cursor-pointer shrink-0 ${
-                          playbackSpeed === spd ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                          playbackSpeed === spd ? 'zn-chip-active' : 'liquid-pill-inactive'
                         }`}
                       >
                         {spd}x
@@ -2850,21 +2655,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                         type="button"
                         onClick={handlePinTimestampNote}
                         title="Pin current timestamp to Study Notes"
-                        className="px-2.5 py-1.5 rounded-xl text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer shrink-0 liquid-spring"
-                        style={
-                          isFluentGlass
-                            ? ({
-                                backgroundColor: 'rgba(139, 92, 246, 0.14)',
-                                border: '1px solid rgba(139, 92, 246, 0.42)',
-                                color: '#C4B5FD',
-                                '--btn-rim-color': '#8B5CF6',
-                              } as React.CSSProperties)
-                            : {
-                                backgroundColor: 'var(--accent-soft)',
-                                border: '1px solid var(--accent-border)',
-                                color: 'var(--accent-primary)',
-                              }
-                        }
+                        className="px-2.5 py-1.5 rounded-xl text-[10px] font-mono font-bold flex items-center gap-1 cursor-pointer shrink-0 liquid-spring liquid-pill-inactive"
                       >
                         <Bookmark size={11} />
                         <span>{pinnedNoteFeedback || `@${formatTimestampTag(currentTime)}`}</span>
@@ -2878,11 +2669,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                         setActiveTab('docs');
                       }}
                       title="Watch lecture alongside ZeroDocs PDF"
-                      style={
-                        isFluentGlass
-                          ? ({ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties)
-                          : undefined
-                      }
                       className="px-2.5 py-1.5 rounded-xl text-[10px] font-bold flex items-center gap-1 cursor-pointer shrink-0 liquid-pill-inactive"
                     >
                       <Columns2 size={11} />
@@ -2898,7 +2684,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                           backgroundColor: 'var(--surface-tonal)',
                           border: '1px solid var(--border-subtle)',
                           color: 'var(--text-secondary)',
-                          '--btn-rim-color': '#F43F5E',
                         } as React.CSSProperties}
                       >
                         <Maximize2 size={12} />
@@ -2912,7 +2697,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                         backgroundColor: 'var(--surface-tonal)',
                         border: '1px solid var(--border-subtle)',
                         color: 'var(--text-secondary)',
-                        '--btn-rim-color': '#F43F5E',
                       } as React.CSSProperties}
                     >
                       <ChevronDown size={12} />
@@ -2938,7 +2722,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                       backgroundColor: 'var(--accent-soft)',
                       border: '1px solid var(--accent-border)',
                       color: 'var(--accent-primary)',
-                      '--btn-rim-color': '#F43F5E',
                     } as React.CSSProperties}
                   >
                     <span className="flex items-center gap-1.5 min-w-0 truncate">
@@ -3112,7 +2895,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                         }
                       }}
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full cursor-pointer opacity-70 hover:opacity-100"
-                      style={{ color: 'var(--text-muted)', '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
+                      style={{ color: 'var(--text-muted)' } as React.CSSProperties}
                     >
                       <X size={12} />
                     </button>
@@ -3121,13 +2904,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSearching || !searchOrUrlInput.trim()}
-                  className="px-4 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50 liquid-spring"
-                  style={{
-                    backgroundColor: 'var(--accent-primary)',
-                    color: 'var(--text-on-accent)',
-                    boxShadow: '0 4px 14px -2px var(--liquid-accent-soft-glow)',
-                    '--btn-rim-color': '#F43F5E',
-                  } as React.CSSProperties}
+                  className="zn-btn-pearl px-4 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50 liquid-spring"
                 >
                   {isSearching ? (
                     <Loader2 size={13} className="animate-spin" />
@@ -3147,9 +2924,8 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                     setSelectedChannelKey('all');
                     setHasSearched(false);
                   }}
-                  style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                   className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer liquid-spring ${
-                    selectedChannelKey === 'all' ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                    selectedChannelKey === 'all' ? 'zn-chip-active' : 'liquid-pill-inactive'
                   }`}
                 >
                   All Channels ({whitelistedChannels.length})
@@ -3162,7 +2938,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                     <div
                       key={key}
                       className={`inline-flex items-center rounded-full shrink-0 overflow-hidden ${
-                        isSelected ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                        isSelected ? 'zn-chip-active' : 'liquid-pill-inactive'
                       }`}
                     >
                       <button
@@ -3198,13 +2974,8 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                     setChannelAddFeedback(null);
                   }}
                   className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1 cursor-pointer liquid-spring ${
-                    showQuickAddChannel ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                    showQuickAddChannel ? 'zn-chip-active' : 'liquid-pill-inactive'
                   }`}
-                  style={
-                    !showQuickAddChannel
-                      ? ({ color: 'var(--accent-primary)', '--btn-rim-color': '#F43F5E' } as React.CSSProperties)
-                      : ({ '--btn-rim-color': '#F43F5E' } as React.CSSProperties)
-                  }
                 >
                   <Plus size={12} />
                   <span>Add Channel</span>
@@ -3255,7 +3026,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                       style={{
                         backgroundColor: 'var(--accent-primary)',
                         color: 'var(--text-on-accent)',
-                        '--btn-rim-color': '#F43F5E',
                       } as React.CSSProperties}
                     >
                       {isResolvingChannel ? (
@@ -3345,7 +3115,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                       onClick={() => setBlockedNotice(null)}
                       aria-label="Close blocked notice"
                       className="p-1 rounded-full cursor-pointer"
-                      style={{ color: 'var(--text-muted)', '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
+                      style={{ color: 'var(--text-muted)' } as React.CSSProperties}
                     >
                       <X size={13} />
                     </button>
@@ -3393,7 +3163,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             backgroundColor: 'var(--bg-surface)',
                             border: '1px solid var(--border-strong)',
                             color: 'var(--text-primary)',
-                            '--btn-rim-color': '#F43F5E',
                           } as React.CSSProperties}
                         >
                           Manage Whitelist in Studio
@@ -3407,7 +3176,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                           backgroundColor: 'var(--bg-surface)',
                           border: '1px solid var(--border-subtle)',
                           color: 'var(--text-muted)',
-                          '--btn-rim-color': '#F43F5E',
                         } as React.CSSProperties}
                       >
                         Dismiss
@@ -3482,7 +3250,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                       backgroundColor: 'var(--bg-surface)',
                       border: '1px solid var(--border-subtle)',
                       color: 'var(--text-primary)',
-                      '--btn-rim-color': '#F43F5E',
                     } as React.CSSProperties}
                   >
                     <RefreshCw size={11} className={isLoadingFeed ? 'animate-spin' : ''} />
@@ -3572,9 +3339,8 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                           haptics.tick(480);
                           setFeedMode((prev) => (prev === 'channels' ? 'rss' : 'channels'));
                         }}
-                        style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                         className={`px-2 py-0.5 rounded-xl text-[10px] font-mono font-semibold inline-flex items-center gap-1 cursor-pointer ${
-                          feedMode === 'rss' ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                          feedMode === 'rss' ? 'zn-chip-active' : 'liquid-pill-inactive'
                         }`}
                       >
                         <Rss size={10} />
@@ -3588,9 +3354,8 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             prev === 'all' ? 'deep' : prev === 'deep' ? 'quick' : 'all'
                           );
                         }}
-                        style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                         className={`px-2 py-0.5 rounded-xl text-[10px] font-mono font-semibold inline-flex items-center gap-1 cursor-pointer ${
-                          durationFilter !== 'all' ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                          durationFilter !== 'all' ? 'zn-chip-active' : 'liquid-pill-inactive'
                         }`}
                       >
                         <Clock size={10} />
@@ -3610,9 +3375,8 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             prev === 'latest' ? 'longest' : prev === 'longest' ? 'shortest' : 'latest'
                           );
                         }}
-                        style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                         className={`px-2 py-0.5 rounded-xl text-[10px] font-mono font-semibold inline-flex items-center gap-1 cursor-pointer ${
-                          sortOrder !== 'latest' ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                          sortOrder !== 'latest' ? 'zn-chip-active' : 'liquid-pill-inactive'
                         }`}
                       >
                         <span>
@@ -3683,7 +3447,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                         style={{
                           backgroundColor: 'var(--accent-primary)',
                           color: 'var(--text-on-accent)',
-                          '--btn-rim-color': '#F43F5E',
                         } as React.CSSProperties}
                       >
                         Retry
@@ -3788,7 +3551,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                           aria-label="Remove from queue"
                           onClick={() => handleRemoveQueuedLecture(item.videoId)}
                           className="p-1 rounded-lg cursor-pointer opacity-70 hover:opacity-100 shrink-0"
-                          style={{ color: 'var(--text-muted)', '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
+                          style={{ color: 'var(--text-muted)' } as React.CSSProperties}
                         >
                           <Trash2 size={12} />
                         </button>
@@ -3858,7 +3621,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                             aria-label="Remove lecture"
                             onClick={(e) => handleDeleteSavedLecture(e, lec.videoId)}
                             className="p-1 rounded-lg shrink-0 cursor-pointer opacity-70 hover:opacity-100"
-                            style={{ color: 'var(--text-muted)', '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
+                            style={{ color: 'var(--text-muted)' } as React.CSSProperties}
                           >
                             <Trash2 size={12} />
                           </button>
@@ -3874,7 +3637,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                   <button
                     type="button"
                     onClick={handleLaunchExternalApp}
-                    style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                     className="px-3.5 py-2 rounded-xl liquid-pill-inactive liquid-spring text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <ExternalLink size={12} />
@@ -3927,7 +3689,6 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                   setActiveTab('docs');
                 }}
                 splitViewEnabled={splitViewEnabled}
-                isBrutalist={isBrutalist}
               />
             </Suspense>
           )}
@@ -3964,7 +3725,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                 setPendingSwitchLecture(null);
               }}
               className="flex-1 py-2 rounded-xl liquid-pill-inactive liquid-spring text-xs font-bold cursor-pointer"
-              style={{ color: 'var(--text-primary)', '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
+              style={{ color: 'var(--text-primary)' } as React.CSSProperties}
             >
               Keep Watching
             </button>
@@ -3976,13 +3737,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                 setPendingSwitchLecture(null);
                 void loadLectureIntoPlayer(nextTarget);
               }}
-              className="flex-1 py-2 rounded-full text-xs font-bold cursor-pointer liquid-spring"
-              style={{
-                backgroundColor: 'var(--accent-primary)',
-                color: 'var(--text-on-accent)',
-                boxShadow: '0 4px 14px -2px var(--liquid-accent-soft-glow)',
-                '--btn-rim-color': '#F43F5E',
-              } as React.CSSProperties}
+              className="zn-btn-pearl flex-1 py-2 rounded-full text-xs font-bold cursor-pointer liquid-spring"
             >
               Switch Video
             </button>

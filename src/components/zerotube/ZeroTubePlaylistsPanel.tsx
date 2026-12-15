@@ -77,17 +77,7 @@ export const ZeroTubePlaylistsPanel: React.FC<ZeroTubePlaylistsPanelProps> = ({
         <button
           type="submit"
           disabled={!newName.trim()}
-          className="px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer disabled:opacity-40 liquid-spring shrink-0"
-          style={
-            {
-              backgroundColor: 'rgba(244, 63, 94, 0.22)',
-              color: '#FFE4E6',
-              border: '1px solid rgba(244, 63, 94, 0.36)',
-              boxShadow:
-                'inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 18px -4px rgba(0, 0, 0, 0.45)',
-              '--btn-rim-color': '#F43F5E',
-            } as React.CSSProperties
-          }
+          className="zn-btn-pearl px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer disabled:opacity-40 liquid-spring shrink-0"
         >
           <FolderPlus size={12} />
           <span>Create</span>
@@ -117,9 +107,8 @@ export const ZeroTubePlaylistsPanel: React.FC<ZeroTubePlaylistsPanelProps> = ({
                 type="button"
                 onClick={() => onToggleLectureInPlaylist(pl.id, activeLecture)}
                 className={`px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1 cursor-pointer liquid-spring ${
-                  isIn ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                  isIn ? 'zn-chip-active' : 'liquid-pill-inactive'
                 }`}
-                style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
               >
                 {isIn ? <Check size={10} /> : <Plus size={10} />}
                 <span>{pl.name}</span>
@@ -145,9 +134,8 @@ export const ZeroTubePlaylistsPanel: React.FC<ZeroTubePlaylistsPanelProps> = ({
                   type="button"
                   onClick={() => setSelectedPlaylistId(pl.id)}
                   className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer liquid-spring ${
-                    isSel ? 'liquid-pill-active' : 'liquid-pill-inactive'
+                    isSel ? 'zn-chip-active' : 'liquid-pill-inactive'
                   }`}
-                  style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                 >
                   {pl.name} ({pl.items.length})
                 </button>
@@ -167,7 +155,6 @@ export const ZeroTubePlaylistsPanel: React.FC<ZeroTubePlaylistsPanelProps> = ({
                       type="button"
                       onClick={() => onEnqueuePlaylist(activePlaylist)}
                       className="px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 cursor-pointer liquid-pill-inactive liquid-spring"
-                      style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                     >
                       <ListPlus size={11} />
                       <span>Queue All</span>
@@ -178,12 +165,7 @@ export const ZeroTubePlaylistsPanel: React.FC<ZeroTubePlaylistsPanelProps> = ({
                     aria-label={`Delete playlist ${activePlaylist.name}`}
                     onClick={() => onDeletePlaylist(activePlaylist.id)}
                     className="p-1.5 rounded-full cursor-pointer opacity-70 hover:opacity-100 liquid-pill-inactive"
-                    style={
-                      {
-                        color: 'var(--text-muted)',
-                        '--btn-rim-color': '#F43F5E',
-                      } as React.CSSProperties
-                    }
+                    style={{ color: 'var(--zn-text-muted, var(--text-muted))' }}
                   >
                     <Trash2 size={11} />
                   </button>
@@ -262,12 +244,7 @@ export const ZeroTubePlaylistsPanel: React.FC<ZeroTubePlaylistsPanelProps> = ({
                           aria-label={`Remove ${lec.title} from ${activePlaylist.name}`}
                           onClick={() => onRemoveFromPlaylist(activePlaylist.id, lec.videoId)}
                           className="p-1.5 rounded-full cursor-pointer opacity-60 hover:opacity-100 shrink-0"
-                          style={
-                            {
-                              color: 'var(--text-muted)',
-                              '--btn-rim-color': '#F43F5E',
-                            } as React.CSSProperties
-                          }
+                          style={{ color: 'var(--zn-text-muted, var(--text-muted))' }}
                         >
                           <X size={12} />
                         </button>

@@ -11,7 +11,6 @@ import {
   Wrench,
   X,
 } from '../../icons';
-import { useInterfaceStyle } from '../../context/interfaceStyleStore';
 import { haptics } from '../../utils/haptics';
 import {
   buildZeroDocsId,
@@ -21,7 +20,6 @@ import {
   type ZeroDocsReaderPrefs,
   type ZeroDocsRecentItem,
 } from '../../utils/zeroDocsPolicy';
-import { getZeroSuiteThemeTokens } from '../../utils/zeroSuitePolicy';
 import {
   cachePdfBytesOffline,
   getRecentZeroDocs,
@@ -65,8 +63,6 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
   preferredPage,
   onActiveDocChange,
 }) => {
-  const { isBrutalist, isMaterial } = useInterfaceStyle();
-  const docsTokens = getZeroSuiteThemeTokens('docs', isBrutalist, isMaterial);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pdfDocRef = useRef<PDFDocumentProxy | null>(null);
 
@@ -360,32 +356,8 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
     [openPdfBuffer]
   );
 
-  const primaryBtnStyle: React.CSSProperties = isBrutalist
-    ? {
-        backgroundColor: 'var(--nb-pop)',
-        color: 'var(--nb-pop-ink)',
-        border: '2px solid var(--nb-border-color)',
-        boxShadow: '3px 3px 0 0 var(--nb-shadow-color)',
-      }
-    : ({
-        backgroundColor: isMaterial ? docsTokens.solidBg : 'rgba(14, 165, 233, 0.22)',
-        color: isMaterial ? docsTokens.onSolid : '#E0F2FE',
-        border: isMaterial ? undefined : '1px solid rgba(14, 165, 233, 0.36)',
-        boxShadow: isMaterial
-          ? undefined
-          : 'inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px -4px rgba(0, 0, 0, 0.45)',
-        '--btn-rim-color': '#0EA5E9',
-      } as React.CSSProperties);
-
   return (
-    <div
-      className="flex flex-col gap-3 min-h-[65vh]"
-      style={
-        !isBrutalist && !isMaterial
-          ? ({ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties)
-          : undefined
-      }
-    >
+    <div className="flex flex-col gap-3 min-h-[65vh]">
       <input
         ref={fileInputRef}
         type="file"
@@ -429,18 +401,8 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                 haptics.tick(450);
                 setPanelView('library');
               }}
-              style={
-                panelView === 'library' && !isBrutalist
-                  ? ({
-                      background: docsTokens.badgeBg,
-                      border: `1px solid ${docsTokens.border}`,
-                      color: docsTokens.badgeInk,
-                      '--btn-rim-color': '#0EA5E9',
-                    } as React.CSSProperties)
-                  : ({ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties)
-              }
               className={`min-h-[40px] px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
-                panelView === 'library' ? (isBrutalist ? 'liquid-pill-active' : '') : 'liquid-pill-inactive'
+                panelView === 'library' ? 'zn-chip-active' : 'liquid-pill-inactive'
               }`}
             >
               <BookOpen size={14} />
@@ -453,18 +415,8 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                 haptics.tick(450);
                 setPanelView('toolkit');
               }}
-              style={
-                panelView === 'toolkit' && !isBrutalist
-                  ? ({
-                      background: docsTokens.badgeBg,
-                      border: `1px solid ${docsTokens.border}`,
-                      color: docsTokens.badgeInk,
-                      '--btn-rim-color': '#0EA5E9',
-                    } as React.CSSProperties)
-                  : ({ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties)
-              }
               className={`min-h-[40px] px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
-                panelView === 'toolkit' ? (isBrutalist ? 'liquid-pill-active' : '') : 'liquid-pill-inactive'
+                panelView === 'toolkit' ? 'zn-chip-active' : 'liquid-pill-inactive'
               }`}
             >
               <Wrench size={14} />
@@ -488,7 +440,6 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                 onClick={() => setDocError('')}
                 aria-label="Dismiss PDF error"
                 className="p-1 rounded-lg cursor-pointer shrink-0"
-                style={{ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties}
               >
                 <X size={13} />
               </button>
@@ -521,48 +472,42 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                   setIsDragOver(false);
                   void handleOpenFile(e.dataTransfer.files?.[0]);
                 }}
-                className="liquid-glass py-8 px-5 text-center space-y-3.5 transition-colors"
+                className="zn-card py-8 px-5 text-center space-y-3.5 transition-colors"
                 style={{
-                  borderStyle: isBrutalist ? 'solid' : 'dashed',
+                  borderStyle: 'dashed',
                   borderColor: isDragOver
-                    ? docsTokens.text
-                    : isBrutalist
-                    ? 'var(--nb-border-color)'
-                    : docsTokens.border,
+                    ? 'var(--zn-border-strong, rgba(255, 255, 255, 0.17))'
+                    : 'var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
                 }}
               >
                 <div
                   className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center liquid-squircle"
-                  style={
-                    !isBrutalist
-                      ? {
-                          color: docsTokens.badgeInk,
-                          borderColor: docsTokens.border,
-                          background: docsTokens.badgeBg,
-                        }
-                      : undefined
-                  }
+                  style={{
+                    color: 'var(--zn-text-primary, #F7F7FA)',
+                    borderColor: 'var(--zn-border-strong, rgba(255, 255, 255, 0.17))',
+                    background: 'var(--zn-surface-pill, rgba(255, 255, 255, 0.055))',
+                  }}
                 >
                   {isLoadingDoc ? <Loader2 size={22} className="animate-spin" /> : <BookOpen size={22} />}
                 </div>
 
                 <div className="space-y-1">
                   <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                    <h3 className="text-base font-display font-bold" style={{ color: 'var(--text-primary)' }}>
+                    <h3 className="text-base font-display font-bold" style={{ color: 'var(--zn-text-primary, var(--text-primary))' }}>
                       ZeroDocs
                     </h3>
                     <span
                       className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold"
                       style={{
-                        backgroundColor: docsTokens.badgeBg,
-                        color: docsTokens.badgeInk,
-                        border: `1px solid ${docsTokens.border}`,
+                        backgroundColor: 'var(--zn-surface-pill, rgba(255, 255, 255, 0.055))',
+                        color: 'var(--zn-text-secondary, var(--text-secondary))',
+                        border: '1px solid var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
                       }}
                     >
                       100% OFFLINE
                     </span>
                   </div>
-                  <p className="text-xs max-w-sm mx-auto leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                  <p className="text-xs max-w-sm mx-auto leading-relaxed" style={{ color: 'var(--zn-text-secondary, var(--text-secondary))' }}>
                     Continuous vertical scroll reader with AMOLED night canvas, instant local resume, and built-in PDF tools.
                   </p>
                 </div>
@@ -575,19 +520,7 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                       haptics.tick(650);
                       fileInputRef.current?.click();
                     }}
-                    className={`min-h-[44px] px-5 py-2.5 text-xs inline-flex items-center gap-2 cursor-pointer liquid-spring disabled:opacity-60 ${
-                      isBrutalist ? 'rounded-[10px] font-extrabold' : 'rounded-full font-bold'
-                    }`}
-                    style={
-                      isBrutalist
-                        ? primaryBtnStyle
-                        : ({
-                            backgroundColor: docsTokens.solidBg,
-                            color: docsTokens.onSolid,
-                            boxShadow: isMaterial ? undefined : `0 6px 20px -4px ${docsTokens.softBg}`,
-                            '--btn-rim-color': '#0EA5E9',
-                          } as React.CSSProperties)
-                    }
+                    className="zn-btn-pearl min-h-[44px] px-5 py-2.5 rounded-full text-xs font-bold inline-flex items-center gap-2 cursor-pointer liquid-spring disabled:opacity-60"
                   >
                     <FolderOpen size={15} />
                     <span>{isLoadingDoc ? 'Opening PDF...' : 'Open PDF'}</span>
@@ -599,7 +532,6 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                       haptics.tick(500);
                       setPanelView('toolkit');
                     }}
-                    style={{ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties}
                     className="min-h-[44px] px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer liquid-pill-inactive liquid-spring"
                   >
                     <Wrench size={14} />
@@ -681,28 +613,24 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                           >
                             <div
                               className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 liquid-squircle"
-                              style={
-                                !isBrutalist
-                                  ? {
-                                      color: docsTokens.badgeInk,
-                                      borderColor: docsTokens.border,
-                                      background: docsTokens.badgeBg,
-                                    }
-                                  : undefined
-                              }
+                              style={{
+                                color: 'var(--zn-text-primary, #F7F7FA)',
+                                borderColor: 'var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
+                                background: 'var(--zn-surface-pill, rgba(255, 255, 255, 0.055))',
+                              }}
                             >
                               <FileText size={16} />
                             </div>
                             <div className="min-w-0 flex-1">
                               <p
                                 className="text-xs font-semibold truncate"
-                                style={{ color: 'var(--text-primary)' }}
+                                style={{ color: 'var(--zn-text-primary, var(--text-primary))' }}
                               >
                                 {item.name}
                               </p>
                               <p
                                 className="text-[10px] font-mono truncate mt-0.5"
-                                style={{ color: docsTokens.text }}
+                                style={{ color: 'var(--zn-text-secondary, var(--text-secondary))' }}
                               >
                                 Page {item.lastPage}/{item.pageCount} ({pct}%) •{' '}
                                 {formatZeroDocsFileSize(item.fileSize)}
@@ -717,12 +645,7 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                               setRecentDocs(removeRecentZeroDoc(item.docId));
                             }}
                             className="p-2 rounded-lg cursor-pointer opacity-70 hover:opacity-100 shrink-0"
-                            style={
-                              {
-                                color: 'var(--text-muted)',
-                                '--btn-rim-color': '#F43F5E',
-                              } as React.CSSProperties
-                            }
+                            style={{ color: 'var(--zn-text-muted, var(--text-muted))' }}
                           >
                             <Trash2 size={13} />
                           </button>
