@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { ArrowRight, ShieldCheck, Sparkles, X, CreditCard, Check } from '../icons';
+import { ShieldCheck, Sparkles, X, CreditCard, Check } from '../icons';
 import type { ParachuteMetrics, ZeroProfile } from '../types';
 import { haptics } from '../utils/haptics';
 import { playSfx, preloadSfx } from '../utils/sfx';
@@ -142,9 +142,16 @@ export interface EscapeCardModalProps {
   onUseTicket?: () => void;
   onEscapeConfirmed?: () => void;
   metrics?: ParachuteMetrics;
-  profile?: ZeroProfile | null;
+  parachuteMetrics?: ParachuteMetrics;
+  profile?: Partial<ZeroProfile> | null;
   accentColor?: string;
   isAero?: boolean;
+  isZeroSupporter?: boolean;
+  hasClaimedFirstTimeParachute?: boolean;
+  hasClaimedFirstDonationParachute?: boolean;
+  onOpenProfile?: () => void;
+  onOpenSupport?: () => void;
+  onOpenInsights?: () => void;
 }
 
 export const EscapeCardModal: React.FC<EscapeCardModalProps> = ({
@@ -154,7 +161,13 @@ export const EscapeCardModal: React.FC<EscapeCardModalProps> = ({
   onUseTicket,
   onEscapeConfirmed,
   metrics,
+  parachuteMetrics,
   profile,
+  isZeroSupporter = false,
+  hasClaimedFirstTimeParachute = false,
+  onOpenProfile,
+  onOpenSupport,
+  onOpenInsights,
 }) => {
   const [finishId, setFinishId] = useState<EscapeCardFinishId>(() => getStoredFinish());
   const [sliderProgress, setSliderProgress] = useState(0);
@@ -198,8 +211,8 @@ export const EscapeCardModal: React.FC<EscapeCardModalProps> = ({
         setIsActivated(true);
         setIsDragging(false);
         setSliderProgress(1);
-        haptics.success();
-        playSfx('unlock');
+        haptics.milestoneChime();
+        playSfx('cursor4');
         setTimeout(() => {
           onUseTicket?.();
         }, 260);
@@ -229,10 +242,13 @@ export const EscapeCardModal: React.FC<EscapeCardModalProps> = ({
 
   if (!isOpen) return null;
 
-  const holderName = (profile?.name || 'FOCUS MEMBER').toUpperCase();
-  const progressPct = metrics ? Math.min(100, Math.round(metrics.progressPercent || 0)) : 0;
-  const hoursRemaining = metrics
-    ? Math.max(0, Math.ceil((metrics.secondsUntilNextTicket || 0) / 3600))
+  const activeMetrics = metrics ?? parachuteMetrics;
+  const holderName = (profile?.displayName || 'FOCUS MEMBER').toUpperCase();
+  const progressPct = activeMetrics
+    ? Math.min(100, Math.round(activeMetrics.progressPercentage || 0))
+    : 0;
+  const hoursRemaining = activeMetrics
+    ? Math.max(0, Math.ceil(activeMetrics.hoursUntilNextParachute || 0))
     : 35;
 
   return (
@@ -309,7 +325,7 @@ export const EscapeCardModal: React.FC<EscapeCardModalProps> = ({
                     setIsActivated(true);
                     setSliderProgress(1);
                     haptics.tick(800);
-                    playSfx('ticket', 0.85);
+                    playSfx('swipe1', { volume: 0.85 });
                     (onUseTicket ?? onEscapeConfirmed)?.();
                     return;
                   }
@@ -512,7 +528,7 @@ export const EscapeCardModal: React.FC<EscapeCardModalProps> = ({
         </div>
 
         {/* Milestone Progress */}
-        {metrics && (
+        {activeMetrics && (
           <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="text-zinc-400 font-medium">Next Credit Milestone</span>
@@ -585,18 +601,56 @@ export const EscapeCardModal: React.FC<EscapeCardModalProps> = ({
             </div>
           )
         ) : (
-          <div className="flex items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div className="flex items-center gap-2 text-xs text-zinc-400">
               <ShieldCheck size={15} className="text-emerald-400 shrink-0" />
               <span>35h focus = +1 Credit</span>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-5 py-2.5 rounded-xl bg-white text-zinc-950 text-xs font-bold hover:bg-zinc-200 transition-colors"
-            >
-              Done
-            </button>
+            <div className="flex items-center gap-2">
+              {!hasClaimedFirstTimeParachute && onOpenProfile && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.tick(650);
+                    onOpenProfile();
+                  }}
+                  className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/25 transition-colors"
+                >
+                  Claim Gift (+1)
+                </button>
+              )}
+              {!isZeroSupporter && onOpenSupport && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.tick(550);
+                    onOpenSupport();
+                  }}
+                  className="px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-zinc-200 text-xs font-semibold hover:bg-white/10 transition-colors"
+                >
+                  Supporter
+                </button>
+              )}
+              {onOpenInsights && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.tick(550);
+                    onOpenInsights();
+                  }}
+                  className="px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-zinc-200 text-xs font-semibold hover:bg-white/10 transition-colors"
+                >
+                  Insights
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-5 py-2.5 rounded-xl bg-white text-zinc-950 text-xs font-bold hover:bg-zinc-200 transition-colors"
+              >
+                Done
+              </button>
+            </div>
           </div>
         )}
       </div>
