@@ -59,7 +59,7 @@ export const ExtendSessionConfirmModal: React.FC<ExtendSessionConfirmModalProps>
       onClick={onCancel}
     >
       <div
-        className="relative overflow-hidden w-full max-w-sm rounded-2xl bg-zinc-900/80 backdrop-blur-xl border border-white/15 shadow-2xl p-5 text-white"
+        className="relative overflow-hidden w-full max-w-sm rounded-[22px] liquid-glass p-5 text-white"
         onClick={(e) => e.stopPropagation()}
       >
         <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden rounded-[inherit]">

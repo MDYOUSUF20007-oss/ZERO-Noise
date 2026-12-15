@@ -21,6 +21,7 @@ import {
   ZoomOut,
 } from '../../icons';
 import { haptics } from '../../utils/haptics';
+import { useInterfaceStyle } from '../../context/interfaceStyleStore';
 import {
   addStickyFromZeroDocsHighlight,
   loadZeroBoardStickies,
@@ -359,6 +360,7 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
   onProgressChange,
   onClose,
 }) => {
+  const { isBrutalist, isMaterial } = useInterfaceStyle();
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const pageElementsRef = useRef<Map<number, HTMLDivElement>>(new Map());
   const visibleSetRef = useRef<Set<number>>(new Set([clampZeroDocsPage(initialPage, numPages)]));
@@ -980,12 +982,23 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
           ? 'fixed inset-0 z-[140] flex flex-col select-none overflow-hidden'
           : 'relative w-full h-[64vh] min-h-[380px] rounded-2xl flex flex-col select-none overflow-hidden border'
       }
-      style={{
-        backgroundColor: '#000000',
-        borderColor: isFullscreen ? undefined : 'var(--border-strong)',
-        paddingTop: isFullscreen ? 'var(--zero-safe-top, 0px)' : undefined,
-        paddingBottom: isFullscreen ? 'var(--zero-safe-bottom, 0px)' : undefined,
-      }}
+      style={
+        {
+          backgroundColor: '#000000',
+          borderColor: isFullscreen ? undefined : 'var(--border-strong)',
+          paddingTop: isFullscreen ? 'var(--zero-safe-top, 0px)' : undefined,
+          paddingBottom: isFullscreen ? 'var(--zero-safe-bottom, 0px)' : undefined,
+          ...(!isBrutalist && !isMaterial
+            ? {
+                '--accent-primary': '#0EA5E9',
+                '--accent-soft': 'rgba(14, 165, 233, 0.14)',
+                '--accent-border': 'rgba(14, 165, 233, 0.42)',
+                '--text-on-accent': '#FFFFFF',
+                '--btn-rim-color': '#0EA5E9',
+              }
+            : {}),
+        } as React.CSSProperties
+      }
     >
       {/* AMOLED Pitch-Black Infinite Vertical Scroll Stage */}
       <div
@@ -1345,7 +1358,7 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
             <button
               type="button"
               onClick={() => setActiveDrawer('none')}
-              className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+              className="p-1 rounded-lg text-zinc-400 hover:text-white cursor-pointer"
               aria-label="Close drawer"
             >
               <X size={13} />
@@ -1611,6 +1624,7 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
                           <button
                             key={c}
                             type="button"
+                            data-no-rim="true"
                             onClick={() => setStickyColor(c)}
                             aria-label={`Sticky color ${t.label}`}
                             className={`w-4 h-4 rounded-full cursor-pointer border ${
@@ -1647,13 +1661,14 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
                               {st.sourcePage && (
                                 <button
                                   type="button"
+                                  data-no-rim="true"
                                   onClick={() => {
                                     if (st.sourceDocId === docId || !st.sourceDocId) {
                                       jumpToPage(st.sourcePage!, false);
                                       setActiveDrawer('none');
                                     }
                                   }}
-                                  className="mt-1 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold cursor-pointer"
+                                  className="mt-1 px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold cursor-pointer"
                                   style={{ backgroundColor: 'rgba(0,0,0,0.08)' }}
                                 >
                                   p.{st.sourcePage}
@@ -1668,7 +1683,8 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
                                 saveZeroBoardStickies(next);
                                 setBoardStickies(next);
                               }}
-                              className="p-1 rounded hover:bg-black/10 cursor-pointer shrink-0 opacity-70 hover:opacity-100"
+                              className="p-1 rounded-lg hover:bg-black/10 cursor-pointer shrink-0 opacity-70 hover:opacity-100"
+                              style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                             >
                               <X size={12} />
                             </button>
@@ -1896,6 +1912,7 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
                 <button
                   key={colorKey}
                   type="button"
+                  data-no-rim="true"
                   title={`Highlight & pin ${theme.label} sticky`}
                   aria-label={`Highlight ${theme.label}`}
                   onClick={() => handleSaveHighlightAsSticky(colorKey)}
@@ -1911,7 +1928,7 @@ export const ZeroDocsReader: React.FC<ZeroDocsReaderProps> = ({
                 setPendingSelection(null);
                 window.getSelection()?.removeAllRanges();
               }}
-              className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+              className="p-1 rounded-lg text-zinc-400 hover:text-white cursor-pointer"
             >
               <X size={14} />
             </button>

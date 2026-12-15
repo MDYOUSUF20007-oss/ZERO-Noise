@@ -136,11 +136,15 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
         border: '2px solid var(--nb-border-color)',
         boxShadow: '3px 3px 0 0 var(--nb-shadow-color)',
       }
-    : {
-        backgroundColor: docsTokens.solidBg,
-        color: docsTokens.onSolid,
-        boxShadow: isMaterial ? undefined : `0 6px 18px -4px ${docsTokens.softBg}`,
-      };
+    : ({
+        backgroundColor: isMaterial ? docsTokens.solidBg : 'rgba(14, 165, 233, 0.22)',
+        color: isMaterial ? docsTokens.onSolid : '#E0F2FE',
+        border: isMaterial ? undefined : '1px solid rgba(14, 165, 233, 0.36)',
+        boxShadow: isMaterial
+          ? undefined
+          : 'inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px -4px rgba(0, 0, 0, 0.45)',
+        '--btn-rim-color': '#0EA5E9',
+      } as React.CSSProperties);
 
   const handleModeSwitch = (mode: ZeroDocsToolMode) => {
     haptics.tick(480);
@@ -490,7 +494,14 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
   };
 
   return (
-    <div className="space-y-3.5 animate-fadeIn">
+    <div
+      className="space-y-3.5 animate-fadeIn"
+      style={
+        !isBrutalist && !isMaterial
+          ? ({ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties)
+          : undefined
+      }
+    >
       {/* Hidden native/web file pickers */}
       <input
         ref={mergeInputRef}
@@ -593,12 +604,13 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                 onClick={() => handleModeSwitch(tool.id)}
                 style={
                   active && !isBrutalist
-                    ? {
+                    ? ({
                         background: docsTokens.badgeBg,
                         border: `1px solid ${docsTokens.border}`,
                         color: docsTokens.badgeInk,
-                      }
-                    : undefined
+                        '--btn-rim-color': '#0EA5E9',
+                      } as React.CSSProperties)
+                    : ({ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties)
                 }
                 className={`min-h-[38px] px-2.5 py-1.5 text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
                   active ? (isBrutalist ? 'liquid-pill-active' : '') : 'liquid-pill-inactive'
@@ -630,7 +642,7 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
             type="button"
             onClick={() => setStatusMessage(null)}
             aria-label="Dismiss status"
-            className="p-1 cursor-pointer shrink-0"
+            className="p-1 rounded-lg cursor-pointer shrink-0"
           >
             <X size={13} />
           </button>
@@ -684,7 +696,11 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                   <div className="flex items-center gap-2 min-w-0">
                     <span
                       className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0"
-                      style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-primary)' }}
+                      style={
+                        isBrutalist
+                          ? { backgroundColor: docsTokens.badgeBg, color: docsTokens.badgeInk }
+                          : { backgroundColor: docsTokens.softBg, color: docsTokens.badgeInk }
+                      }
                     >
                       #{idx + 1}
                     </span>
@@ -721,7 +737,7 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                       onClick={() => setMergeQueue((q) => q.filter((x) => x.id !== item.id))}
                       aria-label="Remove PDF"
                       className="p-1.5 liquid-pill-inactive cursor-pointer"
-                      style={{ color: 'var(--status-danger)' }}
+                      style={{ color: 'var(--status-danger)', '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                     >
                       <Trash2 size={12} />
                     </button>
@@ -804,7 +820,7 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                 <span className="font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
                   {splitSource.name}
                 </span>
-                <span className="font-mono text-[11px] shrink-0" style={{ color: 'var(--accent-primary)' }}>
+                <span className="font-mono text-[11px] shrink-0" style={{ color: docsTokens.text }}>
                   {splitSource.totalPages} pages
                 </span>
               </div>
@@ -929,7 +945,7 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                       }}
                       aria-label="Remove image"
                       className="p-1.5 liquid-pill-inactive cursor-pointer"
-                      style={{ color: 'var(--status-danger)' }}
+                      style={{ color: 'var(--status-danger)', '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                     >
                       <Trash2 size={12} />
                     </button>
@@ -1008,7 +1024,7 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
 
           {isRenderingThumbs ? (
             <div className="liquid-inset p-6 flex items-center justify-center gap-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
-              <Loader2 size={16} className="animate-spin" style={{ color: 'var(--accent-primary)' }} />
+              <Loader2 size={16} className="animate-spin" style={{ color: docsTokens.text }} />
               <span>Generating page thumbnails...</span>
             </div>
           ) : organizeSource && organizePages.length > 0 ? (
@@ -1019,7 +1035,7 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                     <div className="w-full flex items-center justify-between text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
                       <span>#{idx + 1} (p.{pg.originalPageNumber})</span>
                       {pg.rotateDegrees !== 0 && (
-                        <span style={{ color: 'var(--accent-primary)' }}>{pg.rotateDegrees}°</span>
+                        <span style={{ color: docsTokens.text }}>{pg.rotateDegrees}°</span>
                       )}
                     </div>
                     <div className="w-full h-28 rounded-lg bg-black/40 flex items-center justify-center overflow-hidden">
@@ -1080,7 +1096,7 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                         onClick={() => setOrganizePages((prev) => prev.filter((item) => item.id !== pg.id))}
                         aria-label="Delete page"
                         className="p-1.5 liquid-pill-inactive cursor-pointer disabled:opacity-35"
-                        style={{ color: 'var(--status-danger)' }}
+                        style={{ color: 'var(--status-danger)', '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                       >
                         <Trash2 size={11} />
                       </button>
@@ -1122,11 +1138,11 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
       {outputPdf && (
         <div
           className="liquid-glass rounded-2xl p-4 space-y-3 animate-fadeIn"
-          style={{ borderColor: 'var(--accent-border)' }}
+          style={{ borderColor: docsTokens.border }}
         >
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-wider font-bold" style={{ color: 'var(--accent-primary)' }}>
+              <p className="text-[10px] font-mono uppercase tracking-wider font-bold" style={{ color: docsTokens.text }}>
                 READY FOR DEVICE STORAGE
               </p>
               <h4 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>

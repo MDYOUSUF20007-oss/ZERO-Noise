@@ -91,6 +91,64 @@ const LEGACY_CLASSES = [
   'material',
 ];
 
+const MATERIAL_PALETTE_TOKENS: Record<
+  AeroPaletteId,
+  { light: string; dark: string; rgbLight: string; rgbDark: string }
+> = {
+  orange: { light: '#E69F86', dark: '#E69F86', rgbLight: '230, 159, 134', rgbDark: '230, 159, 134' },
+  espresso: { light: '#353B5B', dark: '#B8C0E0', rgbLight: '53, 59, 91', rgbDark: '184, 192, 224' },
+  teal: { light: '#2B7A78', dark: '#80CBC4', rgbLight: '43, 122, 120', rgbDark: '128, 203, 196' },
+  sage: { light: '#4D6B55', dark: '#A3C9AD', rgbLight: '77, 107, 85', rgbDark: '163, 201, 173' },
+  plum: { light: '#7B527A', dark: '#D8B2D6', rgbLight: '123, 82, 122', rgbDark: '216, 178, 214' },
+  ochre: { light: '#9A6B2F', dark: '#E5BD84', rgbLight: '154, 107, 47', rgbDark: '229, 189, 132' },
+  volt: { light: '#4D7C0F', dark: '#C6F432', rgbLight: '77, 124, 15', rgbDark: '198, 244, 50' },
+  coral: { light: '#D93829', dark: '#FF6B5B', rgbLight: '217, 56, 41', rgbDark: '255, 107, 91' },
+  ember: { light: '#C2410C', dark: '#EC6745', rgbLight: '194, 65, 12', rgbDark: '236, 103, 69' },
+  violet: { light: '#6D28D9', dark: '#A78BFA', rgbLight: '109, 40, 217', rgbDark: '167, 139, 250' },
+  cryo: { light: '#0E7490', dark: '#22D3EE', rgbLight: '14, 116, 144', rgbDark: '34, 211, 238' },
+  magenta: { light: '#BE185D', dark: '#F472B6', rgbLight: '190, 24, 93', rgbDark: '244, 114, 182' },
+};
+
+const FLUENT_ACCENT_TOKENS: Record<
+  string,
+  { hex: string; rgb: string; tint: string; glow: string; softGlow: string }
+> = {
+  crimson: { hex: '#f43f5e', rgb: '244, 63, 94', tint: '#fb7185', glow: 'rgba(244, 63, 94, 0.40)', softGlow: 'rgba(244, 63, 94, 0.18)' },
+  emerald: { hex: '#10b981', rgb: '16, 185, 129', tint: '#34d399', glow: 'rgba(16, 185, 129, 0.40)', softGlow: 'rgba(16, 185, 129, 0.18)' },
+  silver: { hex: '#e2e8f0', rgb: '226, 232, 240', tint: '#cbd5e1', glow: 'rgba(226, 232, 240, 0.30)', softGlow: 'rgba(226, 232, 240, 0.14)' },
+  azure: { hex: '#0ea5e9', rgb: '14, 165, 233', tint: '#38bdf8', glow: 'rgba(14, 165, 233, 0.40)', softGlow: 'rgba(14, 165, 233, 0.18)' },
+  cyan: { hex: '#0ea5e9', rgb: '14, 165, 233', tint: '#38bdf8', glow: 'rgba(14, 165, 233, 0.40)', softGlow: 'rgba(14, 165, 233, 0.18)' },
+  indigo: { hex: '#6366f1', rgb: '99, 102, 241', tint: '#818cf8', glow: 'rgba(99, 102, 241, 0.38)', softGlow: 'rgba(99, 102, 241, 0.18)' },
+  purple: { hex: '#a855f7', rgb: '168, 85, 247', tint: '#c084fc', glow: 'rgba(168, 85, 247, 0.40)', softGlow: 'rgba(168, 85, 247, 0.18)' },
+  amber: { hex: '#f59e0b', rgb: '245, 158, 11', tint: '#fbbf24', glow: 'rgba(245, 158, 11, 0.40)', softGlow: 'rgba(245, 158, 11, 0.18)' },
+  lime: { hex: '#84cc16', rgb: '132, 204, 22', tint: '#a3e635', glow: 'rgba(132, 204, 22, 0.38)', softGlow: 'rgba(132, 204, 22, 0.18)' },
+  volt: { hex: '#C6F432', rgb: '198, 244, 50', tint: '#D9FA66', glow: 'rgba(198, 244, 50, 0.40)', softGlow: 'rgba(198, 244, 50, 0.18)' },
+  coral: { hex: '#FF6B5B', rgb: '255, 107, 91', tint: '#FF8E82', glow: 'rgba(255, 107, 91, 0.40)', softGlow: 'rgba(255, 107, 91, 0.18)' },
+  ember: { hex: '#EC6745', rgb: '236, 103, 69', tint: '#F48466', glow: 'rgba(236, 103, 69, 0.40)', softGlow: 'rgba(236, 103, 69, 0.18)' },
+  cryo: { hex: '#22D3EE', rgb: '34, 211, 238', tint: '#67E8F9', glow: 'rgba(34, 211, 238, 0.40)', softGlow: 'rgba(34, 211, 238, 0.18)' },
+  magenta: { hex: '#EC4899', rgb: '236, 72, 153', tint: '#F472B6', glow: 'rgba(236, 72, 153, 0.40)', softGlow: 'rgba(236, 72, 153, 0.18)' },
+  mint: { hex: '#34D399', rgb: '52, 211, 153', tint: '#6EE7B7', glow: 'rgba(52, 211, 153, 0.40)', softGlow: 'rgba(52, 211, 153, 0.18)' },
+};
+
+function isAeroPaletteId(val: unknown): val is AeroPaletteId {
+  return typeof val === 'string' && Object.prototype.hasOwnProperty.call(MATERIAL_PALETTE_TOKENS, val);
+}
+
+const BRUTALIST_PALETTE_SET = new Set<string>([
+  'volt',
+  'cobalt',
+  'crimson',
+  'mint',
+  'tangerine',
+  'lavender',
+  'bauhaus',
+  'lime',
+  'indigo',
+  'ember',
+  'magenta',
+  'cyan',
+]);
+
 function mountIsolatedThemeEngine(
   themeId: CanonicalThemeId,
   accent: AccentColorId,
@@ -196,54 +254,24 @@ function mountIsolatedThemeEngine(
       root.classList.remove('light');
       root.classList.add('dark');
     }
-    const palColor =
-      aeroPalette === 'espresso'
-        ? resolvedMode === 'light'
-          ? '#353B5B'
-          : '#B8C0E0'
-        : aeroPalette === 'teal'
-        ? resolvedMode === 'light'
-          ? '#2B7A78'
-          : '#80CBC4'
-        : aeroPalette === 'sage'
-        ? resolvedMode === 'light'
-          ? '#4D6B55'
-          : '#A3C9AD'
-        : aeroPalette === 'plum'
-        ? resolvedMode === 'light'
-          ? '#7B527A'
-          : '#D8B2D6'
-        : aeroPalette === 'volt'
-        ? resolvedMode === 'light'
-          ? '#65A30D'
-          : '#C6F432'
-        : aeroPalette === 'coral'
-        ? resolvedMode === 'light'
-          ? '#E11D48'
-          : '#FF6B5B'
-        : aeroPalette === 'ember'
-        ? resolvedMode === 'light'
-          ? '#C2410C'
-          : '#EC6745'
-        : aeroPalette === 'violet'
-        ? resolvedMode === 'light'
-          ? '#6D28D9'
-          : '#8B5CF6'
-        : aeroPalette === 'cryo'
-        ? resolvedMode === 'light'
-          ? '#0891B2'
-          : '#22D3EE'
-        : aeroPalette === 'magenta'
-        ? resolvedMode === 'light'
-          ? '#BE185D'
-          : '#EC4899'
-        : aeroPalette === 'ochre'
-        ? resolvedMode === 'light'
-          ? '#9A6B2F'
-          : '#E5BD84'
-        : '#E69F86';
+    const palEntry = MATERIAL_PALETTE_TOKENS[aeroPalette] ?? MATERIAL_PALETTE_TOKENS.orange;
+    const palColor = resolvedMode === 'light' ? palEntry.light : palEntry.dark;
+    const palRgb = resolvedMode === 'light' ? palEntry.rgbLight : palEntry.rgbDark;
     root.style.setProperty('--aero-palette-color', palColor);
     root.style.setProperty('--aero-ink-primary', resolvedMode === 'light' ? '#262B44' : '#F3EDE8');
+    root.style.setProperty('--accent-primary', palColor);
+    root.style.setProperty('--accent-hex', palColor);
+    root.style.setProperty('--accent-rgb', palRgb);
+    root.style.setProperty('--liquid-accent-tint', palColor);
+    root.style.setProperty('--zero-accent', palColor);
+    root.style.setProperty('--zero-dial-stroke', palColor);
+    try {
+      window.ZeroNative?.setActiveThemeAccent?.(
+        palColor,
+        palRgb,
+        resolvedMode === 'light' ? '#F3EDE8' : '#24283F'
+      );
+    } catch {}
   } else {
     // Fluent Glass (Flagship / Default)
     root.removeAttribute('data-interface-style');
@@ -257,20 +285,12 @@ function mountIsolatedThemeEngine(
     root.setAttribute('data-engine', 'fluent');
     root.setAttribute('data-accent', accent);
 
-    const accentConfig: Record<string, { hex: string; rgb: string; tint: string; glow: string; softGlow: string }> = {
-      crimson: { hex: '#f43f5e', rgb: '244, 63, 94', tint: '#fb7185', glow: 'rgba(244, 63, 94, 0.40)', softGlow: 'rgba(244, 63, 94, 0.18)' },
-      emerald: { hex: '#10b981', rgb: '16, 185, 129', tint: '#34d399', glow: 'rgba(16, 185, 129, 0.40)', softGlow: 'rgba(16, 185, 129, 0.18)' },
-      silver: { hex: '#e2e8f0', rgb: '226, 232, 240', tint: '#f8fafc', glow: 'rgba(226, 232, 240, 0.35)', softGlow: 'rgba(226, 232, 240, 0.15)' },
-      azure: { hex: '#0ea5e9', rgb: '14, 165, 233', tint: '#38bdf8', glow: 'rgba(14, 165, 233, 0.40)', softGlow: 'rgba(14, 165, 233, 0.18)' },
-      cyan: { hex: '#0ea5e9', rgb: '14, 165, 233', tint: '#38bdf8', glow: 'rgba(14, 165, 233, 0.40)', softGlow: 'rgba(14, 165, 233, 0.18)' },
-      indigo: { hex: '#6366f1', rgb: '99, 102, 241', tint: '#818cf8', glow: 'rgba(99, 102, 241, 0.35)', softGlow: 'rgba(99, 102, 241, 0.16)' },
-      purple: { hex: '#a855f7', rgb: '168, 85, 247', tint: '#c084fc', glow: 'rgba(168, 85, 247, 0.35)', softGlow: 'rgba(168, 85, 247, 0.16)' },
-      amber: { hex: '#f59e0b', rgb: '245, 158, 11', tint: '#fbbf24', glow: 'rgba(245, 158, 11, 0.35)', softGlow: 'rgba(245, 158, 11, 0.16)' },
-      lime: { hex: '#84cc16', rgb: '132, 204, 22', tint: '#a3e635', glow: 'rgba(132, 204, 22, 0.35)', softGlow: 'rgba(132, 204, 22, 0.16)' },
-    };
-
-    const cfg = accentConfig[accent] || accentConfig.crimson;
+    const cfg = FLUENT_ACCENT_TOKENS[accent] || FLUENT_ACCENT_TOKENS.crimson;
     root.style.setProperty('--accent-primary', cfg.hex);
+    root.style.setProperty('--accent-secondary', cfg.tint);
+    root.style.setProperty('--accent-soft', `rgba(${cfg.rgb}, 0.18)`);
+    root.style.setProperty('--accent-border', `rgba(${cfg.rgb}, 0.55)`);
+    root.style.setProperty('--accent-glow', cfg.glow);
     root.style.setProperty('--accent-hex', cfg.hex);
     root.style.setProperty('--accent-rgb', cfg.rgb);
     root.style.setProperty('--liquid-accent-vibrant', cfg.hex);
@@ -376,15 +396,8 @@ export function InterfaceStyleProvider({
     if (typeof window === 'undefined') return 'orange';
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY_AERO_PALETTE);
-      if (
-        saved === 'orange' ||
-        saved === 'espresso' ||
-        saved === 'teal' ||
-        saved === 'sage' ||
-        saved === 'plum' ||
-        saved === 'ochre'
-      ) {
-        return saved as AeroPaletteId;
+      if (isAeroPaletteId(saved)) {
+        return saved;
       }
       if (saved === 'ink') return 'espresso';
       if (saved === 'terracotta' || saved === 'azure' || saved === 'emerald' || saved === 'amber') return 'orange';
@@ -392,43 +405,13 @@ export function InterfaceStyleProvider({
     return 'orange';
   });
 
-  const aeroAccentColor =
-    aeroPalette === 'espresso'
-      ? '#353B5B'
-      : aeroPalette === 'teal'
-      ? '#2B7A78'
-      : aeroPalette === 'sage'
-      ? '#5B7A63'
-      : aeroPalette === 'plum'
-      ? '#7B527A'
-      : aeroPalette === 'ochre'
-      ? '#9A6B2F'
-      : '#E69F86';
+  const aeroAccentColor = (MATERIAL_PALETTE_TOKENS[aeroPalette] ?? MATERIAL_PALETTE_TOKENS.orange).light;
 
   const setAeroPalette = useCallback((nextPalette: AeroPaletteId) => {
     setAeroPaletteState(nextPalette);
     try {
       window.localStorage.setItem(STORAGE_KEY_AERO_PALETTE, nextPalette);
     } catch {}
-    const color =
-      nextPalette === 'espresso'
-        ? '#353B5B'
-        : nextPalette === 'teal'
-        ? '#0D9488'
-        : nextPalette === 'sage'
-        ? '#4E7A5B'
-        : nextPalette === 'plum'
-        ? '#7E57C2'
-        : nextPalette === 'ochre'
-        ? '#9A6B2F'
-        : '#E69F86';
-    if (typeof document !== 'undefined') {
-      document.documentElement.setAttribute('data-aero-palette', nextPalette);
-      document.documentElement.style.setProperty('--aero-palette-color', color);
-      document.documentElement.style.setProperty('--aero-ink-primary', '#353B5B');
-      document.documentElement.style.setProperty('--accent-primary', color);
-      document.documentElement.style.setProperty('--accent-hex', color);
-    }
   }, []);
 
   const [fluentOrbIntensity, setFluentOrbIntensityState] = useState<number>(() => {
@@ -533,18 +516,8 @@ export function InterfaceStyleProvider({
     if (typeof window === 'undefined') return 'volt';
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY_BRUTALIST_PALETTE);
-      if (
-        saved === 'volt' ||
-        saved === 'cobalt' ||
-        saved === 'crimson' ||
-        saved === 'mint' ||
-        saved === 'tangerine' ||
-        saved === 'lavender' ||
-        saved === 'bauhaus' ||
-        saved === 'lime' ||
-        saved === 'indigo'
-      ) {
-        return saved;
+      if (saved && BRUTALIST_PALETTE_SET.has(saved)) {
+        return saved as BrutalistPaletteId;
       }
     } catch {}
     return 'volt';

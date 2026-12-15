@@ -63,6 +63,7 @@ export const ZeroTubeContinueWatching: React.FC<ZeroTubeContinueWatchingProps> =
                   })
                 }
                 className="w-52 shrink-0 rounded-2xl overflow-hidden text-left liquid-glass liquid-spring cursor-pointer flex flex-col"
+                style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
               >
                 <div
                   className="w-full aspect-video relative overflow-hidden flex items-center justify-center"

@@ -120,11 +120,14 @@ export const ZeroTubeEmptyState: React.FC<ZeroTubeEmptyStateProps> = ({ onAddCha
                 border: '2px solid var(--nb-border-color)',
                 boxShadow: '3px 3px 0 0 var(--nb-shadow-color)',
               }
-            : {
-                backgroundColor: 'var(--accent-primary)',
-                color: 'var(--text-on-accent)',
-                boxShadow: '0 6px 18px -4px var(--liquid-accent-soft-glow)',
-              }
+            : ({
+                backgroundColor: 'rgba(244, 63, 94, 0.22)',
+                color: '#FFE4E6',
+                border: '1px solid rgba(244, 63, 94, 0.36)',
+                boxShadow:
+                  'inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px -4px rgba(0, 0, 0, 0.45)',
+                '--btn-rim-color': '#F43F5E',
+              } as React.CSSProperties)
         }
       >
         <Plus size={14} strokeWidth={isBrutalist ? 2.5 : 2} />

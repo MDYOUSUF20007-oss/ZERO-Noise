@@ -367,14 +367,25 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
         border: '2px solid var(--nb-border-color)',
         boxShadow: '3px 3px 0 0 var(--nb-shadow-color)',
       }
-    : {
-        backgroundColor: 'var(--accent-primary)',
-        color: 'var(--text-on-accent)',
-        boxShadow: '0 6px 18px -4px var(--liquid-accent-soft-glow)',
-      };
+    : ({
+        backgroundColor: isMaterial ? docsTokens.solidBg : 'rgba(14, 165, 233, 0.22)',
+        color: isMaterial ? docsTokens.onSolid : '#E0F2FE',
+        border: isMaterial ? undefined : '1px solid rgba(14, 165, 233, 0.36)',
+        boxShadow: isMaterial
+          ? undefined
+          : 'inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px -4px rgba(0, 0, 0, 0.45)',
+        '--btn-rim-color': '#0EA5E9',
+      } as React.CSSProperties);
 
   return (
-    <div className="flex flex-col gap-3 min-h-[65vh]">
+    <div
+      className="flex flex-col gap-3 min-h-[65vh]"
+      style={
+        !isBrutalist && !isMaterial
+          ? ({ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties)
+          : undefined
+      }
+    >
       <input
         ref={fileInputRef}
         type="file"
@@ -420,12 +431,13 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
               }}
               style={
                 panelView === 'library' && !isBrutalist
-                  ? {
+                  ? ({
                       background: docsTokens.badgeBg,
                       border: `1px solid ${docsTokens.border}`,
                       color: docsTokens.badgeInk,
-                    }
-                  : undefined
+                      '--btn-rim-color': '#0EA5E9',
+                    } as React.CSSProperties)
+                  : ({ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties)
               }
               className={`min-h-[40px] px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
                 panelView === 'library' ? (isBrutalist ? 'liquid-pill-active' : '') : 'liquid-pill-inactive'
@@ -443,12 +455,13 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
               }}
               style={
                 panelView === 'toolkit' && !isBrutalist
-                  ? {
+                  ? ({
                       background: docsTokens.badgeBg,
                       border: `1px solid ${docsTokens.border}`,
                       color: docsTokens.badgeInk,
-                    }
-                  : undefined
+                      '--btn-rim-color': '#0EA5E9',
+                    } as React.CSSProperties)
+                  : ({ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties)
               }
               className={`min-h-[40px] px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
                 panelView === 'toolkit' ? (isBrutalist ? 'liquid-pill-active' : '') : 'liquid-pill-inactive'
@@ -474,7 +487,8 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                 type="button"
                 onClick={() => setDocError('')}
                 aria-label="Dismiss PDF error"
-                className="p-1 cursor-pointer shrink-0"
+                className="p-1 rounded-lg cursor-pointer shrink-0"
+                style={{ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties}
               >
                 <X size={13} />
               </button>
@@ -567,11 +581,12 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                     style={
                       isBrutalist
                         ? primaryBtnStyle
-                        : {
+                        : ({
                             backgroundColor: docsTokens.solidBg,
                             color: docsTokens.onSolid,
                             boxShadow: isMaterial ? undefined : `0 6px 20px -4px ${docsTokens.softBg}`,
-                          }
+                            '--btn-rim-color': '#0EA5E9',
+                          } as React.CSSProperties)
                     }
                   >
                     <FolderOpen size={15} />
@@ -584,6 +599,7 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                       haptics.tick(500);
                       setPanelView('toolkit');
                     }}
+                    style={{ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties}
                     className="min-h-[44px] px-4 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer liquid-pill-inactive liquid-spring"
                   >
                     <Wrench size={14} />
@@ -660,7 +676,8 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => void handleOpenRecentDoc(item)}
-                            className="min-w-0 flex-1 text-left flex items-center gap-2.5 cursor-pointer"
+                            data-no-rim="true"
+                            className="min-w-0 flex-1 text-left flex items-center gap-2.5 cursor-pointer rounded-xl"
                           >
                             <div
                               className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 liquid-squircle"
@@ -700,7 +717,12 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                               setRecentDocs(removeRecentZeroDoc(item.docId));
                             }}
                             className="p-2 rounded-lg cursor-pointer opacity-70 hover:opacity-100 shrink-0"
-                            style={{ color: 'var(--text-muted)' }}
+                            style={
+                              {
+                                color: 'var(--text-muted)',
+                                '--btn-rim-color': '#F43F5E',
+                              } as React.CSSProperties
+                            }
                           >
                             <Trash2 size={13} />
                           </button>

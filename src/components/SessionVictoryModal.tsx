@@ -66,7 +66,7 @@ export const SessionVictoryModal: React.FC<SessionVictoryModalProps> = ({
         className={`relative overflow-hidden w-full max-w-sm p-6 text-center space-y-4 ${
           isBrutalist
             ? 'modal-glass rounded-[12px]'
-            : 'rounded-2xl bg-zinc-900/80 backdrop-blur-xl border border-white/15 shadow-2xl'
+            : 'rounded-[22px] liquid-glass'
         }`}
       >
         {!isBrutalist && <ModalAmbientDrift />}
@@ -156,7 +156,7 @@ export const SessionVictoryModal: React.FC<SessionVictoryModalProps> = ({
                   rating === opt.id
                     ? isBrutalist
                       ? 'liquid-pill-active font-bold'
-                      : 'liquid-pill-active font-semibold text-white border-cyan-400/40'
+                      : 'liquid-pill-active font-semibold'
                     : 'liquid-pill-inactive text-zinc-400 hover:text-white'
                 }`}
               >

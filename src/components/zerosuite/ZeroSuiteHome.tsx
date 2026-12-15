@@ -55,8 +55,9 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
     onOpenPairedWorkspace,
     onRemovePairedWorkspace,
   }) => {
-    const { isBrutalist, isMaterial, materialMode } = useInterfaceStyle();
+    const { isBrutalist, isMaterial, materialMode, isAero, isDusk } = useInterfaceStyle();
     const isLightMaterial = isMaterial && materialMode === 'light';
+    const isFluentGlass = !(isBrutalist || isMaterial || isAero || isDusk);
     const suiteTokens = getZeroSuiteThemeTokens('suite', isBrutalist, isMaterial, isLightMaterial);
     const catalogTokens = getZeroSuiteThemeTokens('catalog', isBrutalist, isMaterial, isLightMaterial);
     const coreApps = ZERO_SUITE_APPS.filter((a) => a.id !== 'suite');
@@ -90,42 +91,19 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
         <div
           className="liquid-glass rounded-3xl p-4 sm:p-5 relative overflow-hidden space-y-3"
           style={{
-            borderColor: 'var(--border-strong)',
+            borderColor: isFluentGlass ? 'rgba(255,255,255,0.12)' : 'var(--border-strong)',
           }}
         >
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3 min-w-0">
               <ZeroSuiteAppBadge appId="suite" size="lg" />
               <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2
-                    className="text-base font-display font-bold tracking-tight"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    ZERO Studio
-                  </h2>
-                  <span
-                    className={`px-2 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider inline-flex items-center gap-1 ${
-                      isBrutalist ? 'rounded-[6px] font-extrabold' : 'rounded-full'
-                    }`}
-                    style={
-                      isBrutalist
-                        ? {
-                            backgroundColor: BRUTALIST_SUITE_COLORS.suite.bg,
-                            color: BRUTALIST_SUITE_COLORS.suite.ink,
-                            border: '1.5px solid var(--nb-border-color)',
-                          }
-                        : {
-                            backgroundColor: suiteTokens.badgeBg,
-                            color: suiteTokens.badgeInk,
-                            border: `1px solid ${suiteTokens.border}`,
-                          }
-                    }
-                  >
-                    <Sparkles size={9} strokeWidth={isBrutalist ? 2.4 : 2} />
-                    Creative &amp; Study Suite
-                  </span>
-                </div>
+                <h2
+                  className="text-base font-display font-bold tracking-tight"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  ZERO Studio
+                </h2>
                 <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
                   Lectures, offline textbooks, and timestamped notes unified in one calm workspace.
                 </p>
@@ -140,7 +118,11 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                 type="button"
                 onClick={() => onLaunchSplitStudy('docs')}
                 className={`px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer liquid-spring ${
-                  isBrutalist ? 'rounded-[10px] font-extrabold' : 'rounded-full font-bold'
+                  isBrutalist
+                    ? 'rounded-[10px] font-extrabold'
+                    : isFluentGlass
+                    ? 'rounded-full font-bold bg-white text-slate-950 hover:bg-white/90 active:scale-95 shadow-sm'
+                    : 'rounded-full font-bold'
                 }`}
                 style={
                   isBrutalist
@@ -149,6 +131,10 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                         color: 'var(--nb-pop-ink)',
                         border: '2px solid var(--nb-border-color)',
                         boxShadow: '3px 3px 0 0 var(--nb-shadow-color)',
+                      }
+                    : isFluentGlass
+                    ? {
+                        boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.5)',
                       }
                     : {
                         backgroundColor: 'var(--accent-primary)',
@@ -166,7 +152,11 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                 onClick={() => onSelectApp('catalog')}
                 data-force-white={isBrutalist ? 'true' : undefined}
                 className={`px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer liquid-spring ${
-                  isBrutalist ? 'rounded-[10px] font-extrabold' : 'rounded-full font-bold'
+                  isBrutalist
+                    ? 'rounded-[10px] font-extrabold'
+                    : isFluentGlass
+                    ? 'rounded-full font-bold bg-white text-slate-950 hover:bg-white/90 active:scale-95 shadow-sm'
+                    : 'rounded-full font-bold'
                 }`}
                 style={
                   isBrutalist
@@ -175,6 +165,10 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                         color: BRUTALIST_SUITE_COLORS.catalog.ink,
                         border: '2px solid var(--nb-border-color)',
                         boxShadow: '3px 3px 0 0 var(--nb-shadow-color)',
+                      }
+                    : isFluentGlass
+                    ? {
+                        boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.5)',
                       }
                     : {
                         backgroundColor: isMaterial ? catalogTokens.solidBg : 'var(--accent-primary)',
@@ -190,14 +184,22 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
             <button
               type="button"
               onClick={() => onSelectApp('docs')}
-              className="px-3.5 py-2 liquid-pill-inactive liquid-spring text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 liquid-spring text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 liquid-pill-inactive rounded-full"
             >
               <BookOpen
                 size={13}
                 strokeWidth={isBrutalist ? 2.4 : 2}
-                style={isBrutalist ? { color: BRUTALIST_SUITE_COLORS.docs.paperText } : undefined}
+                style={
+                  isBrutalist
+                    ? { color: BRUTALIST_SUITE_COLORS.docs.paperText }
+                    : undefined
+                }
               />
-              <span>{latestDoc ? `Resume ${latestDoc.name.slice(0, 18)}` : 'Open PDF Textbook'}</span>
+              <span>
+                {latestDoc
+                  ? `Resume ${latestDoc.name.length > 18 ? `${latestDoc.name.slice(0, 18)}…` : latestDoc.name}`
+                  : 'Open PDF Textbook'}
+              </span>
             </button>
           </div>
         </div>
@@ -222,13 +224,21 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                 key={app.id}
                 type="button"
                 onClick={() => onSelectApp(app.id)}
-                className="liquid-glass rounded-2xl p-3.5 text-left cursor-pointer liquid-spring zn-hover-float flex flex-col justify-between gap-3"
+                className="group liquid-glass rounded-2xl p-3.5 text-left cursor-pointer liquid-spring zn-hover-float flex flex-col justify-between gap-3 relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+                style={
+                  isFluentGlass
+                    ? {
+                        borderColor: 'rgba(255,255,255,0.10)',
+                      }
+                    : undefined
+                }
               >
                 <div className="flex items-start justify-between gap-2">
                   <ZeroSuiteAppBadge appId={app.id} size="md" />
                   <ArrowRight
                     size={14}
                     strokeWidth={isBrutalist ? 2.4 : 2}
+                    className="transition-transform duration-200 group-hover:translate-x-0.5"
                     style={{ color: isBrutalist ? 'var(--nb-ink)' : 'var(--text-muted)' }}
                   />
                 </div>
@@ -247,7 +257,9 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                   <p
                     className={`text-[10px] font-mono pt-1 ${isBrutalist || isMaterial ? 'font-bold' : ''}`}
                     style={{
-                      color: getZeroSuiteThemeTokens(app.id, isBrutalist, isMaterial, isLightMaterial).text,
+                      color: isBrutalist || isMaterial
+                        ? getZeroSuiteThemeTokens(app.id, isBrutalist, isMaterial, isLightMaterial).text
+                        : 'var(--text-muted)',
                     }}
                   >
                     {getAppStatusLabel(app.id)}
@@ -303,7 +315,7 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                       isLive: Boolean(latestLecture.isLive),
                     })
                   }
-                  className="liquid-row p-2.5 flex items-center gap-2.5 text-left cursor-pointer"
+                  className="liquid-row rounded-xl p-2.5 flex items-center gap-2.5 text-left cursor-pointer"
                 >
                   <ZeroSuiteAppBadge appId="catalog" size="sm" />
                   <div className="min-w-0 flex-1">
@@ -327,7 +339,7 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                 <button
                   type="button"
                   onClick={() => onSelectApp('docs')}
-                  className="liquid-row p-2.5 flex items-center gap-2.5 text-left cursor-pointer"
+                  className="liquid-row rounded-xl p-2.5 flex items-center gap-2.5 text-left cursor-pointer"
                 >
                   <ZeroSuiteAppBadge appId="docs" size="sm" />
                   <div className="min-w-0 flex-1">
@@ -350,7 +362,7 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
         {/* Saved Paired Workspaces (Course Lecture <-> Textbook PDF) */}
         {pairedWorkspaces.length === 0 ? (
           <div
-            className="liquid-row p-4 text-center space-y-1"
+            className="liquid-row rounded-2xl p-4 text-center space-y-1"
             style={{ color: 'var(--text-muted)' }}
           >
             <p className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
@@ -372,10 +384,11 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
               {pairedWorkspaces.map((pair) => (
                 <div
                   key={pair.pairId}
-                  className="liquid-row p-2.5 flex items-center justify-between gap-2"
+                  className="liquid-row rounded-xl p-2.5 flex items-center justify-between gap-2"
                 >
                   <button
                     type="button"
+                    data-no-rim="true"
                     onClick={() => onOpenPairedWorkspace(pair)}
                     className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
                   >
@@ -402,8 +415,15 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                     type="button"
                     aria-label="Remove paired workspace"
                     onClick={() => onRemovePairedWorkspace(pair.pairId)}
-                    className="p-1.5 rounded-lg cursor-pointer opacity-70 hover:opacity-100 shrink-0"
-                    style={{ color: 'var(--text-muted)' }}
+                    className="p-1.5 rounded-lg cursor-pointer opacity-70 hover:opacity-100 transition-opacity shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/25"
+                    style={
+                      isFluentGlass
+                        ? ({
+                            color: 'var(--text-muted)',
+                            '--btn-rim-color': '#F43F5E',
+                          } as React.CSSProperties)
+                        : { color: 'var(--text-muted)' }
+                    }
                   >
                     <Trash2 size={12} strokeWidth={isBrutalist ? 2.4 : 2} />
                   </button>

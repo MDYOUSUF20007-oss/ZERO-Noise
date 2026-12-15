@@ -451,7 +451,9 @@ export const fluentEngine: ThemeEngineDefinition = {
     /* Liquid Glass Pills, Segmented Controls & Interactive Buttons */
     html[data-theme="fluent"] .theme-pill,
     html[data-theme="fluent"] .theme-pill-active,
-    html[data-theme="fluent"] .liquid-pill-active {
+    html[data-theme="fluent"] .liquid-pill-active,
+    html[data-theme="fluent"] .obsidian-pill-active,
+    html[data-theme="fluent"] .action-pill {
       transition:
         transform 0.26s cubic-bezier(0.32, 1.32, 0.56, 1),
         background 0.22s cubic-bezier(0.22, 1, 0.36, 1),
@@ -485,29 +487,30 @@ export const fluentEngine: ThemeEngineDefinition = {
     }
 
     html[data-theme="fluent"] .theme-pill-active,
-    html[data-theme="fluent"] .liquid-pill-active {
+    html[data-theme="fluent"] .liquid-pill-active,
+    html[data-theme="fluent"] .obsidian-pill-active,
+    html[data-theme="fluent"] .action-pill {
       background: linear-gradient(
-        155deg,
-        rgba(255, 255, 255, 0.20) 0%,
-        rgba(255, 255, 255, 0.06) 35%,
-        var(--accent-soft, rgba(244, 63, 94, 0.20)) 65%,
-        rgba(var(--accent-rgb, 244, 63, 94), 0.28) 100%
+        180deg,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(241, 245, 249, 0.90) 100%
       ) !important;
-      border-color: var(--accent-border, rgba(244, 63, 94, 0.55)) !important;
+      color: #09090b !important;
+      border-color: rgba(255, 255, 255, 0.85) !important;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.42),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.20),
-        0 4px 16px -3px var(--liquid-accent-soft-glow, rgba(244, 63, 94, 0.30)) !important;
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        0 2px 10px -2px rgba(0, 0, 0, 0.35) !important;
     }
 
     html[data-theme="fluent"] .theme-pill-active:active,
-    html[data-theme="fluent"] .liquid-pill-active:active {
+    html[data-theme="fluent"] .liquid-pill-active:active,
+    html[data-theme="fluent"] .obsidian-pill-active:active,
+    html[data-theme="fluent"] .action-pill:active {
       will-change: transform;
-      transform: scale(1.03) translate3d(0, -1px, 0) !important;
+      transform: scale(0.97) !important;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.58),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.18),
-        0 8px 22px -2px var(--liquid-accent-glow, rgba(244, 63, 94, 0.42)) !important;
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        0 1px 6px -1px rgba(0, 0, 0, 0.3) !important;
     }
 
     @media (prefers-reduced-transparency: reduce) {
@@ -688,6 +691,8 @@ export const fluentEngine: ThemeEngineDefinition = {
     html[data-theme="fluent"] .liquid-pill:focus-visible,
     html[data-theme="fluent"] .theme-pill-active:focus-visible,
     html[data-theme="fluent"] .liquid-pill-active:focus-visible,
+    html[data-theme="fluent"] .obsidian-pill-active:focus-visible,
+    html[data-theme="fluent"] .action-pill:focus-visible,
     html[data-theme="fluent"] button[role="switch"]:focus-visible,
     html[data-theme="fluent"] .toggle-track:focus-visible,
     html[data-theme="fluent"] input[type="range"]:focus-visible {
@@ -723,11 +728,15 @@ export const fluentEngine: ThemeEngineDefinition = {
     html[data-theme="fluent"][data-glass-engine="eco"] .theme-pill:active,
     html[data-theme="fluent"][data-glass-engine="eco"] .theme-pill-active,
     html[data-theme="fluent"][data-glass-engine="eco"] .liquid-pill-active,
+    html[data-theme="fluent"][data-glass-engine="eco"] .obsidian-pill-active,
+    html[data-theme="fluent"][data-glass-engine="eco"] .action-pill,
     html[data-theme="fluent"][data-glass-engine="eco"] input[type="range"]:active::-webkit-slider-thumb,
     html[data-theme="fluent"][data-glass-engine="eco"] button[role="switch"]:active > span,
     html[data-theme="fluent"][data-gpu-safeguard="true"] .theme-pill:active,
     html[data-theme="fluent"][data-gpu-safeguard="true"] .theme-pill-active,
     html[data-theme="fluent"][data-gpu-safeguard="true"] .liquid-pill-active,
+    html[data-theme="fluent"][data-gpu-safeguard="true"] .obsidian-pill-active,
+    html[data-theme="fluent"][data-gpu-safeguard="true"] .action-pill,
     html[data-theme="fluent"][data-gpu-safeguard="true"] input[type="range"]:active::-webkit-slider-thumb,
     html[data-theme="fluent"][data-gpu-safeguard="true"] button[role="switch"]:active > span {
       backdrop-filter: none !important;
@@ -738,6 +747,8 @@ export const fluentEngine: ThemeEngineDefinition = {
       html[data-theme="fluent"] .theme-pill:active,
       html[data-theme="fluent"] .theme-pill-active,
       html[data-theme="fluent"] .liquid-pill-active,
+      html[data-theme="fluent"] .obsidian-pill-active,
+      html[data-theme="fluent"] .action-pill,
       html[data-theme="fluent"] input[type="range"]:active::-webkit-slider-thumb,
       html[data-theme="fluent"] button[role="switch"]:active > span {
         backdrop-filter: none !important;

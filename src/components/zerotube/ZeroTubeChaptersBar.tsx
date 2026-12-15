@@ -32,9 +32,10 @@ export const ZeroTubeChaptersBar: React.FC<ZeroTubeChaptersBarProps> = React.mem
                 key={`${chap.startTimeSeconds}-${chap.title}`}
                 type="button"
                 onClick={() => onJumpToChapter(chap.startTimeSeconds)}
-                className={`px-2.5 py-1 text-[10px] font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer liquid-spring ${
+                className={`px-2.5 py-1 rounded-xl text-[10px] font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer liquid-spring ${
                   isActive ? 'liquid-pill-active' : 'liquid-pill-inactive'
                 }`}
+                style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
               >
                 <span className="font-mono font-bold opacity-85">{chap.label}</span>
                 <span className="max-w-[160px] truncate">{chap.title}</span>

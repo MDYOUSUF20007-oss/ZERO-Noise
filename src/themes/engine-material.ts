@@ -313,6 +313,90 @@ export const materialEngine: ThemeEngineDefinition = {
       --md-sys-color-on-primary-container: #FBEBD4;
       --accent-hex: #E5BD84;
     }
+    html[data-material-mode="light"][data-aero-palette="volt"] {
+      --md-sys-color-primary: #4D7C0F;
+      --md-sys-color-on-primary: #FFFFFF;
+      --md-sys-color-primary-container: #ECFCCB;
+      --md-sys-color-on-primary-container: #1A2E05;
+      --accent-hex: #4D7C0F;
+    }
+    html[data-material-mode="dark"][data-aero-palette="volt"] {
+      --md-sys-color-primary: #C6F432;
+      --md-sys-color-on-primary: #111805;
+      --md-sys-color-primary-container: #2E3D0F;
+      --md-sys-color-on-primary-container: #E8FCA6;
+      --accent-hex: #C6F432;
+    }
+    html[data-material-mode="light"][data-aero-palette="coral"] {
+      --md-sys-color-primary: #D93829;
+      --md-sys-color-on-primary: #FFFFFF;
+      --md-sys-color-primary-container: #FFE4E0;
+      --md-sys-color-on-primary-container: #450A05;
+      --accent-hex: #D93829;
+    }
+    html[data-material-mode="dark"][data-aero-palette="coral"] {
+      --md-sys-color-primary: #FF6B5B;
+      --md-sys-color-on-primary: #2B0805;
+      --md-sys-color-primary-container: #54211D;
+      --md-sys-color-on-primary-container: #FFE4E0;
+      --accent-hex: #FF6B5B;
+    }
+    html[data-material-mode="light"][data-aero-palette="ember"] {
+      --md-sys-color-primary: #C2410C;
+      --md-sys-color-on-primary: #FFFFFF;
+      --md-sys-color-primary-container: #FFEDD5;
+      --md-sys-color-on-primary-container: #431407;
+      --accent-hex: #C2410C;
+    }
+    html[data-material-mode="dark"][data-aero-palette="ember"] {
+      --md-sys-color-primary: #EC6745;
+      --md-sys-color-on-primary: #2B0E05;
+      --md-sys-color-primary-container: #542619;
+      --md-sys-color-on-primary-container: #FFE4DC;
+      --accent-hex: #EC6745;
+    }
+    html[data-material-mode="light"][data-aero-palette="violet"] {
+      --md-sys-color-primary: #6D28D9;
+      --md-sys-color-on-primary: #FFFFFF;
+      --md-sys-color-primary-container: #EDE9FE;
+      --md-sys-color-on-primary-container: #2E1065;
+      --accent-hex: #6D28D9;
+    }
+    html[data-material-mode="dark"][data-aero-palette="violet"] {
+      --md-sys-color-primary: #A78BFA;
+      --md-sys-color-on-primary: #1E0B4B;
+      --md-sys-color-primary-container: #3B286B;
+      --md-sys-color-on-primary-container: #EDE9FE;
+      --accent-hex: #A78BFA;
+    }
+    html[data-material-mode="light"][data-aero-palette="cryo"] {
+      --md-sys-color-primary: #0E7490;
+      --md-sys-color-on-primary: #FFFFFF;
+      --md-sys-color-primary-container: #CFFAFE;
+      --md-sys-color-on-primary-container: #083344;
+      --accent-hex: #0E7490;
+    }
+    html[data-material-mode="dark"][data-aero-palette="cryo"] {
+      --md-sys-color-primary: #22D3EE;
+      --md-sys-color-on-primary: #06242E;
+      --md-sys-color-primary-container: #13414F;
+      --md-sys-color-on-primary-container: #CFFAFE;
+      --accent-hex: #22D3EE;
+    }
+    html[data-material-mode="light"][data-aero-palette="magenta"] {
+      --md-sys-color-primary: #BE185D;
+      --md-sys-color-on-primary: #FFFFFF;
+      --md-sys-color-primary-container: #FCE7F3;
+      --md-sys-color-on-primary-container: #500724;
+      --accent-hex: #BE185D;
+    }
+    html[data-material-mode="dark"][data-aero-palette="magenta"] {
+      --md-sys-color-primary: #F472B6;
+      --md-sys-color-on-primary: #3B061C;
+      --md-sys-color-primary-container: #5E1D3B;
+      --md-sys-color-on-primary-container: #FCE7F3;
+      --accent-hex: #F472B6;
+    }
 
     /* =======================================================================
        SHARED MATERIAL 3 ROOT, TYPOGRAPHY & SURFACE STYLES
@@ -328,7 +412,7 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="dusk"] #root {
       background: var(--md-sys-color-surface) !important;
       color: var(--md-sys-color-on-surface) !important;
-      font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
+      font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
       font-weight: 400;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -353,7 +437,7 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="dusk"] h4,
     html[data-theme="dusk"] .font-display,
     html[data-theme="dusk"] .liquid-metric {
-      font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
+      font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
       letter-spacing: -0.02em;
     }
 
@@ -422,10 +506,13 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="material"] .aero-pill-active,
     html[data-theme="material"] .obsidian-pill-active,
     html[data-theme="material"] .theme-pill-active,
+    html[data-theme="material"] .action-pill,
     html[data-theme="aero"] .liquid-pill-active,
     html[data-theme="aero"] .obsidian-pill-active,
+    html[data-theme="aero"] .action-pill,
     html[data-theme="dusk"] .liquid-pill-active,
-    html[data-theme="dusk"] .obsidian-pill-active {
+    html[data-theme="dusk"] .obsidian-pill-active,
+    html[data-theme="dusk"] .action-pill {
       background-color: var(--md-sys-color-primary-container) !important;
       color: var(--md-sys-color-on-primary-container) !important;
       border: 1px solid var(--md-sys-color-outline) !important;
@@ -437,10 +524,13 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="material"] .liquid-pill-active *,
     html[data-theme="material"] .obsidian-pill-active *,
     html[data-theme="material"] .theme-pill-active *,
+    html[data-theme="material"] .action-pill *,
     html[data-theme="aero"] .liquid-pill-active *,
     html[data-theme="aero"] .obsidian-pill-active *,
+    html[data-theme="aero"] .action-pill *,
     html[data-theme="dusk"] .liquid-pill-active *,
-    html[data-theme="dusk"] .obsidian-pill-active * {
+    html[data-theme="dusk"] .obsidian-pill-active *,
+    html[data-theme="dusk"] .action-pill * {
       color: var(--md-sys-color-on-primary-container) !important;
     }
 
@@ -448,10 +538,13 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="material"] .aero-pill-inactive,
     html[data-theme="material"] .obsidian-pill-inactive,
     html[data-theme="material"] .theme-pill,
+    html[data-theme="material"] .action-pill-inactive,
     html[data-theme="aero"] .liquid-pill-inactive,
     html[data-theme="aero"] .obsidian-pill-inactive,
+    html[data-theme="aero"] .action-pill-inactive,
     html[data-theme="dusk"] .liquid-pill-inactive,
-    html[data-theme="dusk"] .obsidian-pill-inactive {
+    html[data-theme="dusk"] .obsidian-pill-inactive,
+    html[data-theme="dusk"] .action-pill-inactive {
       background-color: var(--md-sys-color-surface-container) !important;
       color: var(--md-sys-color-on-surface-variant) !important;
       border: 1px solid var(--md-sys-color-outline-variant) !important;

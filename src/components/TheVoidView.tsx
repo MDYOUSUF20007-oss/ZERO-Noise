@@ -294,13 +294,17 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
   onExtendLock,
 }) => {
   const {
+    theme,
+    accent,
     fluentOrbIntensity,
     gpuThermalSafeguard,
     isMaterial,
     materialMode,
+    aeroPalette,
     isDusk,
     isBrutalist,
     brutalistMode,
+    brutalistPalette,
   } = useInterfaceStyle();
   const isMaterialDark = isMaterial && materialMode === 'dark';
   const isBrutalistPaper = isBrutalist && brutalistMode !== 'night';
@@ -311,19 +315,38 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
   );
   const activeAccent = useMemo(() => {
     void themeConfig;
+    void theme;
+    void accent;
+    void materialMode;
+    void aeroPalette;
+    void brutalistMode;
+    void brutalistPalette;
     if (typeof document !== 'undefined') {
       const style = getComputedStyle(document.documentElement);
       if (isBrutalist) {
         const nbAccent = isBrutalistPaper
           ? style.getPropertyValue('--nb-pop-secondary').trim()
           : style.getPropertyValue('--nb-pop').trim();
-        if (nbAccent && nbAccent.startsWith('#')) return nbAccent;
+        if (nbAccent) return nbAccent;
       }
-      const docAccent = document.documentElement.style.getPropertyValue('--accent-primary')?.trim();
-      if (docAccent && docAccent.startsWith('#')) return docAccent;
+      const computedAccent =
+        style.getPropertyValue('--accent-primary').trim() ||
+        style.getPropertyValue('--aero-palette-color').trim() ||
+        style.getPropertyValue('--accent-hex').trim();
+      if (computedAccent) return computedAccent;
     }
-    return isBrutalist ? '#FF4D2E' : '#00f0ff';
-  }, [isBrutalist, isBrutalistPaper, themeConfig]);
+    return isBrutalist ? '#FF4D2E' : '#0ea5e9';
+  }, [
+    isBrutalist,
+    isBrutalistPaper,
+    themeConfig,
+    theme,
+    accent,
+    materialMode,
+    aeroPalette,
+    brutalistMode,
+    brutalistPalette,
+  ]);
 
   const voidBackgroundImage = useMemo(() => {
     if (isBrutalist) {
@@ -1259,19 +1282,9 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                   ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] border border-[var(--md-sys-color-primary)]'
                   : 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)] border border-[var(--md-sys-color-outline-variant)]'
                 : actionReminderConfig.enabled
-                ? 'border'
+                ? 'liquid-pill-active'
                 : 'liquid-pill-inactive text-zinc-400 hover:text-white'
             }`}
-            style={
-              !isMaterial && !isBrutalist && actionReminderConfig.enabled
-                ? {
-                    color: activeAccent,
-                    borderColor: `${activeAccent}88`,
-                    backgroundColor: `${activeAccent}22`,
-                    boxShadow: `0 0 12px ${activeAccent}35`,
-                  }
-                : undefined
-            }
           >
             <Dumbbell size={13} strokeWidth={isBrutalist ? 2.4 : 1.75} />
             {actionReminderConfig.enabled && (
@@ -1302,7 +1315,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                   ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] border border-[var(--md-sys-color-primary)]'
                   : 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)] border border-[var(--md-sys-color-outline-variant)]'
                 : parkedThoughts.length > 0
-                ? 'liquid-pill-active text-amber-300'
+                ? 'liquid-pill-active'
                 : 'liquid-pill-inactive text-zinc-400 hover:text-white'
             }`}
           >
@@ -1365,19 +1378,9 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                   ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] border border-[var(--md-sys-color-primary)]'
                   : 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)] border border-[var(--md-sys-color-outline-variant)] opacity-75'
                 : flipToFocusEnabled
-                ? 'border'
+                ? 'liquid-pill-active'
                 : 'liquid-pill-inactive text-zinc-500'
             }`}
-            style={
-              !isMaterial && !isBrutalist && flipToFocusEnabled
-                ? {
-                    color: activeAccent,
-                    borderColor: `${activeAccent}88`,
-                    backgroundColor: `${activeAccent}22`,
-                    boxShadow: `0 0 12px ${activeAccent}35`,
-                  }
-                : undefined
-            }
           >
             <Smartphone size={13} strokeWidth={isBrutalist ? 2.4 : 1.75} />
           </button>
@@ -1399,7 +1402,6 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 ? 'liquid-pill-active font-semibold'
                 : 'liquid-pill-inactive text-zinc-400'
             }`}
-            style={!isMaterial && !isBrutalist && activeSound !== 'none' ? { color: activeAccent } : undefined}
           >
             {activeSound !== 'none' ? (
               <>
@@ -1474,10 +1476,9 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                 onClick={() => handleSelectSound(track.id)}
                 className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-left liquid-spring cursor-pointer transition-all ${
                   activeSound === track.id
-                    ? 'liquid-pill-active text-white font-semibold'
+                    ? 'liquid-pill-active font-semibold'
                     : 'liquid-pill-inactive text-zinc-300 hover:text-white'
                 }`}
-                style={activeSound === track.id ? { borderColor: `${activeAccent}66` } : undefined}
               >
                 <span className="text-sm">{track.emoji}</span>
                 <div className="min-w-0">
@@ -2869,17 +2870,7 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               <button
                 type="submit"
                 disabled={!newThoughtInput.trim()}
-                className="px-3.5 py-2 rounded-xl border liquid-spring disabled:opacity-40 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1"
-                style={
-                  !isBrutalist
-                    ? {
-                        color: activeAccent,
-                        borderColor: `${activeAccent}88`,
-                        backgroundColor: `${activeAccent}22`,
-                        boxShadow: `0 0 12px ${activeAccent}35`,
-                      }
-                    : undefined
-                }
+                className="px-3.5 py-2 rounded-xl liquid-pill-active liquid-spring disabled:opacity-40 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1"
               >
                 <Plus size={13} strokeWidth={isBrutalist ? 2.5 : 2} />
                 <span>Park</span>

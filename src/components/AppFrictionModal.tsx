@@ -62,7 +62,7 @@ export const AppFrictionModal: React.FC<AppFrictionModalProps> = ({
         className={`relative overflow-hidden w-full max-w-sm p-5 sm:p-6 text-center space-y-4 ${
           isBrutalist
             ? 'modal-glass rounded-[12px]'
-            : 'rounded-2xl bg-zinc-900/80 backdrop-blur-xl border border-white/15 shadow-2xl'
+            : 'rounded-[22px] liquid-glass'
         }`}
       >
         {!isBrutalist && <ModalAmbientDrift />}

@@ -101,7 +101,7 @@ export function applySavedCustomFont(): void {
 
   const activeId = getActiveCustomFontId();
   const root = document.documentElement;
-  const defaultStack = "'Cooper Hewitt', system-ui, -apple-system, sans-serif";
+  const defaultStack = "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif";
 
   if (!activeId) {
     root.style.setProperty('--custom-font-family', defaultStack);

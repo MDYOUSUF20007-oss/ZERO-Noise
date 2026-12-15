@@ -284,6 +284,48 @@ export const brutalistEngine: ThemeEngineDefinition = {
       --nb-text-accent: var(--nb-pop-secondary);
     }
 
+    html[data-theme="brutalist"][data-brutalist-palette="ember"] {
+      --nb-pop: #F59E0B;
+      --nb-pop-ink: #111111;
+      --nb-pop-secondary: #14213D;
+      --nb-pop-secondary-ink: #FFFFFF;
+      --nb-pop-soft: #FEF3C7;
+      --nb-text-accent: #92400E;
+      --accent-rgb: 245, 158, 11;
+    }
+    html[data-theme="brutalist"][data-brutalist-mode="night"][data-brutalist-palette="ember"] {
+      --nb-pop-soft: #3D2808;
+      --nb-text-accent: var(--nb-pop);
+    }
+
+    html[data-theme="brutalist"][data-brutalist-palette="magenta"] {
+      --nb-pop: #EC4899;
+      --nb-pop-ink: #FFFFFF;
+      --nb-pop-secondary: #C6F432;
+      --nb-pop-secondary-ink: #111111;
+      --nb-pop-soft: #FCE7F3;
+      --nb-text-accent: #9D174D;
+      --accent-rgb: 236, 72, 153;
+    }
+    html[data-theme="brutalist"][data-brutalist-mode="night"][data-brutalist-palette="magenta"] {
+      --nb-pop-soft: #3F152B;
+      --nb-text-accent: var(--nb-pop);
+    }
+
+    html[data-theme="brutalist"][data-brutalist-palette="cyan"] {
+      --nb-pop: #22D3EE;
+      --nb-pop-ink: #111111;
+      --nb-pop-secondary: #0B0B0C;
+      --nb-pop-secondary-ink: #FFFFFF;
+      --nb-pop-soft: #CFFAFE;
+      --nb-text-accent: #0E7490;
+      --accent-rgb: 34, 211, 238;
+    }
+    html[data-theme="brutalist"][data-brutalist-mode="night"][data-brutalist-palette="cyan"] {
+      --nb-pop-soft: #10333B;
+      --nb-text-accent: var(--nb-pop);
+    }
+
     /* =======================================================================
        ROOT CANVAS & BOLD EDITORIAL TYPOGRAPHY
        ======================================================================= */
@@ -292,7 +334,7 @@ export const brutalistEngine: ThemeEngineDefinition = {
     html[data-theme="brutalist"] #root {
       background-color: var(--nb-canvas) !important;
       color: var(--nb-ink) !important;
-      font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
+      font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
       font-weight: 500;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -305,7 +347,7 @@ export const brutalistEngine: ThemeEngineDefinition = {
     html[data-theme="brutalist"] .font-display,
     html[data-theme="brutalist"] .font-heading,
     html[data-theme="brutalist"] .liquid-metric {
-      font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
+      font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
       letter-spacing: -0.025em;
     }
 

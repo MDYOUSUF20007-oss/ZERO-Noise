@@ -836,8 +836,15 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
     return [...stickyBookmarks, ...spotBookmarks].sort((a, b) => a.yPx - b.yPx);
   }, [stickies, spots]);
 
-  const { isMaterial, materialMode } = useInterfaceStyle();
+  const {
+    isMaterial,
+    materialMode,
+    isAero,
+    isDusk,
+    isBrutalist: isBrutalistStyle,
+  } = useInterfaceStyle();
   const isLightMaterial = isMaterial && materialMode === 'light';
+  const showBoardRimGlow = !(isBrutalist || isBrutalistStyle || isMaterial || isAero || isDusk);
   const isDrawMode = activeTool !== 'select';
   const notesTokens = getZeroSuiteThemeTokens('notes', isBrutalist, isMaterial, isLightMaterial);
   const brutalNotes = BRUTALIST_SUITE_COLORS.notes;
@@ -1313,6 +1320,30 @@ export const ZeroBoardPanel: React.FC<ZeroBoardPanelProps> = ({
           backgroundSize: '20px 20px',
         }}
       >
+        {/* Ultra-subtle Fluent Glass edge-only rim glow */}
+        {showBoardRimGlow && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 rounded-[inherit] p-[1px] pointer-events-none overflow-hidden z-20"
+            style={{
+              mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+              WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+              maskComposite: 'exclude',
+              WebkitMaskComposite: 'xor',
+            }}
+          >
+            <div
+              className="dock-rim-orbit absolute left-1/2 top-1/2 w-[240%] aspect-square pointer-events-none"
+              style={{
+                minWidth: `${Math.ceil(boardHeight * 2.4)}px`,
+                background:
+                  'conic-gradient(from 0deg at 50% 50%, rgba(139, 92, 246, 0.28) 0deg, rgba(255, 255, 255, 0.12) 24deg, transparent 72deg, transparent 170deg, rgba(139, 92, 246, 0.24) 195deg, rgba(255, 255, 255, 0.10) 216deg, transparent 260deg, transparent 345deg, rgba(139, 92, 246, 0.28) 360deg)',
+                opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 0.42)',
+              }}
+            />
+          </div>
+        )}
+
         {/* Main Scratchpad Card (Rich Text + Lecture Pins) */}
         <div className="relative z-10 p-3 sm:p-4">
           <div

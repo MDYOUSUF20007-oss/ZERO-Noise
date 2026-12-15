@@ -49,10 +49,8 @@ export const GlassCard: React.FC<GlassCardProps> = ({
       ? 'rounded-[12px]'
       : isMaterial
       ? 'rounded-[20px]'
-      : ambientDrift
-      ? 'rounded-2xl bg-zinc-900/80 backdrop-blur-xl border border-white/15 shadow-2xl'
       : 'rounded-[22px]'
-  } overflow-hidden ${ambientDrift && !isFlatEngine ? '' : 'liquid-glass'} font-sans ${staggerClass} ${interactiveClasses} ${className}`;
+  } overflow-hidden liquid-glass font-sans ${staggerClass} ${interactiveClasses} ${className}`;
 
   // Strip opaque classic/bespoke style overrides so active theme surface styling stays clean
   const cleanedStyle: CSSProperties | undefined = style

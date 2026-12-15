@@ -18,6 +18,8 @@ export interface ZeroSuiteAppDescriptor {
   shortName: string;
   tagline: string;
   accentHex: string;
+  tintHex: string;
+  accentRgb: string;
   softBg: string;
   borderHex: string;
 }
@@ -43,6 +45,8 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     shortName: 'ZeroTube',
     tagline: 'Whitelist-locked full-length lectures & chapters',
     accentHex: '#F43F5E',
+    tintHex: '#FB7185',
+    accentRgb: '244, 63, 94',
     softBg: 'rgba(244, 63, 94, 0.14)',
     borderHex: 'rgba(244, 63, 94, 0.42)',
   },
@@ -53,6 +57,8 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     shortName: 'ZeroDocs',
     tagline: '100% offline vertical PDF reader & local PDF toolkit',
     accentHex: '#0EA5E9',
+    tintHex: '#38BDF8',
+    accentRgb: '14, 165, 233',
     softBg: 'rgba(14, 165, 233, 0.14)',
     borderHex: 'rgba(14, 165, 233, 0.42)',
   },
@@ -63,6 +69,8 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     shortName: 'Notes',
     tagline: 'Timestamped formulas & lecture jump pins',
     accentHex: '#8B5CF6',
+    tintHex: '#C4B5FD',
+    accentRgb: '139, 92, 246',
     softBg: 'rgba(139, 92, 246, 0.14)',
     borderHex: 'rgba(139, 92, 246, 0.42)',
   },
@@ -73,6 +81,8 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     shortName: 'Studio',
     tagline: 'Unified Creative & Study Hub with split workspaces',
     accentHex: '#F59E0B',
+    tintHex: '#FBBF24',
+    accentRgb: '245, 158, 11',
     softBg: 'rgba(245, 158, 11, 0.14)',
     borderHex: 'rgba(245, 158, 11, 0.42)',
   },

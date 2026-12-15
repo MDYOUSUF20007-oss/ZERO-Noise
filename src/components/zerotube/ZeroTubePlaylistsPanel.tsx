@@ -78,10 +78,16 @@ export const ZeroTubePlaylistsPanel: React.FC<ZeroTubePlaylistsPanelProps> = ({
           type="submit"
           disabled={!newName.trim()}
           className="px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer disabled:opacity-40 liquid-spring shrink-0"
-          style={{
-            backgroundColor: 'var(--accent-primary)',
-            color: 'var(--text-on-accent)',
-          }}
+          style={
+            {
+              backgroundColor: 'rgba(244, 63, 94, 0.22)',
+              color: '#FFE4E6',
+              border: '1px solid rgba(244, 63, 94, 0.36)',
+              boxShadow:
+                'inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 18px -4px rgba(0, 0, 0, 0.45)',
+              '--btn-rim-color': '#F43F5E',
+            } as React.CSSProperties
+          }
         >
           <FolderPlus size={12} />
           <span>Create</span>
@@ -113,6 +119,7 @@ export const ZeroTubePlaylistsPanel: React.FC<ZeroTubePlaylistsPanelProps> = ({
                 className={`px-2 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-1 cursor-pointer liquid-spring ${
                   isIn ? 'liquid-pill-active' : 'liquid-pill-inactive'
                 }`}
+                style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
               >
                 {isIn ? <Check size={10} /> : <Plus size={10} />}
                 <span>{pl.name}</span>
@@ -140,6 +147,7 @@ export const ZeroTubePlaylistsPanel: React.FC<ZeroTubePlaylistsPanelProps> = ({
                   className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer liquid-spring ${
                     isSel ? 'liquid-pill-active' : 'liquid-pill-inactive'
                   }`}
+                  style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                 >
                   {pl.name} ({pl.items.length})
                 </button>
@@ -159,6 +167,7 @@ export const ZeroTubePlaylistsPanel: React.FC<ZeroTubePlaylistsPanelProps> = ({
                       type="button"
                       onClick={() => onEnqueuePlaylist(activePlaylist)}
                       className="px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 cursor-pointer liquid-pill-inactive liquid-spring"
+                      style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
                     >
                       <ListPlus size={11} />
                       <span>Queue All</span>
@@ -169,7 +178,12 @@ export const ZeroTubePlaylistsPanel: React.FC<ZeroTubePlaylistsPanelProps> = ({
                     aria-label={`Delete playlist ${activePlaylist.name}`}
                     onClick={() => onDeletePlaylist(activePlaylist.id)}
                     className="p-1.5 rounded-full cursor-pointer opacity-70 hover:opacity-100 liquid-pill-inactive"
-                    style={{ color: 'var(--text-muted)' }}
+                    style={
+                      {
+                        color: 'var(--text-muted)',
+                        '--btn-rim-color': '#F43F5E',
+                      } as React.CSSProperties
+                    }
                   >
                     <Trash2 size={11} />
                   </button>
@@ -196,6 +210,7 @@ export const ZeroTubePlaylistsPanel: React.FC<ZeroTubePlaylistsPanelProps> = ({
                       >
                         <button
                           type="button"
+                          data-no-rim="true"
                           onClick={() =>
                             onPlayLecture({
                               videoId: lec.videoId,
@@ -209,7 +224,7 @@ export const ZeroTubePlaylistsPanel: React.FC<ZeroTubePlaylistsPanelProps> = ({
                               isLive: Boolean(lec.isLive),
                             })
                           }
-                          className="flex items-center gap-2.5 flex-1 min-w-0 text-left cursor-pointer"
+                          className="flex items-center gap-2.5 flex-1 min-w-0 rounded-lg text-left cursor-pointer"
                         >
                           <div className="w-14 aspect-video rounded-lg overflow-hidden shrink-0 relative bg-black/30">
                             {lec.thumbnailUrl ? (
@@ -247,7 +262,12 @@ export const ZeroTubePlaylistsPanel: React.FC<ZeroTubePlaylistsPanelProps> = ({
                           aria-label={`Remove ${lec.title} from ${activePlaylist.name}`}
                           onClick={() => onRemoveFromPlaylist(activePlaylist.id, lec.videoId)}
                           className="p-1.5 rounded-full cursor-pointer opacity-60 hover:opacity-100 shrink-0"
-                          style={{ color: 'var(--text-muted)' }}
+                          style={
+                            {
+                              color: 'var(--text-muted)',
+                              '--btn-rim-color': '#F43F5E',
+                            } as React.CSSProperties
+                          }
                         >
                           <X size={12} />
                         </button>

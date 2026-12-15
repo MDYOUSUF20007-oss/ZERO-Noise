@@ -81,8 +81,11 @@ export const ZeroTubeVideoCard: React.FC<ZeroTubeVideoCardProps> = React.memo(
       >
         <button
           type="button"
+          data-no-rim="true"
           onClick={() => onSelect(payload)}
-          className="w-full text-left cursor-pointer flex-1 flex flex-col focus-visible:outline-none"
+          className={`w-full text-left cursor-pointer flex-1 flex flex-col focus-visible:outline-none ${
+            onEnqueue ? 'rounded-t-2xl' : 'rounded-2xl'
+          }`}
         >
           {/* 16:9 Thumbnail */}
           <div
@@ -200,9 +203,10 @@ export const ZeroTubeVideoCard: React.FC<ZeroTubeVideoCardProps> = React.memo(
               type="button"
               onClick={() => onEnqueue(payload)}
               disabled={isQueued || isCurrent}
-              className={`px-2.5 py-1 text-[10px] font-mono font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-65 ${
+              className={`px-2.5 py-1 rounded-xl text-[10px] font-mono font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-65 ${
                 isQueued ? 'liquid-pill-active' : 'liquid-pill-inactive'
               }`}
+              style={{ '--btn-rim-color': '#F43F5E' } as React.CSSProperties}
             >
               {isQueued ? <Check size={10} /> : <ListPlus size={10} />}
               <span>{isCurrent ? 'Now Playing' : isQueued ? 'Queued' : '+ Queue'}</span>

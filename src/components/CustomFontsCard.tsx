@@ -218,7 +218,7 @@ export const CustomFontsCard: React.FC<CustomFontsCardProps> = ({
           }`}
         >
           <RotateCcw size={12} />
-          <span>Default (Cooper Hewitt)</span>
+          <span>Default (Plus Jakarta Sans)</span>
           {activeId === null && <CheckCircle2 size={13} />}
         </button>
 

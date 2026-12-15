@@ -46,8 +46,8 @@ export const ActionReminderAlertModal: React.FC<ActionReminderAlertModalProps> =
           : isMaterial
           ? 'bg-black/50 backdrop-blur-sm'
           : isFluentGlass
-          ? 'bg-black/75 backdrop-blur-md'
-          : 'bg-black/85 backdrop-blur-lg'
+          ? 'bg-black/55 backdrop-blur-md'
+          : 'bg-black/75 backdrop-blur-lg'
       } ${isVisible ? 'opacity-100' : 'opacity-0'}`}
       onClick={handleDismiss}
     >

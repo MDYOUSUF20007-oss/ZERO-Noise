@@ -67,13 +67,13 @@ export const AMBIENT_DRIFT_CSS = `
   }
 
   html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]) .ambient-mesh-node-1 {
-    animation: ambientMeshGlideA 24s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+    animation: ambientMeshGlideA 48s cubic-bezier(0.42, 0, 0.58, 1) infinite;
   }
   html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]) .ambient-mesh-node-2 {
-    animation: ambientMeshGlideB 28s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+    animation: ambientMeshGlideB 56s cubic-bezier(0.42, 0, 0.58, 1) infinite;
   }
   html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]) .ambient-mesh-node-3 {
-    animation: ambientMeshGlideC 32s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+    animation: ambientMeshGlideC 64s cubic-bezier(0.42, 0, 0.58, 1) infinite;
   }
 
   /* -------------------------------------------------------------
@@ -135,11 +135,11 @@ export const AMBIENT_DRIFT_CSS = `
   }
 
   html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]):not([data-glass-engine="eco"]) .dock-ambient-drift-a {
-    animation: dockAmbientDriftA 7.5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    animation: dockAmbientDriftA 15s cubic-bezier(0.37, 0, 0.63, 1) infinite;
   }
 
   html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]):not([data-glass-engine="eco"]) .dock-ambient-drift-b {
-    animation: dockAmbientDriftB 9.5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    animation: dockAmbientDriftB 19s cubic-bezier(0.37, 0, 0.63, 1) infinite;
   }
 
   html[data-ambient-drift="true"]:not([data-gpu-safeguard="true"]):not([data-glass-engine="eco"]) .dock-rim-orbit {
@@ -162,7 +162,7 @@ export const BASE_ENGINE_BRIDGE_CSS = `
   html, body, #root {
     background-color: #090A0E !important;
     color: #f0f4f8 !important;
-    font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
+    font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
     font-weight: 400;
     background-image: none !important;
     -webkit-font-smoothing: antialiased;
@@ -463,10 +463,10 @@ export const BASE_ENGINE_BRIDGE_CSS = `
      Bold Architectural Typography & Natural Letter-casing
      ------------------------------------------------------------- */
   body, .font-sans {
-    font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
+    font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
   }
   h1, h2, h3, h4, .font-display, .font-heading, .liquid-metric {
-    font-family: var(--custom-font-family, 'Cooper Hewitt', system-ui, -apple-system, sans-serif) !important;
+    font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
     letter-spacing: -0.02em;
   }
   .liquid-metric {
