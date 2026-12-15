@@ -1,14 +1,12 @@
 ﻿import React, { type CSSProperties } from 'react';
 import type { ObsidianCardProps } from './ObsidianCard';
-import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { ModalAmbientDrift } from './ModalAmbientDrift';
 
 export type GlassCardProps = ObsidianCardProps;
 
 /**
- * Adaptive Surface Card:
- * - Fluent Glass: Frosted acrylic glass with subtle specular highlight
- * - Material Dusk: Material 3 tonal filled container (no specular glare)
+ * Aurora Glass Surface Card:
+ * Frosted dark glass with hairline border and top specular highlight.
  */
 export const GlassCard: React.FC<GlassCardProps> = ({
   headerContent,
@@ -31,28 +29,19 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   'data-amoled-banner': dataAmoledBanner,
   'data-restricted-guide': dataRestrictedGuide,
 }) => {
-  const { isMaterial, isBrutalist } = useInterfaceStyle();
-  const isFlatEngine = isMaterial || isBrutalist;
   const resolvedHeaderClass = headerClassName ?? 'p-4 sm:p-5';
   const resolvedFooterClass = footerClassName ?? 'px-4 sm:px-5 py-3';
   const widthClass = fullWidth ? 'w-full' : '';
 
   const interactiveClasses =
     onClick && !disabled
-      ? 'cursor-pointer liquid-spring zn-hover-float hover:brightness-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]'
+      ? 'cursor-pointer liquid-spring zn-hover-float hover:brightness-105 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--zn-border-strong,rgba(255,255,255,0.17))]'
       : '';
 
   const staggerClass = typeof staggerIndex === 'number' ? 'zn-stagger-item' : '';
 
-  const sharedClassName = `relative flex flex-col justify-between ${widthClass} ${
-    isBrutalist
-      ? 'rounded-[12px]'
-      : isMaterial
-      ? 'rounded-[20px]'
-      : 'rounded-[22px]'
-  } overflow-hidden liquid-glass font-sans ${staggerClass} ${interactiveClasses} ${className}`;
+  const sharedClassName = `relative flex flex-col justify-between ${widthClass} rounded-[22px] overflow-hidden zn-card font-sans ${staggerClass} ${interactiveClasses} ${className}`;
 
-  // Strip opaque classic/bespoke style overrides so active theme surface styling stays clean
   const cleanedStyle: CSSProperties | undefined = style
     ? (() => {
         const {
@@ -67,40 +56,41 @@ export const GlassCard: React.FC<GlassCardProps> = ({
       })()
     : undefined;
 
-  const passthroughStyle: CSSProperties | undefined =
-    typeof staggerIndex === 'number'
-      ? {
-          ...cleanedStyle,
-          '--zn-stagger-idx': staggerIndex,
-        } as CSSProperties
-      : cleanedStyle;
+  const surfaceStyle: CSSProperties = {
+    background: 'var(--zn-surface-glass, rgba(24, 24, 29, 0.70))',
+    backdropFilter: 'blur(22px) saturate(140%)',
+    WebkitBackdropFilter: 'blur(22px) saturate(140%)',
+    border: '1px solid var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
+    boxShadow:
+      'var(--zn-specular-top, inset 0 1px 0 rgba(255, 255, 255, 0.13)), 0 18px 42px -14px rgba(0, 0, 0, 0.6)',
+    ...cleanedStyle,
+    ...(typeof staggerIndex === 'number'
+      ? ({ '--zn-stagger-idx': staggerIndex } as CSSProperties)
+      : undefined),
+  };
 
   const innerMarkup = (
     <>
-      {/* Top Specular Optical Highlight Rim (Fluent Glass only) */}
-      {!isFlatEngine && (
-        <>
-          <div
-            aria-hidden="true"
-            className="absolute top-0 left-4 right-4 h-[1px] pointer-events-none z-20"
-            style={{
-              background:
-                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.28) 18%, rgba(255,255,255,0.78) 50%, rgba(255,255,255,0.28) 82%, transparent 100%)',
-              opacity: 'var(--glass-specular-opacity, 0.525)',
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none z-10 rounded-[inherit]"
-            style={{
-              background:
-                'radial-gradient(120% 60% at 14% 0%, rgba(255,255,255,0.06) 0%, transparent 55%)',
-            }}
-          />
-        </>
-      )}
+      {/* Top Specular Optical Highlight Rim */}
+      <div
+        aria-hidden="true"
+        className="absolute top-0 left-4 right-4 h-[1px] pointer-events-none z-20"
+        style={{
+          background:
+            'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.22) 18%, rgba(255,255,255,0.62) 50%, rgba(255,255,255,0.22) 82%, transparent 100%)',
+          opacity: 0.55,
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none z-10 rounded-[inherit]"
+        style={{
+          background:
+            'radial-gradient(120% 60% at 14% 0%, rgba(255,255,255,0.05) 0%, transparent 55%)',
+        }}
+      />
 
-      {ambientDrift && !isFlatEngine && <ModalAmbientDrift />}
+      {ambientDrift && <ModalAmbientDrift />}
       {overlays}
 
       {/* Tier 1: Primary Content */}
@@ -111,17 +101,8 @@ export const GlassCard: React.FC<GlassCardProps> = ({
         <div
           className="relative z-10 shrink-0 border-t"
           style={{
-            borderColor: isBrutalist
-              ? 'var(--nb-border-color, #111111)'
-              : isMaterial
-              ? 'var(--md-sys-color-outline-variant)'
-              : 'rgba(255,255,255,0.08)',
-            borderTopWidth: isBrutalist ? '2px' : undefined,
-            backgroundColor: isBrutalist
-              ? 'var(--nb-surface-alt, #F6ECDA)'
-              : isMaterial
-              ? 'var(--md-sys-color-surface-container)'
-              : 'var(--glass-row-bg, rgba(0, 0, 0, 0.35))',
+            borderColor: 'var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
+            backgroundColor: 'rgba(14, 14, 18, 0.52)',
           }}
         >
           <div className={resolvedFooterClass}>{footerContent}</div>
@@ -142,7 +123,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
         data-amoled-banner={dataAmoledBanner}
         data-restricted-guide={dataRestrictedGuide}
         className={sharedClassName}
-        style={passthroughStyle}
+        style={surfaceStyle}
       >
         {innerMarkup}
       </form>
@@ -162,7 +143,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
         data-amoled-banner={dataAmoledBanner}
         data-restricted-guide={dataRestrictedGuide}
         className={`items-stretch text-left ${sharedClassName}`}
-        style={passthroughStyle}
+        style={surfaceStyle}
       >
         {innerMarkup}
       </button>
@@ -191,7 +172,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
       data-amoled-banner={dataAmoledBanner}
       data-restricted-guide={dataRestrictedGuide}
       className={sharedClassName}
-      style={passthroughStyle}
+      style={surfaceStyle}
     >
       {innerMarkup}
     </div>

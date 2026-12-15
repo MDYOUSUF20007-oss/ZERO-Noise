@@ -235,7 +235,7 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                         : isMaterial
                         ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] font-sans text-[10px] font-bold uppercase tracking-wider mb-2'
                         : isFluentGlass
-                        ? 'inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full liquid-inset text-cyan-200 font-sans text-[10px] font-semibold uppercase tracking-wider mb-2'
+                        ? 'inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full zn-chip-active text-white font-sans text-[10px] font-semibold uppercase tracking-wider mb-2'
                         : isBespoke
                         ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-neutral-950 border border-blue-500 text-blue-400 font-mono text-[10px] font-semibold uppercase tracking-wider mb-2'
                         : 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider mb-1.5 animate-pulse'
@@ -343,7 +343,7 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                           isBrutalist
                             ? 'font-mono text-[9px] font-extrabold px-2 py-0.5 rounded-[6px] bg-[var(--nb-pop-soft)] border-[1.5px] border-[var(--nb-border-color)] text-[var(--nb-ink)]'
                             : isFluentGlass
-                            ? 'font-sans text-[9px] font-semibold px-2.5 py-0.5 rounded-full liquid-inset text-cyan-200'
+                            ? 'font-sans text-[9px] font-semibold px-2.5 py-0.5 rounded-full zn-chip-active text-white'
                             : isBespoke
                             ? 'font-mono text-[9px] font-semibold px-2 py-0.5 rounded-sm bg-neutral-950 border border-neutral-800 text-blue-400'
                             : 'text-[9px] font-bold px-2 py-0.5 rounded-full'
@@ -929,7 +929,7 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                   : isMaterial
                   ? 'w-full py-3.5 px-4 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-sans font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition-transform'
                   : isFluentGlass
-                  ? 'w-full py-3 px-4 rounded-2xl liquid-pill-active font-sans font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2'
+                  ? 'w-full py-3 px-4 rounded-2xl zn-btn-pearl font-sans font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2'
                   : isBespoke
                   ? 'w-full py-3 px-4 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-sans font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors duration-75'
                   : 'w-full py-3 px-4 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition-all'

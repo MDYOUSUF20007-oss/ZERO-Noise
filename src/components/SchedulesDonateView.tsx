@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+﻿import React, { useState, useEffect, lazy, Suspense } from 'react';
 import {
   FIRST_DONATION_BONUS_INR,
   KOFI_URL,
@@ -25,7 +25,8 @@ import type {
   CloudAutoBackupStatus,
   CloudReminderInterval,
 } from '../types';
-import { useInterfaceStyle, AMOLED_ACCENTS } from '../context/interfaceStyleStore';
+import { useInterfaceStyle } from '../context/interfaceStyleStore';
+import { ThemeSelectorCard } from './ThemeSelectorCard';
 import { CustomFontsCard } from './CustomFontsCard';
 import { evaluatePermissionPriority } from '../utils/permissionPriority';
 import { RestrictedSettingsGuideCard } from './RestrictedSettingsGuideCard';
@@ -229,40 +230,14 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
   onRecalibrateHabitProfile,
 }) => {
   const {
-    theme,
-    setTheme,
-    accent,
-    setAccent,
-    availableThemes,
-    isBespoke,
-    isFluentGlass,
-    isMaterialYou,
-    isMaterial,
-    materialMode,
-    setMaterialMode,
-    aeroPalette,
-    setAeroPalette,
-    isBrutalist,
-    brutalistMode,
-    setBrutalistMode,
-    brutalistPalette,
-    setBrutalistPalette,
-    materialYouSeed: _ctxMaterialYouSeed,
-    setMaterialYouSeed: _ctxSetMaterialYouSeed,
-    fluentOrbIntensity,
-    setFluentOrbIntensity,
-    fluentGlassStrength,
-    setFluentGlassStrength,
-    gpuThermalSafeguard,
-    setGpuThermalSafeguard,
-    ambientDriftEnabled,
-    setAmbientDriftEnabled,
-    glassEngine,
-    setGlassEngine,
     targetFps,
     setTargetFps,
   } = useInterfaceStyle();
-  const isModernFont = isBespoke || isFluentGlass || isMaterialYou || isMaterial || isBrutalist;
+  const isBespoke = false;
+  const isFluentGlass = true;
+  const isMaterial = false;
+  const isBrutalist = false;
+  const isModernFont = true;
 
   const [cloudNotice, setCloudNotice] = useState<{ ok: boolean; message: string } | null>(null);
   const supporterBadgeUnlocked = Boolean(isZeroSupporter ?? (hasClaimedFirstDonationParachute || isDeveloper));
@@ -750,997 +725,111 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
       {/* Active Section Content Container */}
       <div key={effectiveSection} className="zn-view-enter space-y-5">
       {/* SECTION 0: THEME SETTINGS (INTERFACE STYLE + 2 TONAL ACCENT COLORS + COMMUNITY MODS) */}
+      {/* SECTION 0: THEME SETTINGS (AURORA GLASS LOCKED ACTIVE) */}
       {effectiveSection === 'themes' && (
         <div className="space-y-4">
-          {/* Dedicated Runtime Switcher Card */}
-          <div className="theme-card p-4 sm:p-5 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div
-                  className={
-                    isBrutalist
-                      ? 'w-8 h-8 rounded-[8px] bg-[var(--nb-pop)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] flex items-center justify-center shrink-0'
-                      : 'w-8 h-8 rounded-xl theme-bg-secondary flex items-center justify-center shrink-0 border theme-border'
-                  }
-                >
-                  <Sliders
-                    size={15}
-                    strokeWidth={isBrutalist ? 2.4 : 1.75}
-                    className={isBrutalist ? 'text-[var(--nb-pop-ink)]' : 'theme-text-accent'}
-                  />
-                </div>
-                <div className="min-w-0">
-                  <h2 className="text-xs theme-text-primary font-semibold uppercase tracking-wider">
-                    Interface Style
-                  </h2>
-                  <p className="text-[11px] theme-text-muted">
-                    {isBrutalist
-                      ? `Neo-Brutalism • ${brutalistMode === 'night' ? 'Night (Carbon Ink)' : 'Day (Cream Paper)'}`
-                      : isMaterial
-                      ? `Material Dusk • ${materialMode === 'dark' ? 'Night (Twilight)' : 'Day (Porcelain)'}`
-                      : 'Fluent Glass • VisionOS Liquid Acrylic'}
-                  </p>
-                </div>
+          <ThemeSelectorCard />
+
+          {/* Display Refresh Rate & Target FPS (24, 30, 60, 90, 120 FPS / Native) */}
+          <div
+            className="zn-card rounded-[22px] p-4 sm:p-5 space-y-3"
+            style={{
+              background: 'var(--zn-surface-glass, rgba(24, 24, 29, 0.70))',
+              backdropFilter: 'blur(22px) saturate(140%)',
+              WebkitBackdropFilter: 'blur(22px) saturate(140%)',
+              border: '1px solid var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
+              boxShadow: 'var(--zn-specular-top, inset 0 1px 0 rgba(255, 255, 255, 0.13))',
+            }}
+          >
+            <div className="flex items-center justify-between">
+              <div className="min-w-0">
+                <label className="text-xs font-semibold block" style={{ color: 'var(--zn-text-primary, #F7F7FA)' }}>
+                  Display Refresh Rate &amp; Target FPS
+                </label>
+                <p className="text-[11px] leading-tight" style={{ color: 'var(--zn-text-secondary, rgba(247, 247, 250, 0.64))' }}>
+                  Sync Android SurfaceFlinger &amp; UI frame pacing from 24Hz to 120Hz
+                </p>
               </div>
-              <span className="text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full theme-pill-active border shrink-0">
-                Active &amp; Calibrated
+              <span className="zn-chip-active text-[10px] font-mono px-2.5 py-0.5 rounded-full uppercase shrink-0">
+                {targetFps === 0 ? 'Display Sync' : `${targetFps} FPS`}
               </span>
             </div>
 
-            {/* Interface Style Choice Grid */}
-            <div className="grid grid-cols-1 gap-3">
-              {availableThemes.map((engineDef) => {
-                const isSelected = engineDef.id === 'material' ? isMaterial : theme === engineDef.id;
+            {/* 6 FPS Pill Selector */}
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { label: '24 FPS', value: 24, note: 'Cinematic' },
+                { label: '30 FPS', value: 30, note: 'Power Saver' },
+                { label: '60 FPS', value: 60, note: 'Standard' },
+                { label: '90 FPS', value: 90, note: 'High Refresh' },
+                { label: '120 FPS', value: 120, note: 'Flagship' },
+                { label: 'Native', value: 0, note: 'Display Sync' },
+              ].map((fpsOption) => {
+                const isActive = targetFps === fpsOption.value;
                 return (
                   <button
-                    key={engineDef.id}
+                    key={fpsOption.label}
                     type="button"
                     onClick={() => {
-                      haptics.tick(900);
-                      setTheme(engineDef.id);
+                      haptics.tick(isActive ? 500 : 850);
+                      setTargetFps(fpsOption.value);
                     }}
-                    className={`w-full p-3.5 text-left border transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
-                      isBrutalist ? 'rounded-[10px] liquid-spring' : 'rounded-2xl'
-                    } ${
-                      isSelected
-                        ? isBrutalist
-                          ? 'border-[2.5px] border-[var(--nb-border-color)] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] shadow-[3px_3px_0_0_var(--nb-shadow-color)]'
-                          : isMaterial
-                          ? 'border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
-                          : 'border-[var(--accent-primary,#f43f5e)] bg-[var(--accent-soft,rgba(244,63,94,0.16))] shadow-[0_0_16px_var(--liquid-accent-soft-glow)]'
-                        : isBrutalist
-                        ? 'border-2 border-[var(--nb-border-color)] bg-[var(--nb-surface-alt)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] hover:bg-[var(--nb-pop-soft)]'
-                        : 'theme-border theme-bg-secondary/40 hover:theme-bg-secondary/70'
+                    className={`py-2 px-2 rounded-xl border text-center flex flex-col items-center justify-center transition-all cursor-pointer ${
+                      isActive
+                        ? 'zn-chip-active font-semibold shadow-md'
+                        : 'bg-white/[0.055] border-white/10 text-zinc-400 hover:text-white'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 w-full">
-                      <div
-                        className={`font-semibold text-xs flex items-center gap-2 flex-wrap min-w-0 ${
-                          isSelected && isBrutalist ? 'text-[#111111] font-extrabold' : 'theme-text-primary'
-                        }`}
-                      >
-                        <span className="whitespace-nowrap">{engineDef.name}</span>
-                        <span
-                          className={`text-[9px] uppercase px-2 py-0.5 rounded-full font-mono border whitespace-nowrap shrink-0 ${
-                            isSelected
-                              ? isBrutalist
-                                ? 'border-[1.5px] border-[#111111] bg-white text-[#111111] font-bold'
-                                : isMaterial
-                                ? 'border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary-container)]'
-                                : 'border-[var(--accent-primary,#f43f5e)] text-[var(--liquid-accent-tint,var(--accent-primary,#f43f5e))]'
-                              : isBrutalist
-                              ? 'border-[var(--nb-border-color)] bg-[var(--nb-surface)] text-[var(--nb-ink)]'
-                              : 'theme-border theme-text-muted'
-                          }`}
-                        >
-                          {engineDef.badge}
-                        </span>
-                      </div>
-                      {isSelected && (
-                        isBrutalist ? (
-                          <CheckCircle2 size={15} strokeWidth={2.5} className="shrink-0 text-[#111111]" />
-                        ) : isMaterial ? (
-                          <CheckCircle2 size={15} className="shrink-0 text-[var(--md-sys-color-primary)]" />
-                        ) : (
-                          <span className="w-2 h-2 rounded-full bg-[var(--accent-primary,#f43f5e)] shadow-[0_0_8px_var(--accent-primary,#f43f5e)] animate-pulse shrink-0" />
-                        )
-                      )}
-                    </div>
-
-                    <p
-                      className={`text-[11px] leading-relaxed line-clamp-2 ${
-                        isSelected && isBrutalist ? 'text-[#111111]/85 font-medium' : 'theme-text-muted'
-                      }`}
-                    >
-                      {engineDef.description}
-                    </p>
-
-                    <div className="flex items-center gap-1.5 pt-1">
-                      {engineDef.id === 'fluent' ? (
-                        <>
-                          <div
-                            className="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0 bg-[#08090c]"
-                            title="Deep Silicate Night Canvas"
-                          />
-                          <div
-                            className="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0 bg-[#161b26]"
-                            title="Frosted Silicate Glass Surface"
-                          />
-                          <div
-                            className="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0 bg-[#cbd5e1]"
-                            title="Specular Highlight Rim"
-                          />
-                          <div
-                            className="w-3.5 h-3.5 rounded-full border border-white/30 shrink-0"
-                            style={{
-                              backgroundColor: 'var(--accent-primary, #f43f5e)',
-                              boxShadow: '0 0 6px var(--accent-primary, #f43f5e)',
-                            }}
-                            title="Active AMOLED Accent"
-                          />
-                        </>
-                      ) : engineDef.id === 'brutalist' ? (
-                        <>
-                          <div
-                            className="w-3.5 h-3.5 rounded-sm border-[1.5px] border-[#111111] shrink-0 bg-[#FFF6E5]"
-                            title="Cream Paper Print"
-                          />
-                          <div
-                            className="w-3.5 h-3.5 rounded-sm border-[1.5px] border-[#111111] shrink-0 bg-[#FFFFFF]"
-                            title="Poster Card Block"
-                          />
-                          <div
-                            className="w-3.5 h-3.5 rounded-sm border-[1.5px] border-[#111111] shrink-0 bg-[#FFE500]"
-                            title="Acid Volt Primary"
-                          />
-                          <div
-                            className="w-3.5 h-3.5 rounded-sm border-[1.5px] border-[#111111] shrink-0 bg-[#FF4D2E]"
-                            title="Signal Vermilion Accent"
-                          />
-                        </>
-                      ) : (
-                        <>
-                          <div
-                            className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0 bg-[#F3EDE8]"
-                            title="Warm Porcelain Day"
-                          />
-                          <div
-                            className="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0 bg-[#24283F]"
-                            title="Deep Twilight Night"
-                          />
-                          <div
-                            className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0 bg-[#353B5B]"
-                            title="Twilight Indigo Ink"
-                          />
-                          <div
-                            className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0 bg-[#E69F86]"
-                            title="Sunset Peach Accent"
-                          />
-                        </>
-                      )}
-                      <span
-                        className={`text-[9px] ml-auto font-mono ${
-                          isSelected && isBrutalist ? 'text-[#111111] font-bold' : 'theme-text-muted'
-                        }`}
-                      >
-                        {isSelected ? 'ACTIVE' : 'SELECT'}
-                      </span>
-                    </div>
+                    <span className="text-xs font-bold leading-tight" style={{ color: 'var(--zn-text-primary, #F7F7FA)' }}>
+                      {fpsOption.label}
+                    </span>
+                    <span className="text-[9px] leading-tight mt-0.5" style={{ color: 'var(--zn-text-muted, rgba(247, 247, 250, 0.40))' }}>
+                      {fpsOption.note}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Fluent Glass Calibration Controls (Active only in Fluent Glass mode) */}
-            {!isMaterial && !isBrutalist && (
-              <>
-                {/* Premium AMOLED Accent Color Palette */}
-                <div className="pt-3 border-t theme-border space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <Sparkles size={13} style={{ color: 'var(--liquid-accent-tint, var(--accent-primary, #f43f5e))' }} />
-                        <label className="text-xs font-semibold theme-text-primary block">
-                          AMOLED Accent Palette
-                        </label>
-                      </div>
-                      <p className="text-[11px] theme-text-muted leading-tight mt-0.5">
-                        High-contrast, pure-glow accents calibrated for deep AMOLED dark mode
-                      </p>
-                    </div>
-                    <span
-                      className="text-[10px] font-mono px-2.5 py-0.5 rounded-full uppercase shrink-0 font-bold border transition-colors"
-                      style={{
-                        borderColor: 'var(--accent-primary, #f43f5e)',
-                        color: 'var(--liquid-accent-tint, var(--accent-primary, #f43f5e))',
-                        backgroundColor: 'var(--accent-soft, rgba(244, 63, 94, 0.16))',
-                        boxShadow: '0 0 10px var(--liquid-accent-soft-glow, rgba(244, 63, 94, 0.2))',
-                      }}
-                    >
-                      {AMOLED_ACCENTS.find((a) => a.id === accent)?.name ?? 'Volt Lime'}
-                    </span>
-                  </div>
-
-                  {/* 8 AMOLED Color Card Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {AMOLED_ACCENTS.map((item, idx) => {
-                      const isSelected = accent === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            haptics.tick(950);
-                            setAccent(item.id);
-                          }}
-                          style={{ '--zn-stagger-idx': idx * 0.45 } as React.CSSProperties}
-                          className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between gap-2 liquid-spring zn-hover-float zn-stagger-item ${
-                            isSelected
-                              ? 'border-[var(--accent-primary,#f43f5e)] bg-[var(--accent-soft,rgba(244,63,94,0.16))] shadow-[0_0_18px_var(--liquid-accent-soft-glow)] ring-1 ring-[var(--accent-primary,#f43f5e)]'
-                              : 'theme-border theme-bg-secondary/40 hover:theme-bg-secondary/80'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2 w-full">
-                            <span
-                              className="w-4 h-4 rounded-full shrink-0 border border-white/25 transition-transform"
-                              style={{
-                                backgroundColor: item.color,
-                                boxShadow: isSelected
-                                  ? `0 0 12px ${item.color}, 0 0 4px #ffffff`
-                                  : `0 0 6px ${item.color}88`,
-                                transform: isSelected ? 'scale(1.12)' : 'scale(1)',
-                              }}
-                            />
-                            {isSelected && (
-                              <span
-                                className="w-1.5 h-1.5 rounded-full shrink-0 animate-pulse"
-                                style={{ backgroundColor: item.color, boxShadow: `0 0 6px ${item.color}` }}
-                              />
-                            )}
-                          </div>
-
-                          <div className="min-w-0 w-full space-y-0.5">
-                            <span className="text-[11px] font-bold theme-text-primary leading-tight block truncate">
-                              {item.name}
-                            </span>
-                            <span className="text-[10px] theme-text-muted leading-tight font-mono block truncate">
-                              {item.subtitle}
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Ambient Glow Intensity Slider */}
-                <div className="pt-3 border-t theme-border space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-semibold theme-text-primary block">
-                      Ambient Glow Intensity
-                    </label>
-                    <span className="text-[10px] font-mono tabular-nums text-zinc-400">
-                      {Math.round(fluentOrbIntensity * 100)}%
-                      <span className="text-zinc-500 ml-1.5">
-                        {fluentOrbIntensity === 0
-                          ? '• Stealth AMOLED'
-                          : fluentOrbIntensity < 0.3
-                          ? '• Subtle'
-                          : fluentOrbIntensity < 0.6
-                          ? '• Balanced'
-                          : '• Radiant'}
-                      </span>
-                    </span>
-                  </div>
-
-                  {/* Slider Track */}
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      step="5"
-                      value={Math.round(fluentOrbIntensity * 100)}
-                      onChange={(e) => {
-                        const val = Number(e.target.value) / 100;
-                        setFluentOrbIntensity(val);
-                        haptics.tick(600 + val * 600);
-                      }}
-                      className="w-full cursor-pointer h-1.5 rounded-lg bg-zinc-800"
-                      style={{
-                        accentColor: 'var(--accent-primary, #f43f5e)',
-                        '--range-progress': `${Math.round(fluentOrbIntensity * 100)}%`,
-                      } as React.CSSProperties}
-                      aria-label="Ambient Glow Intensity"
-                    />
-                  </div>
-
-                  {/* 3 Quick Presets */}
-                  <div className="grid grid-cols-3 gap-2 pt-0.5">
-                    {[
-                      { label: 'Stealth (0%)', value: 0 },
-                      { label: 'Subtle (35%)', value: 0.35 },
-                      { label: 'Radiant (75%)', value: 0.75 },
-                    ].map((preset) => {
-                      const isActive = Math.abs(fluentOrbIntensity - preset.value) < 0.05;
-                      return (
-                        <button
-                          key={preset.label}
-                          type="button"
-                          onClick={() => {
-                            haptics.tick(850);
-                            setFluentOrbIntensity(preset.value);
-                          }}
-                          className={`py-1.5 px-2 text-[10px] font-medium rounded-full border transition-all text-center ${
-                            isActive
-                              ? 'theme-pill-active font-semibold'
-                              : 'theme-pill text-zinc-300 hover:text-white'
-                          }`}
-                        >
-                          {preset.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Fluent Glass Strength & Transparency Slider */}
-                <div className="pt-3 border-t theme-border space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-semibold theme-text-primary block">
-                      Glass Strength &amp; Transparency
-                    </label>
-                    <span className="text-[10px] font-mono tabular-nums text-zinc-300">
-                      {Math.round(fluentGlassStrength * 100)}%
-                      <span className="text-zinc-400 ml-1.5">
-                        {fluentGlassStrength <= 0.15
-                          ? '• Ultra-Clear'
-                          : fluentGlassStrength < 0.35
-                          ? '• High Transparency'
-                          : fluentGlassStrength < 0.65
-                          ? '• Balanced Glass'
-                          : fluentGlassStrength < 0.85
-                          ? '• Frosted Acrylic'
-                          : '• Deep Frost'}
-                      </span>
-                    </span>
-                  </div>
-
-                  {/* Live Optical Glass Preview Box */}
-                  <div className="relative w-full rounded-2xl p-3.5 overflow-hidden border theme-border bg-[#07090e] select-none">
-                    <div
-                      aria-hidden="true"
-                      className="absolute -top-6 -right-4 w-36 h-36 rounded-full pointer-events-none blur-xl transition-all duration-300"
-                      style={{
-                        background:
-                          'radial-gradient(circle, var(--accent-primary, #f43f5e) 0%, var(--accent-soft, rgba(244,63,94,0.22)) 52%, transparent 80%)',
-                        opacity: Math.max(0.22, fluentOrbIntensity),
-                      }}
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute -bottom-6 left-4 w-28 h-28 rounded-full pointer-events-none blur-xl transition-all duration-300"
-                      style={{
-                        background:
-                          'radial-gradient(circle, rgba(186, 210, 255, 0.35) 0%, rgba(99, 102, 241, 0.14) 55%, transparent 82%)',
-                        opacity: Math.max(0.18, fluentOrbIntensity * 0.85),
-                      }}
-                    />
-                    <div className="relative z-10 glass-card p-3.5 rounded-[18px] border">
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <div className="flex items-center gap-1.5">
-                          <Layers size={13} style={{ color: 'var(--liquid-accent-tint, var(--accent-primary, #f43f5e))' }} />
-                          <span className="text-xs font-semibold theme-text-primary">
-                            Optical Refraction Preview
-                          </span>
-                        </div>
-                        <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full liquid-pill-active shrink-0">
-                          {Math.round(fluentGlassStrength * 100)}%
-                        </span>
-                      </div>
-                      <p className="text-[11px] theme-text-secondary leading-relaxed">
-                        VisionOS silicate frost with Fresnel rim &amp; {AMOLED_ACCENTS.find((a) => a.id === accent)?.name ?? 'Rose Coral'} refraction.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Slider Track */}
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="range"
-                      min="5"
-                      max="100"
-                      step="5"
-                      value={Math.round(fluentGlassStrength * 100)}
-                      onChange={(e) => {
-                        const val = Number(e.target.value) / 100;
-                        setFluentGlassStrength(val);
-                        haptics.tick(600 + val * 600);
-                      }}
-                      className="w-full cursor-pointer h-1.5 rounded-lg bg-zinc-800"
-                      style={{
-                        accentColor: 'var(--accent-primary, #f43f5e)',
-                        '--range-progress': `${Math.round(((fluentGlassStrength * 100 - 5) / 95) * 100)}%`,
-                      } as React.CSSProperties}
-                      aria-label="Glass Strength &amp; Transparency"
-                    />
-                  </div>
-
-                  {/* 3 Quick Presets */}
-                  <div className="grid grid-cols-3 gap-2 pt-0.5">
-                    {[
-                      { label: 'Clear (20%)', value: 0.20 },
-                      { label: 'Balanced (50%)', value: 0.50 },
-                      { label: 'Frosted (80%)', value: 0.80 },
-                    ].map((preset) => {
-                      const isActive = Math.abs(fluentGlassStrength - preset.value) < 0.05;
-                      return (
-                        <button
-                          key={preset.label}
-                          type="button"
-                          onClick={() => {
-                            haptics.tick(850);
-                            setFluentGlassStrength(preset.value);
-                          }}
-                          className={`py-1.5 px-2 text-[10px] font-medium rounded-full border transition-all text-center ${
-                            isActive
-                              ? 'theme-pill-active font-semibold'
-                              : 'theme-pill text-zinc-300 hover:text-white'
-                          }`}
-                        >
-                          {preset.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* GPU Battery & Thermal Safeguard Switch */}
-                <div className="pt-3 border-t theme-border space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-xl theme-bg-secondary flex items-center justify-center shrink-0 border theme-border">
-                        <Zap
-                          size={15}
-                          strokeWidth={1.75}
-                          className={gpuThermalSafeguard ? 'text-amber-400' : 'theme-text-muted'}
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <label className="text-xs font-semibold theme-text-primary block truncate">
-                          GPU Battery &amp; Thermal Safeguard
-                        </label>
-                        <p className="text-[11px] theme-text-muted leading-tight">
-                          Disables heavy blur shaders &amp; pauses mesh drift for cool, low-battery 60FPS
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={gpuThermalSafeguard}
-                      onClick={() => {
-                        haptics.tick(gpuThermalSafeguard ? 600 : 900);
-                        setGpuThermalSafeguard(!gpuThermalSafeguard);
-                      }}
-                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                        gpuThermalSafeguard ? 'bg-amber-500' : 'bg-zinc-800'
-                      }`}
-                      aria-label="Toggle GPU Battery & Thermal Safeguard"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
-                          gpuThermalSafeguard ? 'translate-x-5' : 'translate-x-0'
-                        }`}
-                      />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Glass Surface Engine Toggle */}
-                <div className="pt-3 border-t theme-border space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div className="min-w-0">
-                      <label className="text-xs font-semibold theme-text-primary block">
-                        Glass Surface Engine
-                      </label>
-                      <p className="text-[11px] theme-text-muted leading-tight">
-                        Switch between original high-fidelity acrylic blur or eco shaderless
-                      </p>
-                    </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full liquid-pill-active uppercase shrink-0">
-                      {glassEngine === 'acrylic' ? 'Acrylic Blur' : 'Eco Matte'}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      { id: 'acrylic', label: 'Acrylic Glass', note: 'Backdrop blur' },
-                      { id: 'eco', label: 'Eco Shaderless', note: '0ms GPU pass' },
-                    ].map((opt) => {
-                      const isSel = glassEngine === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => {
-                            haptics.tick(isSel ? 500 : 850);
-                            setGlassEngine(opt.id as any);
-                          }}
-                          className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer liquid-spring ${
-                            isSel
-                              ? 'liquid-pill-active'
-                              : 'theme-border theme-bg-secondary/40 hover:theme-bg-secondary/70'
-                          }`}
-                        >
-                          <div className="font-semibold text-xs theme-text-primary flex items-center justify-between">
-                            <span>{opt.label}</span>
-                            {isSel && (
-                              <span
-                                className="w-2 h-2 rounded-full"
-                                style={{
-                                  backgroundColor: 'var(--accent-primary, #f43f5e)',
-                                  boxShadow: '0 0 8px var(--accent-primary, #f43f5e)',
-                                }}
-                              />
-                            )}
-                          </div>
-                          <span className="text-[10px] theme-text-muted block mt-0.5">{opt.note}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Optional Ambient Drift Animation Toggle */}
-                <div className="pt-3 border-t theme-border flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <label className="text-xs font-semibold theme-text-primary block truncate">
-                      Ambient Mesh Drift
-                    </label>
-                    <p className="text-[11px] theme-text-muted leading-tight">
-                      Smooth kinetic respiration drift across ambient canvas (44s-60s multi-axis loop)
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={ambientDriftEnabled}
-                    onClick={() => {
-                      haptics.tick(ambientDriftEnabled ? 600 : 900);
-                      setAmbientDriftEnabled(!ambientDriftEnabled);
-                    }}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      ambientDriftEnabled ? '' : 'bg-zinc-800'
-                    }`}
-                    style={{
-                      backgroundColor: ambientDriftEnabled ? 'var(--accent-primary, #f43f5e)' : undefined,
-                    }}
-                    aria-label="Toggle Ambient Mesh Drift"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
-                        ambientDriftEnabled ? 'translate-x-5' : 'translate-x-0'
-                      }`}
-                    />
-                  </button>
-                </div>
-              </>
-            )}
-
-            {/* Neo-Brutalism Controls (Canvas Mode + Poster Palette) */}
-            {isBrutalist && (
-              <div className="pt-3 border-t-2 border-[var(--nb-border-color)] space-y-4">
-                {/* Canvas Mode Selector (Day Paper vs Night Carbon) */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <label className="text-xs font-extrabold theme-text-primary block">
-                        Canvas Surface
-                      </label>
-                      <p className="text-[11px] theme-text-muted leading-tight">
-                        Switch between Cream Paper Print and Night Carbon Ink poster boards
-                      </p>
-                    </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-[6px] uppercase shrink-0 font-extrabold border-2 border-[var(--nb-border-color)] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)]">
-                      {brutalistMode === 'night' ? 'Carbon' : 'Paper'}
-                    </span>
-                  </div>
-
-                  <div
-                    role="group"
-                    aria-label="Neo-Brutalism appearance mode"
-                    className="grid grid-cols-2 gap-2 p-1.5 rounded-[10px] bg-[var(--nb-surface-alt)] border-2 border-[var(--nb-border-color)]"
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={brutalistMode === 'paper'}
-                      onClick={() => {
-                        haptics.tick(900);
-                        setBrutalistMode('paper');
-                      }}
-                      className={`min-h-[42px] px-3 py-2 rounded-[7px] flex items-center justify-center gap-2 text-xs font-extrabold transition-all cursor-pointer border-2 ${
-                        brutalistMode === 'paper'
-                          ? 'bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
-                          : 'border-transparent text-[var(--nb-ink-secondary)] hover:bg-[var(--nb-pop-soft)]'
-                      }`}
-                    >
-                      <Sun size={14} strokeWidth={2.3} />
-                      <span>Day · Paper</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={brutalistMode === 'night'}
-                      onClick={() => {
-                        haptics.tick(900);
-                        setBrutalistMode('night');
-                      }}
-                      className={`min-h-[42px] px-3 py-2 rounded-[7px] flex items-center justify-center gap-2 text-xs font-extrabold transition-all cursor-pointer border-2 ${
-                        brutalistMode === 'night'
-                          ? 'bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]'
-                          : 'border-transparent text-[var(--nb-ink-secondary)] hover:bg-[var(--nb-pop-soft)]'
-                      }`}
-                    >
-                      <Moon size={14} strokeWidth={2.3} />
-                      <span>Night · Carbon</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Brutalist Poster Palette */}
-                <div className="space-y-2.5 pt-2 border-t-2 border-[var(--nb-border-color)]">
-                  <div className="flex items-center justify-between">
-                    <div className="min-w-0">
-                      <label className="text-xs font-extrabold theme-text-primary block">
-                        Poster Accent Palette
-                      </label>
-                      <p className="text-[11px] theme-text-muted leading-tight">
-                        High-contrast screenprint accent blocks paired with bold ink borders
-                      </p>
-                    </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-[6px] uppercase shrink-0 font-extrabold border-2 border-[var(--nb-border-color)] bg-[var(--nb-surface)] text-[var(--nb-ink)]">
-                      {({
-                        volt: 'Volt Northline',
-                        cobalt: 'Sapphire Flux',
-                        crimson: 'Solar Coral',
-                        mint: 'Glacier Mint',
-                        tangerine: 'Ember Coral',
-                        lavender: 'Electric Violet',
-                        bauhaus: 'Bauhaus Signal',
-                        lime: 'Acid Lime',
-                        indigo: 'Obsidian Indigo',
-                        ember: 'Solaris Amber',
-                        magenta: 'Hyper Magenta',
-                        cyan: 'Cryo Cyan',
-                      } as Record<string, string>)[brutalistPalette] ?? 'Volt Northline'}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {[
-                      { id: 'volt', name: 'Volt Northline', color: '#C6F432', secondary: '#EC6745', note: 'Volt Lime + Ember' },
-                      { id: 'cobalt', name: 'Sapphire Flux', color: '#3B82F6', secondary: '#FF6B5B', note: 'Cobalt + Coral' },
-                      { id: 'crimson', name: 'Solar Coral', color: '#FF6B5B', secondary: '#F4EDE0', note: 'Tidwell 60/30/10' },
-                      { id: 'mint', name: 'Glacier Mint', color: '#34D399', secondary: '#8B5CF6', note: 'Mint + Violet' },
-                      { id: 'tangerine', name: 'Ember Coral', color: '#EC6745', secondary: '#234E4B', note: 'Ledgerly 60/30/10' },
-                      { id: 'lavender', name: 'Electric Violet', color: '#8B5CF6', secondary: '#E8DCC4', note: 'Fernwood 60/30/10' },
-                      { id: 'bauhaus', name: 'Bauhaus Signal', color: '#EF4444', secondary: '#22D3EE', note: 'Signal Red + Cryo' },
-                      { id: 'lime', name: 'Acid Lime', color: '#84CC16', secondary: '#EC4899', note: 'Lime + Magenta' },
-                      { id: 'indigo', name: 'Obsidian Indigo', color: '#6366F1', secondary: '#C6F432', note: 'Indigo + Volt' },
-                      { id: 'ember', name: 'Solaris Amber', color: '#F59E0B', secondary: '#14213D', note: 'Amber + Navy' },
-                      { id: 'magenta', name: 'Hyper Magenta', color: '#EC4899', secondary: '#C6F432', note: 'Magenta + Volt' },
-                      { id: 'cyan', name: 'Cryo Cyan', color: '#22D3EE', secondary: '#0B0B0C', note: 'Cryo + Obsidian' },
-                    ].map((p) => {
-                      const isSelected = brutalistPalette === p.id;
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          aria-pressed={isSelected}
-                          onClick={() => {
-                            haptics.tick(900);
-                            setBrutalistPalette(p.id as any);
-                          }}
-                          className={`p-2.5 rounded-[10px] border-2 border-[var(--nb-border-color)] text-left transition-all cursor-pointer liquid-spring ${
-                            isSelected
-                              ? 'shadow-[3px_3px_0_0_var(--nb-shadow-color)] font-extrabold text-[#111111]'
-                              : 'bg-[var(--nb-surface)] text-[var(--nb-ink)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] hover:bg-[var(--nb-pop-soft)]'
-                          }`}
-                          style={isSelected ? { backgroundColor: p.color } : undefined}
-                        >
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              className="w-3.5 h-3.5 rounded-sm shrink-0 border-[1.5px] border-[#111111]"
-                              style={{ backgroundColor: p.color }}
-                            />
-                            <span
-                              className="w-3.5 h-3.5 rounded-sm shrink-0 border-[1.5px] border-[#111111]"
-                              style={{ backgroundColor: p.secondary }}
-                            />
-                            <span className="text-xs font-extrabold truncate">
-                              {p.name}
-                            </span>
-                          </div>
-                          <span
-                            className={`text-[10px] block mt-1 truncate ${
-                              isSelected ? 'text-[#111111]/85 font-semibold' : 'theme-text-muted'
-                            }`}
-                          >
-                            {p.note}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Ambient Poster Drift Toggle */}
-                <div className="pt-3 border-t-2 border-[var(--nb-border-color)] flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <label className="text-xs font-extrabold theme-text-primary block truncate">
-                      Ambient Poster Drift
-                    </label>
-                    <p className="text-[11px] theme-text-muted leading-tight">
-                      Slow kinetic drift on background geometric poster shapes (44s-60s loop)
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={ambientDriftEnabled}
-                    onClick={() => {
-                      haptics.tick(ambientDriftEnabled ? 600 : 900);
-                      setAmbientDriftEnabled(!ambientDriftEnabled);
-                    }}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-[var(--nb-border-color)] transition-colors duration-200 ease-in-out focus:outline-none ${
-                      ambientDriftEnabled ? 'bg-[var(--nb-pop)]' : 'bg-[var(--nb-surface-alt)]'
-                    }`}
-                    aria-label="Toggle Ambient Poster Drift"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none inline-block h-4 w-4 mt-[2px] ml-[2px] transform rounded-full border border-[var(--nb-border-color)] bg-[var(--nb-surface)] transition duration-200 ease-in-out ${
-                        ambientDriftEnabled ? 'translate-x-5' : 'translate-x-0'
-                      }`}
-                    />
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Material Dusk Controls (Appearance Mode + Tonal Seed Palette) */}
-            {isMaterial && (
-              <div className="pt-3 border-t theme-border space-y-4">
-                {/* M3 Segmented Appearance Mode Selector (Day Porcelain vs Night Twilight) */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <label className="text-xs font-semibold theme-text-primary block">
-                        Appearance Mode
-                      </label>
-                      <p className="text-[11px] theme-text-muted leading-tight">
-                        Switch between Aero Porcelain (Day) and Twilight Dusk (Night) tonal roles
-                      </p>
-                    </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full uppercase shrink-0 font-bold border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
-                      {materialMode === 'dark' ? 'Night' : 'Day'}
-                    </span>
-                  </div>
-
-                  <div
-                    role="group"
-                    aria-label="Material appearance mode"
-                    className="grid grid-cols-2 p-1 rounded-full bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]"
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={materialMode === 'light'}
-                      onClick={() => {
-                        haptics.tick(900);
-                        setMaterialMode('light');
-                      }}
-                      className={`min-h-[42px] px-3 py-2 rounded-full flex items-center justify-center gap-2 text-xs font-semibold transition-colors cursor-pointer ${
-                        materialMode === 'light'
-                          ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
-                          : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
-                      }`}
-                    >
-                      <Sun size={14} strokeWidth={2} />
-                      <span>Day · Porcelain</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={materialMode === 'dark'}
-                      onClick={() => {
-                        haptics.tick(900);
-                        setMaterialMode('dark');
-                      }}
-                      className={`min-h-[42px] px-3 py-2 rounded-full flex items-center justify-center gap-2 text-xs font-semibold transition-colors cursor-pointer ${
-                        materialMode === 'dark'
-                          ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
-                          : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
-                      }`}
-                    >
-                      <Moon size={14} strokeWidth={2} />
-                      <span>Night · Twilight</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Material Seed Palette */}
-                <div className="space-y-2.5 pt-2 border-t border-[var(--md-sys-color-outline-variant)]">
-                  <div className="flex items-center justify-between">
-                    <div className="min-w-0">
-                      <label className="text-xs font-semibold theme-text-primary block">
-                        Material Seed Palette
-                      </label>
-                      <p className="text-[11px] theme-text-muted leading-tight">
-                        Adaptive tonal accents calibrated for Porcelain &amp; Twilight surfaces
-                      </p>
-                    </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full uppercase shrink-0 font-bold border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)]">
-                      {({
-                        orange: 'Sunset Peach',
-                        espresso: 'Twilight Navy',
-                        teal: 'Ocean Teal',
-                        sage: 'Sage Moss',
-                        plum: 'Dusk Plum',
-                        ochre: 'Warm Ochre',
-                        volt: 'Volt Lime',
-                        coral: 'Solar Coral',
-                        ember: 'Ember Coral',
-                        violet: 'Electric Violet',
-                        cryo: 'Cryo Cyan',
-                        magenta: 'Hyper Magenta',
-                      } as Record<string, string>)[aeroPalette] ?? 'Sunset Peach'}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {[
-                      { id: 'orange', name: 'Sunset Peach', color: '#E69F86', note: 'Warm Peach Seed' },
-                      { id: 'espresso', name: 'Twilight Navy', color: '#353B5B', note: 'Deep Indigo Seed' },
-                      { id: 'teal', name: 'Ocean Teal', color: '#2B7A78', note: 'Deep Lagoon Seed' },
-                      { id: 'sage', name: 'Sage Moss', color: '#5B7A63', note: 'Botanical Sage Seed' },
-                      { id: 'plum', name: 'Dusk Plum', color: '#7B527A', note: 'Velvet Plum Seed' },
-                      { id: 'ochre', name: 'Warm Ochre', color: '#9A6B2F', note: 'Golden Ochre Seed' },
-                      { id: 'volt', name: 'Volt Lime', color: '#C6F432', note: 'Northline 60/30/10' },
-                      { id: 'coral', name: 'Solar Coral', color: '#FF6B5B', note: 'Tidwell 60/30/10' },
-                      { id: 'ember', name: 'Ember Coral', color: '#EC6745', note: 'Ledgerly 60/30/10' },
-                      { id: 'violet', name: 'Electric Violet', color: '#8B5CF6', note: 'Fernwood 60/30/10' },
-                      { id: 'cryo', name: 'Cryo Cyan', color: '#22D3EE', note: 'Arctic Frost Seed' },
-                      { id: 'magenta', name: 'Hyper Magenta', color: '#EC4899', note: 'Neon Pulse Seed' },
-                    ].map((p) => {
-                      const isSelected = aeroPalette === p.id;
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          aria-pressed={isSelected}
-                          onClick={() => {
-                            haptics.tick(900);
-                            setAeroPalette(p.id as any);
-                          }}
-                          className={`p-2.5 rounded-2xl border text-left transition-colors cursor-pointer ${
-                            isSelected
-                              ? 'border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
-                              : 'border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container)]'
-                          }`}
-                        >
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/15"
-                              style={{ backgroundColor: p.color }}
-                            />
-                            <span className="text-xs font-bold truncate">
-                              {p.name}
-                            </span>
-                          </div>
-                          <span
-                            className={`text-[10px] block mt-1 truncate ${
-                              isSelected
-                                ? 'text-[var(--md-sys-color-on-primary-container)] opacity-80'
-                                : 'text-[var(--md-sys-color-on-surface-variant)]'
-                            }`}
-                          >
-                            {p.note}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Display Refresh Rate & Target FPS (24, 30, 60, 90, 120 FPS / Native) */}
-            <div className="pt-3 border-t theme-border space-y-2.5">
-              <div className="flex items-center justify-between">
-                <div className="min-w-0">
-                  <label className="text-xs font-semibold theme-text-primary block">
-                    Display Refresh Rate &amp; Target FPS
-                  </label>
-                  <p className="text-[11px] theme-text-muted leading-tight">
-                    Sync Android SurfaceFlinger &amp; UI frame pacing from 24Hz to 120Hz
-                  </p>
-                </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full liquid-pill-active uppercase shrink-0">
-                  {targetFps === 0 ? 'Display Sync' : `${targetFps} FPS`}
-                </span>
-              </div>
-
-              {/* 6 FPS Pill Selector */}
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { label: '24 FPS', value: 24, note: 'Cinematic' },
-                  { label: '30 FPS', value: 30, note: 'Power Saver' },
-                  { label: '60 FPS', value: 60, note: 'Standard' },
-                  { label: '90 FPS', value: 90, note: 'High Refresh' },
-                  { label: '120 FPS', value: 120, note: 'Flagship' },
-                  { label: 'Native', value: 0, note: 'Display Sync' },
-                ].map((fpsOption) => {
-                  const isActive = targetFps === fpsOption.value;
-                  return (
-                    <button
-                      key={fpsOption.label}
-                      type="button"
-                      onClick={() => {
-                        haptics.tick(isActive ? 500 : 850);
-                        setTargetFps(fpsOption.value);
-                      }}
-                      className={`py-2 px-2 rounded-xl border text-center flex flex-col items-center justify-center transition-all cursor-pointer ${
-                        isActive
-                          ? 'theme-pill-active font-semibold shadow-md'
-                          : 'theme-pill text-zinc-400 hover:text-white'
-                      }`}
-                    >
-                      <span className="text-xs font-bold theme-text-primary leading-tight">
-                        {fpsOption.label}
-                      </span>
-                      <span className="text-[9px] theme-text-muted leading-tight mt-0.5">
-                        {fpsOption.note}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center justify-between text-[10px] theme-text-muted pt-0.5">
-                <span className="flex items-center gap-1.5">
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      targetFps >= 90 ? 'bg-cyan-400 animate-pulse' : targetFps >= 60 ? 'bg-emerald-400' : 'bg-amber-400'
-                    }`}
-                  />
-                  {targetFps === 120
-                    ? '120Hz Flagship Ultra Smooth Compositing'
-                    : targetFps === 90
-                    ? '90Hz High-Refresh Motion Pacing'
-                    : targetFps === 60
-                    ? '60Hz Standard Fluid Performance'
-                    : targetFps === 30
-                    ? '30Hz Low Power Consumption'
-                    : targetFps === 24
-                    ? '24Hz LTPO Ultra-Low Thermal Mode'
-                    : 'Display Adaptive Sync Mode'}
-                </span>
-                <span className="font-mono">
-                  {targetFps === 0 ? 'SurfaceFlinger Auto' : `${targetFps}Hz Hardware Sync`}
-                </span>
-              </div>
+            <div className="flex items-center justify-between text-[10px] pt-0.5" style={{ color: 'var(--zn-text-muted, rgba(247, 247, 250, 0.40))' }}>
+              <span className="flex items-center gap-1.5">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${targetFps >= 90 ? 'animate-pulse' : ''}`}
+                  style={{
+                    background: 'var(--zn-aurora-gradient-primary, linear-gradient(135deg, #7B42F6 0%, #E03A8C 52%, #FF8A4C 100%))',
+                  }}
+                />
+                {targetFps === 120
+                  ? '120Hz Flagship Ultra Smooth Compositing'
+                  : targetFps === 90
+                  ? '90Hz High-Refresh Motion Pacing'
+                  : targetFps === 60
+                  ? '60Hz Standard Fluid Performance'
+                  : targetFps === 30
+                  ? '30Hz Low Power Consumption'
+                  : targetFps === 24
+                  ? '24Hz LTPO Ultra-Low Thermal Mode'
+                  : 'Display Adaptive Sync Mode'}
+              </span>
+              <span className="font-mono">
+                {targetFps === 0 ? 'SurfaceFlinger Auto' : `${targetFps}Hz Hardware Sync`}
+              </span>
             </div>
 
-            <div className="pt-2 border-t theme-border flex items-center justify-between text-[11px] theme-text-muted">
+            <div
+              className="pt-2 border-t flex items-center justify-between text-[11px]"
+              style={{
+                borderColor: 'var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
+                color: 'var(--zn-text-muted, rgba(247, 247, 250, 0.40))',
+              }}
+            >
               <span>Applies instantaneously — no restart required</span>
-              <span className="theme-text-primary font-semibold">Active &amp; Persistent</span>
+              <span className="font-semibold" style={{ color: 'var(--zn-text-primary, #F7F7FA)' }}>Active &amp; Persistent</span>
             </div>
           </div>
 
           {/* Custom Fonts (Personal / Local Use) */}
-          <CustomFontsCard isBrutalist={isBrutalist} isMaterial={isMaterial} />
+          <CustomFontsCard isBrutalist={false} isMaterial={false} />
         </div>
       )}
 
@@ -1757,13 +846,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
             </span>
             <button
               onClick={openAddScheduleModal}
-              className={`px-3.5 py-2 font-semibold text-xs flex items-center gap-1.5 cursor-pointer ${
-                isMaterial
-                  ? 'rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] font-sans font-semibold active:scale-95 transition-transform'
-                  : isBespoke
-                  ? 'rounded-md bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 transition-colors duration-75 font-sans'
-                  : 'obsidian-pill-active font-mono font-black rounded-xl active:scale-95 transition-all'
-              }`}
+              className="zn-btn-pearl px-4 py-2 rounded-full font-semibold text-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
             >
               <Plus size={14} />
               <span>Add Schedule</span>
@@ -1821,79 +904,26 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         onClick={() => onToggleSchedule(sched.id)}
                         aria-label={`Toggle ${sched.name}`}
                         style={
-                          isMaterial
-                            ? sched.isEnabled
-                              ? { backgroundColor: 'var(--md-sys-color-primary)', borderColor: 'var(--md-sys-color-primary)' }
-                              : { backgroundColor: 'var(--md-sys-color-surface-container-highest)', borderColor: 'var(--md-sys-color-outline)' }
-                            : sched.isEnabled
-                            ? isFluentGlass
-                              ? {
-                                  background: 'var(--accent-primary, #E69F86)',
-                                  borderColor: 'rgba(255, 255, 255, 0.45)',
-                                  boxShadow: '0 0 12px var(--liquid-accent-soft-glow)',
-                                }
-                              : isBespoke
-                              ? {
-                                  backgroundColor: '#2563EB',
-                                  borderColor: '#3B82F6',
-                                }
-                              : {
-                                  background:
-                                    'var(--accent-badge-gradient, linear-gradient(135deg, #FFFFFF 0%, #D4D4D8 100%))',
-                                  borderColor: 'rgba(var(--accent-rgb, 255, 255, 255), 0.75)',
-                                }
+                          sched.isEnabled
+                            ? {
+                                background:
+                                  'var(--zn-aurora-gradient-primary, linear-gradient(135deg, #7B42F6 0%, #E03A8C 52%, #FF8A4C 100%))',
+                                borderColor: 'rgba(255, 255, 255, 0.32)',
+                              }
                             : undefined
                         }
-                        className={`relative border shrink-0 toggle-track ${
-                          isMaterial
-                            ? 'w-12 h-6 rounded-full transition-colors'
-                            : isBespoke
-                            ? `w-11 h-6 rounded-sm transition-colors duration-75 ${
-                                sched.isEnabled
-                                  ? ''
-                                  : 'bg-neutral-950 border-neutral-700'
-                              }`
-                            : isFluentGlass
-                            ? `w-12 h-6 rounded-full transition-colors ${
-                                sched.isEnabled
-                                  ? ''
-                                  : 'liquid-track'
-                              }`
-                            : `w-12 h-6 rounded-full transition-colors ${
-                                sched.isEnabled
-                                  ? ''
-                                  : 'obsidian-inset-neutral'
-                              }`
+                        className={`relative border shrink-0 toggle-track w-12 h-6 rounded-full transition-colors ${
+                          sched.isEnabled ? '' : 'liquid-track'
                         }`}
                       >
                         <div
                           style={
-                            isMaterial
-                              ? { backgroundColor: sched.isEnabled ? 'var(--md-sys-color-on-primary)' : 'var(--md-sys-color-on-surface-variant)' }
-                              : sched.isEnabled
-                              ? {
-                                  backgroundColor: isBespoke || isFluentGlass
-                                    ? '#FFFFFF'
-                                    : 'var(--accent-badge-text, #09090B)',
-                                }
+                            sched.isEnabled
+                              ? { backgroundColor: '#FFFFFF' }
                               : undefined
                           }
-                          className={`w-4 h-4 transform toggle-thumb ${
-                            isMaterial
-                              ? `rounded-full transition-transform ${
-                                  sched.isEnabled ? 'translate-x-6' : 'translate-x-1'
-                                }`
-                              : isBespoke
-                              ? `rounded-sm transition-transform duration-75 ${
-                                  sched.isEnabled
-                                    ? 'translate-x-5'
-                                    : 'translate-x-1 bg-neutral-500'
-                                }`
-                              : `rounded-full transition-transform ${
-                                  sched.isEnabled
-                                    ? 'translate-x-6'
-                                    : 'translate-x-1 bg-zinc-500'
-                                }`
+                          className={`w-4 h-4 transform toggle-thumb rounded-full transition-transform ${
+                            sched.isEnabled ? 'translate-x-6' : 'translate-x-1 bg-zinc-500'
                           }`}
                         />
                       </button>
@@ -1904,30 +934,10 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                       {DAYS_OF_WEEK.map((day, idx) => (
                         <span
                           key={day}
-                          className={`text-[10px] px-2.5 py-0.5 ${
-                            isMaterial
-                              ? `rounded-full font-sans font-semibold ${
-                                  sched.days.includes(idx)
-                                    ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] border border-[var(--md-sys-color-primary)]'
-                                    : 'bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)] border border-[var(--md-sys-color-outline-variant)]'
-                                }`
-                              : isFluentGlass
-                              ? `rounded-full font-sans font-semibold ${
-                                  sched.days.includes(idx)
-                                    ? 'liquid-pill-active'
-                                    : 'liquid-pill-inactive'
-                                }`
-                              : isBespoke
-                              ? `rounded-sm font-sans font-semibold border ${
-                                  sched.days.includes(idx)
-                                    ? 'bg-blue-600 text-white border-blue-500'
-                                    : 'bg-neutral-950 text-neutral-500 border-neutral-800'
-                                }`
-                              : `rounded-md font-mono ${
-                                  sched.days.includes(idx)
-                                    ? 'obsidian-pill-active font-black'
-                                    : 'obsidian-inset-neutral text-zinc-500'
-                                }`
+                          className={`text-[10px] px-2.5 py-0.5 rounded-full font-sans font-semibold border ${
+                            sched.days.includes(idx)
+                              ? 'zn-chip-active border-transparent text-white'
+                              : 'bg-white/[0.055] border-white/10 text-zinc-400'
                           }`}
                         >
                           {day}
@@ -2980,47 +1990,21 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
             headerContent={
               <>
                 <div className="flex items-center gap-2.5 text-xs text-zinc-100 font-semibold uppercase tracking-wider">
-                  <div
-                    className={
-                      isFluentGlass
-                        ? 'liquid-squircle text-cyan-200'
-                        : `w-8 h-8 obsidian-icon-box flex items-center justify-center shrink-0 ${
-                            isBespoke ? 'rounded-md text-blue-500' : 'rounded-xl'
-                          }`
-                    }
-                  >
-                    <Palette
-                      size={15}
-                      strokeWidth={1.75}
-                      style={isModernFont ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
-                    />
+                  <div className="liquid-squircle text-white">
+                    <Palette size={15} strokeWidth={1.75} />
                   </div>
-                  <span>Theme Studio &amp; Interface Style</span>
+                  <span>Theme &amp; Surface Status</span>
                 </div>
-                <span
-                  className={`px-2.5 py-1.5 obsidian-inset text-[10px] font-semibold text-white uppercase shrink-0 ${
-                    isBespoke ? 'rounded-md' : 'rounded-xl font-bold'
-                  }`}
-                >
-                  Customize &rarr;
+                <span className="px-2.5 py-1.5 obsidian-inset text-[10px] font-semibold text-white uppercase shrink-0 rounded-xl font-bold">
+                  View &rarr;
                 </span>
               </>
             }
             footerContent={
               <>
-                <span>
-                  {isBrutalist
-                    ? `Neo-Brutalism (${brutalistMode === 'night' ? 'Carbon' : 'Paper'})`
-                    : isMaterial
-                    ? `Material Dusk (${materialMode === 'dark' ? 'Night' : 'Day'})`
-                    : 'Fluent Glass'}
-                </span>
+                <span>Aurora Glass</span>
                 <strong className="theme-text-primary uppercase font-sans">
-                  {isBrutalist
-                    ? `${brutalistPalette === 'cobalt' ? 'Swiss Cobalt' : brutalistPalette === 'crimson' ? 'Crimson Pop' : 'Acid Volt'} Block`
-                    : isMaterial
-                    ? `${aeroPalette === 'espresso' ? 'Twilight Navy' : aeroPalette === 'teal' ? 'Teal' : aeroPalette === 'sage' ? 'Sage' : aeroPalette === 'plum' ? 'Plum' : aeroPalette === 'ochre' ? 'Ochre' : 'Sunset Peach'} Seed`
-                    : `${AMOLED_ACCENTS.find((a) => a.id === accent)?.name ?? 'Rose Coral'} AMOLED`}
+                  Locked Active
                 </strong>
               </>
             }
@@ -4501,24 +3485,10 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         key={day}
                         type="button"
                         onClick={() => toggleDaySelection(idx)}
-                        className={`flex-1 py-1.5 text-[10px] font-semibold ${
-                          isFluentGlass
-                            ? `rounded-full font-sans ${
-                                newDays.includes(idx)
-                                  ? 'liquid-pill-active'
-                                  : 'liquid-pill-inactive'
-                              }`
-                            : isBespoke
-                            ? `rounded-sm border transition-colors duration-75 ${
-                                newDays.includes(idx)
-                                  ? 'bg-blue-600 text-white border-blue-500'
-                                  : 'bg-neutral-950 text-neutral-400 border-neutral-800'
-                              }`
-                            : `rounded-lg font-bold transition-all ${
-                                newDays.includes(idx)
-                                  ? 'obsidian-pill-active'
-                                  : 'obsidian-inset-neutral text-zinc-400'
-                              }`
+                        className={`flex-1 py-1.5 text-[10px] font-semibold rounded-full font-sans border ${
+                          newDays.includes(idx)
+                            ? 'zn-chip-active border-transparent text-white'
+                            : 'bg-white/[0.055] border-white/10 text-zinc-400'
                         }`}
                       >
                         {day[0]}
