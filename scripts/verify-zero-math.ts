@@ -53,10 +53,7 @@ import {
 } from '../src/utils/achievements.ts';
 import { createHmac } from 'node:crypto';
 import {
-  AMOLED_GRADIENTS,
   DEFAULT_THEME_CONFIG,
-  KINDLE_PAPER_PRESETS,
-  MATTE_STUDIO_PRESETS,
   computeThemeRuntime,
   computeDynamicAccentTokens,
   resolveActiveAccentTokens,
@@ -64,6 +61,10 @@ import {
   sanitizeThemeConfig,
   normalizeInterfaceStyle,
 } from '../src/utils/themes.ts';
+import {
+  AVAILABLE_THEMES,
+  normalizeThemeId,
+} from '../src/themes/index.ts';
 import {
   PIXEL_GLYPHS_5X7,
   buildPixelClockLayout,
@@ -485,80 +486,33 @@ failIf(
 );
 console.log('PASS: Golden ZERO-SUPPORTER & All 6 Achievement Milestone Badges Verified');
 
-console.log('\n=== TEST 11: Theme Studio Palette Derivation & WCAG Contrast Safety ===');
-failIf(AMOLED_GRADIENTS.length === 14, 'Should define Pure + 13 Gradient AMOLED presets (14 total)');
-failIf(KINDLE_PAPER_PRESETS.length === 10, 'Should define 10 Paper like Kindle presets');
-failIf(MATTE_STUDIO_PRESETS.length === 10, 'Should define 10 Matte Studio presets');
-
-for (const preset of AMOLED_GRADIENTS) {
-  const rt = computeThemeRuntime({
-    ...DEFAULT_THEME_CONFIG,
-    family: 'amoled',
-    amoledGradient: preset.id,
-  });
-  failIf(rt.family === 'amoled' && rt.mode === 'dark', `AMOLED ${preset.id} must be dark`);
-  failIf(rt.cssVars['--zero-bg-primary'] === '#000000', `AMOLED ${preset.id} keeps 0% pitch black base`);
-  if (preset.id === 'pure') {
-    failIf(rt.cssVars['--zero-bg-image'] === 'none', 'Pure Pitch AMOLED must have no gradient');
-  } else {
-    failIf(rt.cssVars['--zero-bg-image'].includes('gradient'), `Gradient AMOLED ${preset.id} must render gradient`);
-  }
-}
-
-const kindleCustom = computeThemeRuntime({
-  ...DEFAULT_THEME_CONFIG,
-  family: 'kindle',
-  kindlePreset: 'custom',
-  kindlePaperColor: '#FAF3E0',
-  kindleInkAccent: '#1E40AF',
-});
-failIf(kindleCustom.mode === 'light', 'Paper like Kindle must use light color-scheme');
-failIf(kindleCustom.cssVars['--zero-bg-primary'] === '#FAF3E0', 'Custom Kindle paper hex should apply');
-failIf(kindleCustom.cssVars['--zero-accent'] === '#1E40AF', 'Custom Kindle ink accent should apply');
-
-// Safety clamp against illegible custom hex picks in Kindle light mode
-const kindleSafeClamp = computeThemeRuntime({
-  ...DEFAULT_THEME_CONFIG,
-  family: 'kindle',
-  kindlePreset: 'custom',
-  kindlePaperColor: '#09090B',
-  kindleInkAccent: '#FFFFFF',
-});
+console.log('\n=== TEST 11: Locked Aurora Glass Theme Runtime & Normalization ===');
 failIf(
-  getRelativeLuminance(kindleSafeClamp.cssVars['--zero-bg-primary']) >= 0.55,
-  'Kindle paper safety clamp must keep background readable for dark E-Ink text'
+  AVAILABLE_THEMES.length === 1 && AVAILABLE_THEMES[0].id === 'aurora-glass',
+  'AVAILABLE_THEMES must contain only the locked aurora-glass engine'
 );
-failIf(
-  getRelativeLuminance(kindleSafeClamp.cssVars['--zero-accent']) <= 0.55,
-  'Kindle ink safety clamp must keep custom ink legible against light paper'
-);
+failIf(normalizeThemeId('fluent_glass') === 'aurora-glass', "normalizeThemeId('fluent_glass') must return 'aurora-glass'");
+failIf(normalizeThemeId(null) === 'aurora-glass', "normalizeThemeId(null) must return 'aurora-glass'");
 
-const matteCustom = computeThemeRuntime({
-  ...DEFAULT_THEME_CONFIG,
-  family: 'matte',
-  mattePreset: 'custom',
-  matteBaseColor: '#161B22',
-  matteAccentColor: '#38BDF8',
-});
-failIf(matteCustom.mode === 'dark', 'Matte Studio must stay dark low-glare studio mode');
-failIf(matteCustom.cssVars['--zero-bg-primary'] === '#161B22', 'Custom Matte surface hex should apply');
-failIf(matteCustom.cssVars['--zero-accent'] === '#38BDF8', 'Custom Matte accent hex should apply');
+const auroraRuntime = computeThemeRuntime(DEFAULT_THEME_CONFIG);
+failIf(auroraRuntime.family === 'amoled' && auroraRuntime.mode === 'dark', 'Aurora Glass runtime must be dark');
+failIf(auroraRuntime.cssVars['--zero-bg-primary'] === '#060608', 'Aurora Glass runtime must use #060608 void base');
+failIf(auroraRuntime.cssVars['--zero-accent'] === '#E03A8C', 'Aurora Glass runtime must use #E03A8C accent');
+failIf(auroraRuntime.cssVars['--zero-bg-image'].includes('gradient'), 'Aurora Glass runtime must render ambient gradient');
+failIf(getRelativeLuminance(auroraRuntime.cssVars['--zero-bg-primary']) < 0.05, 'Aurora Glass base must stay deep dark');
 
-// Legacy ThemeStyle migration & short hex normalization
-failIf(sanitizeThemeConfig(null, 'oled').family === 'amoled', 'Legacy oled migrates to amoled');
-failIf(sanitizeThemeConfig(null, 'kindle').family === 'kindle', 'Legacy kindle stays kindle');
-failIf(sanitizeThemeConfig(null, 'matte').family === 'matte', 'Legacy matte stays matte');
-failIf(
-  sanitizeThemeConfig({ family: 'kindle', kindlePreset: 'custom', kindlePaperColor: '#abc' }).kindlePaperColor === '#AABBCC',
-  '3-digit custom hex should normalize cleanly to 6-digit uppercase'
-);
-// normalizeInterfaceStyle round-trip tests (Liquid Glass 3rd preset)
-failIf(normalizeInterfaceStyle('fluent_glass') === 'fluent_glass', "normalizeInterfaceStyle('fluent_glass') must return 'fluent_glass'");
-failIf(normalizeInterfaceStyle('bespoke') === 'bespoke', "normalizeInterfaceStyle('bespoke') must return 'bespoke'");
-failIf(normalizeInterfaceStyle('classic') === 'classic', "normalizeInterfaceStyle('classic') must return 'classic'");
-failIf(normalizeInterfaceStyle(null) === 'classic', "normalizeInterfaceStyle(null) must fall back to 'classic'");
-failIf(normalizeInterfaceStyle('unknown_value') === 'classic', "normalizeInterfaceStyle with unknown value must fall back to 'classic'");
-console.log('PASS: Theme Studio (AMOLED Gradients, Paper Kindle + Custom, Matte + Custom) Verified');
+const auroraAccent = resolveActiveAccentTokens(DEFAULT_THEME_CONFIG);
+const dynamicAccent = computeDynamicAccentTokens('#E03A8C');
+failIf(auroraAccent.hex === '#E03A8C' && dynamicAccent.hex === '#E03A8C', 'Active accent tokens must resolve to #E03A8C');
+
+failIf(sanitizeThemeConfig(null, 'oled').family === 'amoled', 'sanitizeThemeConfig must normalize to amoled');
+failIf(sanitizeThemeConfig({ family: 'kindle' }).family === 'amoled', 'sanitizeThemeConfig must lock family to amoled');
+failIf(normalizeInterfaceStyle('fluent_glass') === 'aurora-glass', "normalizeInterfaceStyle('fluent_glass') must return 'aurora-glass'");
+failIf(normalizeInterfaceStyle('bespoke') === 'aurora-glass', "normalizeInterfaceStyle('bespoke') must return 'aurora-glass'");
+failIf(normalizeInterfaceStyle('classic') === 'aurora-glass', "normalizeInterfaceStyle('classic') must return 'aurora-glass'");
+failIf(normalizeInterfaceStyle(null) === 'aurora-glass', "normalizeInterfaceStyle(null) must return 'aurora-glass'");
+failIf(normalizeInterfaceStyle('unknown_value') === 'aurora-glass', "normalizeInterfaceStyle('unknown_value') must return 'aurora-glass'");
+console.log('PASS: Locked Aurora Glass Theme Runtime & Normalization Verified');
 
 console.log('\n=== TEST 12: Signed .zbak Cloud Archive, Anti-Cheat HMAC & Weekly Reminder Policy ===');
 const nodeExpectedHmac = createHmac('sha256', 'zero-test-key').update('ZBAK1.salt.payload').digest('hex');
@@ -1413,9 +1367,9 @@ const dynamicAccentEmerald = computeDynamicAccentTokens('#10B981');
 const dynamicAccentCrimson = computeDynamicAccentTokens('#9F1239');
 failIf(
   dynamicAccentEmerald.rgb === '16, 185, 129' &&
-    dynamicAccentEmerald.badgeText === '#09090B' &&
-    dynamicAccentCrimson.badgeText === '#FFFFFF',
-  'Dynamic accent token generator must compute crisp dark/light metallic text contrast'
+    dynamicAccentEmerald.badgeText === '#F7F7FA' &&
+    dynamicAccentCrimson.badgeText === '#F7F7FA',
+  'Dynamic accent token generator must compute RGB and locked Aurora Glass badge text'
 );
 console.log('PASS: Widget Options, Daily/Weekly/Monthly/Merged-All Heatmaps & Dynamic Accents Verified');
 
@@ -1484,8 +1438,8 @@ const gradientResolved = resolveActiveAccentTokens(
   emeraldMock
 );
 failIf(
-  pureResolved.hex === '#FFFFFF' && gradientResolved.hex === '#C4B5FD',
-  'Active accent token helper must unify UI with active Theme Studio palette (ignoring legacy profile accent mismatches)'
+  pureResolved.hex === '#E03A8C' && gradientResolved.hex === '#E03A8C',
+  'Active accent token helper must lock UI to Aurora Glass #E03A8C (ignoring legacy profile accent mismatches)'
 );
 console.log('PASS: Void Pixelated Gradient Clock & WhatsApp-Style Brand Bag Visuals Verified');
 

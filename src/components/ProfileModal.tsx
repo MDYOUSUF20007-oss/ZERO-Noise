@@ -862,7 +862,7 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                     : isMaterial
                     ? 'var(--md-sys-color-primary)'
                     : isFluentGlass
-                    ? '#4FACFE'
+                    ? '#E03A8C'
                     : isBespoke
                     ? '#2563EB'
                     : 'var(--accent-hex, #FFFFFF)',

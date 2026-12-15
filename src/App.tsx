@@ -382,7 +382,7 @@ export function App() {
   };
 
   const isBespoke = store.interfaceStyle === 'bespoke' || store.interfaceStyle === 'minimalist' || store.interfaceStyle === 'minimal';
-  const isFluentGlass = store.interfaceStyle === 'fluent_glass' || store.interfaceStyle === 'fluent';
+  const isFluentGlass = true;
   const isAetherial = store.interfaceStyle === 'aetherial';
 
   // If Lock is active, THE VOID takes over everything
@@ -390,9 +390,9 @@ export function App() {
     return (
       <InterfaceStyleProvider
         interfaceStyle={store.interfaceStyle}
-        setInterfaceStyle={store.setInterfaceStyle}
+        setInterfaceStyle={(next) => store.setInterfaceStyle(next as typeof store.interfaceStyle)}
         materialYouSeed={store.materialYouSeed}
-        setMaterialYouSeed={store.setMaterialYouSeed}
+        setMaterialYouSeed={(s) => store.setMaterialYouSeed(s as typeof store.materialYouSeed)}
         materialYouAmoled={store.materialYouAmoled}
         setMaterialYouAmoled={store.setMaterialYouAmoled}
         themeConfig={store.themeConfig}
@@ -433,9 +433,9 @@ export function App() {
   return (
     <InterfaceStyleProvider
       interfaceStyle={store.interfaceStyle}
-      setInterfaceStyle={store.setInterfaceStyle}
+      setInterfaceStyle={(next) => store.setInterfaceStyle(next as typeof store.interfaceStyle)}
       materialYouSeed={store.materialYouSeed}
-      setMaterialYouSeed={store.setMaterialYouSeed}
+      setMaterialYouSeed={(s) => store.setMaterialYouSeed(s as typeof store.materialYouSeed)}
       materialYouAmoled={store.materialYouAmoled}
       setMaterialYouAmoled={store.setMaterialYouAmoled}
       themeConfig={store.themeConfig}

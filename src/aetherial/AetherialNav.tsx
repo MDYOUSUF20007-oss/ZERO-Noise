@@ -18,7 +18,7 @@ export const AetherialNav: React.FC<AetherialNavProps> = ({ activeTab, onTabChan
 
   return (
     <nav className="fixed bottom-0 w-full z-50 pb-safe pointer-events-none flex justify-center">
-      <div className="pointer-events-auto w-[calc(100%-2rem)] max-w-md mx-auto mb-4 h-16 rounded-full bg-[#191b24]/90 backdrop-blur-xl shadow-2xl flex items-center justify-around px-3 border border-white/10 select-none">
+      <div className="pointer-events-auto w-[calc(100%-2rem)] max-w-md mx-auto mb-4 h-16 rounded-full zn-bottom-dock flex items-center justify-around px-3 select-none">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -28,8 +28,8 @@ export const AetherialNav: React.FC<AetherialNavProps> = ({ activeTab, onTabChan
               onClick={() => onTabChange(tab.id)}
               className={`flex flex-col items-center justify-center min-w-[52px] min-h-[44px] px-3 py-1 rounded-full transition-all duration-200 active:scale-95 cursor-pointer ${
                 isActive
-                  ? 'text-[#38bdf8] drop-shadow-[0_0_12px_rgba(56,189,248,0.55)] font-semibold'
-                  : 'text-[#87929a] hover:text-[#e2e1ed] font-medium'
+                  ? 'text-[#E03A8C] drop-shadow-[0_0_12px_rgba(224,58,140,0.55)] font-semibold'
+                  : 'text-[var(--zn-text-secondary,rgba(247,247,250,0.64))] hover:text-[var(--zn-text-primary,#F7F7FA)] font-medium'
               }`}
             >
               {tab.icon}

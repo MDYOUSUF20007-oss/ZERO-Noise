@@ -60,21 +60,21 @@ export const AetherialController: React.FC<AetherialControllerProps> = ({
   // If in settings mode, display full settings overlay with back button
   if (settingsOverride) {
     return (
-      <div className="min-h-screen bg-[#11131b] text-[#e2e1ed] flex flex-col justify-start relative selection:bg-[#38bdf8] selection:text-[#001e2c] font-sans">
+      <div className="min-h-screen bg-[var(--zn-bg-void,#060608)] text-[var(--zn-text-primary,#F7F7FA)] flex flex-col justify-start relative selection:bg-[#E03A8C] selection:text-white font-sans">
         <header
-          className="sticky top-0 w-full z-40 bg-[#11131b]/95 backdrop-blur-xl border-b border-white/5 shadow-sm select-none"
+          className="sticky top-0 w-full z-40 bg-[#060608]/90 backdrop-blur-xl border-b border-[var(--zn-border-hairline,rgba(255,255,255,0.09))] shadow-sm select-none"
           style={{ paddingTop: 'var(--zero-safe-top)' }}
         >
           <div className="h-14 px-4 sm:px-6 flex items-center justify-between">
             <button
               type="button"
               onClick={() => setSettingsOverride(null)}
-              className="flex items-center gap-2 text-xs font-semibold text-[#38bdf8] hover:text-[#7bd0ff] transition-colors cursor-pointer"
+              className="flex items-center gap-2 text-xs font-semibold text-[#E03A8C] hover:text-[#FF8A4C] transition-colors cursor-pointer"
             >
               <ArrowLeft size={16} />
               <span>Back to Aetherial Focus</span>
             </button>
-            <span className="text-xs uppercase tracking-wider text-[#87929a] font-bold">
+            <span className="text-xs uppercase tracking-wider text-[var(--zn-text-muted,rgba(247,247,250,0.40))] font-bold">
               {settingsOverride.section === 'themes' ? 'Themes & Styles' : 'Settings & Routines'}
             </span>
           </div>
@@ -141,25 +141,25 @@ export const AetherialController: React.FC<AetherialControllerProps> = ({
   }
 
   return (
-    <div className="min-h-screen bg-[#11131b] text-[#e2e1ed] flex flex-col justify-between relative selection:bg-[#38bdf8] selection:text-[#001e2c] font-sans">
+    <div className="min-h-screen bg-[var(--zn-bg-void,#060608)] text-[var(--zn-text-primary,#F7F7FA)] flex flex-col justify-between relative selection:bg-[#E03A8C] selection:text-white font-sans">
       <AmbientBackground />
 
       {/* Top Status Bar Scrim */}
       <div
         aria-hidden="true"
-        className="fixed top-0 left-0 right-0 z-40 bg-[#11131b]/80 backdrop-blur-md pointer-events-none"
+        className="fixed top-0 left-0 right-0 z-40 bg-[#060608]/80 backdrop-blur-md pointer-events-none"
         style={{ height: 'var(--zero-safe-top)' }}
       />
 
       {/* Header */}
       <header
-        className="sticky top-0 w-full z-40 bg-[#11131b]/85 backdrop-blur-xl border-b border-white/5 shadow-sm select-none"
+        className="sticky top-0 w-full z-40 bg-[#060608]/85 backdrop-blur-xl border-b border-[var(--zn-border-hairline,rgba(255,255,255,0.09))] shadow-sm select-none"
         style={{ paddingTop: 'var(--zero-safe-top)' }}
       >
         <div className="h-16 px-4 sm:px-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="font-extrabold text-lg tracking-tight text-[#38bdf8]">ZERO-NOISE</span>
-            <span className="text-[10px] font-bold text-[#bdc8d1] uppercase px-2 py-0.5 rounded-full bg-[#282a32]/80 tracking-wider">
+            <span className="font-extrabold text-lg tracking-tight text-[#E03A8C]">ZERO-NOISE</span>
+            <span className="text-[10px] font-bold text-[var(--zn-text-secondary,rgba(247,247,250,0.64))] uppercase px-2 py-0.5 rounded-full bg-white/[0.06] border border-[var(--zn-border-hairline,rgba(255,255,255,0.09))] tracking-wider">
               AETHERIAL FOCUS
             </span>
           </div>
@@ -168,7 +168,7 @@ export const AetherialController: React.FC<AetherialControllerProps> = ({
             <button
               type="button"
               onClick={handleOpenThemeSettings}
-              className="p-2 rounded-full bg-[#1d1f28] hover:bg-[#282a32] text-[#87929a] hover:text-[#38bdf8] transition-colors cursor-pointer border border-white/5 active:scale-95"
+              className="p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.1] text-[var(--zn-text-secondary,rgba(247,247,250,0.64))] hover:text-[#E03A8C] transition-colors cursor-pointer border border-[var(--zn-border-hairline,rgba(255,255,255,0.09))] active:scale-95"
               title="Interface Styles & Themes"
             >
               <Settings size={18} />
@@ -177,7 +177,7 @@ export const AetherialController: React.FC<AetherialControllerProps> = ({
             <button
               type="button"
               onClick={onOpenProfileModal}
-              className="w-10 h-10 rounded-full bg-[#1d1f28] hover:bg-[#282a32] flex items-center justify-center text-[#e2e1ed] transition-transform active:scale-95 border border-white/10 cursor-pointer shadow-sm"
+              className="w-10 h-10 rounded-full bg-white/[0.06] hover:bg-white/[0.1] flex items-center justify-center text-[var(--zn-text-primary,#F7F7FA)] transition-transform active:scale-95 border border-[var(--zn-border-hairline,rgba(255,255,255,0.09))] cursor-pointer shadow-sm"
               title="Profile & Calibration"
             >
               <User size={18} />

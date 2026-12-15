@@ -23,19 +23,8 @@ try {
   // ignore
 }
 
-try {
-  const savedStyle = localStorage.getItem('zero_interface_style_v1');
-  // Normalise legacy 'liquid_glass' → 'fluent_glass' on first read
-  const resolvedStyle = savedStyle === 'liquid_glass' ? 'fluent_glass' : savedStyle;
-  document.documentElement.setAttribute(
-    'data-zero-style',
-    resolvedStyle === 'bespoke' || resolvedStyle === 'fluent_glass' || resolvedStyle === 'classic'
-      ? resolvedStyle
-      : 'fluent_glass'
-  );
-} catch {
-  document.documentElement.setAttribute('data-zero-style', 'fluent_glass');
-}
+document.documentElement.setAttribute('data-theme', 'aurora-glass');
+document.documentElement.setAttribute('data-zero-style', 'aurora-glass');
 
 applySavedCustomFont();
 

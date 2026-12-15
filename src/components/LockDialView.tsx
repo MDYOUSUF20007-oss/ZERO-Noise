@@ -1002,8 +1002,8 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                         <span
                           className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full border shrink-0"
                           style={{
-                            backgroundColor: 'var(--accent-soft, rgba(244, 63, 94, 0.16))',
-                            borderColor: 'var(--accent-border, rgba(244, 63, 94, 0.45))',
+                            backgroundColor: 'var(--accent-soft, rgba(224, 58, 140, 0.16))',
+                            borderColor: 'var(--accent-border, rgba(224, 58, 140, 0.45))',
                             color: 'var(--liquid-accent-tint, var(--accent-primary))',
                           }}
                         >
@@ -1189,7 +1189,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
             className="shrink-0"
             style={
               justEarnedParachute
-                ? { borderColor: 'var(--accent-primary, #f43f5e)' }
+                ? { borderColor: 'var(--accent-primary, #E03A8C)' }
                 : undefined
             }
             headerClassName="flex-1 px-2.5 py-2 flex flex-col items-center justify-center gap-1 font-sans text-zinc-300 hover:text-white transition-colors duration-75"
@@ -1240,7 +1240,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
               color: 'var(--nb-pop-ink, #111111)',
               boxShadow: '3px 3px 0 0 var(--nb-shadow-color, #111111)',
             }}
-            title="Open Theme Studio (Fluent Glass, Material Dusk, Neo-Brutalism)"
+            title="Aurora Glass (Locked Active)"
             aria-label="Open Theme Studio"
           >
             <Palette size={15} strokeWidth={2.3} />
@@ -1259,7 +1259,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
               borderColor: 'var(--md-sys-color-outline-variant)',
               color: 'var(--md-sys-color-on-primary-container)',
             }}
-            title="Open Theme Studio (Fluent Glass, Material Dusk, Neo-Brutalism)"
+            title="Aurora Glass (Locked Active)"
             aria-label="Open Theme Studio"
           >
             <Palette size={15} strokeWidth={2} />

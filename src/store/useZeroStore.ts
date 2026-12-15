@@ -56,7 +56,6 @@ import {
   DEFAULT_THEME_CONFIG,
   computeDynamicAccentTokens,
   computeThemeRuntime,
-  normalizeInterfaceStyle,
   resolveActiveAccentTokens,
   sanitizeThemeConfig,
 } from '../utils/themes';
@@ -540,25 +539,14 @@ export function useZeroStore() {
     return (localStorage.getItem(UI_STORAGE_KEYS.THEME) as ThemeStyle) || 'amoled';
   });
 
-  const [interfaceStyle, setInterfaceStyleState] = useState<InterfaceStyle>(() => {
-    try {
-      const saved = localStorage.getItem(UI_STORAGE_KEYS.INTERFACE_STYLE);
-      if (saved) {
-        return normalizeInterfaceStyle(saved);
-      }
-      localStorage.setItem(UI_STORAGE_KEYS.INTERFACE_STYLE, 'fluent_glass');
-      return 'fluent_glass';
-    } catch {
-      return 'fluent_glass';
-    }
-  });
+  const [interfaceStyle, setInterfaceStyleState] = useState<InterfaceStyle>('aurora-glass');
   const interfaceStyleRef = useRef<InterfaceStyle>(interfaceStyle);
   useEffect(() => {
     interfaceStyleRef.current = interfaceStyle;
   }, [interfaceStyle]);
 
-  const setInterfaceStyle = useCallback((nextStyle: InterfaceStyle) => {
-    const normalized = normalizeInterfaceStyle(nextStyle);
+  const setInterfaceStyle = useCallback((_nextStyle: InterfaceStyle) => {
+    const normalized: InterfaceStyle = 'aurora-glass';
     setInterfaceStyleState(normalized);
     try {
       localStorage.setItem(UI_STORAGE_KEYS.INTERFACE_STYLE, normalized);
@@ -1596,17 +1584,13 @@ export function useZeroStore() {
           integrityStateRef.current.bonusParachutes
         );
         const activeTokensNow = resolveActiveAccentTokens(themeConfig);
-        window.ZeroNative.setInterfaceStyle?.(interfaceStyleRef.current);
-        if (interfaceStyleRef.current === 'bespoke' || interfaceStyleRef.current === 'minimalist') {
-          window.ZeroNative.setActiveThemeAccent?.('#3B82F6', '59, 130, 246', '#FFFFFF');
-        } else {
-          // fluent_glass and classic both pass the live Theme Studio accent to native
-          window.ZeroNative.setActiveThemeAccent?.(
-            activeTokensNow.hex,
-            activeTokensNow.rgb,
-            activeTokensNow.badgeText
-          );
-        }
+        window.ZeroNative.setInterfaceStyle?.('aurora-glass');
+        // Aurora Glass passes the live Theme Studio accent to native
+        window.ZeroNative.setActiveThemeAccent?.(
+          activeTokensNow.hex,
+          activeTokensNow.rgb,
+          activeTokensNow.badgeText
+        );
 
         const started = window.ZeroNative.igniteSessionWithBurnBoats
           ? window.ZeroNative.igniteSessionWithBurnBoats(safeDuration, tag, isBurnTheBoats)
@@ -2624,8 +2608,8 @@ export function useZeroStore() {
     setActiveBagIdState(DEFAULT_BAGS[0].id);
     setThemeState('amoled');
     setThemeConfigState(DEFAULT_THEME_CONFIG);
-    setInterfaceStyleState('fluent_glass');
-    localStorage.setItem(UI_STORAGE_KEYS.INTERFACE_STYLE, 'fluent_glass');
+    setInterfaceStyleState('aurora-glass');
+    localStorage.setItem(UI_STORAGE_KEYS.INTERFACE_STYLE, 'aurora-glass');
     setWidgetsConfigState(DEFAULT_WIDGETS_CONFIG);
     setTipSkipRemaining(0);
     tipSkipRemainingRef.current = 0;

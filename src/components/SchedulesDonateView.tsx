@@ -61,7 +61,6 @@ import {
   Palette,
   QrCode,
   Code2,
-  Sun,
   Moon,
   Smartphone,
   Terminal,
@@ -83,7 +82,6 @@ import {
   Zap,
   Flame,
   Battery,
-  Layers,
 } from '../icons';
 
 interface SchedulesDonateViewProps {

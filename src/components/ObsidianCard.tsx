@@ -28,7 +28,7 @@ export interface ObsidianCardProps {
 }
 
 /**
- * Unified Fluent Glass Card Surface
+ * Unified Aurora Glass Card Surface
  * Direct pure optical Acrylic glass surface with specular highlights and smooth spring physics.
  */
 export const ObsidianCard: React.FC<ObsidianCardProps> = (props) => {

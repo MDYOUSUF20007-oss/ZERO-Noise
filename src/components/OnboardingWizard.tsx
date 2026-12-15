@@ -451,7 +451,7 @@ export function OnboardingWizard({
                       background: 'rgba(56, 189, 248, 0.15)',
                     }}
                   >
-                    <Upload size={14} style={{ color: 'var(--accent-primary, #38bdf8)' }} />
+                    <Upload size={14} style={{ color: 'var(--accent-primary, #E03A8C)' }} />
                     <span>{isRestoring ? 'Restoring...' : 'Restore .zbak File'}</span>
                   </button>
 
@@ -468,7 +468,7 @@ export function OnboardingWizard({
                       background: 'rgba(255, 255, 255, 0.08)',
                     }}
                   >
-                    <Sparkles size={14} style={{ color: 'var(--accent-primary, #38bdf8)' }} />
+                    <Sparkles size={14} style={{ color: 'var(--accent-primary, #E03A8C)' }} />
                     <span>Browse All</span>
                   </button>
                 </div>
@@ -576,7 +576,7 @@ export function OnboardingWizard({
                           <Check
                             size={14}
                             className="shrink-0 ml-1"
-                            style={{ color: 'var(--accent-primary, #38bdf8)' }}
+                            style={{ color: 'var(--accent-primary, #E03A8C)' }}
                           />
                         )}
                       </button>
@@ -666,7 +666,7 @@ export function OnboardingWizard({
                         {active && (
                           <CheckCircle2
                             size={18}
-                            style={{ color: 'var(--accent-primary, #38bdf8)' }}
+                            style={{ color: 'var(--accent-primary, #E03A8C)' }}
                           />
                         )}
                       </div>
@@ -724,7 +724,7 @@ export function OnboardingWizard({
                           <Check
                             size={14}
                             className="shrink-0"
-                            style={{ color: 'var(--accent-primary, #38bdf8)' }}
+                            style={{ color: 'var(--accent-primary, #E03A8C)' }}
                           />
                         )}
                       </button>
@@ -747,7 +747,7 @@ export function OnboardingWizard({
                   </span>
                   <span
                     className="font-bold font-mono text-sm"
-                    style={{ color: 'var(--accent-primary, #38bdf8)' }}
+                    style={{ color: 'var(--accent-primary, #E03A8C)' }}
                   >
                     {dailyReclaimTarget} Hours / Day
                   </span>
@@ -760,7 +760,7 @@ export function OnboardingWizard({
                   value={dailyReclaimTarget}
                   onChange={(e) => setDailyReclaimTarget(parseInt(e.target.value, 10))}
                   className="w-full cursor-pointer h-2 rounded-lg"
-                  style={{ accentColor: 'var(--accent-primary, #38bdf8)' }}
+                  style={{ accentColor: 'var(--accent-primary, #E03A8C)' }}
                 />
                 <div className="flex justify-between text-[10px] text-sky-200/60 font-mono">
                   <span>1h (Light)</span>
@@ -795,7 +795,7 @@ export function OnboardingWizard({
                   <Lock
                     size={18}
                     className="shrink-0 mt-0.5"
-                    style={{ color: 'var(--accent-primary, #38bdf8)' }}
+                    style={{ color: 'var(--accent-primary, #E03A8C)' }}
                   />
                   <div>
                     <div className="font-semibold text-white">Focus Shield &amp; Overlay</div>
@@ -815,7 +815,7 @@ export function OnboardingWizard({
                   <Eye
                     size={18}
                     className="shrink-0 mt-0.5"
-                    style={{ color: 'var(--accent-primary, #38bdf8)' }}
+                    style={{ color: 'var(--accent-primary, #E03A8C)' }}
                   />
                   <div>
                     <div className="font-semibold text-white">Usage Access</div>
@@ -847,7 +847,7 @@ export function OnboardingWizard({
                   rel="noreferrer"
                   onClick={(e) => handleOpenExternalUrl(e, SOURCE_URL)}
                   className="inline-flex items-center gap-1 text-[11px] font-mono pt-1 hover:underline"
-                  style={{ color: 'var(--accent-primary, #38bdf8)' }}
+                  style={{ color: 'var(--accent-primary, #E03A8C)' }}
                 >
                   Inspect Zero-Noise Source Code on GitHub <ExternalLink size={11} />
                 </a>
@@ -917,7 +917,7 @@ export function OnboardingWizard({
                         {active && (
                           <CheckCircle2
                             size={18}
-                            style={{ color: 'var(--accent-primary, #38bdf8)' }}
+                            style={{ color: 'var(--accent-primary, #E03A8C)' }}
                           />
                         )}
                       </div>

@@ -7,7 +7,6 @@ import {
 } from 'react';
 import {
   type CanonicalThemeId,
-  type MaterialAppearanceMode,
   type BrutalistAppearanceMode,
   type BrutalistPaletteId,
   type AccentColorId,

@@ -42,7 +42,7 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
           spread: 65,
           origin: { y: 0.55 },
           colors: isFluentGlass
-            ? ['#FFFFFF', '#00F2FE', '#4FACFE']
+            ? ['#FFFFFF', '#E03A8C', '#7B42F6', '#FF8A4C']
             : isBespoke
             ? ['#FFFFFF', '#2563EB', '#3B82F6']
             : ['#FFFFFF', confettiHex, mixHexColors(confettiHex, '#FFFFFF', 0.38)],
@@ -104,7 +104,7 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
               </button>
 
               <div className="flex justify-center">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/35 text-cyan-200 text-[10px] font-semibold uppercase tracking-widest">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E03A8C]/15 border border-[#E03A8C]/35 text-[#E03A8C] text-[10px] font-semibold uppercase tracking-widest">
                   <Sparkles size={12} strokeWidth={1.75} />
                   <span>{sourceBadge}</span>
                 </span>
@@ -113,11 +113,11 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
               <div className="relative h-32 flex items-center justify-center">
                 <div
                   aria-hidden="true"
-                  className="absolute w-28 h-28 rounded-full border border-cyan-300/30 animate-ring-burst"
+                  className="absolute w-28 h-28 rounded-full border border-[#E03A8C]/35 animate-ring-burst"
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute w-24 h-24 rounded-full blur-xl bg-cyan-400/15"
+                  className="absolute w-24 h-24 rounded-full blur-xl bg-[#7B42F6]/20"
                 />
                 <button
                   type="button"
@@ -125,7 +125,7 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
                   title="Tap to celebrate!"
                   className="relative z-10 w-24 h-24 rounded-3xl liquid-inset flex items-center justify-center animate-parachute-descend liquid-spring cursor-pointer"
                 >
-                  <Ticket size={40} strokeWidth={1.75} className="text-cyan-200 animate-parachute-float" />
+                  <Ticket size={40} strokeWidth={1.75} className="text-[#E03A8C] animate-parachute-float" />
                   <span className="absolute -top-2.5 -right-2.5 px-2.5 py-0.5 rounded-full liquid-pill-active text-[11px] font-semibold tabular-nums">
                     +{reward.delta}
                   </span>
@@ -159,7 +159,7 @@ export const ParachuteRewardAnimation: React.FC<ParachuteRewardAnimationProps> =
                     <span className="text-xs font-normal text-zinc-400">Ready</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] font-medium bg-cyan-400/15 border border-cyan-300/35 text-cyan-200 px-2.5 py-1 rounded-xl shrink-0">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium bg-[#19C39C]/15 border border-[#19C39C]/35 text-[#19C39C] px-2.5 py-1 rounded-xl shrink-0">
                   <CheckCircle2 size={13} strokeWidth={1.75} />
                   <span>Added to Vault</span>
                 </div>

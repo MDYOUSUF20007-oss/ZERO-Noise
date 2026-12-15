@@ -777,7 +777,7 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                 <span className="font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
                   {splitSource.name}
                 </span>
-                <span className="font-mono text-[11px] shrink-0" style={{ color: docsTokens.text }}>
+                <span className="font-mono text-[11px] shrink-0" style={{ color: '#E03A8C' }}>
                   {splitSource.totalPages} pages
                 </span>
               </div>
@@ -981,7 +981,7 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
 
           {isRenderingThumbs ? (
             <div className="liquid-inset p-6 flex items-center justify-center gap-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
-              <Loader2 size={16} className="animate-spin" style={{ color: docsTokens.text }} />
+              <Loader2 size={16} className="animate-spin" style={{ color: '#E03A8C' }} />
               <span>Generating page thumbnails...</span>
             </div>
           ) : organizeSource && organizePages.length > 0 ? (
@@ -992,7 +992,7 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
                     <div className="w-full flex items-center justify-between text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
                       <span>#{idx + 1} (p.{pg.originalPageNumber})</span>
                       {pg.rotateDegrees !== 0 && (
-                        <span style={{ color: docsTokens.text }}>{pg.rotateDegrees}°</span>
+                        <span style={{ color: '#E03A8C' }}>{pg.rotateDegrees}°</span>
                       )}
                     </div>
                     <div className="w-full h-28 rounded-lg bg-black/40 flex items-center justify-center overflow-hidden">
@@ -1095,11 +1095,11 @@ export const ZeroDocsToolkit: React.FC<ZeroDocsToolkitProps> = ({
       {outputPdf && (
         <div
           className="liquid-glass rounded-2xl p-4 space-y-3 animate-fadeIn"
-          style={{ borderColor: docsTokens.border }}
+          style={{ borderColor: 'var(--zn-border-hairline)' }}
         >
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-wider font-bold" style={{ color: docsTokens.text }}>
+              <p className="text-[10px] font-mono uppercase tracking-wider font-bold" style={{ color: '#E03A8C' }}>
                 READY FOR DEVICE STORAGE
               </p>
               <h4 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>

@@ -325,7 +325,7 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
       ctx.fillRect(cardX + 64, cardY, cardW - 128, 3);
     }
 
-    const canvasAccentHex = isFluentGlass ? '#4FACFE' : isBespoke ? '#3B82F6' : activeAccentHex;
+    const canvasAccentHex = isFluentGlass ? '#E03A8C' : isBespoke ? '#3B82F6' : activeAccentHex;
     const canvasSans = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 
     // Tier 1A Header Row
@@ -367,7 +367,7 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
         ctx.lineWidth = 2;
         drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, crestR);
         ctx.stroke();
-        drawVectorStar(ctx, pillX + 24, pillY + pillH / 2, 9.5, 4.2, '#00F2FE');
+        drawVectorStar(ctx, pillX + 24, pillY + pillH / 2, 9.5, 4.2, '#FF8A4C');
         ctx.fillStyle = '#F8FAFC';
         ctx.font = `700 18px ${canvasSans}`;
         ctx.fillText(label, pillX + 42, pillY + 29);
@@ -416,7 +416,7 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
       const pillGrad = ctx.createLinearGradient(104, 226, 104 + periodPillW, 270);
       pillGrad.addColorStop(0, '#FFFFFF');
       pillGrad.addColorStop(0.55, '#BAE6FD');
-      pillGrad.addColorStop(1, '#4FACFE');
+      pillGrad.addColorStop(1, '#E03A8C');
       ctx.fillStyle = pillGrad;
     } else {
       ctx.fillStyle = isBespoke ? '#2563EB' : activeAccentHex;
@@ -547,7 +547,7 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
             curY + pillH / 2,
             8.5,
             4,
-            isSupporter ? '#00F2FE' : '#E2E8F0'
+            isSupporter ? '#FF8A4C' : '#E2E8F0'
           );
           ctx.fillStyle = isSupporter ? '#E0F2FE' : '#F4F4F5';
           ctx.font = `600 18px ${canvasSans}`;

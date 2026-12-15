@@ -31,10 +31,10 @@ export const BRUTALIST_SUITE_COLORS: Record<
   ZeroSuiteAppId,
   { bg: string; ink: string; paperText: string }
 > = {
-  catalog: { bg: '#F43F5E', ink: '#FFFFFF', paperText: '#BE123C' },
-  docs: { bg: '#0EA5E9', ink: '#FFFFFF', paperText: '#0369A1' },
-  notes: { bg: '#8B5CF6', ink: '#FFFFFF', paperText: '#6D28D9' },
-  suite: { bg: '#F59E0B', ink: '#111111', paperText: '#B45309' },
+  catalog: { bg: '#E03A8C', ink: '#FFFFFF', paperText: '#B8246E' },
+  docs: { bg: '#19C39C', ink: '#FFFFFF', paperText: '#0E8F71' },
+  notes: { bg: '#7B42F6', ink: '#FFFFFF', paperText: '#5B21B6' },
+  suite: { bg: '#FF8A4C', ink: '#111111', paperText: '#C2561E' },
 };
 
 export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
@@ -44,11 +44,11 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     name: 'ZeroTube',
     shortName: 'ZeroTube',
     tagline: 'Whitelist-locked full-length lectures & chapters',
-    accentHex: '#F43F5E',
-    tintHex: '#FB7185',
-    accentRgb: '244, 63, 94',
-    softBg: 'rgba(244, 63, 94, 0.14)',
-    borderHex: 'rgba(244, 63, 94, 0.42)',
+    accentHex: '#E03A8C',
+    tintHex: '#F472B6',
+    accentRgb: '224, 58, 140',
+    softBg: 'rgba(224, 58, 140, 0.14)',
+    borderHex: 'rgba(224, 58, 140, 0.42)',
   },
   {
     id: 'docs',
@@ -56,11 +56,11 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     name: 'ZeroDocs',
     shortName: 'ZeroDocs',
     tagline: '100% offline vertical PDF reader & local PDF toolkit',
-    accentHex: '#0EA5E9',
-    tintHex: '#38BDF8',
-    accentRgb: '14, 165, 233',
-    softBg: 'rgba(14, 165, 233, 0.14)',
-    borderHex: 'rgba(14, 165, 233, 0.42)',
+    accentHex: '#19C39C',
+    tintHex: '#5EEAD4',
+    accentRgb: '25, 195, 156',
+    softBg: 'rgba(25, 195, 156, 0.14)',
+    borderHex: 'rgba(25, 195, 156, 0.42)',
   },
   {
     id: 'notes',
@@ -68,11 +68,11 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     name: 'ZeroNotes',
     shortName: 'Notes',
     tagline: 'Timestamped formulas & lecture jump pins',
-    accentHex: '#8B5CF6',
-    tintHex: '#C4B5FD',
-    accentRgb: '139, 92, 246',
-    softBg: 'rgba(139, 92, 246, 0.14)',
-    borderHex: 'rgba(139, 92, 246, 0.42)',
+    accentHex: '#7B42F6',
+    tintHex: '#A78BFA',
+    accentRgb: '123, 66, 246',
+    softBg: 'rgba(123, 66, 246, 0.14)',
+    borderHex: 'rgba(123, 66, 246, 0.42)',
   },
   {
     id: 'suite',
@@ -80,11 +80,11 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     name: 'ZERO Studio',
     shortName: 'Studio',
     tagline: 'Unified Creative & Study Hub with split workspaces',
-    accentHex: '#F59E0B',
-    tintHex: '#FBBF24',
-    accentRgb: '245, 158, 11',
-    softBg: 'rgba(245, 158, 11, 0.14)',
-    borderHex: 'rgba(245, 158, 11, 0.42)',
+    accentHex: '#FF8A4C',
+    tintHex: '#FDBA74',
+    accentRgb: '255, 138, 76',
+    softBg: 'rgba(255, 138, 76, 0.14)',
+    borderHex: 'rgba(255, 138, 76, 0.42)',
   },
 ] as const;
 
@@ -201,7 +201,7 @@ export function getZeroSuiteThemeTokens(
 
 /**
  * Returns the surface fill for non-brutalist suite badges and active pills.
- * Material Dusk uses a clean M3 tonal tint; Fluent Glass keeps the deep acrylic gradient.
+ * Material Dusk uses a clean M3 tonal tint; Aurora Glass keeps the deep acrylic gradient.
  */
 export function getZeroSuiteTonalSurface(
   app: ZeroSuiteAppDescriptor,

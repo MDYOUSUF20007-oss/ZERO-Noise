@@ -371,7 +371,7 @@ export type InterfaceStyle =
   | 'fluent'
   | 'minimalist'
   | 'bespoke'
-  | 'fluent_glass'
+  | 'aurora-glass'
   | 'aetherial'
   | 'aero'
   | 'dusk'

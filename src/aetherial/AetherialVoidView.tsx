@@ -807,7 +807,7 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
               onClick={() => (window.location.href = 'sms:')}
               className="flex flex-col items-center gap-1 p-1 rounded-xl hover:scale-105 active:scale-95 cursor-pointer shrink-0 transition-transform"
             >
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#0284C7] text-white border border-[#38bdf8]/30 shadow-md">
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#7B42F6] text-white border border-[#E03A8C]/35 shadow-md">
                 <MessageSquare size={18} strokeWidth={2} />
               </div>
               <span className="text-[10px] font-medium text-[#bdc8d1]">SMS</span>

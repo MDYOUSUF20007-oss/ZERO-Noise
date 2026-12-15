@@ -1370,7 +1370,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                                       ? '#FFFFFF'
                                       : '#3B82F6'
                                     : isFluentGlass
-                                    ? '#00F2FE'
+                                    ? '#E03A8C'
                                     : 'var(--accent-hex, #FFFFFF)',
                               }}
                             />
