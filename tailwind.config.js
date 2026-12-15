@@ -15,16 +15,25 @@ export default {
       },
       colors: {
         zero: {
-          bg: '#0A0A0A',
-          card: '#121212',
-          cardBorder: '#262626',
-          textMuted: '#737373',
-          accent: '#EDEDED',
-          border: '#333333',
-          amber: '#F59E0B',
-          red: '#EF4444',
-          emerald: '#10B981',
-          cyan: '#06B6D4'
+          bg: '#060608',
+          card: '#0E0E12',
+          cardBorder: 'rgba(255, 255, 255, 0.09)',
+          textMuted: 'rgba(247, 247, 250, 0.40)',
+          accent: '#F7F7FA',
+          border: 'rgba(255, 255, 255, 0.17)',
+          amber: '#FF8A4C',
+          red: '#E03A8C',
+          emerald: '#19C39C',
+          cyan: '#7B42F6'
+        },
+        aurora: {
+          void: '#060608',
+          elevated: '#0E0E12',
+          violet: '#7B42F6',
+          magenta: '#E03A8C',
+          coral: '#FF8A4C',
+          teal: '#19C39C',
+          pearl: '#F7F7FA'
         }
       },
       boxShadow: {
