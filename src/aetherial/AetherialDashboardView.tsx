@@ -82,44 +82,44 @@ export const AetherialDashboardView: React.FC<AetherialDashboardViewProps> = ({
   ];
 
   return (
-    <div className="flex-1 flex flex-col relative w-full px-4 sm:px-6 pt-4 pb-28 select-none font-sans text-[#e2e1ed] space-y-4">
+    <div className="flex-1 flex flex-col relative w-full px-4 sm:px-6 pt-4 pb-28 select-none font-sans text-[var(--zn-text-primary,#F7F7FA)] space-y-4">
       {/* Greeting & Daily State of Mind */}
       <div className="flex items-center justify-between pt-1">
         <div className="flex flex-col">
           <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-bold text-[#e2e1ed]">
+            <h1 className="text-xl sm:text-2xl font-bold text-[var(--zn-text-primary,#F7F7FA)]">
               {greeting}, {userName}
             </h1>
-            <span className="w-2 h-2 rounded-full bg-[#4edea3]" />
+            <span className="w-2 h-2 rounded-full bg-[#19C39C]" />
           </div>
-          <p className="text-xs text-[#bdc8d1] mt-0.5">
+          <p className="text-xs text-[var(--zn-text-secondary,rgba(247,247,250,0.64))] mt-0.5">
             Let&apos;s protect your cognitive bandwidth today.
           </p>
         </div>
-        <div className="w-10 h-10 rounded-full bg-[#282a32] flex items-center justify-center text-[#38bdf8] shadow-sm">
+        <div className="w-10 h-10 rounded-full bg-[#7B42F6]/20 border border-[#7B42F6]/35 flex items-center justify-center text-[#E03A8C] shadow-sm">
           <Sparkles size={20} />
         </div>
       </div>
 
       {/* Motivational Insight Pill */}
-      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#191b24]/90 border border-white/5 shadow-sm max-w-fit">
-        <Sparkles size={14} className="text-[#38bdf8]" />
-        <span className="text-[11px] font-semibold text-[#c4e7ff] tracking-tight">{motto}</span>
-        <span className="text-[#87929a] text-[11px]">· Day {Math.max(1, currentStreak)}</span>
+      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full zn-card max-w-fit">
+        <Sparkles size={14} className="text-[#E03A8C]" />
+        <span className="text-[11px] font-semibold text-[var(--zn-text-primary,#F7F7FA)] tracking-tight">{motto}</span>
+        <span className="text-[var(--zn-text-muted,rgba(247,247,250,0.40))] text-[11px]">· Day {Math.max(1, currentStreak)}</span>
       </div>
 
       {/* Screen Time Dial & Cognitive Load Hero Card */}
-      <div className="relative w-full rounded-2xl bg-[#191b24]/90 backdrop-blur-xl p-5 shadow-xl border border-white/5 overflow-hidden">
+      <div className="relative w-full rounded-2xl zn-card p-5 shadow-xl overflow-hidden">
         <div className="relative z-10 flex flex-col">
           {/* Card Top Meta */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Timer size={18} className="text-[#38bdf8]" />
-              <span className="text-xs font-semibold text-[#bdc8d1] uppercase tracking-wider">
+              <Timer size={18} className="text-[#E03A8C]" />
+              <span className="text-xs font-semibold text-[var(--zn-text-secondary,rgba(247,247,250,0.64))] uppercase tracking-wider">
                 Screen Time Today
               </span>
             </div>
-            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#00a572]/20 text-[#4edea3] flex items-center gap-1">
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#19C39C]/20 text-[#19C39C] flex items-center gap-1">
               <TrendingDown size={13} />
               −42% vs yesterday
             </span>
@@ -129,22 +129,22 @@ export const AetherialDashboardView: React.FC<AetherialDashboardViewProps> = ({
           <div className="flex items-center justify-between mt-4 gap-4">
             <div className="flex flex-col justify-center">
               <div className="flex items-baseline gap-1">
-                <span className="text-4xl font-extrabold font-display text-[#e2e1ed] tracking-tight tabular-nums">
+                <span className="text-4xl font-extrabold font-display text-[var(--zn-text-primary,#F7F7FA)] tracking-tight tabular-nums">
                   {Math.floor(todayReclaimedHours || 2)}
-                  <span className="text-xl font-bold text-[#bdc8d1]">h </span>
+                  <span className="text-xl font-bold text-[var(--zn-text-secondary,rgba(247,247,250,0.64))]">h </span>
                   {Math.round(((todayReclaimedHours || 2.23) % 1) * 60)}
-                  <span className="text-xl font-bold text-[#bdc8d1]">m</span>
+                  <span className="text-xl font-bold text-[var(--zn-text-secondary,rgba(247,247,250,0.64))]">m</span>
                 </span>
               </div>
-              <p className="text-xs text-[#bdc8d1] mt-1">
-                Goal: <strong className="text-[#e2e1ed]">3h 30m</strong> ceiling
+              <p className="text-xs text-[var(--zn-text-secondary,rgba(247,247,250,0.64))] mt-1">
+                Goal: <strong className="text-[var(--zn-text-primary,#F7F7FA)]">3h 30m</strong> ceiling
               </p>
               <div className="flex items-center gap-2 mt-3">
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#282a32]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#4edea3]" />
-                  <span className="text-[11px] text-[#e2e1ed] font-medium">1h 16m left</span>
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] border border-[var(--zn-border-hairline,rgba(255,255,255,0.09))]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#19C39C]" />
+                  <span className="text-[11px] text-[var(--zn-text-primary,#F7F7FA)] font-medium">1h 16m left</span>
                 </div>
-                <span className="text-[11px] text-[#87929a]">Healthy zone</span>
+                <span className="text-[11px] text-[var(--zn-text-muted,rgba(247,247,250,0.40))]">Healthy zone</span>
               </div>
             </div>
 
@@ -152,7 +152,7 @@ export const AetherialDashboardView: React.FC<AetherialDashboardViewProps> = ({
             <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
               <svg className="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
                 <circle
-                  className="text-[#33343d]"
+                  className="text-white/[0.08]"
                   cx="50"
                   cy="50"
                   fill="transparent"
@@ -173,34 +173,49 @@ export const AetherialDashboardView: React.FC<AetherialDashboardViewProps> = ({
                 />
                 <defs>
                   <linearGradient id="dashboardRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#38bdf8" />
-                    <stop offset="100%" stopColor="#4edea3" />
+                    <stop offset="0%" stopColor="#7B42F6" />
+                    <stop offset="52%" stopColor="#E03A8C" />
+                    <stop offset="100%" stopColor="#FF8A4C" />
                   </linearGradient>
                 </defs>
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <div className="w-3.5 h-3.5 rounded-full bg-[#38bdf8] shadow-[0_0_12px_rgba(56,189,248,0.7)] flex items-center justify-center" />
-                <span className="text-[10px] text-[#bdc8d1] font-bold mt-1">64%</span>
+                <div className="w-3.5 h-3.5 rounded-full bg-[#E03A8C] shadow-[0_0_12px_rgba(224,58,140,0.7)] flex items-center justify-center" />
+                <span className="text-[10px] text-[var(--zn-text-secondary,rgba(247,247,250,0.64))] font-bold mt-1">64%</span>
               </div>
             </div>
           </div>
 
           {/* Category Split Micro-bar */}
           <div className="mt-4 pt-2">
-            <div className="w-full h-2 rounded-full bg-[#33343d] flex overflow-hidden p-0.5">
-              <div className="h-full bg-[#38bdf8] rounded-full" style={{ width: '78%' }} />
-              <div className="h-full bg-[#ffb4ab] rounded-full ml-1" style={{ width: '22%' }} />
+            <div className="w-full h-2 rounded-full bg-white/[0.06] flex overflow-hidden p-0.5">
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: '78%',
+                  background:
+                    'var(--zn-aurora-gradient-primary, linear-gradient(135deg, #7B42F6 0%, #E03A8C 52%, #FF8A4C 100%))',
+                }}
+              />
+              <div
+                className="h-full rounded-full ml-1"
+                style={{
+                  width: '22%',
+                  background:
+                    'var(--zn-aurora-gradient-cool, linear-gradient(135deg, #19C39C 0%, #7B42F6 58%, #E03A8C 100%))',
+                }}
+              />
             </div>
             <div className="flex items-center justify-between mt-2 text-xs">
               <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#38bdf8]" />
-                <span className="text-[#e2e1ed] font-medium">Study &amp; Tools</span>
-                <span className="text-[#87929a]">1h 45m</span>
+                <span className="w-2 h-2 rounded-full bg-[#E03A8C]" />
+                <span className="text-[var(--zn-text-primary,#F7F7FA)] font-medium">Study &amp; Tools</span>
+                <span className="text-[var(--zn-text-muted,rgba(247,247,250,0.40))]">1h 45m</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#ffb4ab]" />
-                <span className="text-[#e2e1ed] font-medium">Distractions</span>
-                <span className="text-[#87929a]">29m</span>
+                <span className="w-2 h-2 rounded-full bg-[#7B42F6]" />
+                <span className="text-[var(--zn-text-primary,#F7F7FA)] font-medium">Distractions</span>
+                <span className="text-[var(--zn-text-muted,rgba(247,247,250,0.40))]">29m</span>
               </div>
             </div>
           </div>
@@ -211,10 +226,10 @@ export const AetherialDashboardView: React.FC<AetherialDashboardViewProps> = ({
       <div className="flex flex-col space-y-3">
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-[#e2e1ed]">Ignite Focus</h2>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8]" />
+            <h2 className="text-base font-bold text-[var(--zn-text-primary,#F7F7FA)]">Ignite Focus</h2>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#E03A8C]" />
           </div>
-          <span className="text-xs text-[#38bdf8] font-medium">Deep Work Sentinel</span>
+          <span className="text-xs text-[#E03A8C] font-medium">Deep Work Sentinel</span>
         </div>
 
         {/* Duration Slider / Presets */}
@@ -231,8 +246,8 @@ export const AetherialDashboardView: React.FC<AetherialDashboardViewProps> = ({
                 }}
                 className={`px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap active:scale-95 transition-all cursor-pointer ${
                   isSel
-                    ? 'bg-[#38bdf8] text-[#001e2c] shadow-[0_0_16px_rgba(56,189,248,0.4)]'
-                    : 'bg-[#191b24]/80 text-[#87929a] hover:text-[#e2e1ed] border border-white/5'
+                    ? 'zn-chip-active'
+                    : 'bg-[var(--zn-surface-pill,rgba(255,255,255,0.055))] text-[var(--zn-text-secondary,rgba(247,247,250,0.64))] hover:text-[var(--zn-text-primary,#F7F7FA)] border border-[var(--zn-border-hairline,rgba(255,255,255,0.09))]'
                 }`}
               >
                 {p.label}
@@ -242,16 +257,16 @@ export const AetherialDashboardView: React.FC<AetherialDashboardViewProps> = ({
         </div>
 
         {/* Active Study Bag Selection Strip */}
-        <div className="rounded-xl bg-[#191b24]/80 backdrop-blur-md p-3.5 flex flex-col space-y-2 border border-white/5">
+        <div className="rounded-xl zn-card p-3.5 flex flex-col space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Briefcase size={16} className="text-[#38bdf8]" />
-              <span className="text-xs font-semibold text-[#e2e1ed]">Target Study Bag</span>
+              <Briefcase size={16} className="text-[#E03A8C]" />
+              <span className="text-xs font-semibold text-[var(--zn-text-primary,#F7F7FA)]">Target Study Bag</span>
             </div>
             <button
               type="button"
               onClick={onOpenBagDrawer}
-              className="text-[11px] text-[#4edea3] font-semibold bg-[#00a572]/20 px-2 py-0.5 rounded-full hover:bg-[#00a572]/30 cursor-pointer"
+              className="text-[11px] text-[#19C39C] font-semibold bg-[#19C39C]/15 px-2 py-0.5 rounded-full hover:bg-[#19C39C]/25 cursor-pointer"
             >
               Active Shield: {activeBag.name}
             </button>
@@ -270,8 +285,8 @@ export const AetherialDashboardView: React.FC<AetherialDashboardViewProps> = ({
                   }}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all ${
                     isCur
-                      ? 'bg-[#282a32] text-[#38bdf8] border border-[#38bdf8]/40 shadow-sm'
-                      : 'bg-[#1d1f28] text-[#87929a] hover:text-[#e2e1ed] border border-white/5'
+                      ? 'zn-chip-active'
+                      : 'bg-[var(--zn-surface-pill,rgba(255,255,255,0.055))] text-[var(--zn-text-secondary,rgba(247,247,250,0.64))] hover:text-[var(--zn-text-primary,#F7F7FA)] border border-[var(--zn-border-hairline,rgba(255,255,255,0.09))]'
                   }`}
                 >
                   <Briefcase size={13} />
@@ -286,7 +301,7 @@ export const AetherialDashboardView: React.FC<AetherialDashboardViewProps> = ({
         <button
           type="button"
           onClick={handleStartSession}
-          className="relative group w-full py-4 px-6 rounded-xl bg-[#38bdf8] text-[#001e2c] flex items-center justify-center gap-3 active:scale-[0.98] transition-all cursor-pointer font-semibold text-base"
+          className="relative group w-full py-4 px-6 rounded-xl zn-btn-pearl flex items-center justify-center gap-3 active:scale-[0.98] transition-all cursor-pointer font-semibold text-base"
         >
           <Play size={20} fill="currentColor" />
           <span>Ignite {selectedDuration}m Focus Session</span>
@@ -296,52 +311,52 @@ export const AetherialDashboardView: React.FC<AetherialDashboardViewProps> = ({
       {/* Daily Momentum Mini KPI Bento Grid */}
       <div className="flex flex-col space-y-2 pt-1">
         <div className="flex items-center justify-between px-1">
-          <span className="text-sm font-bold text-[#e2e1ed]">Daily Momentum</span>
-          <span className="text-xs text-[#38bdf8]">Real-time telemetry</span>
+          <span className="text-sm font-bold text-[var(--zn-text-primary,#F7F7FA)]">Daily Momentum</span>
+          <span className="text-xs text-[#E03A8C]">Real-time telemetry</span>
         </div>
 
         <div className="grid grid-cols-3 gap-2.5">
           {/* Focus Score */}
-          <div className="rounded-xl bg-[#191b24]/90 p-3.5 flex flex-col justify-between shadow-sm border border-white/5">
-            <div className="flex items-center justify-between text-[#87929a] mb-1">
+          <div className="rounded-xl zn-card p-3.5 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[var(--zn-text-muted,rgba(247,247,250,0.40))] mb-1">
               <span className="text-[11px] uppercase tracking-wider font-semibold">Score</span>
-              <Brain size={16} className="text-[#38bdf8]" />
+              <Brain size={16} className="text-[#E03A8C]" />
             </div>
             <div className="flex items-baseline gap-0.5">
-              <span className="text-2xl font-bold text-[#38bdf8]">{focusScore}</span>
-              <span className="text-xs text-[#87929a]">/100</span>
+              <span className="text-2xl font-bold text-[#E03A8C]">{focusScore}</span>
+              <span className="text-xs text-[var(--zn-text-muted,rgba(247,247,250,0.40))]">/100</span>
             </div>
-            <span className="text-[10px] text-[#4edea3] mt-1 font-semibold flex items-center gap-0.5">
+            <span className="text-[10px] text-[#19C39C] mt-1 font-semibold flex items-center gap-0.5">
               Peak state ↗
             </span>
           </div>
 
           {/* Escape Passes */}
-          <div className="rounded-xl bg-[#191b24]/90 p-3.5 flex flex-col justify-between shadow-sm border border-white/5">
-            <div className="flex items-center justify-between text-[#87929a] mb-1">
+          <div className="rounded-xl zn-card p-3.5 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[var(--zn-text-muted,rgba(247,247,250,0.40))] mb-1">
               <span className="text-[11px] uppercase tracking-wider font-semibold">Passes</span>
-              <Ticket size={16} className="text-[#4edea3]" />
+              <Ticket size={16} className="text-[#19C39C]" />
             </div>
             <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-bold text-[#e2e1ed]">
+              <span className="text-2xl font-bold text-[var(--zn-text-primary,#F7F7FA)]">
                 {parachuteMetrics.currentBalance}
               </span>
-              <span className="text-xs text-[#4edea3] font-semibold">left</span>
+              <span className="text-xs text-[#19C39C] font-semibold">left</span>
             </div>
-            <span className="text-[10px] text-[#87929a] mt-1">Emergency use</span>
+            <span className="text-[10px] text-[var(--zn-text-muted,rgba(247,247,250,0.40))] mt-1">Emergency use</span>
           </div>
 
           {/* Streak */}
-          <div className="rounded-xl bg-[#191b24]/90 p-3.5 flex flex-col justify-between shadow-sm border border-white/5">
-            <div className="flex items-center justify-between text-[#87929a] mb-1">
+          <div className="rounded-xl zn-card p-3.5 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[var(--zn-text-muted,rgba(247,247,250,0.40))] mb-1">
               <span className="text-[11px] uppercase tracking-wider font-semibold">Streak</span>
-              <Flame size={16} className="text-[#fbbf24]" />
+              <Flame size={16} className="text-[#FF8A4C]" />
             </div>
             <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-bold text-[#fbbf24]">{currentStreak}</span>
-              <span className="text-xs text-[#87929a]">Days</span>
+              <span className="text-2xl font-bold text-[#FF8A4C]">{currentStreak}</span>
+              <span className="text-xs text-[var(--zn-text-muted,rgba(247,247,250,0.40))]">Days</span>
             </div>
-            <span className="text-[10px] text-[#87929a] mt-1">
+            <span className="text-[10px] text-[var(--zn-text-muted,rgba(247,247,250,0.40))] mt-1">
               Best: {Math.max(currentStreak, 7)}d
             </span>
           </div>
@@ -349,22 +364,22 @@ export const AetherialDashboardView: React.FC<AetherialDashboardViewProps> = ({
       </div>
 
       {/* Deep Study Ambient Companion Preview */}
-      <div className="rounded-xl bg-[#191b24]/70 backdrop-blur-sm p-3.5 flex items-center justify-between shadow-sm border border-white/5">
+      <div className="rounded-xl zn-card p-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#282a32] flex items-center justify-center text-[#38bdf8]">
+          <div className="w-10 h-10 rounded-full bg-[#7B42F6]/20 border border-[#7B42F6]/35 flex items-center justify-center text-[#E03A8C]">
             {isAudioMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
           </div>
           <div className="flex flex-col">
-            <span className="text-xs font-semibold text-[#e2e1ed]">
+            <span className="text-xs font-semibold text-[var(--zn-text-primary,#F7F7FA)]">
               Soundscape: Lo-Fi Deep Space
             </span>
-            <span className="text-[11px] text-[#bdc8d1]">432Hz Binaural Focus • Ready</span>
+            <span className="text-[11px] text-[var(--zn-text-secondary,rgba(247,247,250,0.64))]">432Hz Binaural Focus • Ready</span>
           </div>
         </div>
         <button
           type="button"
           onClick={handleToggleSound}
-          className="w-9 h-9 rounded-full bg-[#33343d] flex items-center justify-center text-[#e2e1ed] hover:text-[#38bdf8] active:scale-95 transition-all cursor-pointer"
+          className="w-9 h-9 rounded-full bg-white/[0.06] border border-[var(--zn-border-hairline,rgba(255,255,255,0.09))] flex items-center justify-center text-[var(--zn-text-primary,#F7F7FA)] hover:text-[#E03A8C] active:scale-95 transition-all cursor-pointer"
         >
           {isAudioMuted ? <Play size={16} fill="currentColor" /> : <Volume2 size={16} />}
         </button>

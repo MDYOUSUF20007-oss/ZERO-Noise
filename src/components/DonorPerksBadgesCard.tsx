@@ -162,7 +162,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
               <div
                 className={
                   isFluentGlass
-                    ? 'liquid-squircle text-cyan-200'
+                    ? 'liquid-squircle text-[#F7F7FA]'
                     : `obsidian-icon-box flex items-center justify-center shrink-0 ${
                         isBespoke ? 'w-8 h-8 rounded-md text-blue-500' : 'w-7 h-7 rounded-xl'
                       }`
@@ -171,7 +171,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
                 <Award
                   size={15}
                   strokeWidth={1.75}
-                  className={isFluentGlass ? 'text-cyan-200' : isBespoke ? 'text-blue-500' : ''}
+                  className={isFluentGlass ? 'text-[#F7F7FA]' : isBespoke ? 'text-blue-500' : ''}
                   style={isModernFont ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
                 />
               </div>
@@ -210,7 +210,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
                 className={`font-semibold ${
                   badgeUnlocked
                     ? isFluentGlass
-                      ? 'text-cyan-300'
+                      ? 'text-[#E03A8C]'
                       : isBespoke
                       ? 'text-blue-400'
                       : ''
@@ -229,7 +229,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
               <span className="text-neutral-400 flex items-center gap-1">
                 <span>Ticket Gift</span>
                 {isFluentGlass ? (
-                  <Ticket size={12} strokeWidth={1.75} className="text-cyan-300 inline" />
+                  <Ticket size={12} strokeWidth={1.75} className="text-[#E03A8C] inline" />
                 ) : isBespoke ? (
                   <Ticket size={11} className="text-blue-500 inline" />
                 ) : (
@@ -240,7 +240,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
                 className={`font-semibold ${
                   hasClaimedFirstDonationParachute
                     ? isFluentGlass
-                      ? 'text-cyan-300'
+                      ? 'text-[#E03A8C]'
                       : isBespoke
                       ? 'text-blue-400'
                       : ''
@@ -271,7 +271,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
                 className={
                   cloudAutoBackupEnabled
                     ? isFluentGlass
-                      ? 'text-cyan-300 font-semibold'
+                      ? 'text-[#E03A8C] font-semibold'
                       : isBespoke
                       ? 'text-blue-400 font-semibold'
                       : 'font-semibold'
@@ -302,7 +302,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
               <div
                 className={`flex items-center gap-1.5 text-xs font-semibold ${
                   isFluentGlass
-                    ? 'text-cyan-200'
+                    ? 'text-[#F7F7FA]'
                     : isBespoke
                     ? 'text-neutral-100'
                     : 'text-[11px] font-bold'
@@ -314,7 +314,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
                   strokeWidth={1.75}
                   className={
                     isFluentGlass
-                      ? 'shrink-0 text-cyan-300'
+                      ? 'shrink-0 text-[#E03A8C]'
                       : isBespoke
                       ? 'shrink-0 text-blue-500'
                       : 'shrink-0'
@@ -326,7 +326,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
                 Strict Rule:{' '}
                 <strong
                   className={
-                    isFluentGlass ? 'text-cyan-200' : isBespoke ? 'text-neutral-100' : ''
+                    isFluentGlass ? 'text-[#F7F7FA]' : isBespoke ? 'text-neutral-100' : ''
                   }
                   style={isModernFont ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
                 >
@@ -389,7 +389,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
                       href={UPI_FIFTY_RS_PAY_URL}
                       onClick={(e) => handleOpenExternalUrl(e, UPI_FIFTY_RS_PAY_URL)}
                       className={`underline ${
-                        isFluentGlass ? 'text-cyan-300' : isBespoke ? 'text-blue-400' : ''
+                        isFluentGlass ? 'text-[#E03A8C]' : isBespoke ? 'text-blue-400' : ''
                       }`}
                       style={isModernFont ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
                     >
@@ -435,7 +435,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
             <div
               className={
                 isFluentGlass
-                  ? 'px-3.5 py-2.5 rounded-2xl liquid-inset flex items-center justify-between gap-2 text-xs text-cyan-200'
+                  ? 'px-3.5 py-2.5 rounded-2xl liquid-inset flex items-center justify-between gap-2 text-xs text-[#F7F7FA]'
                   : isBespoke
                   ? 'px-3.5 py-2.5 rounded-md bg-neutral-950 border border-blue-500/40 flex items-center justify-between gap-2 text-xs text-blue-400'
                   : 'px-3 py-2 rounded-xl obsidian-inset flex items-center justify-between gap-2 text-[10px]'
@@ -527,7 +527,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
                   isFluentGlass
                     ? `p-3 rounded-xl text-xs border leading-relaxed ${
                         tokenNotice.ok
-                          ? 'liquid-inset text-cyan-100'
+                          ? 'liquid-inset text-[#F7F7FA]'
                           : 'bg-red-500/15 border-red-400/40 text-red-200'
                       }`
                     : isBespoke
@@ -558,10 +558,10 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
             <div className="p-4 rounded-2xl liquid-row space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-xs font-semibold uppercase tracking-wide text-white flex items-center gap-1.5">
-                  <Mail size={13} strokeWidth={1.75} className="shrink-0 text-cyan-300" />
+                  <Mail size={13} strokeWidth={1.75} className="shrink-0 text-[#E03A8C]" />
                   <span>Manual Ko-fi Verification</span>
                 </span>
-                <span className="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200">
+                <span className="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-[#7B42F6]/20 border border-[#7B42F6]/35 text-[#F7F7FA]">
                   Ko-fi Support
                 </span>
               </div>
@@ -572,7 +572,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
                 <a
                   href={SUPPORT_MAILTO_URL}
                   onClick={(e) => handleOpenExternalUrl(e, SUPPORT_MAILTO_URL)}
-                  className="text-cyan-300 font-medium underline underline-offset-2"
+                  className="text-[#E03A8C] font-medium underline underline-offset-2"
                 >
                   <strong>{SUPPORT_EMAIL}</strong>
                 </a>{' '}
@@ -595,12 +595,12 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
                 >
                   {copiedEmail ? (
                     <>
-                      <Check size={12} strokeWidth={1.75} className="text-cyan-300" />
+                      <Check size={12} strokeWidth={1.75} className="text-[#E03A8C]" />
                       <span>Copied</span>
                     </>
                   ) : (
                     <>
-                      <Copy size={12} strokeWidth={1.75} className="text-cyan-300" />
+                      <Copy size={12} strokeWidth={1.75} className="text-[#E03A8C]" />
                       <span>Copy Email</span>
                     </>
                   )}
@@ -812,7 +812,7 @@ export const DonorPerksBadgesCard: React.FC<DonorPerksBadgesCardProps> = ({
             className={
               badgeUnlocked
                 ? isFluentGlass
-                  ? 'text-cyan-300 font-semibold'
+                  ? 'text-[#E03A8C] font-semibold'
                   : isBespoke
                   ? 'text-blue-400 font-semibold'
                   : 'font-bold'

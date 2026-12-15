@@ -261,7 +261,7 @@ const BagAppConfigModalContent: React.FC<BagAppConfigModalContentProps> = ({
                 <div
                   className={
                     isFluentGlass
-                      ? 'liquid-squircle text-cyan-200 mt-0.5'
+                      ? 'liquid-squircle text-[#E03A8C] mt-0.5'
                       : `w-9 h-9 obsidian-icon-box flex items-center justify-center shrink-0 mt-0.5 ${
                           isBespoke ? 'rounded-md text-blue-500' : 'rounded-xl'
                         }`

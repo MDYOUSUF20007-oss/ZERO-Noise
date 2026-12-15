@@ -73,7 +73,7 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
       const docAccent = document.documentElement.style.getPropertyValue('--accent-primary')?.trim();
       if (docAccent && docAccent.startsWith('#')) return docAccent;
     }
-    return '#E69F86';
+    return '#E03A8C';
   })();
 
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
@@ -496,8 +496,8 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
       {/* Header */}
       <header className="relative z-10 w-full flex items-center justify-between pb-2">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-bold tracking-tight text-[#c4e7ff]">ZERO-NOISE</span>
-          <span className="text-[10px] text-[#bdc8d1] uppercase px-2 py-0.5 rounded-full bg-[#282a32]/60 font-semibold tracking-wide">
+          <span className="text-sm font-bold tracking-tight text-[var(--zn-text-primary,#F7F7FA)]">ZERO-NOISE</span>
+          <span className="text-[10px] text-[var(--zn-text-secondary,rgba(247,247,250,0.64))] uppercase px-2 py-0.5 rounded-full bg-white/[0.06] border border-[var(--zn-border-hairline,rgba(255,255,255,0.09))] font-semibold tracking-wide">
             FOCUS SESSION
           </span>
         </div>
@@ -530,7 +530,7 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
               #{activeLock.tag || activeBag.name || 'DEEP FOCUS'}
             </span>
             <span className="text-[#3e484f] text-[11px]">·</span>
-            <span className="text-[11px] text-[#c4e7ff]">Shielded Perimeter</span>
+            <span className="text-[11px] text-[var(--zn-text-secondary,rgba(247,247,250,0.64))]">Shielded Perimeter</span>
           </div>
 
           {pomodoroIsBreak ? (
@@ -608,10 +608,9 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
             />
             <defs>
               <linearGradient id="voidTimerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FFFFFF" stopOpacity={1} />
-                <stop offset="50%" stopColor="#FFFFFF" stopOpacity={1} />
-                <stop offset="82%" stopColor="#FFFBEB" stopOpacity={0.98} />
-                <stop offset="100%" stopColor={activeAccent} stopOpacity={1} />
+                <stop offset="0%" stopColor="#7B42F6" stopOpacity={1} />
+                <stop offset="52%" stopColor="#E03A8C" stopOpacity={1} />
+                <stop offset="100%" stopColor="#FF8A4C" stopOpacity={1} />
               </linearGradient>
             </defs>
           </svg>

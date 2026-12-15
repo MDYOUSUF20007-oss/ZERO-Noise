@@ -354,12 +354,12 @@ const DialWheelSection = React.memo(function DialWheelSection({
             ? 'var(--nb-surface)'
             : isMaterial
             ? 'var(--md-sys-color-surface-container-low)'
-            : '#0F1117',
+            : 'var(--zn-surface-glass-strong, rgba(16, 16, 21, 0.88))',
           borderColor: isBrutalist
             ? 'var(--nb-border-color)'
             : isMaterial
             ? 'var(--md-sys-color-outline-variant)'
-            : undefined,
+            : 'var(--zn-border-hairline, rgba(255, 255, 255, 0.09))',
         }}
       >
         <svg
@@ -368,8 +368,9 @@ const DialWheelSection = React.memo(function DialWheelSection({
         >
           <defs>
             <linearGradient id="zeroLiquidDialGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" style={{ stopColor: 'var(--accent-primary, #f43f5e)' }} />
-              <stop offset="100%" style={{ stopColor: 'var(--accent-secondary, #fb7185)' }} />
+              <stop offset="0%" stopColor="#7B42F6" />
+              <stop offset="52%" stopColor="#E03A8C" />
+              <stop offset="100%" stopColor="#FF8A4C" />
             </linearGradient>
           </defs>
           <DialTickRing isMaterial={isMaterial} isBrutalist={isBrutalist} />
@@ -406,16 +407,20 @@ const DialWheelSection = React.memo(function DialWheelSection({
                 : 'rounded-full'
             }`}
             style={{
-              backgroundColor: isBrutalist
+              background: isBrutalist
                 ? 'var(--nb-pop, #FFE500)'
                 : isMaterial
                 ? 'var(--md-sys-color-surface-container-lowest)'
-                : '#090A0E',
+                : 'var(--zn-aurora-gradient-primary, linear-gradient(135deg, #7B42F6 0%, #E03A8C 52%, #FF8A4C 100%))',
               borderColor: isBrutalist
                 ? 'var(--nb-border-color, #111111)'
                 : isMaterial
                 ? 'var(--md-sys-color-primary)'
-                : 'var(--accent-primary, #f43f5e)',
+                : 'rgba(255, 255, 255, 0.92)',
+              boxShadow:
+                isBrutalist || isMaterial
+                  ? undefined
+                  : '0 0 12px rgba(224, 58, 140, 0.55)',
             }}
           >
             <div
@@ -425,7 +430,7 @@ const DialWheelSection = React.memo(function DialWheelSection({
                   ? 'var(--nb-pop-ink, #111111)'
                   : isMaterial
                   ? 'var(--md-sys-color-primary)'
-                  : 'var(--accent-primary, #f43f5e)',
+                  : '#FFFFFF',
               }}
             />
           </div>
@@ -585,8 +590,8 @@ const DialWheelSection = React.memo(function DialWheelSection({
                     ? 'rounded-lg border font-semibold'
                     : 'rounded-lg border font-medium'
                   : isSelected
-                  ? 'rounded-full border liquid-pill-active font-semibold'
-                  : 'rounded-full border liquid-pill-inactive font-medium'
+                  ? 'rounded-full border zn-chip-active font-semibold'
+                  : 'rounded-full border bg-[var(--zn-surface-pill,rgba(255,255,255,0.055))] border-[var(--zn-border-hairline,rgba(255,255,255,0.09))] text-[var(--zn-text-secondary,rgba(247,247,250,0.64))] hover:text-[var(--zn-text-primary,#F7F7FA)] font-medium'
               }`}
             >
               {preset.label}
@@ -1195,14 +1200,14 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                 <div
                   className="relative w-6 h-6 obsidian-icon-box flex items-center justify-center rounded-lg"
                   style={{
-                    backgroundColor: 'var(--accent-soft, rgba(244, 63, 94, 0.14))',
-                    border: '1px solid var(--accent-border, rgba(255, 255, 255, 0.16))',
+                    background: 'rgba(123, 66, 246, 0.16)',
+                    border: '1px solid var(--zn-border-strong, rgba(255, 255, 255, 0.17))',
                   }}
                 >
                   <Ticket
                     size={13}
                     strokeWidth={isBrutalist ? 2.4 : 2}
-                    style={{ color: 'var(--liquid-accent-tint, var(--accent-primary))' }}
+                    style={{ color: 'var(--zn-text-primary, #F7F7FA)' }}
                   />
                   {parachuteMetrics.currentBalance > 0 && (
                     <span
@@ -1270,22 +1275,22 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
             }}
             className="shrink-0"
             headerClassName="flex-1 px-2.5 py-2 flex flex-col items-center justify-center gap-1 font-sans text-zinc-200 hover:text-white transition-colors duration-75"
-            title="Open Theme Studio (Fluent Glass, Material Dusk, Neo-Brutalism)"
-            aria-label="Open Theme Studio"
+            title="Aurora Glass Theme"
+            aria-label="Open Theme Info"
             headerContent={
               <>
                 <div
                   className="w-6 h-6 obsidian-icon-box flex items-center justify-center rounded-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.40)]"
                   style={{
-                    backgroundColor: 'var(--accent-primary, #f43f5e)',
+                    background: 'var(--zn-aurora-gradient-primary, linear-gradient(135deg, #7B42F6 0%, #E03A8C 52%, #FF8A4C 100%))',
                     border: '1px solid rgba(255, 255, 255, 0.28)',
-                    color: 'var(--text-on-accent, #ffffff)',
+                    color: '#FFFFFF',
                   }}
                 >
                   <Palette
                     size={12}
                     strokeWidth={2}
-                    style={{ color: 'var(--text-on-accent, #ffffff)' }}
+                    style={{ color: '#FFFFFF' }}
                   />
                 </div>
                 <span className="text-[10px] leading-none font-medium text-zinc-200">
@@ -1317,7 +1322,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                   Permissions Required Before Locking
                 </span>
               </div>
-              <span className="text-[10px] px-2.5 py-1 rounded-full liquid-pill-active font-semibold uppercase tracking-wide shrink-0 ml-2">
+              <span className="text-[10px] px-2.5 py-1 rounded-full zn-chip-active font-semibold uppercase tracking-wide shrink-0 ml-2">
                 Grant Now
               </span>
             </>
@@ -1334,7 +1339,6 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
       {(showWeeklyBackupBanner || cloudBannerMsg) && (
         <ObsidianCard
           data-amoled-banner="true"
-          accentOverride={{ hex: '#4FACFE', rgb: '79, 172, 254' }}
           headerClassName="p-5 font-sans space-y-3"
           footerClassName="px-5 py-2.5 font-sans"
           headerContent={
@@ -1510,7 +1514,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                     : undefined
                 }
                 className={`text-xs font-sans font-semibold px-4 py-2 rounded-xl liquid-spring active:scale-[0.97] cursor-pointer ${
-                  isMaterial ? '' : 'liquid-pill-active'
+                  isMaterial ? '' : 'zn-chip-active'
                 }`}
               >
                 Add
@@ -1549,8 +1553,8 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                           ? 'rounded-lg font-semibold'
                           : 'rounded-lg font-medium'
                         : isSelected
-                        ? 'rounded-full liquid-pill-active font-semibold'
-                        : 'rounded-full liquid-pill-inactive font-medium'
+                        ? 'rounded-full zn-chip-active font-semibold'
+                        : 'rounded-full bg-[var(--zn-surface-pill,rgba(255,255,255,0.055))] border-[var(--zn-border-hairline,rgba(255,255,255,0.09))] text-[var(--zn-text-secondary,rgba(247,247,250,0.64))] hover:text-[var(--zn-text-primary,#F7F7FA)] font-medium'
                     }`}
                   >
                     #{tag}
@@ -1740,7 +1744,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                 ? 'h-13 min-h-[52px] rounded-[10px]'
                 : isMaterial
                 ? 'h-13 min-h-[52px] rounded-2xl'
-                : 'h-12 rounded-2xl'
+                : 'h-12 rounded-2xl zn-btn-pearl'
             }`}
             style={
               isBrutalist
@@ -1759,13 +1763,6 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                   }
                 : {
                     touchAction: 'none',
-                    backgroundColor: 'var(--accent-primary, #f43f5e)',
-                    backgroundImage:
-                      'linear-gradient(155deg, rgba(255, 255, 255, 0.26) 0%, transparent 52%, rgba(0, 0, 0, 0.16) 100%)',
-                    color: 'var(--text-on-accent, #ffffff)',
-                    border: '1px solid rgba(255, 255, 255, 0.24)',
-                    boxShadow:
-                      'inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 28px -6px var(--liquid-accent-glow, rgba(244, 63, 94, 0.40))',
                   }
             }
           >
@@ -1775,12 +1772,12 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
               style={{
                 transform: 'scaleX(0)',
                 willChange: isHolding ? 'transform' : 'auto',
-                opacity: isHolding ? 0.98 : 0,
+                opacity: isHolding ? (isBrutalist || isMaterial ? 0.98 : 0.3) : 0,
                 background: isBrutalist
                   ? 'var(--nb-pop-secondary, #FF4D2E)'
                   : isMaterial
                   ? 'rgba(255, 255, 255, 0.22)'
-                  : 'linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.36) 100%)',
+                  : 'var(--zn-aurora-gradient-primary, linear-gradient(135deg, #7B42F6 0%, #E03A8C 52%, #FF8A4C 100%))',
                 transition: 'opacity 0.12s ease',
               }}
             >
@@ -1799,7 +1796,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                   ? 'var(--nb-pop-ink, #111111)'
                   : isMaterial
                   ? 'var(--md-sys-color-on-primary)'
-                  : 'var(--text-on-accent, #ffffff)',
+                  : 'var(--zn-pearl-text, #0A0A0D)',
               }}
             >
               {isHolding ? (
@@ -1863,8 +1860,8 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                     ? 'rounded-lg font-semibold'
                     : 'rounded-lg font-medium'
                   : intentionRitualEnabled
-                  ? 'rounded-full liquid-pill-active font-semibold'
-                  : 'rounded-full liquid-pill-inactive font-medium text-zinc-300'
+                  ? 'rounded-full zn-chip-active font-semibold'
+                  : 'rounded-full bg-[var(--zn-surface-pill,rgba(255,255,255,0.055))] border-[var(--zn-border-hairline,rgba(255,255,255,0.09))] font-medium text-[var(--zn-text-secondary,rgba(247,247,250,0.64))]'
               }`}
             >
               <Sparkles size={12} strokeWidth={isBrutalist ? 2.4 : 2} />

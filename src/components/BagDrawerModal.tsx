@@ -151,7 +151,7 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
                         : isMaterial
                         ? 'w-10 h-10 rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] flex items-center justify-center shrink-0'
                         : isFluentGlass
-                        ? 'liquid-squircle text-cyan-200'
+                        ? 'liquid-squircle text-[#E03A8C]'
                         : `w-9 h-9 obsidian-icon-box flex items-center justify-center shrink-0 ${
                             isBespoke ? 'rounded-md text-blue-500' : 'rounded-xl'
                           }`
@@ -747,7 +747,7 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
                                       isMaterial
                                         ? 'px-2 py-0.5 rounded-full bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)] text-[9px] font-bold uppercase shrink-0'
                                         : isFluentGlass
-                                        ? 'px-2 py-0.5 rounded-lg bg-cyan-400/20 border border-cyan-300/35 text-cyan-100 text-[9px] font-mono font-semibold uppercase shrink-0'
+                                        ? 'px-2 py-0.5 rounded-lg bg-[#7B42F6]/20 border border-[#7B42F6]/35 text-[#F7F7FA] text-[9px] font-mono font-semibold uppercase shrink-0'
                                         : isBespoke
                                         ? 'px-1.5 py-0.5 rounded-sm bg-blue-600 border border-blue-500 text-white text-[9px] font-mono font-semibold uppercase shrink-0'
                                         : 'px-2 py-0.5 rounded-lg obsidian-pill-active text-[9px] font-black uppercase shrink-0'

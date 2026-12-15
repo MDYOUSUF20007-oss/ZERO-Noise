@@ -129,13 +129,13 @@ export const ZeroSupporterGoldenBadge: React.FC<{
         data-gold-badge="true"
         className={`inline-flex items-center gap-1 rounded-full font-sans font-semibold uppercase tracking-wider ${
           isDeveloper
-            ? 'bg-gradient-to-r from-purple-500/25 via-cyan-400/25 to-sky-400/30 text-cyan-100 border border-purple-400/40 shadow-[0_0_12px_rgba(168,85,247,0.35)]'
-            : 'bg-gradient-to-r from-white/15 via-cyan-300/15 to-sky-400/20 text-cyan-100 border border-cyan-300/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
+            ? 'bg-gradient-to-r from-[#7B42F6]/30 via-[#E03A8C]/25 to-[#FF8A4C]/30 text-[#F7F7FA] border border-[#E03A8C]/45 shadow-[0_0_12px_rgba(224,58,140,0.35)]'
+            : 'bg-gradient-to-r from-white/15 via-[#7B42F6]/20 to-[#E03A8C]/25 text-[#F7F7FA] border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
         } shrink-0 ${
           compact ? 'px-2 py-0.5 text-[9px]' : 'px-2.5 py-0.5 text-[10px]'
         }`}
       >
-        <Crown size={compact ? 10 : 11} strokeWidth={1.75} className={`shrink-0 ${isDeveloper ? 'text-purple-300' : 'text-cyan-300'}`} />
+        <Crown size={compact ? 10 : 11} strokeWidth={1.75} className={`shrink-0 ${isDeveloper ? 'text-[#E03A8C]' : 'text-[#FF8A4C]'}`} />
         <span>{badgeLabel}</span>
       </span>
     );
@@ -211,8 +211,8 @@ export const AchievementBadgePill: React.FC<{
         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-sans text-[10px] font-semibold uppercase tracking-wide border ${
           badge.unlocked
             ? badge.tierColor === 'gold'
-              ? 'bg-gradient-to-r from-white/15 via-cyan-300/15 to-sky-400/20 text-cyan-100 border-cyan-300/40'
-              : 'bg-cyan-400/15 text-cyan-100 border-cyan-300/35'
+              ? 'bg-gradient-to-r from-white/15 via-[#7B42F6]/20 to-[#E03A8C]/25 text-[#F7F7FA] border-white/25'
+              : 'bg-[#7B42F6]/20 text-[#F7F7FA] border-[#7B42F6]/40'
             : 'bg-white/[0.04] text-zinc-400 border-white/[0.08]'
         }`}
       >
