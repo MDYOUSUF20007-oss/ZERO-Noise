@@ -162,7 +162,7 @@ export const BASE_ENGINE_BRIDGE_CSS = `
   html, body, #root {
     background-color: #090A0E !important;
     color: #f0f4f8 !important;
-    font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
+    font-family: var(--custom-font-family, 'Krona One', system-ui, -apple-system, sans-serif) !important;
     font-weight: 400;
     background-image: none !important;
     -webkit-font-smoothing: antialiased;
@@ -463,10 +463,10 @@ export const BASE_ENGINE_BRIDGE_CSS = `
      Bold Architectural Typography & Natural Letter-casing
      ------------------------------------------------------------- */
   body, .font-sans {
-    font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
+    font-family: var(--custom-font-family, 'Krona One', system-ui, -apple-system, sans-serif) !important;
   }
   h1, h2, h3, h4, .font-display, .font-heading, .liquid-metric {
-    font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
+    font-family: var(--custom-font-family, 'Krona One', system-ui, -apple-system, sans-serif) !important;
     letter-spacing: -0.02em;
   }
   .liquid-metric {

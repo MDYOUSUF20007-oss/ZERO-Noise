@@ -396,6 +396,8 @@ if (!indexHtml) {
       "'self'",
       'https://mdyousuf20007-oss.github.io',
       'https://api.github.com',
+      'https://cdn.jsdelivr.net',
+      'https://tessdata.projectnaptha.com',
       'content:',
     ]);
     const ALLOWED_FORM = new Set(["'self'", 'https://mdyousuf20007-oss.github.io', 'content:']);

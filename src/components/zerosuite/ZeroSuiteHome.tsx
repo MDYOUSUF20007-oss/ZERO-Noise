@@ -5,7 +5,6 @@ import {
   Columns2,
   Link2,
   Play,
-  Sparkles,
   Trash2,
 } from '../../icons';
 import { ZeroSuiteAppBadge } from './ZeroSuiteAppBadge';
@@ -89,30 +88,86 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
       <div className="space-y-4 animate-fadeIn">
         {/* Hero ZERO Studio Overview Card */}
         <div
-          className="liquid-glass rounded-3xl p-4 sm:p-5 relative overflow-hidden space-y-3"
+          className={`liquid-glass p-5 sm:p-6 relative overflow-hidden space-y-4 ${
+            isBrutalist ? 'rounded-2xl' : 'rounded-[26px]'
+          }`}
           style={{
             borderColor: isFluentGlass ? 'rgba(255,255,255,0.12)' : 'var(--border-strong)',
           }}
         >
-          <div className="flex items-start justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3 min-w-0">
+          {!isBrutalist && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full opacity-20 blur-3xl"
+              style={{
+                background: 'linear-gradient(135deg, #F59E0B 0%, #EC4899 50%, #8B5CF6 100%)',
+              }}
+            />
+          )}
+          <div className="relative flex items-start justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-3.5 min-w-0">
               <ZeroSuiteAppBadge appId="suite" size="lg" />
               <div className="min-w-0">
                 <h2
-                  className="text-base font-display font-bold tracking-tight"
+                  className="text-lg font-display font-bold tracking-tight leading-tight"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   ZERO Studio
                 </h2>
-                <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                <p className="text-xs mt-1 leading-relaxed max-w-md" style={{ color: 'var(--text-secondary)' }}>
                   Lectures, offline textbooks, and timestamped notes unified in one calm workspace.
                 </p>
               </div>
             </div>
           </div>
 
+          {/* Compact Pill Metadata Strip */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span
+              className={`px-2.5 py-1 text-[11px] font-medium inline-flex items-center gap-1.5 ${
+                isBrutalist ? 'rounded-[8px] font-bold' : 'rounded-full'
+              }`}
+              style={{
+                backgroundColor: isFluentGlass ? 'rgba(255,255,255,0.06)' : 'var(--bg-surface-hover, rgba(128,128,128,0.10))',
+                color: 'var(--text-secondary)',
+                border: isBrutalist ? '1.5px solid var(--nb-border-color)' : '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <span>{channelCount} {channelCount === 1 ? 'channel' : 'channels'}</span>
+            </span>
+            <span
+              className={`px-2.5 py-1 text-[11px] font-medium inline-flex items-center gap-1.5 ${
+                isBrutalist ? 'rounded-[8px] font-bold' : 'rounded-full'
+              }`}
+              style={{
+                backgroundColor: isFluentGlass ? 'rgba(255,255,255,0.06)' : 'var(--bg-surface-hover, rgba(128,128,128,0.10))',
+                color: 'var(--text-secondary)',
+                border: isBrutalist ? '1.5px solid var(--nb-border-color)' : '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <span>{recentDocs.length} {recentDocs.length === 1 ? 'PDF' : 'PDFs'}</span>
+            </span>
+            <span
+              className={`px-2.5 py-1 text-[11px] font-medium inline-flex items-center gap-1.5 ${
+                isBrutalist ? 'rounded-[8px] font-bold' : 'rounded-full'
+              }`}
+              style={{
+                backgroundColor: isFluentGlass ? 'rgba(255,255,255,0.06)' : 'var(--bg-surface-hover, rgba(128,128,128,0.10))',
+                color: 'var(--text-secondary)',
+                border: isBrutalist ? '1.5px solid var(--nb-border-color)' : '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <span>{noteTimestampCount} {noteTimestampCount === 1 ? 'pin' : 'pins'}</span>
+            </span>
+          </div>
+
           {/* Primary Suite Quick Actions */}
-          <div className="flex items-center gap-2 flex-wrap pt-1">
+          <div
+            className="flex items-center gap-2.5 flex-wrap pt-3 border-t"
+            style={{
+              borderColor: isBrutalist ? 'var(--nb-border-color)' : 'rgba(255,255,255,0.08)',
+            }}
+          >
             {latestLecture ? (
               <button
                 type="button"
@@ -218,61 +273,85 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            {coreApps.map((app) => (
-              <button
-                key={app.id}
-                type="button"
-                onClick={() => onSelectApp(app.id)}
-                className="group liquid-glass rounded-2xl p-3.5 text-left cursor-pointer liquid-spring zn-hover-float flex flex-col justify-between gap-3 relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
-                style={
-                  isFluentGlass
-                    ? {
-                        borderColor: 'rgba(255,255,255,0.10)',
-                      }
-                    : undefined
-                }
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <ZeroSuiteAppBadge appId={app.id} size="md" />
-                  <ArrowRight
-                    size={14}
-                    strokeWidth={isBrutalist ? 2.4 : 2}
-                    className="transition-transform duration-200 group-hover:translate-x-0.5"
-                    style={{ color: isBrutalist ? 'var(--nb-ink)' : 'var(--text-muted)' }}
-                  />
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-center justify-between gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {coreApps.map((app) => {
+              const appTokens = getZeroSuiteThemeTokens(app.id, isBrutalist, isMaterial, isLightMaterial);
+              return (
+                <button
+                  key={app.id}
+                  type="button"
+                  onClick={() => onSelectApp(app.id)}
+                  className={`group liquid-glass p-4 text-left cursor-pointer liquid-spring zn-hover-float flex flex-col justify-between gap-3.5 relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${
+                    isBrutalist ? 'rounded-2xl' : 'rounded-[22px]'
+                  }`}
+                  style={
+                    isFluentGlass
+                      ? {
+                          borderColor: 'rgba(255,255,255,0.12)',
+                        }
+                      : undefined
+                  }
+                >
+                  {!isBrutalist && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full opacity-20 group-hover:opacity-35 transition-opacity duration-300 blur-2xl"
+                      style={{ background: app.coverGradient }}
+                    />
+                  )}
+                  <div className="relative flex items-start justify-between gap-2">
+                    <ZeroSuiteAppBadge appId={app.id} size="md" />
+                    <span
+                      className={`w-7 h-7 inline-flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 ${
+                        isBrutalist ? 'rounded-lg' : 'rounded-full'
+                      }`}
+                      style={{
+                        backgroundColor: isFluentGlass ? 'rgba(255,255,255,0.07)' : 'rgba(128,128,128,0.10)',
+                        color: isBrutalist ? 'var(--nb-ink)' : 'var(--text-muted)',
+                      }}
+                    >
+                      <ArrowRight size={13} strokeWidth={isBrutalist ? 2.4 : 2} />
+                    </span>
+                  </div>
+                  <div className="relative space-y-1.5">
                     <h3
-                      className="text-sm font-display font-bold"
+                      className="text-sm font-display font-bold tracking-tight"
                       style={{ color: 'var(--text-primary)' }}
                     >
                       {app.name}
                     </h3>
+                    <p className="text-[11px] leading-snug line-clamp-2" style={{ color: 'var(--text-secondary)' }}>
+                      {app.tagline}
+                    </p>
+                    <div className="pt-1">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 text-[10px] font-mono ${
+                          isBrutalist ? 'rounded-md font-bold' : 'rounded-full font-semibold'
+                        }`}
+                        style={{
+                          backgroundColor: isBrutalist ? 'transparent' : appTokens.softBg,
+                          border: isBrutalist ? 'none' : `1px solid ${appTokens.border}`,
+                          color: appTokens.text,
+                          paddingLeft: isBrutalist ? 0 : undefined,
+                        }}
+                      >
+                        {getAppStatusLabel(app.id)}
+                      </span>
+                    </div>
                   </div>
-                  <p className="text-[11px] leading-snug line-clamp-2" style={{ color: 'var(--text-secondary)' }}>
-                    {app.tagline}
-                  </p>
-                  <p
-                    className={`text-[10px] font-mono pt-1 ${isBrutalist || isMaterial ? 'font-bold' : ''}`}
-                    style={{
-                      color: isBrutalist || isMaterial
-                        ? getZeroSuiteThemeTokens(app.id, isBrutalist, isMaterial, isLightMaterial).text
-                        : 'var(--text-muted)',
-                    }}
-                  >
-                    {getAppStatusLabel(app.id)}
-                  </p>
-                </div>
-              </button>
-            ))}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Active Continuity Pair Row (Lecture + Latest PDF) */}
         {(latestLecture || latestDoc) && (
-          <div className="liquid-inset rounded-2xl p-3.5 space-y-2.5">
+          <div
+            className={`liquid-inset p-4 space-y-3 ${
+              isBrutalist ? 'rounded-2xl' : 'rounded-[22px]'
+            }`}
+          >
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span
                 className="text-[10px] font-mono tracking-wider uppercase font-bold"
@@ -362,13 +441,15 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
         {/* Saved Paired Workspaces (Course Lecture <-> Textbook PDF) */}
         {pairedWorkspaces.length === 0 ? (
           <div
-            className="liquid-row rounded-2xl p-4 text-center space-y-1"
+            className={`liquid-row p-5 text-center space-y-1.5 ${
+              isBrutalist ? 'rounded-2xl' : 'rounded-[22px]'
+            }`}
             style={{ color: 'var(--text-muted)' }}
           >
-            <p className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+            <p className="text-xs font-display font-semibold" style={{ color: 'var(--text-secondary)' }}>
               No pinned split workspaces yet
             </p>
-            <p className="text-[11px] leading-relaxed">
+            <p className="text-[11px] leading-relaxed max-w-sm mx-auto">
               Pair a lecture video with a textbook PDF in split view for instant one-tap study sessions.
             </p>
           </div>
@@ -380,11 +461,13 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
             >
               PINNED SPLIT WORKSPACES ({pairedWorkspaces.length})
             </span>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               {pairedWorkspaces.map((pair) => (
                 <div
                   key={pair.pairId}
-                  className="liquid-row rounded-xl p-2.5 flex items-center justify-between gap-2"
+                  className={`liquid-row p-3 flex items-center justify-between gap-2.5 ${
+                    isBrutalist ? 'rounded-xl' : 'rounded-[16px]'
+                  }`}
                 >
                   <button
                     type="button"

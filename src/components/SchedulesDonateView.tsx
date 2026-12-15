@@ -1275,7 +1275,11 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                               : 'theme-border theme-bg-secondary/40 hover:theme-bg-secondary/70'
                           }`}
                         >
-                          <div className="font-semibold text-xs theme-text-primary flex items-center justify-between">
+                          <div
+                            className={`font-semibold text-xs flex items-center justify-between ${
+                              isSel ? '' : 'theme-text-primary'
+                            }`}
+                          >
                             <span>{opt.label}</span>
                             {isSel && (
                               <span
@@ -1287,7 +1291,13 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                               />
                             )}
                           </div>
-                          <span className="text-[10px] theme-text-muted block mt-0.5">{opt.note}</span>
+                          <span
+                            className={`text-[10px] block mt-0.5 ${
+                              isSel ? 'opacity-75' : 'theme-text-muted'
+                            }`}
+                          >
+                            {opt.note}
+                          </span>
                         </button>
                       );
                     })}
@@ -1697,10 +1707,18 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                           : 'theme-pill text-zinc-400 hover:text-white'
                       }`}
                     >
-                      <span className="text-xs font-bold theme-text-primary leading-tight">
+                      <span
+                        className={`text-xs font-bold leading-tight ${
+                          isActive ? '' : 'theme-text-primary'
+                        }`}
+                      >
                         {fpsOption.label}
                       </span>
-                      <span className="text-[9px] theme-text-muted leading-tight mt-0.5">
+                      <span
+                        className={`text-[9px] leading-tight mt-0.5 ${
+                          isActive ? 'opacity-75' : 'theme-text-muted'
+                        }`}
+                      >
                         {fpsOption.note}
                       </span>
                     </button>
@@ -1954,10 +1972,10 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                             }}
                             title={
                               isOverMaxBurn
-                                ? 'Burn the Boats is limited to routines ≤ 4 hours (240 min)'
+                                ? 'Monk Mode is limited to routines ≤ 4 hours (240 min)'
                                 : sched.burnTheBoats
-                                ? 'Burn the Boats is active: Escape tickets are strictly disabled during this block'
-                                : 'Enable Burn the Boats to strictly disable escape tickets for this routine (Max 4h)'
+                                ? 'Monk Mode is active: Escape tickets are strictly disabled during this block'
+                                : 'Enable Monk Mode to strictly disable escape tickets for this routine (Max 4h)'
                             }
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] transition-all rounded-lg cursor-pointer ${
                               isOverMaxBurn
@@ -1982,7 +2000,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                               }`}
                             />
                             <span>
-                              Burn Boats: {sched.burnTheBoats ? 'Active (Strict No-Escape)' : 'Off (Max 4h)'}
+                              Monk Mode: {sched.burnTheBoats ? 'Active (Strict No-Escape)' : 'Off (Max 4h)'}
                             </span>
                           </button>
 
@@ -4616,7 +4634,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                                   : 'text-zinc-400'
                               }
                             />
-                            <span>Burn the Boats</span>
+                            <span>Monk Mode</span>
                           </div>
                           <p className="text-[10px] text-zinc-400">
                             Strictly disables escape tickets for this routine (Max 4h)
@@ -4628,7 +4646,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                           disabled={isDurationOverMax}
                           onClick={() => {
                             if (isDurationOverMax) {
-                              setBurnBoatsWarning('Burn the Boats is limited to sessions under 4 hours (240 min).');
+                              setBurnBoatsWarning('Monk Mode is limited to sessions under 4 hours (240 min).');
                               return;
                             }
                             const next = !newBurnTheBoats;

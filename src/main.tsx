@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource/krona-one'
 import '@fontsource/cooper-hewitt/latin.css'
 import '@fontsource/cooper-hewitt/latin-italic.css'
 import '@fontsource-variable/jetbrains-mono'

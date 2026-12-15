@@ -1869,7 +1869,7 @@ export function useZeroStore() {
           if (durationMins > 240) {
             result = {
               ok: false,
-              message: 'Burn the Boats is limited to sessions under 4 hours (240 min).',
+              message: 'Monk Mode is limited to sessions under 4 hours (240 min).',
             };
             return s;
           }

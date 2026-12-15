@@ -93,6 +93,16 @@ export const FLUENT_GLASS_PALETTES: FluentGlassPalette[] = [
     accentSecondary: '#6EE7B7',
     textOnAccent: '#08100E',
   },
+  {
+    id: 'studio-prism',
+    name: 'Studio Prism',
+    accentName: 'Prism Violet',
+    base60: '#0F0F0F',
+    support30: '#FDFBFF',
+    accent10: '#A855F7',
+    accentSecondary: '#EC4899',
+    textOnAccent: '#FFFFFF',
+  },
 ];
 
 export const fluentEngine: ThemeEngineDefinition = {
@@ -109,15 +119,15 @@ export const fluentEngine: ThemeEngineDefinition = {
       color-scheme: dark !important;
 
       /* Midnight Obsidian Canvas (60%) */
-      --bg-primary: #0B0B0C;
-      --bg-secondary: #0f1219;
-      --bg-surface: rgba(18, 22, 32, 0.385);
-      --surface-tonal: rgba(26, 32, 46, 0.44);
-      --bg-surface-hover: rgba(30, 38, 54, 0.41);
-      --bg-elevated: rgba(24, 30, 44, 0.44);
-      --bg-modal: rgba(11, 14, 22, 0.84);
-      --bg-nav: rgba(10, 14, 22, 0.72);
-      --bg-input: rgba(16, 20, 30, 0.72);
+      --bg-primary: #0D0D10;
+      --bg-secondary: #12131A;
+      --bg-surface: rgba(20, 22, 30, 0.46);
+      --surface-tonal: rgba(28, 32, 44, 0.50);
+      --bg-surface-hover: rgba(34, 40, 56, 0.48);
+      --bg-elevated: rgba(26, 30, 42, 0.52);
+      --bg-modal: rgba(13, 14, 20, 0.88);
+      --bg-nav: rgba(12, 14, 20, 0.78);
+      --bg-input: rgba(18, 21, 30, 0.76);
 
       /* Apple VisionOS Optical Liquid Glass Tokens */
       --glass-opacity: 0.50;
@@ -168,7 +178,7 @@ export const fluentEngine: ThemeEngineDefinition = {
       --surface-blur: blur(19px) saturate(172%) brightness(1.05);
       --surface-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.60);
       --surface-gradient: linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(196, 220, 255, 0.03) 38%, rgba(8, 10, 16, 0.14) 100%);
-      --radius-card: 22px;
+      --radius-card: 24px;
       --radius-pill: 9999px;
       --radius-btn: 14px;
 
@@ -492,14 +502,28 @@ export const fluentEngine: ThemeEngineDefinition = {
     html[data-theme="fluent"] .action-pill {
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.96) 0%,
-        rgba(241, 245, 249, 0.90) 100%
+        #FDFBFF 0%,
+        #ECEAF2 100%
       ) !important;
-      color: #09090b !important;
-      border-color: rgba(255, 255, 255, 0.85) !important;
+      color: #0F0F0F !important;
+      border-color: rgba(255, 255, 255, 0.90) !important;
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 1),
-        0 2px 10px -2px rgba(0, 0, 0, 0.35) !important;
+        0 4px 14px -2px rgba(0, 0, 0, 0.38) !important;
+    }
+
+    html[data-theme="fluent"] .theme-pill-active .theme-text-primary,
+    html[data-theme="fluent"] .liquid-pill-active .theme-text-primary,
+    html[data-theme="fluent"] .obsidian-pill-active .theme-text-primary,
+    html[data-theme="fluent"] .action-pill .theme-text-primary {
+      color: #0F0F0F !important;
+    }
+
+    html[data-theme="fluent"] .theme-pill-active .theme-text-muted,
+    html[data-theme="fluent"] .liquid-pill-active .theme-text-muted,
+    html[data-theme="fluent"] .obsidian-pill-active .theme-text-muted,
+    html[data-theme="fluent"] .action-pill .theme-text-muted {
+      color: rgba(15, 15, 15, 0.65) !important;
     }
 
     html[data-theme="fluent"] .theme-pill-active:active,

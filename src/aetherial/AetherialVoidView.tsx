@@ -672,7 +672,7 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
                 onClick={() => {
                   if (wouldExceedBurnBoats) {
                     haptics.reject();
-                    setTamperWarning('Burn the Boats sessions cannot exceed 4 hours.');
+                    setTamperWarning('Monk Mode sessions cannot exceed 4 hours.');
                     setTimeout(() => setTamperWarning(null), 3000);
                     return;
                   }
@@ -681,7 +681,7 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
                 }}
                 title={
                   wouldExceedBurnBoats
-                    ? 'Burn the Boats limit is 4 hours'
+                    ? 'Monk Mode limit is 4 hours'
                     : `Add ${label.replace('+', '')} to current session`
                 }
                 className={`px-3 py-1 rounded-full text-xs font-mono font-semibold transition-all cursor-pointer ${
@@ -945,14 +945,14 @@ export const AetherialVoidView: React.FC<AetherialVoidViewProps> = ({
               type="button"
               onClick={() => {
                 haptics.thud();
-                setTamperWarning('Burn the Boats is active. Escape tickets are strictly disabled for this session.');
+                setTamperWarning('Monk Mode is active. Escape tickets are strictly disabled for this session.');
                 setTimeout(() => setTamperWarning(null), 3500);
               }}
               className="py-3 px-4 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-xs font-semibold text-amber-300 transition-all cursor-pointer flex items-center justify-center gap-1.5 border border-amber-500/30 active:scale-95 flex-1"
-              title="Burn the Boats is active. Escape tickets are strictly disabled."
+              title="Monk Mode is active. Escape tickets are strictly disabled."
             >
               <Flame size={14} className="text-amber-400" />
-              <span>Boats Burned • Locked</span>
+              <span>Monk Mode • Locked</span>
             </button>
           ) : effectiveTicketCount > 0 ? (
             <EscapeTicketDockButton

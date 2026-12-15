@@ -18,36 +18,36 @@ interface AmbientMeshConfig {
 const STUDIO_AMBIENT_MESHES: Record<Exclude<ZeroSuiteAppId, 'notes'>, AmbientMeshConfig> = {
   suite: {
     node1Background:
-      'radial-gradient(ellipse 62% 58% at 48% 48%, rgba(148, 163, 184, 0.14) 0%, rgba(148, 163, 184, 0.06) 32%, rgba(100, 116, 139, 0.02) 58%, transparent 100%)',
-    node1Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 0.85)',
+      'radial-gradient(ellipse 62% 58% at 48% 48%, rgba(168, 85, 247, 0.26) 0%, rgba(236, 72, 153, 0.13) 32%, rgba(139, 92, 246, 0.04) 58%, transparent 100%)',
+    node1Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.30)',
     node2Background:
-      'radial-gradient(ellipse 60% 56% at 54% 54%, rgba(99, 102, 241, 0.10) 0%, rgba(148, 163, 184, 0.045) 34%, transparent 100%)',
-    node2Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 0.75)',
+      'radial-gradient(ellipse 60% 56% at 54% 54%, rgba(56, 189, 248, 0.17) 0%, rgba(99, 102, 241, 0.08) 36%, transparent 100%)',
+    node2Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.15)',
     node3Background:
-      'radial-gradient(ellipse 64% 54% at 50% 48%, rgba(255, 255, 255, 0.05) 0%, rgba(148, 163, 184, 0.02) 40%, transparent 100%)',
-    node3Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 0.65)',
+      'radial-gradient(ellipse 64% 54% at 50% 48%, rgba(245, 158, 11, 0.11) 0%, rgba(236, 72, 153, 0.045) 40%, transparent 100%)',
+    node3Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.0)',
   },
   catalog: {
     node1Background:
       'radial-gradient(ellipse 62% 58% at 48% 48%, rgba(244, 63, 94, 0.28) 0%, rgba(244, 63, 94, 0.16) 26%, rgba(244, 63, 94, 0.065) 52%, rgba(244, 63, 94, 0.018) 75%, transparent 100%)',
-    node1Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.55)',
+    node1Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.70)',
     node2Background:
       'radial-gradient(ellipse 60% 56% at 54% 54%, rgba(251, 113, 133, 0.18) 0%, rgba(244, 63, 94, 0.095) 30%, rgba(190, 18, 60, 0.032) 56%, transparent 100%)',
-    node2Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.40)',
+    node2Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.54)',
     node3Background:
       'radial-gradient(ellipse 64% 54% at 50% 48%, rgba(255, 255, 255, 0.075) 0%, rgba(244, 63, 94, 0.085) 32%, rgba(244, 63, 94, 0.025) 60%, transparent 100%)',
-    node3Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.25)',
+    node3Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.38)',
   },
   docs: {
     node1Background:
       'radial-gradient(ellipse 62% 58% at 48% 48%, rgba(14, 165, 233, 0.26) 0%, rgba(14, 165, 233, 0.15) 26%, rgba(14, 165, 233, 0.06) 52%, rgba(14, 165, 233, 0.016) 75%, transparent 100%)',
-    node1Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.50)',
+    node1Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.65)',
     node2Background:
       'radial-gradient(ellipse 60% 56% at 54% 54%, rgba(56, 189, 248, 0.18) 0%, rgba(99, 102, 241, 0.095) 30%, rgba(14, 165, 233, 0.032) 56%, transparent 100%)',
-    node2Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.38)',
+    node2Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.52)',
     node3Background:
       'radial-gradient(ellipse 64% 54% at 50% 48%, rgba(255, 255, 255, 0.075) 0%, rgba(14, 165, 233, 0.08) 32%, rgba(14, 165, 233, 0.024) 60%, transparent 100%)',
-    node3Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.20)',
+    node3Opacity: 'calc(var(--ambient-glow-opacity, 0.35) * 1.32)',
   },
 };
 

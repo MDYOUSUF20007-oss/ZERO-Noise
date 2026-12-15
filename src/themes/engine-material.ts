@@ -412,7 +412,7 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="dusk"] #root {
       background: var(--md-sys-color-surface) !important;
       color: var(--md-sys-color-on-surface) !important;
-      font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
+      font-family: var(--custom-font-family, 'Krona One', system-ui, -apple-system, sans-serif) !important;
       font-weight: 400;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -437,7 +437,7 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="dusk"] h4,
     html[data-theme="dusk"] .font-display,
     html[data-theme="dusk"] .liquid-metric {
-      font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
+      font-family: var(--custom-font-family, 'Krona One', system-ui, -apple-system, sans-serif) !important;
       letter-spacing: -0.02em;
     }
 

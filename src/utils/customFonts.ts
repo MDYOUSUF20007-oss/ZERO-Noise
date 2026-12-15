@@ -15,6 +15,11 @@ export interface BuiltInFontOption {
 
 export const BUILTIN_FONTS: BuiltInFontOption[] = [
   {
+    id: 'builtin_krona_one',
+    name: 'Krona One',
+    familyStack: "'Krona One', system-ui, -apple-system, sans-serif",
+  },
+  {
     id: 'builtin_white_nt',
     name: 'White NT',
     familyStack: "'White NT', system-ui, -apple-system, sans-serif",

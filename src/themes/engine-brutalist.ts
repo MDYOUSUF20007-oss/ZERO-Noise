@@ -334,7 +334,7 @@ export const brutalistEngine: ThemeEngineDefinition = {
     html[data-theme="brutalist"] #root {
       background-color: var(--nb-canvas) !important;
       color: var(--nb-ink) !important;
-      font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
+      font-family: var(--custom-font-family, 'Krona One', system-ui, -apple-system, sans-serif) !important;
       font-weight: 500;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -347,7 +347,7 @@ export const brutalistEngine: ThemeEngineDefinition = {
     html[data-theme="brutalist"] .font-display,
     html[data-theme="brutalist"] .font-heading,
     html[data-theme="brutalist"] .liquid-metric {
-      font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
+      font-family: var(--custom-font-family, 'Krona One', system-ui, -apple-system, sans-serif) !important;
       letter-spacing: -0.025em;
     }
 

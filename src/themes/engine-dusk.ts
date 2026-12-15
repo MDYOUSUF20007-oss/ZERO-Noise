@@ -108,7 +108,7 @@ export const duskEngine: ThemeEngineDefinition = {
     html[data-interface-style="dusk"] #root {
       background: #24283F !important;
       color: #F3EDE8 !important;
-      font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
+      font-family: var(--custom-font-family, 'Krona One', system-ui, -apple-system, sans-serif) !important;
       font-weight: 500;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -128,7 +128,7 @@ export const duskEngine: ThemeEngineDefinition = {
     html[data-interface-style="dusk"] .font-display,
     html[data-interface-style="dusk"] .font-heading,
     html[data-interface-style="dusk"] .liquid-metric {
-      font-family: var(--custom-font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif) !important;
+      font-family: var(--custom-font-family, 'Krona One', system-ui, -apple-system, sans-serif) !important;
       letter-spacing: -0.025em;
     }
 

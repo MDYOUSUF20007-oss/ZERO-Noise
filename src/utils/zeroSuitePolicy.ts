@@ -22,6 +22,7 @@ export interface ZeroSuiteAppDescriptor {
   accentRgb: string;
   softBg: string;
   borderHex: string;
+  coverGradient: string;
 }
 
 export const ZERO_SUITE_BRAND_NAME = 'ZERO Studio';
@@ -44,11 +45,12 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     name: 'ZeroTube',
     shortName: 'ZeroTube',
     tagline: 'Whitelist-locked full-length lectures & chapters',
-    accentHex: '#F43F5E',
-    tintHex: '#FB7185',
+    accentHex: '#FB7185',
+    tintHex: '#FDA4AF',
     accentRgb: '244, 63, 94',
-    softBg: 'rgba(244, 63, 94, 0.14)',
-    borderHex: 'rgba(244, 63, 94, 0.42)',
+    softBg: 'rgba(244, 63, 94, 0.16)',
+    borderHex: 'rgba(251, 113, 133, 0.45)',
+    coverGradient: 'linear-gradient(135deg, #F43F5E 0%, #EC4899 52%, #FB923C 100%)',
   },
   {
     id: 'docs',
@@ -56,11 +58,12 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     name: 'ZeroDocs',
     shortName: 'ZeroDocs',
     tagline: '100% offline vertical PDF reader & local PDF toolkit',
-    accentHex: '#0EA5E9',
-    tintHex: '#38BDF8',
+    accentHex: '#38BDF8',
+    tintHex: '#7DD3FC',
     accentRgb: '14, 165, 233',
-    softBg: 'rgba(14, 165, 233, 0.14)',
-    borderHex: 'rgba(14, 165, 233, 0.42)',
+    softBg: 'rgba(14, 165, 233, 0.16)',
+    borderHex: 'rgba(56, 189, 248, 0.45)',
+    coverGradient: 'linear-gradient(135deg, #06B6D4 0%, #3B82F6 55%, #6366F1 100%)',
   },
   {
     id: 'notes',
@@ -68,11 +71,12 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     name: 'ZeroNotes',
     shortName: 'Notes',
     tagline: 'Timestamped formulas & lecture jump pins',
-    accentHex: '#8B5CF6',
-    tintHex: '#C4B5FD',
-    accentRgb: '139, 92, 246',
-    softBg: 'rgba(139, 92, 246, 0.14)',
-    borderHex: 'rgba(139, 92, 246, 0.42)',
+    accentHex: '#C084FC',
+    tintHex: '#DDD6FE',
+    accentRgb: '168, 85, 247',
+    softBg: 'rgba(168, 85, 247, 0.16)',
+    borderHex: 'rgba(192, 132, 252, 0.45)',
+    coverGradient: 'linear-gradient(135deg, #8B5CF6 0%, #D946EF 58%, #EC4899 100%)',
   },
   {
     id: 'suite',
@@ -80,11 +84,12 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     name: 'ZERO Studio',
     shortName: 'Studio',
     tagline: 'Unified Creative & Study Hub with split workspaces',
-    accentHex: '#F59E0B',
-    tintHex: '#FBBF24',
+    accentHex: '#FBBF24',
+    tintHex: '#FDE68A',
     accentRgb: '245, 158, 11',
-    softBg: 'rgba(245, 158, 11, 0.14)',
-    borderHex: 'rgba(245, 158, 11, 0.42)',
+    softBg: 'rgba(245, 158, 11, 0.16)',
+    borderHex: 'rgba(251, 191, 36, 0.45)',
+    coverGradient: 'linear-gradient(135deg, #F59E0B 0%, #EC4899 55%, #8B5CF6 100%)',
   },
 ] as const;
 
@@ -194,8 +199,8 @@ export function getZeroSuiteThemeTokens(
     border: app.borderHex,
     solidBg: app.accentHex,
     onSolid: '#FFFFFF',
-    badgeBg: `linear-gradient(145deg, ${app.softBg}, rgba(12, 14, 20, 0.85))`,
-    badgeInk: app.accentHex,
+    badgeBg: app.coverGradient,
+    badgeInk: '#FFFFFF',
   };
 }
 

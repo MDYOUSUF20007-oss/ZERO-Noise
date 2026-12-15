@@ -670,7 +670,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
           localStorage.setItem('zero_burn_the_boats_v1', 'false');
         } catch {}
         setBurnBoatsWarning(
-          'Burn the Boats auto-disabled: sessions exceeding 4 hours cannot use Burn the Boats.'
+          'Monk Mode auto-disabled: sessions exceeding 4 hours cannot use Monk Mode.'
         );
       }
     },
@@ -1876,7 +1876,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
               onClick={() => {
                 if (durationSeconds > MAX_BURN_THE_BOATS_SECONDS) {
                   haptics.tick(1000);
-                  setBurnBoatsWarning('Burn the Boats is limited to a maximum of 4 hours (240 min). Reduce duration to engage.');
+                  setBurnBoatsWarning('Monk Mode is limited to a maximum of 4 hours (240 min). Reduce duration to engage.');
                   return;
                 }
                 haptics.thud();
@@ -1891,8 +1891,8 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
               }}
               title={
                 durationSeconds > MAX_BURN_THE_BOATS_SECONDS
-                  ? 'Burn the Boats is limited to a maximum session duration of 4 hours'
-                  : 'Burn the Boats disables emergency escape tickets for this session (Max 4h)'
+                  ? 'Monk Mode is limited to a maximum session duration of 4 hours'
+                  : 'Monk Mode disables emergency escape tickets for this session (Max 4h)'
               }
               style={
                 isBrutalist && durationSeconds <= MAX_BURN_THE_BOATS_SECONDS && burnTheBoatsEnabled
@@ -1951,7 +1951,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                     : 'text-zinc-500'
                 }
               />
-              <span>Burn Boats: {burnTheBoatsEnabled ? 'Active (Max 4h)' : 'Off (Max 4h)'}</span>
+              <span>Monk Mode: {burnTheBoatsEnabled ? 'Active (Max 4h)' : 'Off (Max 4h)'}</span>
             </button>
           </div>
 
