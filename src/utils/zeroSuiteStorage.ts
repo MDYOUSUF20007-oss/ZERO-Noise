@@ -22,9 +22,9 @@ export interface ZeroSuiteShortcutsConfig {
 }
 
 const DEFAULT_SHORTCUTS: ZeroSuiteShortcutsConfig = {
-  catalog: true,
-  docs: true,
-  notes: true,
+  catalog: false,
+  docs: false,
+  notes: false,
 };
 
 export function getZeroSuiteShortcuts(): ZeroSuiteShortcutsConfig {
@@ -34,9 +34,9 @@ export function getZeroSuiteShortcuts(): ZeroSuiteShortcutsConfig {
     if (!raw) return { ...DEFAULT_SHORTCUTS };
     const parsed = JSON.parse(raw) as Partial<ZeroSuiteShortcutsConfig>;
     return {
-      catalog: typeof parsed.catalog === 'boolean' ? parsed.catalog : true,
-      docs: typeof parsed.docs === 'boolean' ? parsed.docs : true,
-      notes: typeof parsed.notes === 'boolean' ? parsed.notes : true,
+      catalog: typeof parsed.catalog === 'boolean' ? parsed.catalog : false,
+      docs: typeof parsed.docs === 'boolean' ? parsed.docs : false,
+      notes: typeof parsed.notes === 'boolean' ? parsed.notes : false,
     };
   } catch {
     return { ...DEFAULT_SHORTCUTS };

@@ -2,9 +2,13 @@ package org.zero.detox;
 
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.util.Log;
+import androidx.core.content.pm.ShortcutInfoCompat;
+import androidx.core.content.pm.ShortcutManagerCompat;
+import androidx.core.graphics.drawable.IconCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -192,6 +196,113 @@ public class ZeroBridgePlugin extends Plugin {
         } catch (Exception ignored) {}
         JSObject ret = new JSObject();
         ret.put("icon", icon);
+        call.resolve(ret);
+    }
+
+    private static volatile String pendingScorciaLaunch = null;
+
+    public static void setPendingScorciaLaunch(String appId) {
+        if ("catalog".equals(appId) || "docs".equals(appId) || "notes".equals(appId)) {
+            pendingScorciaLaunch = appId;
+        }
+    }
+
+    private static String scorciaAliasClass(String appId) {
+        if ("catalog".equals(appId)) return ".ZeroScorciaCatalog";
+        if ("docs".equals(appId)) return ".ZeroScorciaDocs";
+        if ("notes".equals(appId)) return ".ZeroScorciaNotes";
+        return null;
+    }
+
+    private static String scorciaLabel(String appId) {
+        if ("catalog".equals(appId)) return "ZeroTube";
+        if ("docs".equals(appId)) return "ZeroDocs";
+        if ("notes".equals(appId)) return "ZeroPad";
+        return "ZERO";
+    }
+
+    @PluginMethod
+    public void setZeroScorciaEnabled(PluginCall call) {
+        String appId = call.getString("appId", "");
+        boolean enabled = Boolean.TRUE.equals(call.getBoolean("enabled", false));
+        String aliasSuffix = scorciaAliasClass(appId);
+        if (aliasSuffix == null) {
+            call.reject("Invalid Scorcia appId: " + appId);
+            return;
+        }
+        try {
+            Context ctx = getContext();
+            if (ctx == null) {
+                call.reject("Context unavailable");
+                return;
+            }
+            PackageManager pm = ctx.getPackageManager();
+            String pkg = ctx.getPackageName();
+            ComponentName alias = new ComponentName(pkg, pkg + aliasSuffix);
+            pm.setComponentEnabledSetting(
+                alias,
+                enabled ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP
+            );
+
+            boolean pinRequested = false;
+            if (enabled && ShortcutManagerCompat.isRequestPinShortcutSupported(ctx)) {
+                Intent launchIntent = new Intent(ctx, MainActivity.class);
+                launchIntent.setAction(Intent.ACTION_VIEW);
+                launchIntent.putExtra("zero_scorcia_app", appId);
+                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+
+                ShortcutInfoCompat shortcut = new ShortcutInfoCompat.Builder(ctx, "zero_scorcia_" + appId)
+                    .setShortLabel(scorciaLabel(appId))
+                    .setLongLabel(scorciaLabel(appId))
+                    .setIcon(IconCompat.createWithResource(ctx, R.mipmap.ic_launcher))
+                    .setIntent(launchIntent)
+                    .build();
+                pinRequested = ShortcutManagerCompat.requestPinShortcut(ctx, shortcut, null);
+            }
+
+            JSObject ret = new JSObject();
+            ret.put("success", true);
+            ret.put("appId", appId);
+            ret.put("enabled", enabled);
+            ret.put("pinRequested", pinRequested);
+            call.resolve(ret);
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to update Zero Scorcia shortcut", e);
+            call.reject("Failed to update Zero Scorcia shortcut", e);
+        }
+    }
+
+    @PluginMethod
+    public void getZeroScorciaState(PluginCall call) {
+        JSObject ret = new JSObject();
+        boolean catalog = false;
+        boolean docs = false;
+        boolean notes = false;
+        try {
+            Context ctx = getContext();
+            if (ctx != null) {
+                PackageManager pm = ctx.getPackageManager();
+                String pkg = ctx.getPackageName();
+                catalog = pm.getComponentEnabledSetting(new ComponentName(pkg, pkg + ".ZeroScorciaCatalog")) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
+                docs = pm.getComponentEnabledSetting(new ComponentName(pkg, pkg + ".ZeroScorciaDocs")) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
+                notes = pm.getComponentEnabledSetting(new ComponentName(pkg, pkg + ".ZeroScorciaNotes")) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to read Zero Scorcia state", e);
+        }
+        ret.put("catalog", catalog);
+        ret.put("docs", docs);
+        ret.put("notes", notes);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void consumePendingScorciaLaunch(PluginCall call) {
+        String appId = pendingScorciaLaunch;
+        pendingScorciaLaunch = null;
+        JSObject ret = new JSObject();
+        ret.put("appId", appId != null ? appId : "");
         call.resolve(ret);
     }
 }

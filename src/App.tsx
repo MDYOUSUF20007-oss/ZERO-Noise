@@ -10,7 +10,7 @@ import { checkForAppUpdate, isUpdatePromptDue, recordUpdatePromptShown } from '.
 import { checkAndEnforceRoutines } from './utils/routineEngine';
 import { syncYouTubeGuardToNative } from './utils/zeroTubeWhitelist';
 import { handleOpenExternalUrl } from './utils/supportLinks';
-import { ZeroBridge } from './plugins/zeroBridge';
+import { ZeroBridge, consumePendingNativeScorciaLaunch } from './plugins/zeroBridge';
 import {
   type ActionReminderConfig,
   getActionReminderConfig,
@@ -267,6 +267,22 @@ export function App() {
     showOnboardingWizard,
     activeTab,
   ]);
+
+  // ZERO Scorcia — handle native launcher shortcut deep-links
+  useEffect(() => {
+    const openScorciaApp = (appId: string | null | undefined) => {
+      if (appId === 'catalog' || appId === 'docs' || appId === 'notes') {
+        setActiveTab('zerotube');
+      }
+    };
+    const onScorciaLaunch = (e: Event) => {
+      const detail = (e as CustomEvent<{ appId?: string }>).detail;
+      openScorciaApp(detail?.appId);
+    };
+    window.addEventListener('zero-scorcia-launch', onScorciaLaunch);
+    void consumePendingNativeScorciaLaunch().then(openScorciaApp);
+    return () => window.removeEventListener('zero-scorcia-launch', onScorciaLaunch);
+  }, []);
 
   // Android Back Gesture & Navigation Stack Hierarchical Popping (registered once)
   useEffect(() => {

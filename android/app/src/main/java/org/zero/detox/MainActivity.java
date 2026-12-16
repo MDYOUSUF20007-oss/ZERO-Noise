@@ -307,6 +307,40 @@ public class MainActivity extends BridgeActivity {
         }
         applySavedTargetFps();
         requestStartupNotificationPermissionOnce();
+        handleScorciaIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleScorciaIntent(intent);
+    }
+
+    private void handleScorciaIntent(Intent intent) {
+        if (intent == null) return;
+        String appId = intent.getStringExtra("zero_scorcia_app");
+        if (appId == null && intent.getComponent() != null) {
+            String cls = intent.getComponent().getClassName();
+            if (cls.endsWith("ZeroScorciaCatalog")) appId = "catalog";
+            else if (cls.endsWith("ZeroScorciaDocs")) appId = "docs";
+            else if (cls.endsWith("ZeroScorciaNotes")) appId = "notes";
+        }
+        if (!"catalog".equals(appId) && !"docs".equals(appId) && !"notes".equals(appId)) {
+            return;
+        }
+        ZeroBridgePlugin.setPendingScorciaLaunch(appId);
+        final String target = appId;
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().post(() -> {
+                if (getBridge() != null && getBridge().getWebView() != null) {
+                    getBridge().getWebView().evaluateJavascript(
+                        "window.dispatchEvent(new CustomEvent('zero-scorcia-launch',{detail:{appId:'" + target + "'}}));",
+                        null
+                    );
+                }
+            });
+        }
     }
 
     public void applySavedTargetFps() {

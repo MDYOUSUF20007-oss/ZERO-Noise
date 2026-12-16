@@ -13,6 +13,12 @@ export interface ZeroBridgePluginInterface {
   getTargetFps(): Promise<{ fps: number }>;
   setAppIcon(options: { icon: 'new' | 'classic' | 'studio' }): Promise<{ success: boolean; icon: string }>;
   getAppIcon(): Promise<{ icon: string }>;
+  setZeroScorciaEnabled(options: {
+    appId: 'catalog' | 'docs' | 'notes';
+    enabled: boolean;
+  }): Promise<{ success: boolean; appId: string; enabled: boolean; pinRequested: boolean }>;
+  getZeroScorciaState(): Promise<{ catalog: boolean; docs: boolean; notes: boolean }>;
+  consumePendingScorciaLaunch(): Promise<{ appId: string }>;
 }
 
 export const ZeroBridge = registerPlugin<ZeroBridgePluginInterface>('ZeroBridge');
@@ -64,4 +70,48 @@ export async function getNativeAppIcon(): Promise<'new' | 'classic' | 'studio'> 
     // Graceful fallback on web or unsupported platforms
   }
   return 'new';
+}
+
+export async function setNativeZeroScorciaEnabled(
+  appId: 'catalog' | 'docs' | 'notes',
+  enabled: boolean
+): Promise<boolean> {
+  try {
+    if (isZeroBridgePluginAvailable()) {
+      const res = await ZeroBridge.setZeroScorciaEnabled({ appId, enabled });
+      return Boolean(res.success);
+    }
+  } catch {
+    // Graceful fallback on web or unsupported platforms
+  }
+  return false;
+}
+
+export async function getNativeZeroScorciaState(): Promise<{
+  catalog: boolean;
+  docs: boolean;
+  notes: boolean;
+} | null> {
+  try {
+    if (isZeroBridgePluginAvailable()) {
+      return await ZeroBridge.getZeroScorciaState();
+    }
+  } catch {
+    // Graceful fallback on web or unsupported platforms
+  }
+  return null;
+}
+
+export async function consumePendingNativeScorciaLaunch(): Promise<'catalog' | 'docs' | 'notes' | null> {
+  try {
+    if (isZeroBridgePluginAvailable()) {
+      const res = await ZeroBridge.consumePendingScorciaLaunch();
+      if (res.appId === 'catalog' || res.appId === 'docs' || res.appId === 'notes') {
+        return res.appId;
+      }
+    }
+  } catch {
+    // Graceful fallback on web or unsupported platforms
+  }
+  return null;
 }

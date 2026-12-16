@@ -22,11 +22,16 @@ import { formatDurationSeconds, type SavedZeroTubeLecture, type VideoWatchProgre
 import { useInterfaceStyle } from '../../context/interfaceStyleStore';
 import {
   getZeroSuiteShortcuts,
+  setZeroSuiteShortcuts,
   toggleZeroSuiteShortcut,
   ZERO_SUITE_SHORTCUTS_EVENT,
   type ZeroSuiteShortcutId,
   type ZeroSuiteShortcutsConfig,
 } from '../../utils/zeroSuiteStorage';
+import {
+  getNativeZeroScorciaState,
+  setNativeZeroScorciaEnabled,
+} from '../../plugins/zeroBridge';
 
 interface ZeroSuiteHomeProps {
   channelCount: number;
@@ -72,6 +77,11 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
     React.useEffect(() => {
       const sync = () => setShortcuts(getZeroSuiteShortcuts());
       window.addEventListener(ZERO_SUITE_SHORTCUTS_EVENT, sync);
+      void getNativeZeroScorciaState().then((nativeState) => {
+        if (nativeState) {
+          setShortcuts(setZeroSuiteShortcuts(nativeState));
+        }
+      });
       return () => window.removeEventListener(ZERO_SUITE_SHORTCUTS_EVENT, sync);
     }, []);
     const suiteTokens = getZeroSuiteThemeTokens('suite', isBrutalist, isMaterial, isLightMaterial);
@@ -576,7 +586,11 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                   type="button"
                   role="switch"
                   aria-checked={enabled}
-                  onClick={() => setShortcuts(toggleZeroSuiteShortcut(item.id))}
+                  onClick={() => {
+                    const next = toggleZeroSuiteShortcut(item.id);
+                    setShortcuts(next);
+                    void setNativeZeroScorciaEnabled(item.id, next[item.id]);
+                  }}
                   className={`zero-scorcia-squircle flex items-center justify-between gap-2.5 px-3 py-2.5 transition-all cursor-pointer text-left shadow-none ${
                     isBrutalist ? 'rounded-xl border-2' : 'rounded-2xl border'
                   }`}
