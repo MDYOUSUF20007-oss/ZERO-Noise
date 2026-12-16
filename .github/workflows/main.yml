@@ -141,11 +141,17 @@ jobs:
               -storepass "$KS_PASS" \
               -alias "$KS_ALIAS" | grep -E "Alias name:|SHA256:"
             echo "custom_keystore=true" >> "$GITHUB_OUTPUT"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Using repository master keystore (zero-release.jks)"
             echo "custom_keystore=false" >> "$GITHUB_OUTPUT"
+            if [ -f android/app/zero-release.jks ]; then
+              echo "Using repository master keystore (zero-release.jks)"
+              echo "signed=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "No release keystore available; falling back to debug-signed preview APKs"
+              echo "signed=false" >> "$GITHUB_OUTPUT"
+            fi
           fi
-          echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Run Android Unit Tests (Standard & Strict)
         run: |

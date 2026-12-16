@@ -37,11 +37,13 @@ android {
             dimension "edition"
         }
     }
+    def hasReleaseKeystore = false
     signingConfigs {
         release {
             def ksPath = System.getenv("ZERO_KEYSTORE_PATH")
             def defaultKs = file("zero-release.jks")
             if (ksPath != null && !ksPath.trim().isEmpty() && file(ksPath).exists()) {
+                hasReleaseKeystore = true
                 def ksType = System.getenv("ZERO_KEYSTORE_TYPE")
                 if (ksType != null && !ksType.trim().isEmpty()) {
                     storeType ksType
@@ -54,6 +56,7 @@ android {
                 def keyPass = System.getenv("ZERO_KEYSTORE_KEY_PASS")
                 keyPassword (keyPass != null && !keyPass.trim().isEmpty() ? keyPass : System.getenv("ZERO_KEYSTORE_PASS"))
             } else if (defaultKs.exists()) {
+                hasReleaseKeystore = true
                 storeFile defaultKs
                 storePassword "zeronoiserelease2026"
                 keyAlias "zero_release"
@@ -68,13 +71,17 @@ android {
     }
     buildTypes {
         debug {
-            signingConfig signingConfigs.release
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
         }
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
         }
     }
     dependenciesInfo {

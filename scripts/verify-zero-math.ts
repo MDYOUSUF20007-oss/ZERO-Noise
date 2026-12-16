@@ -2045,9 +2045,9 @@ failIf(
   ZERO_SUITE_APPS.length === 4 &&
     getZeroSuiteAppDescriptor('catalog').monogram === 'Zt' &&
     getZeroSuiteAppDescriptor('docs').monogram === 'Zd' &&
-    getZeroSuiteAppDescriptor('notes').monogram === 'Zn' &&
+    getZeroSuiteAppDescriptor('notes').monogram === 'Zp' &&
     getZeroSuiteAppDescriptor('suite').monogram === 'Zl',
-  'ZERO Lyceum apps must preserve Zl/Zt/Zd/Zn Creative Cloud-style monograms'
+  'ZERO Lyceum apps must preserve Zl/Zt/Zd/Zp Creative Cloud-style monograms'
 );
 
 const nativeResolvedChapters = resolveVideoChapters(
