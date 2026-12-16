@@ -221,6 +221,13 @@ public class ZeroBridgePlugin extends Plugin {
         return "ZERO";
     }
 
+    private static int scorciaIconRes(String appId) {
+        if ("catalog".equals(appId)) return R.drawable.ic_scorcia_zerotube;
+        if ("docs".equals(appId)) return R.drawable.ic_scorcia_zerodocs;
+        if ("notes".equals(appId)) return R.drawable.ic_scorcia_zeropad;
+        return R.mipmap.ic_launcher;
+    }
+
     @PluginMethod
     public void setZeroScorciaEnabled(PluginCall call) {
         String appId = call.getString("appId", "");
@@ -255,7 +262,7 @@ public class ZeroBridgePlugin extends Plugin {
                 ShortcutInfoCompat shortcut = new ShortcutInfoCompat.Builder(ctx, "zero_scorcia_" + appId)
                     .setShortLabel(scorciaLabel(appId))
                     .setLongLabel(scorciaLabel(appId))
-                    .setIcon(IconCompat.createWithResource(ctx, R.mipmap.ic_launcher))
+                    .setIcon(IconCompat.createWithResource(ctx, scorciaIconRes(appId)))
                     .setIntent(launchIntent)
                     .build();
                 pinRequested = ShortcutManagerCompat.requestPinShortcut(ctx, shortcut, null);

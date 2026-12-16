@@ -272,7 +272,9 @@ export function App() {
   useEffect(() => {
     const openScorciaApp = (appId: string | null | undefined) => {
       if (appId === 'catalog' || appId === 'docs' || appId === 'notes') {
+        (window as unknown as { __pendingScorciaApp?: string }).__pendingScorciaApp = appId;
         setActiveTab('zerotube');
+        window.dispatchEvent(new CustomEvent('zero-scorcia-open-tab', { detail: { appId } }));
       }
     };
     const onScorciaLaunch = (e: Event) => {

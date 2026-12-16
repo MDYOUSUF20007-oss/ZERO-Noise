@@ -216,6 +216,24 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
   const [activeTab, setActiveTab] = useState<ZeroTubeStudyTab>(initialTab);
 
   useEffect(() => {
+    const win = window as unknown as { __pendingScorciaApp?: string };
+    const pending = win.__pendingScorciaApp;
+    if (pending === 'catalog' || pending === 'docs' || pending === 'notes') {
+      win.__pendingScorciaApp = undefined;
+      setActiveTab(pending);
+    }
+    const onOpenTab = (e: Event) => {
+      const appId = (e as CustomEvent<{ appId?: string }>).detail?.appId;
+      if (appId === 'catalog' || appId === 'docs' || appId === 'notes') {
+        win.__pendingScorciaApp = undefined;
+        setActiveTab(appId);
+      }
+    };
+    window.addEventListener('zero-scorcia-open-tab', onOpenTab);
+    return () => window.removeEventListener('zero-scorcia-open-tab', onOpenTab);
+  }, []);
+
+  useEffect(() => {
     if (isOpen) {
       setActiveTab(initialTab);
     }

@@ -150,8 +150,8 @@
             android:name=".ZeroScorciaCatalog"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/ic_launcher_round"
+            android:icon="@drawable/ic_scorcia_zerotube"
+            android:roundIcon="@drawable/ic_scorcia_zerotube"
             android:label="ZeroTube"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -164,8 +164,8 @@
             android:name=".ZeroScorciaDocs"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/ic_launcher_round"
+            android:icon="@drawable/ic_scorcia_zerodocs"
+            android:roundIcon="@drawable/ic_scorcia_zerodocs"
             android:label="ZeroDocs"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -178,8 +178,8 @@
             android:name=".ZeroScorciaNotes"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/ic_launcher_round"
+            android:icon="@drawable/ic_scorcia_zeropad"
+            android:roundIcon="@drawable/ic_scorcia_zeropad"
             android:label="ZeroPad"
             android:targetActivity=".MainActivity">
             <intent-filter>
