@@ -55,9 +55,9 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
                 background: 'rgba(12, 12, 16, 0.72)',
                 backdropFilter: 'blur(24px) saturate(180%)',
                 WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-                border: '1px solid rgba(255, 255, 255, 0.14)',
+                border: '1.5px solid rgba(255, 255, 255, 0.42)',
                 boxShadow:
-                  'inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px -4px rgba(0, 0, 0, 0.65)',
+                  'inset 0 1.5px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.16), 0 12px 32px -4px rgba(0, 0, 0, 0.65)',
               }
             : undefined
         }

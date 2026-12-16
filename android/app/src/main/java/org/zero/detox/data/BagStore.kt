@@ -54,6 +54,20 @@ class BagStore(private val context: Context) {
         private val PKG_PATTERN = Regex("\"packageName\"\\s*:\\s*\"([^\"]+)\"")
         private val LABEL_PATTERN = Regex("\"appName\"\\s*:\\s*\"([^\"]*)\"")
 
+        val CORE_EMERGENCY_PACKAGES = setOf(
+            "com.android.emergency",
+            "com.google.android.apps.safetyhub",
+            "com.samsung.android.emergency",
+            "com.samsung.android.app.sos",
+            "com.sec.android.emergencymode.service",
+            "com.miui.emergency",
+            "com.xiaomi.emergency",
+            "com.oneplus.emergency",
+            "com.oplus.sos",
+            "com.coloros.sos",
+            "com.motorola.emergency"
+        )
+
         val CORE_CALL_PACKAGES = setOf(
             "com.android.incallui",
             "com.google.android.dialer",
@@ -559,15 +573,14 @@ class BagStore(private val context: Context) {
         // 4. Phone Calls are compulsory and always permitted during locks (only dialer/in-call packages, never arbitrary apps)
         if ((isCallActive() && getAllowedDialerPackages().contains(pkg)) || getAllowedDialerPackages().contains(pkg)) return true
 
+        // 4.5. Emergency SOS & Personal Safety apps are always permitted
+        if (CORE_EMERGENCY_PACKAGES.contains(pkg)) return true
+
         // 5. Payment & UPI apps (Samsung Wallet, Navi, Paytm, PhonePe, GPay, etc.) are compulsory and always permitted
         if (getAllowedPaymentPackages().contains(pkg)) return true
 
-        // 6. AI & System Assistants are allowed by default unless explicitly configured as hard_block in EngageConfig
-        if (COMPULSORY_AI_ASSISTANT_PACKAGES.contains(pkg)) {
-            val explicitRule = EngageConfigStore(context).loadActiveConfig()?.appConfigs?.get(pkg)
-            if (explicitRule == null) return true
-            return explicitRule.mode != org.zero.detox.engage.EngageConfig.AccessMode.HARD_BLOCK
-        }
+        // 6. AI & System Assistants are always permitted and never hardblocked
+        if (COMPULSORY_AI_ASSISTANT_PACKAGES.contains(pkg)) return true
 
         // 7. System customization, lockscreen widgets & gesture utilities (Samsung One Hand Operation +, Good Lock, AOD)
         // are always permitted in background and never blocked or popped over

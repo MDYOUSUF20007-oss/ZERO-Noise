@@ -89,7 +89,7 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
         {/* Hero ZERO Studio Overview Card */}
         <div
           className={`liquid-glass p-5 sm:p-6 relative overflow-hidden space-y-4 ${
-            isBrutalist ? 'rounded-2xl' : 'rounded-[26px]'
+            isBrutalist ? 'rounded-2xl' : 'rounded-[28px]'
           }`}
           style={{
             borderColor: isFluentGlass ? 'rgba(255,255,255,0.12)' : 'var(--border-strong)',
@@ -98,9 +98,9 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
           {!isBrutalist && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full opacity-20 blur-3xl"
+              className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full opacity-25 blur-3xl"
               style={{
-                background: 'linear-gradient(135deg, #F59E0B 0%, #EC4899 50%, #8B5CF6 100%)',
+                background: 'linear-gradient(135deg, #F59E0B 0%, #FB923C 55%, #FBBF24 100%)',
               }}
             />
           )}

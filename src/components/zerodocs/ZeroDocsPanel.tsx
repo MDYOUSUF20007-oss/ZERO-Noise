@@ -439,7 +439,9 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                     } as React.CSSProperties)
                   : ({ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties)
               }
-              className={`min-h-[40px] px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
+              className={`min-h-[40px] px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring ${
+                isBrutalist ? 'rounded-[14px]' : 'rounded-full'
+              } ${
                 panelView === 'library' ? (isBrutalist ? 'liquid-pill-active' : '') : 'liquid-pill-inactive'
               }`}
             >
@@ -463,7 +465,9 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                     } as React.CSSProperties)
                   : ({ '--btn-rim-color': '#0EA5E9' } as React.CSSProperties)
               }
-              className={`min-h-[40px] px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring rounded-[14px] ${
+              className={`min-h-[40px] px-3 py-2 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer liquid-spring ${
+                isBrutalist ? 'rounded-[14px]' : 'rounded-full'
+              } ${
                 panelView === 'toolkit' ? (isBrutalist ? 'liquid-pill-active' : '') : 'liquid-pill-inactive'
               }`}
             >
@@ -521,7 +525,9 @@ export const ZeroDocsPanel: React.FC<ZeroDocsPanelProps> = ({
                   setIsDragOver(false);
                   void handleOpenFile(e.dataTransfer.files?.[0]);
                 }}
-                className="liquid-glass py-8 px-5 text-center space-y-3.5 transition-colors"
+                className={`liquid-glass py-8 px-5 text-center space-y-3.5 transition-colors relative overflow-hidden ${
+                  isBrutalist ? 'rounded-2xl' : 'rounded-[28px]'
+                }`}
                 style={{
                   borderStyle: isBrutalist ? 'solid' : 'dashed',
                   borderColor: isDragOver

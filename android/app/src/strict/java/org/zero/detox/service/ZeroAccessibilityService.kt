@@ -155,6 +155,12 @@ class ZeroAccessibilityService : AccessibilityService() {
                 null
             }
 
+            if (isDeviceOnLockscreen()) {
+                overlayController.hideBlockingOverlay()
+                overlayController.hideNudgeBanner()
+                return
+            }
+
             if (TheVoidActivity.isInForeground && multiWindowApp == null) {
                 lastObservedAppPackage = null
                 overlayController.hideBlockingOverlay()
@@ -436,6 +442,12 @@ class ZeroAccessibilityService : AccessibilityService() {
             return
         }
 
+        // 0.5. Never block apps or overlays while the device is on the lockscreen
+        if (isDeviceOnLockscreen()) {
+            overlayController.hideBlockingOverlay()
+            return
+        }
+
         // 1. Always block Settings & Package Installers immediately regardless of Bag configuration
         if (eventPkg == "com.android.settings" || BagStore.PROTECTED_SYSTEM_PACKAGES.contains(eventPkg)) {
             TheVoidActivity.dialerGraceUntilElapsed = 0L
@@ -605,11 +617,17 @@ class ZeroAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun isDeviceOnLockscreen(): Boolean {
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager
+        return km?.isKeyguardLocked == true
+    }
+
     private fun isAlwaysExemptApp(pkg: String): Boolean {
         if (pkg.isBlank() || pkg == "com.android.settings" || BagStore.PROTECTED_SYSTEM_PACKAGES.contains(pkg)) {
             return false
         }
         if (cachedDialerPackages.contains(pkg) ||
+            BagStore.CORE_EMERGENCY_PACKAGES.contains(pkg) ||
             cachedPaymentPackages.contains(pkg) ||
             BagStore.SYSTEM_CUSTOMIZATION_GESTURE_PACKAGES.contains(pkg) ||
             BagStore.COMPULSORY_AI_ASSISTANT_PACKAGES.contains(pkg) ||

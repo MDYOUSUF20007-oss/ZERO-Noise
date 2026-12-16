@@ -14,10 +14,10 @@ interface ZeroSuiteAppBadgeProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<ZeroSuiteAppBadgeProps['size']>, string> = {
-  xs: 'w-5 h-5 rounded-md text-[10px]',
-  sm: 'w-6 h-6 rounded-lg text-[10px]',
-  md: 'w-8 h-8 rounded-xl text-[12px]',
-  lg: 'w-11 h-11 rounded-2xl text-[15px]',
+  xs: 'w-5 h-5 rounded-[8px] text-[10px]',
+  sm: 'w-6 h-6 rounded-[10px] text-[10px]',
+  md: 'w-8 h-8 rounded-[14px] text-[12px]',
+  lg: 'w-11 h-11 rounded-[18px] text-[15px]',
 };
 
 const BRUTALIST_SIZE_CLASSES: Record<NonNullable<ZeroSuiteAppBadgeProps['size']>, string> = {
@@ -71,7 +71,7 @@ export const ZeroSuiteAppBadge: React.FC<ZeroSuiteAppBadgeProps> = React.memo(
           color: active ? tokens.badgeInk : 'var(--text-secondary)',
           boxShadow:
             active && !isMaterial
-              ? `inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 12px -4px ${app.softBg}`
+              ? `inset 0 1px 0 rgba(255,255,255,0.32), 0 6px 16px -4px ${app.softBg}`
               : undefined,
         }}
       >

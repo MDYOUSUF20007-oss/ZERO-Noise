@@ -2200,9 +2200,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
               ? 'hidden'
               : isVideoFullscreen
               ? 'fixed inset-0 z-[200] flex flex-col justify-center bg-black'
-              : `relative z-10 w-full shrink-0 ${
-                  isBrutalist || isMaterial || isAero || isDusk ? '' : 'backdrop-blur-md'
-                }`
+              : 'relative z-10 w-full shrink-0'
           }
           style={
             isVideoFullscreen || !showExpandedPlayer
@@ -2220,11 +2218,12 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
             <div
               className={
                 isVideoFullscreen
-                  ? 'w-full h-full relative overflow-hidden flex items-center justify-center bg-black'
+                  ? 'w-full h-full relative overflow-hidden flex items-center justify-center bg-black isolate'
                   : splitViewEnabled && (activeTab === 'docs' || activeTab === 'notes')
-                  ? 'w-full aspect-video max-h-[28vh] relative overflow-hidden flex items-center justify-center'
-                  : 'w-full aspect-video relative overflow-hidden flex items-center justify-center'
+                  ? 'w-full aspect-video max-h-[28vh] relative overflow-hidden flex items-center justify-center isolate'
+                  : 'w-full aspect-video relative overflow-hidden flex items-center justify-center isolate'
               }
+              style={{ transform: 'translateZ(0)' }}
               onClick={() => {
                 if (!isVideoFullscreen || isScreenTouchLocked) return;
                 setShowFsControls((prev) => !prev);

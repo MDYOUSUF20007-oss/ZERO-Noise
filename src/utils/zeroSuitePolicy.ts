@@ -58,12 +58,12 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     name: 'ZeroDocs',
     shortName: 'ZeroDocs',
     tagline: '100% offline vertical PDF reader & local PDF toolkit',
-    accentHex: '#38BDF8',
-    tintHex: '#7DD3FC',
-    accentRgb: '14, 165, 233',
-    softBg: 'rgba(14, 165, 233, 0.16)',
-    borderHex: 'rgba(56, 189, 248, 0.45)',
-    coverGradient: 'linear-gradient(135deg, #06B6D4 0%, #3B82F6 55%, #6366F1 100%)',
+    accentHex: '#5AC2F4',
+    tintHex: '#9EE9EC',
+    accentRgb: '47, 118, 246',
+    softBg: 'rgba(59, 130, 246, 0.16)',
+    borderHex: 'rgba(90, 194, 244, 0.45)',
+    coverGradient: 'linear-gradient(135deg, #2F76F6 0%, #5AC2F4 52%, #8CE4EC 100%)',
   },
   {
     id: 'notes',
@@ -89,7 +89,7 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
     accentRgb: '245, 158, 11',
     softBg: 'rgba(245, 158, 11, 0.16)',
     borderHex: 'rgba(251, 191, 36, 0.45)',
-    coverGradient: 'linear-gradient(135deg, #F59E0B 0%, #EC4899 55%, #8B5CF6 100%)',
+    coverGradient: 'linear-gradient(135deg, #F59E0B 0%, #FB923C 52%, #EC4899 100%)',
   },
 ] as const;
 

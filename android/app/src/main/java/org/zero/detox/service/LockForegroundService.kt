@@ -95,7 +95,10 @@ class LockForegroundService : Service() {
             val inBagTransitionGrace = nowElapsed <= TheVoidActivity.bagLaunchGraceUntilElapsed
             val inPomodoroBreak = nowElapsed <= TheVoidActivity.pomodoroBreakUntilElapsed
 
-            if (!TheVoidActivity.isInForeground) {
+            val km = getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager
+            val onLockscreen = km?.isKeyguardLocked == true
+
+            if (!TheVoidActivity.isInForeground && !onLockscreen) {
                 val fgPkg = detectForegroundPackage(nowWall)
                 if (fgPkg != null && (fgPkg == "com.android.settings" || BagStore.PROTECTED_SYSTEM_PACKAGES.contains(fgPkg))) {
                     TheVoidActivity.dialerGraceUntilElapsed = 0L
