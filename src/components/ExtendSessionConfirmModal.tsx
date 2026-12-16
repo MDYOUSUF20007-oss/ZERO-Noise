@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ButtonEdgeDrift } from './ModalAmbientDrift';
+import { Clock, X } from '../icons';
 
 interface ExtendSessionConfirmModalProps {
   /** Pending extension option, or null when closed. */
@@ -86,10 +87,7 @@ export const ExtendSessionConfirmModal: React.FC<ExtendSessionConfirmModalProps>
               className="w-9 h-9 rounded-xl flex items-center justify-center border border-white/15 bg-white/[0.08] backdrop-blur-md"
               style={{ color: accentColor }}
             >
-              <svg className="w-4 h-4 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
+              <Clock className="w-4 h-4 opacity-80" />
             </div>
             <div>
               <h3 className="text-sm font-semibold text-white">Extend Void Session?</h3>
@@ -104,10 +102,7 @@ export const ExtendSessionConfirmModal: React.FC<ExtendSessionConfirmModalProps>
             className="p-1 rounded-lg text-white/60 hover:text-white/90 hover:bg-white/10 transition-colors cursor-pointer"
             aria-label="Cancel"
           >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <X className="w-4 h-4" />
           </button>
         </div>
 

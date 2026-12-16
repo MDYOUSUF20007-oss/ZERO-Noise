@@ -26,6 +26,7 @@ import type {
   CloudReminderInterval,
 } from '../types';
 import { useInterfaceStyle, AMOLED_ACCENTS } from '../context/interfaceStyleStore';
+import { getNativeAppIcon, setNativeAppIcon } from '../plugins/zeroBridge';
 import { CustomFontsCard } from './CustomFontsCard';
 import { evaluatePermissionPriority } from '../utils/permissionPriority';
 import { RestrictedSettingsGuideCard } from './RestrictedSettingsGuideCard';
@@ -262,6 +263,24 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
     targetFps,
     setTargetFps,
   } = useInterfaceStyle();
+  const [appIcon, setAppIcon] = useState<'new' | 'classic' | 'studio'>(() => {
+    try {
+      const saved = localStorage.getItem('zero_app_icon');
+      return saved === 'studio' || saved === 'classic' ? saved : 'new';
+    } catch {
+      return 'new';
+    }
+  });
+  useEffect(() => {
+    getNativeAppIcon().then((icon) => {
+      setAppIcon(icon);
+      try {
+        localStorage.setItem('zero_app_icon', icon);
+      } catch {
+        // ignore storage errors
+      }
+    });
+  }, []);
   const isModernFont = isBespoke || isFluentGlass || isMaterialYou || isMaterial || isBrutalist;
 
   const [cloudNotice, setCloudNotice] = useState<{ ok: boolean; message: string } | null>(null);
@@ -1754,6 +1773,83 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
             <div className="pt-2 border-t theme-border flex items-center justify-between text-[11px] theme-text-muted">
               <span>Applies instantaneously — no restart required</span>
               <span className="theme-text-primary font-semibold">Active &amp; Persistent</span>
+            </div>
+          </div>
+
+          {/* App Icon Style */}
+          <div className="p-4 sm:p-5 rounded-2xl theme-surface-alt border theme-border space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider theme-text-primary">
+                  App Icon
+                </h4>
+                <p className="text-[11px] theme-text-muted mt-0.5">
+                  Choose between New, Classic, and Gradient Zn.
+                </p>
+              </div>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full theme-pill theme-text-secondary">
+                {appIcon === 'studio' ? 'Gradient' : appIcon === 'classic' ? 'Classic' : 'New'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {[
+                {
+                  id: 'new' as const,
+                  label: 'New',
+                  sub: 'Matte black + Zn.',
+                  src: '/icons/zn-new.png',
+                },
+                {
+                  id: 'classic' as const,
+                  label: 'Classic',
+                  sub: 'Original ∅ mark',
+                  src: '/icons/zn-classic.png',
+                },
+                {
+                  id: 'studio' as const,
+                  label: 'Gradient',
+                  sub: 'White-orange Zn',
+                  src: '/icons/zn-studio.png',
+                },
+              ].map((opt) => {
+                const isActive = appIcon === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      haptics.tick(isActive ? 500 : 850);
+                      setAppIcon(opt.id);
+                      try {
+                        localStorage.setItem('zero_app_icon', opt.id);
+                      } catch {
+                        // ignore
+                      }
+                      void setNativeAppIcon(opt.id);
+                    }}
+                    className={`p-3 rounded-xl border text-left flex items-center gap-3 transition-all cursor-pointer ${
+                      isActive
+                        ? 'theme-pill-active font-semibold shadow-md'
+                        : 'theme-pill text-zinc-400 hover:text-white'
+                    }`}
+                  >
+                    <img
+                      src={opt.src}
+                      alt={opt.label}
+                      className="w-10 h-10 rounded-lg object-cover shrink-0 border border-white/10"
+                    />
+                    <div className="min-w-0">
+                      <div className={`text-xs font-bold truncate ${isActive ? '' : 'theme-text-primary'}`}>
+                        {opt.label}
+                      </div>
+                      <div className={`text-[10px] truncate mt-0.5 ${isActive ? 'opacity-80' : 'theme-text-muted'}`}>
+                        {opt.sub}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

@@ -9,6 +9,64 @@ import {
 
 const STORAGE_KEY_QUEUE = 'zero_suite_study_queue_v1';
 const STORAGE_KEY_WORKSPACES = 'zero_suite_workspaces_v1';
+const STORAGE_KEY_SHORTCUTS = 'zero_suite_shortcuts_v1';
+
+export const ZERO_SUITE_SHORTCUTS_EVENT = 'zero-suite-shortcuts-updated';
+
+export type ZeroSuiteShortcutId = 'catalog' | 'docs' | 'notes';
+
+export interface ZeroSuiteShortcutsConfig {
+  catalog: boolean;
+  docs: boolean;
+  notes: boolean;
+}
+
+const DEFAULT_SHORTCUTS: ZeroSuiteShortcutsConfig = {
+  catalog: true,
+  docs: true,
+  notes: true,
+};
+
+export function getZeroSuiteShortcuts(): ZeroSuiteShortcutsConfig {
+  if (typeof localStorage === 'undefined') return { ...DEFAULT_SHORTCUTS };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_SHORTCUTS);
+    if (!raw) return { ...DEFAULT_SHORTCUTS };
+    const parsed = JSON.parse(raw) as Partial<ZeroSuiteShortcutsConfig>;
+    return {
+      catalog: typeof parsed.catalog === 'boolean' ? parsed.catalog : true,
+      docs: typeof parsed.docs === 'boolean' ? parsed.docs : true,
+      notes: typeof parsed.notes === 'boolean' ? parsed.notes : true,
+    };
+  } catch {
+    return { ...DEFAULT_SHORTCUTS };
+  }
+}
+
+export function setZeroSuiteShortcuts(
+  patch: Partial<ZeroSuiteShortcutsConfig>
+): ZeroSuiteShortcutsConfig {
+  const next: ZeroSuiteShortcutsConfig = {
+    ...getZeroSuiteShortcuts(),
+    ...patch,
+  };
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(STORAGE_KEY_SHORTCUTS, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(ZERO_SUITE_SHORTCUTS_EVENT, { detail: next }));
+  }
+  return next;
+}
+
+export function toggleZeroSuiteShortcut(appId: ZeroSuiteShortcutId): ZeroSuiteShortcutsConfig {
+  const current = getZeroSuiteShortcuts();
+  return setZeroSuiteShortcuts({ [appId]: !current[appId] });
+}
 
 export function getStudyQueue(): ZeroTubeQueueItem[] {
   if (typeof localStorage === 'undefined') return [];

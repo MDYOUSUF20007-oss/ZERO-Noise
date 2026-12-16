@@ -41,13 +41,15 @@
   --radius-pill: 9999px;
   --radius-btn: 10px;
 
-  /* Spring Physics Curves */
+  /* Spring Physics Curves (120Hz-tuned) */
   --spring-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring-snappy: cubic-bezier(0.2, 0.9, 0.25, 1);
   --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 html {
   scroll-behavior: smooth;
+  overscroll-behavior-y: contain;
 }
 
 :root {
@@ -74,8 +76,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  overscroll-behavior-y: contain;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Eliminate layout-thrashing from Tailwind's transition-all across 200+ call sites */
+.transition-all {
+  transition-property: transform, opacity, background-color, border-color, color, fill, stroke !important;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 h1, h2, h3, h4, .font-display, .font-heading, .font-sans, .liquid-metric {
@@ -192,28 +202,33 @@ textarea:focus-visible {
 }
 
 .animate-fadeIn {
-  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+  backface-visibility: hidden;
 }
 
 .zn-backdrop-enter {
-  animation: znBackdropFade 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: znBackdropFade 0.14s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .zn-view-enter {
-  animation: znViewEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: znViewEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+  backface-visibility: hidden;
 }
 
 .zn-stagger-item {
-  animation: znStaggerRise 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: min(calc(var(--zn-stagger-idx, 0) * 40ms), 240ms);
+  animation: znStaggerRise 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: min(calc(var(--zn-stagger-idx, 0) * 24ms), 144ms);
+  backface-visibility: hidden;
 }
 
 .zn-dial-enter {
-  animation: znDialSettle 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: znDialSettle 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  backface-visibility: hidden;
 }
 
 .zn-modal-enter {
-  animation: znModalRise 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: znModalRise 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+  backface-visibility: hidden;
 }
 
 .zn-hold-sheen {
@@ -417,3 +432,10 @@ html[data-gpu-safeguard="true"] .zn-glass-aurora-drift {
   }
 }
 
+
+.zero-scorcia-squircle::before,
+.zero-scorcia-squircle::after {
+  display: none !important;
+  content: none !important;
+  box-shadow: none !important;
+}

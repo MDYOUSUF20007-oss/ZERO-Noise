@@ -2039,15 +2039,15 @@ console.log('PASS: ZeroDocs Policy, Bookmarks, Recent Eviction & Timestamp Jump 
 // =========================================================================
 // TEST 27: ZERO Studio Suite Policy, Chapters, Queue & Paired Workspaces
 // =========================================================================
-console.log('\n=== TEST 27: ZERO Studio Suite Policy, Chapters, Queue & Paired Workspaces ===');
+console.log('\n=== TEST 27: ZERO Lyceum Suite Policy, Chapters, Queue & Paired Workspaces ===');
 
 failIf(
   ZERO_SUITE_APPS.length === 4 &&
     getZeroSuiteAppDescriptor('catalog').monogram === 'Zt' &&
     getZeroSuiteAppDescriptor('docs').monogram === 'Zd' &&
     getZeroSuiteAppDescriptor('notes').monogram === 'Zn' &&
-    getZeroSuiteAppDescriptor('suite').monogram === 'Zs',
-  'ZERO Studio apps must preserve Zs/Zt/Zd/Zn Creative Cloud-style monograms'
+    getZeroSuiteAppDescriptor('suite').monogram === 'Zl',
+  'ZERO Lyceum apps must preserve Zl/Zt/Zd/Zn Creative Cloud-style monograms'
 );
 
 const nativeResolvedChapters = resolveVideoChapters(

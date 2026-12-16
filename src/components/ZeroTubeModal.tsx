@@ -1834,7 +1834,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${activeDescriptor.name} — ZERO Studio`}
+      aria-label={`${activeDescriptor.name} — ZERO Lyceum`}
       data-zero-studio-rim={studioRimActive ? 'true' : undefined}
       data-zero-studio-static-rim={studioStaticRim ? 'true' : undefined}
       className="fixed inset-0 z-[120] flex flex-col select-none font-sans overflow-hidden animate-fadeIn"
@@ -1954,7 +1954,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                 className="text-sm font-display font-bold tracking-tight truncate"
                 style={{ color: 'var(--text-primary)' }}
               >
-                {activeTab === 'suite' ? 'ZERO Studio' : activeDescriptor.name}
+                {activeTab === 'suite' ? 'ZERO Lyceum' : activeDescriptor.name}
               </span>
               <span
                 data-force-white={
@@ -2059,7 +2059,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
 
             <button
               type="button"
-              aria-label="Close ZERO Studio"
+              aria-label="Close ZERO Lyceum"
               onClick={() => {
                 haptics.thud();
                 persistCurrentWatchProgress(true);
@@ -2083,7 +2083,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
         {/* Creative Cloud-Style Suite App Switcher: Studio | ZeroTube | ZeroDocs | Notes */}
         <div
           role="tablist"
-          aria-label="ZERO Studio Suite Apps"
+          aria-label="ZERO Lyceum Suite Apps"
           className="grid grid-cols-4 gap-1.5 w-full max-w-2xl"
         >
           {(['suite', 'catalog', 'docs', 'notes'] as ZeroSuiteAppId[]).map((tabId) => {
@@ -2975,7 +2975,7 @@ export const ZeroTubeModal: React.FC<ZeroTubeModalProps> = ({
                 <div className="liquid-glass py-12 flex flex-col items-center justify-center gap-2.5">
                   <Loader2 size={24} className="animate-spin" style={{ color: 'var(--accent-primary)' }} />
                   <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-                    Loading ZERO Studio Hub...
+                    Loading ZERO Lyceum Hub...
                   </p>
                 </div>
               }

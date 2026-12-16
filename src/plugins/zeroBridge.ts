@@ -11,6 +11,8 @@ export interface ZeroBridgePluginInterface {
   exitApp(): Promise<void>;
   setTargetFps(options: { fps: number }): Promise<{ success: boolean; fps: number }>;
   getTargetFps(): Promise<{ fps: number }>;
+  setAppIcon(options: { icon: 'new' | 'classic' | 'studio' }): Promise<{ success: boolean; icon: string }>;
+  getAppIcon(): Promise<{ icon: string }>;
 }
 
 export const ZeroBridge = registerPlugin<ZeroBridgePluginInterface>('ZeroBridge');
@@ -37,4 +39,29 @@ export async function setNativeTargetFps(fps: number): Promise<boolean> {
     // Graceful fallback on web or unsupported platforms
   }
   return false;
+}
+
+export async function setNativeAppIcon(icon: 'new' | 'classic' | 'studio'): Promise<boolean> {
+  try {
+    if (isZeroBridgePluginAvailable()) {
+      await ZeroBridge.setAppIcon({ icon });
+      return true;
+    }
+  } catch {
+    // Graceful fallback on web or unsupported platforms
+  }
+  return false;
+}
+
+export async function getNativeAppIcon(): Promise<'new' | 'classic' | 'studio'> {
+  try {
+    if (isZeroBridgePluginAvailable()) {
+      const res = await ZeroBridge.getAppIcon();
+      if (res.icon === 'studio' || res.icon === 'classic') return res.icon;
+      return 'new';
+    }
+  } catch {
+    // Graceful fallback on web or unsupported platforms
+  }
+  return 'new';
 }

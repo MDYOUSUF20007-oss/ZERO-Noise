@@ -12,6 +12,7 @@ import type { ActiveLecturePayload } from '../zerotube/ZeroTubeVideoCard';
 import {
   BRUTALIST_SUITE_COLORS,
   ZERO_SUITE_APPS,
+  getZeroSuiteAppDescriptor,
   getZeroSuiteThemeTokens,
   type ZeroSuiteAppId,
   type ZeroSuitePairedWorkspace,
@@ -19,6 +20,13 @@ import {
 import type { ZeroDocsRecentItem } from '../../utils/zeroDocsPolicy';
 import { formatDurationSeconds, type SavedZeroTubeLecture, type VideoWatchProgress } from '../../utils/zeroTubeWhitelist';
 import { useInterfaceStyle } from '../../context/interfaceStyleStore';
+import {
+  getZeroSuiteShortcuts,
+  toggleZeroSuiteShortcut,
+  ZERO_SUITE_SHORTCUTS_EVENT,
+  type ZeroSuiteShortcutId,
+  type ZeroSuiteShortcutsConfig,
+} from '../../utils/zeroSuiteStorage';
 
 interface ZeroSuiteHomeProps {
   channelCount: number;
@@ -57,6 +65,15 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
     const { isBrutalist, isMaterial, materialMode, isAero, isDusk } = useInterfaceStyle();
     const isLightMaterial = isMaterial && materialMode === 'light';
     const isFluentGlass = !(isBrutalist || isMaterial || isAero || isDusk);
+    const [shortcuts, setShortcuts] = React.useState<ZeroSuiteShortcutsConfig>(() =>
+      getZeroSuiteShortcuts()
+    );
+
+    React.useEffect(() => {
+      const sync = () => setShortcuts(getZeroSuiteShortcuts());
+      window.addEventListener(ZERO_SUITE_SHORTCUTS_EVENT, sync);
+      return () => window.removeEventListener(ZERO_SUITE_SHORTCUTS_EVENT, sync);
+    }, []);
     const suiteTokens = getZeroSuiteThemeTokens('suite', isBrutalist, isMaterial, isLightMaterial);
     const catalogTokens = getZeroSuiteThemeTokens('catalog', isBrutalist, isMaterial, isLightMaterial);
     const coreApps = ZERO_SUITE_APPS.filter((a) => a.id !== 'suite');
@@ -86,7 +103,7 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
 
     return (
       <div className="space-y-4 animate-fadeIn">
-        {/* Hero ZERO Studio Overview Card */}
+        {/* Hero ZERO Lyceum Overview Card */}
         <div
           className={`liquid-glass p-5 sm:p-6 relative overflow-hidden space-y-4 ${
             isBrutalist ? 'rounded-2xl' : 'rounded-[28px]'
@@ -112,7 +129,7 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                   className="text-lg font-display font-bold tracking-tight leading-tight"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  ZERO Studio
+                  ZERO Lyceum
                 </h2>
                 <p className="text-xs mt-1 leading-relaxed max-w-md" style={{ color: 'var(--text-secondary)' }}>
                   Lectures, offline textbooks, and timestamped notes unified in one calm workspace.
@@ -199,7 +216,7 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
                 }
               >
                 <Columns2 size={13} strokeWidth={isBrutalist ? 2.4 : 2} />
-                <span>Split Studio: Video + PDF</span>
+                <span>Split Lyceum: Video + PDF</span>
               </button>
             ) : (
               <button
@@ -515,6 +532,103 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
             </div>
           </div>
         )}
+
+        {/* ZERO Scorcia — Home Screen Shortcuts */}
+        <div
+          className={`liquid-glass p-4 sm:p-5 space-y-3 relative overflow-hidden ${
+            isBrutalist ? 'rounded-2xl' : 'rounded-[24px]'
+          }`}
+          style={{
+            background: isBrutalist
+              ? undefined
+              : 'linear-gradient(135deg, rgba(16, 185, 129, 0.10) 0%, rgba(6, 182, 212, 0.06) 55%, rgba(255, 255, 255, 0.02) 100%)',
+            borderColor: isBrutalist
+              ? 'var(--nb-border-color)'
+              : 'rgba(16, 185, 129, 0.24)',
+            boxShadow: isBrutalist
+              ? undefined
+              : 'inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 24px rgba(16, 185, 129, 0.06)',
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-display font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+                ZERO Scorcia
+              </h3>
+              <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                Home screen shortcuts for quick access — toggle which apps appear on your home screen and apps list.
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {(
+              [
+                { id: 'catalog', label: 'ZeroTube', desc: 'Study player' },
+                { id: 'docs', label: 'ZeroDocs', desc: 'Offline PDFs' },
+                { id: 'notes', label: 'ZeroPad', desc: 'Scratchpad' },
+              ] as { id: ZeroSuiteShortcutId; label: string; desc: string }[]
+            ).map((item) => {
+              const enabled = shortcuts[item.id];
+              const appMeta = getZeroSuiteAppDescriptor(item.id);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="switch"
+                  aria-checked={enabled}
+                  onClick={() => setShortcuts(toggleZeroSuiteShortcut(item.id))}
+                  className={`zero-scorcia-squircle flex items-center justify-between gap-2.5 px-3 py-2.5 transition-all cursor-pointer text-left shadow-none ${
+                    isBrutalist ? 'rounded-xl border-2' : 'rounded-2xl border'
+                  }`}
+                  style={{
+                    background: enabled
+                      ? isBrutalist
+                        ? 'var(--surface-elevated, rgba(255,255,255,0.06))'
+                        : `linear-gradient(135deg, ${appMeta.softBg} 0%, rgba(255,255,255,0.03) 100%)`
+                      : 'transparent',
+                    borderColor: enabled
+                      ? isBrutalist
+                        ? 'var(--nb-border-color)'
+                        : appMeta.borderHex
+                      : 'var(--border-subtle, rgba(255,255,255,0.08))',
+                    boxShadow:
+                      enabled && !isBrutalist
+                        ? `inset 0 1px 0 rgba(255,255,255,0.18), inset 0 0 16px ${appMeta.softBg}`
+                        : 'none',
+                    filter: 'none',
+                    opacity: enabled ? 1 : 0.65,
+                  }}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ZeroSuiteAppBadge appId={item.id} size="xs" noOuterGlow />
+                    <div className="min-w-0">
+                      <p
+                        className="text-xs font-semibold truncate"
+                        style={{ color: 'var(--text-primary)' }}
+                      >
+                        {item.label}
+                      </p>
+                      <p
+                        className="text-[10px] truncate"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className={`w-8 h-4.5 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
+                      enabled ? 'bg-emerald-500 justify-end' : 'bg-white/15 justify-start'
+                    }`}
+                  >
+                    <span className="w-3.5 h-3.5 rounded-full bg-white shadow-sm" />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     );
   }

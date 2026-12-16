@@ -11,13 +11,14 @@ interface ZeroSuiteAppBadgeProps {
   appId: ZeroSuiteAppId;
   size?: 'xs' | 'sm' | 'md' | 'lg';
   active?: boolean;
+  noOuterGlow?: boolean;
 }
 
 const SIZE_CLASSES: Record<NonNullable<ZeroSuiteAppBadgeProps['size']>, string> = {
-  xs: 'w-5 h-5 rounded-[8px] text-[10px]',
-  sm: 'w-6 h-6 rounded-[10px] text-[10px]',
-  md: 'w-8 h-8 rounded-[14px] text-[12px]',
-  lg: 'w-11 h-11 rounded-[18px] text-[15px]',
+  xs: 'w-5 h-5 rounded-[5px] text-[10px]',
+  sm: 'w-6 h-6 rounded-[6px] text-[10px]',
+  md: 'w-8 h-8 rounded-[7px] text-[12px]',
+  lg: 'w-11 h-11 rounded-[10px] text-[15px]',
 };
 
 const BRUTALIST_SIZE_CLASSES: Record<NonNullable<ZeroSuiteAppBadgeProps['size']>, string> = {
@@ -31,7 +32,7 @@ const BRUTALIST_SIZE_CLASSES: Record<NonNullable<ZeroSuiteAppBadgeProps['size']>
  * Creative Cloud-inspired 2-letter rounded-square suite monogram badge (Zs, Zt, Zd, Zn).
  */
 export const ZeroSuiteAppBadge: React.FC<ZeroSuiteAppBadgeProps> = React.memo(
-  ({ appId, size = 'md', active = true }) => {
+  ({ appId, size = 'md', active = true, noOuterGlow = false }) => {
     const { isBrutalist, isMaterial, materialMode } = useInterfaceStyle();
     const isLightMaterial = isMaterial && materialMode === 'light';
     const app = getZeroSuiteAppDescriptor(appId);
@@ -71,7 +72,9 @@ export const ZeroSuiteAppBadge: React.FC<ZeroSuiteAppBadgeProps> = React.memo(
           color: active ? tokens.badgeInk : 'var(--text-secondary)',
           boxShadow:
             active && !isMaterial
-              ? `inset 0 1px 0 rgba(255,255,255,0.32), 0 6px 16px -4px ${app.softBg}`
+              ? noOuterGlow
+                ? 'inset 0 1px 0 rgba(255,255,255,0.32)'
+                : `inset 0 1px 0 rgba(255,255,255,0.32), 0 6px 16px -4px ${app.softBg}`
               : undefined,
         }}
       >

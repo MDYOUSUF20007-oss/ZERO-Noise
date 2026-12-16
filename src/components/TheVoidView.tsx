@@ -19,6 +19,11 @@ import { AppFrictionModal } from './AppFrictionModal';
 import { EscapeTicketDockButton, EscapeTicketModal } from './EscapeTicketSystem';
 import { GlassAlarmClock } from './GlassAlarmClock';
 import { ZeroSuiteAppBadge } from './zerosuite/ZeroSuiteAppBadge';
+import {
+  getZeroSuiteShortcuts,
+  ZERO_SUITE_SHORTCUTS_EVENT,
+  type ZeroSuiteShortcutsConfig,
+} from '../utils/zeroSuiteStorage';
 
 const ZeroTubeModal = lazy(() =>
   import('./ZeroTubeModal').then((m) => ({ default: m.ZeroTubeModal }))
@@ -404,6 +409,15 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
 
   // ZERO Studio (ZeroTube & ZeroDocs) Distraction-Free Study Suite state
   const [studyHubTab, setStudyHubTab] = useState<'closed' | 'suite' | 'catalog' | 'docs' | 'notes'>('closed');
+  const [suiteShortcuts, setSuiteShortcuts] = useState<ZeroSuiteShortcutsConfig>(() =>
+    getZeroSuiteShortcuts()
+  );
+
+  useEffect(() => {
+    const sync = () => setSuiteShortcuts(getZeroSuiteShortcuts());
+    window.addEventListener(ZERO_SUITE_SHORTCUTS_EVENT, sync);
+    return () => window.removeEventListener(ZERO_SUITE_SHORTCUTS_EVENT, sync);
+  }, []);
   const [studyAppsConfig, setStudyAppsConfig] = useState<CompulsoryStudyAppsConfig>(() =>
     getCompulsoryStudyAppsConfig()
   );
@@ -2310,42 +2324,48 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             <span className={isMaterial ? 'font-bold text-[var(--md-sys-color-on-surface)]' : ''}>Bag: {activeBag.name}</span>
           </span>
           <div className="flex items-center gap-1.5 flex-wrap justify-end">
-            <button
-              type="button"
-              onClick={() => {
-                haptics.tick(600);
-                setStudyHubTab('catalog');
-              }}
-              title="Open ZeroTube Distraction-Free Study Player"
-              aria-label="Open ZeroTube Distraction-Free Study Player"
-              className="p-0.5 rounded-xl hover:scale-105 active:scale-95 cursor-pointer transition-transform shrink-0"
-            >
-              <ZeroSuiteAppBadge appId="catalog" size="md" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                haptics.tick(620);
-                setStudyHubTab('docs');
-              }}
-              title="Open ZeroDocs Built-In Study PDF Reader"
-              aria-label="Open ZeroDocs Built-In Study PDF Reader"
-              className="p-0.5 rounded-xl hover:scale-105 active:scale-95 cursor-pointer transition-transform shrink-0"
-            >
-              <ZeroSuiteAppBadge appId="docs" size="md" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                haptics.tick(580);
-                setStudyHubTab('notes');
-              }}
-              title="Open ZeroNotes Study Scratchpad"
-              aria-label="Open ZeroNotes Study Scratchpad"
-              className="p-0.5 rounded-xl hover:scale-105 active:scale-95 cursor-pointer transition-transform shrink-0"
-            >
-              <ZeroSuiteAppBadge appId="notes" size="md" />
-            </button>
+            {suiteShortcuts.catalog && (
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tick(600);
+                  setStudyHubTab('catalog');
+                }}
+                title="Open ZeroTube Distraction-Free Study Player"
+                aria-label="Open ZeroTube Distraction-Free Study Player"
+                className="p-0.5 rounded-xl hover:scale-105 active:scale-95 cursor-pointer transition-transform shrink-0"
+              >
+                <ZeroSuiteAppBadge appId="catalog" size="md" />
+              </button>
+            )}
+            {suiteShortcuts.docs && (
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tick(620);
+                  setStudyHubTab('docs');
+                }}
+                title="Open ZeroDocs Built-In Study PDF Reader"
+                aria-label="Open ZeroDocs Built-In Study PDF Reader"
+                className="p-0.5 rounded-xl hover:scale-105 active:scale-95 cursor-pointer transition-transform shrink-0"
+              >
+                <ZeroSuiteAppBadge appId="docs" size="md" />
+              </button>
+            )}
+            {suiteShortcuts.notes && (
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tick(580);
+                  setStudyHubTab('notes');
+                }}
+                title="Open ZeroPad Study Scratchpad"
+                aria-label="Open ZeroPad Study Scratchpad"
+                className="p-0.5 rounded-xl hover:scale-105 active:scale-95 cursor-pointer transition-transform shrink-0"
+              >
+                <ZeroSuiteAppBadge appId="notes" size="md" />
+              </button>
+            )}
             <span className={isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)] font-medium' : 'text-cyan-300'}>
               {pomodoroIsBreak
                 ? 'Mindful Break'

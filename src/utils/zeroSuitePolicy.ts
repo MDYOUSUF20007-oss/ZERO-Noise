@@ -13,7 +13,7 @@ export type ZeroTubeSortOrder = 'latest' | 'longest' | 'shortest';
 
 export interface ZeroSuiteAppDescriptor {
   id: ZeroSuiteAppId;
-  monogram: 'Zs' | 'Zt' | 'Zd' | 'Zn';
+  monogram: 'Zl' | 'Zt' | 'Zd' | 'Zn' | 'Zp';
   name: string;
   shortName: string;
   tagline: string;
@@ -25,7 +25,7 @@ export interface ZeroSuiteAppDescriptor {
   coverGradient: string;
 }
 
-export const ZERO_SUITE_BRAND_NAME = 'ZERO Studio';
+export const ZERO_SUITE_BRAND_NAME = 'ZERO Lyceum';
 export const ZERO_SUITE_TAGLINE = 'Distraction-Free Study Suite';
 
 export const BRUTALIST_SUITE_COLORS: Record<
@@ -67,9 +67,9 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
   },
   {
     id: 'notes',
-    monogram: 'Zn',
-    name: 'ZeroNotes',
-    shortName: 'Notes',
+    monogram: 'Zp',
+    name: 'ZeroPad',
+    shortName: 'Pad',
     tagline: 'Timestamped formulas & lecture jump pins',
     accentHex: '#C084FC',
     tintHex: '#DDD6FE',
@@ -80,9 +80,9 @@ export const ZERO_SUITE_APPS: readonly ZeroSuiteAppDescriptor[] = [
   },
   {
     id: 'suite',
-    monogram: 'Zs',
-    name: 'ZERO Studio',
-    shortName: 'Studio',
+    monogram: 'Zl',
+    name: 'ZERO Lyceum',
+    shortName: 'Lyceum',
     tagline: 'Unified Creative & Study Hub with split workspaces',
     accentHex: '#FBBF24',
     tintHex: '#FDE68A',

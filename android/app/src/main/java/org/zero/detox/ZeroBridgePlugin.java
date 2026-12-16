@@ -1,7 +1,9 @@
 package org.zero.detox;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.util.Log;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -126,6 +128,70 @@ public class ZeroBridgePlugin extends Plugin {
         } catch (Exception ignored) {}
         JSObject ret = new JSObject();
         ret.put("fps", fps);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void setAppIcon(PluginCall call) {
+        String icon = call.getString("icon", "new");
+        try {
+            Context ctx = getContext();
+            if (ctx == null) {
+                call.reject("Context unavailable");
+                return;
+            }
+            PackageManager pm = ctx.getPackageManager();
+            String pkg = ctx.getPackageName();
+
+            ComponentName defaultAlias = new ComponentName(pkg, pkg + ".MainActivityDefault");
+            ComponentName classicAlias = new ComponentName(pkg, pkg + ".MainActivityClassic");
+            ComponentName studioAlias = new ComponentName(pkg, pkg + ".MainActivityStudio");
+
+            String normalized = "studio".equalsIgnoreCase(icon)
+                ? "studio"
+                : ("classic".equalsIgnoreCase(icon) ? "classic" : "new");
+
+            pm.setComponentEnabledSetting(
+                defaultAlias,
+                "new".equals(normalized) ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP
+            );
+            pm.setComponentEnabledSetting(
+                classicAlias,
+                "classic".equals(normalized) ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP
+            );
+            pm.setComponentEnabledSetting(
+                studioAlias,
+                "studio".equals(normalized) ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP
+            );
+
+            SharedPreferences prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            prefs.edit().putString("zero_app_icon", normalized).apply();
+
+            JSObject ret = new JSObject();
+            ret.put("success", true);
+            ret.put("icon", normalized);
+            call.resolve(ret);
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to switch app icon", e);
+            call.reject("Failed to switch app icon", e);
+        }
+    }
+
+    @PluginMethod
+    public void getAppIcon(PluginCall call) {
+        String icon = "new";
+        try {
+            Context ctx = getContext();
+            if (ctx != null) {
+                SharedPreferences prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+                icon = prefs.getString("zero_app_icon", "new");
+            }
+        } catch (Exception ignored) {}
+        JSObject ret = new JSObject();
+        ret.put("icon", icon);
         call.resolve(ret);
     }
 }

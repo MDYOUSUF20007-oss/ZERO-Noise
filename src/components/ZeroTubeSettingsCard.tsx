@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   Video,
   BookOpen,
-  LayoutGrid,
+  GraduationCap,
   Loader2,
 } from '../icons';
 import { ZeroSuiteAppBadge } from './zerosuite/ZeroSuiteAppBadge';
@@ -155,7 +155,7 @@ export const ZeroTubeSettingsCard: React.FC<ZeroTubeSettingsCardProps> = ({
                   className="text-xs font-semibold tracking-wider flex items-center gap-1.5 flex-wrap"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  <span>ZERO Studio // Unified Study Suite</span>
+                  <span>ZERO Lyceum // Unified Study Suite</span>
                   <span
                     className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold inline-flex items-center gap-1 shrink-0"
                     style={{
@@ -172,7 +172,7 @@ export const ZeroTubeSettingsCard: React.FC<ZeroTubeSettingsCardProps> = ({
                   className="text-[11px] truncate mt-0.5"
                   style={{ color: 'var(--text-secondary)' }}
                 >
-                  ZeroTube (Zt) + ZeroDocs (Zd) + ZeroNotes (Zn)
+                  ZeroTube (Zt) + ZeroDocs (Zd) + ZeroPad (Zp)
                 </div>
               </div>
             </div>
@@ -195,8 +195,8 @@ export const ZeroTubeSettingsCard: React.FC<ZeroTubeSettingsCardProps> = ({
                   color: 'var(--accent-primary)',
                 }}
               >
-                <LayoutGrid size={13} />
-                <span>Studio</span>
+                <GraduationCap size={13} />
+                <span>Lyceum</span>
               </button>
 
               <button

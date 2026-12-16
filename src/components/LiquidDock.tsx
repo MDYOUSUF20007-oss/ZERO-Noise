@@ -1,5 +1,5 @@
 import React from 'react';
-import { Timer, Heart, Settings, BarChart3, LayoutGrid } from '../icons';
+import { Timer, Heart, Settings, BarChart3, GraduationCap } from '../icons';
 import { haptics } from '../utils/haptics';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 
@@ -14,7 +14,7 @@ interface LiquidDockProps {
 const TABS: Array<{ id: ZeroNavTab; label: string }> = [
   { id: 'dial', label: 'Focus' },
   { id: 'dashboard', label: 'Insights' },
-  { id: 'zerotube', label: 'Zero Studio' },
+  { id: 'zerotube', label: 'ZERO Lyceum' },
   { id: 'schedules', label: 'Settings & OS' },
   { id: 'support', label: 'Support' },
 ];
@@ -268,7 +268,7 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
                     />
                   )}
                   {tab.id === 'zerotube' && (
-                    <LayoutGrid
+                    <GraduationCap
                       size={18}
                       strokeWidth={isBrutalist ? 2.35 : active ? 2.25 : 1.85}
                     />
