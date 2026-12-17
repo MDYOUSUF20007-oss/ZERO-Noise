@@ -562,9 +562,23 @@ export const ZeroSuiteHome: React.FC<ZeroSuiteHomeProps> = React.memo(
         >
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-xs font-display font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                ZERO Scorcia
-              </h3>
+              <div className="flex items-center gap-2">
+                <h3 className="text-xs font-display font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+                  ZERO Scorcia
+                </h3>
+                <span
+                  className={`inline-flex items-center px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                    isBrutalist ? 'rounded-md border' : 'rounded-full'
+                  }`}
+                  style={{
+                    backgroundColor: isBrutalist ? 'var(--surface-elevated, rgba(245, 158, 11, 0.16))' : 'rgba(245, 158, 11, 0.16)',
+                    borderColor: isBrutalist ? 'var(--nb-border-color)' : 'rgba(245, 158, 11, 0.35)',
+                    color: '#f59e0b',
+                  }}
+                >
+                  Beta
+                </span>
+              </div>
               <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
                 Home screen shortcuts for quick access — toggle which apps appear on your home screen and apps list.
               </p>
