@@ -1,6 +1,6 @@
 {
   "appId": "org.zero.detox",
-  "appName": "ZERO obex",
+  "appName": "Zero-Noise",
   "webDir": "dist",
   "server": {
     "androidScheme": "https",

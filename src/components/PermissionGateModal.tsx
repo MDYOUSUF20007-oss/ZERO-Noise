@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import type { NativePermissionStatus } from '../types';
 import { evaluatePermissionPriority } from '../utils/permissionPriority';
 import { RestrictedSettingsGuideCard } from './RestrictedSettingsGuideCard';
@@ -138,7 +138,7 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
                       <p className="text-xs text-zinc-300 leading-relaxed">
                         {needsAccessibility
                           ? 'Blocks Recents, Settings, Notification shade & apps outside Bag.'
-                          : 'Select ZERO obex in Usage Access so The Void enforces your Bag.'}
+                          : 'Select Zero-Noise in Usage Access so The Void enforces your Bag.'}
                       </p>
 
                       <button
@@ -395,7 +395,7 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
                       <p className="text-xs text-neutral-400 leading-relaxed">
                         {needsAccessibility
                           ? 'Blocks Recents, Settings, Notification shade & apps outside Bag.'
-                          : 'Select ZERO obex in Usage Access so The Void enforces your Bag.'}
+                          : 'Select Zero-Noise in Usage Access so The Void enforces your Bag.'}
                       </p>
 
                       <button
@@ -682,7 +682,7 @@ export const PermissionGateModal: React.FC<PermissionGateModalProps> = ({
                     <p className="text-[11px] text-zinc-400 leading-snug">
                       {needsAccessibility
                         ? 'Blocks Recents, Settings, Notification shade & apps outside Bag.'
-                        : 'Select ZERO obex in Usage Access so The Void enforces your Bag.'}
+                        : 'Select Zero-Noise in Usage Access so The Void enforces your Bag.'}
                     </p>
 
                     <button

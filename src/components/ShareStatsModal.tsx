@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import type { SessionRecord, ParachuteMetrics, ZeroProfile, ThemeConfig } from '../types';
 import { getZeroRankFromHours } from '../utils/parachuteRewardsPolicy';
 import { evaluateBadges } from '../utils/achievements';
@@ -680,7 +680,7 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
     badgeSummary.unlockedBadges.length > 0
       ? ` Badges: ${badgeSummary.unlockedBadges.map((b) => b.title).join(', ')}.`
       : '';
-  const caption = `I stayed distraction-free for ${periodStats.formattedTime} (${FOCUS_RECEIPT_PERIOD_LABELS[period].title}) using ZERO obex (${currentStreak}d streak, ${periodStats.completedCount} completed locks).${badgeCaptionSuffix}`;
+  const caption = `I stayed distraction-free for ${periodStats.formattedTime} (${FOCUS_RECEIPT_PERIOD_LABELS[period].title}) using Zero-Noise (${currentStreak}d streak, ${periodStats.completedCount} completed locks).${badgeCaptionSuffix}`;
 
   const handleNativeOrWebShare = async () => {
     let dataUrl = receiptExport.dataUrl;
@@ -708,7 +708,7 @@ export const ShareStatsModal: React.FC<ShareStatsModalProps> = ({
       const file = new File([blob], fileName, { type: 'image/png' });
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({
-          title: 'ZERO obex Focus Receipt',
+          title: 'Zero-Noise Focus Receipt',
           text: caption,
           files: [file],
         });

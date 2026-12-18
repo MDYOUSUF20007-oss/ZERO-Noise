@@ -269,7 +269,7 @@ export const EscapeCardModal: React.FC<EscapeCardModalProps> = ({
             <div className="flex items-center gap-2">
               <Sparkles size={15} className="text-emerald-400" />
               <span className="text-xs font-semibold uppercase tracking-widest text-zinc-400">
-                ZERO obex Pass
+                Zero-Noise Pass
               </span>
             </div>
             <h2 className="text-xl font-bold text-white mt-0.5">Escape Card</h2>

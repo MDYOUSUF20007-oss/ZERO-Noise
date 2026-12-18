@@ -537,7 +537,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                 : 'font-mono font-black text-white'
             }`}
           >
-            <span>Support ZERO obex</span>
+            <span>Support Zero-Noise</span>
           </h1>
           <p className={`text-xs font-medium ${isMaterial ? 'font-sans text-[var(--md-sys-color-on-surface-variant)]' : isModernFont ? 'font-sans text-zinc-300' : 'font-mono text-zinc-300'}`}>
             100% FOSS • Voluntary UPI / Ko-fi Support &amp; Donor Perks
@@ -1784,7 +1784,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                   App Icon
                 </h4>
                 <p className="text-[11px] theme-text-muted mt-0.5">
-                  Choose between New, Classic, and Gradient Zo.
+                  Choose between New, Classic, and Gradient Zn.
                 </p>
               </div>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full theme-pill theme-text-secondary">
@@ -1797,7 +1797,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                 {
                   id: 'new' as const,
                   label: 'New',
-                  sub: 'Matte black + Zo.',
+                  sub: 'Matte black + Zn.',
                   src: '/icons/zn-new.png',
                 },
                 {
@@ -1809,7 +1809,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                 {
                   id: 'studio' as const,
                   label: 'Gradient',
-                  sub: 'White-orange Zo',
+                  sub: 'White-orange Zn',
                   src: '/icons/zn-studio.png',
                 },
               ].map((opt) => {
@@ -3280,7 +3280,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         <p className="text-[11px] text-zinc-400 leading-snug">
                           {isStrictBuild
                             ? 'Blocks Notification pull-down, Quick Settings, Recents, Settings, and unbagged apps.'
-                            : 'Select ZERO obex in Usage Access so The Void enforces your Bag.'}
+                            : 'Select Zero-Noise in Usage Access so The Void enforces your Bag.'}
                         </p>
                       )}
 
@@ -4087,7 +4087,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         }
                       />
                     </div>
-                    <span>THE ZERO OBEX PROMISE</span>
+                    <span>THE ZERO-NOISE PROMISE</span>
                   </div>
 
                   <button
@@ -4109,7 +4109,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                   </button>
                 </div>
                 <p className={`text-xs leading-relaxed ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-zinc-300'}`}>
-                  ZERO obex is 100% free, libre, and open-source software (FOSS). There are no paywalls,
+                  Zero-Noise is 100% free, libre, and open-source software (FOSS). There are no paywalls,
                   no subscriptions, no analytics trackers, and no advertisements.
                 </p>
                 <p className={`text-xs leading-relaxed ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-zinc-400'}`}>

@@ -849,7 +849,7 @@ export function OnboardingWizard({
                   className="inline-flex items-center gap-1 text-[11px] font-mono pt-1 hover:underline"
                   style={{ color: 'var(--accent-primary, #38bdf8)' }}
                 >
-                  Inspect ZERO obex Source Code on GitHub <ExternalLink size={11} />
+                  Inspect Zero-Noise Source Code on GitHub <ExternalLink size={11} />
                 </a>
               </div>
             </div>
