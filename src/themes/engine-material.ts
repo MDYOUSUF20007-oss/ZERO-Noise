@@ -1,22 +1,71 @@
 import { type ThemeEngineDefinition } from './types';
 
 /**
- * Material Dusk (Material Design 3)
- * Unified M3 tonal surface & semantic role system merging:
+ * Material Dusk — Material 3 Expressive (M3E)
+ * Unified M3 Expressive tonal surface, spring-physics motion, shape-morphing,
+ * and emphasized typography system merging:
  * - Day (Porcelain): Warm Porcelain (#F3EDE8) + Twilight Indigo (#353B5B) + Sunset Peach (#E69F86)
  * - Night (Twilight): Deep Twilight (#24283F) + Warm Porcelain (#F3EDE8) + Sunset Peach (#E69F86)
  */
 export const materialEngine: ThemeEngineDefinition = {
   id: 'material',
   name: 'Material Dusk',
-  badge: 'MATERIAL 3',
+  badge: 'M3 EXPRESSIVE',
   description:
-    'Material Design 3 tonal surfaces pairing Aero Porcelain (Day) and Twilight Dusk (Night) with Sunset Peach accents.',
+    'Material 3 Expressive tonal surfaces with spring-physics motion, shape-morphing containers, and emphasized type across Day Porcelain and Night Twilight.',
   swatchBg: '#24283F',
   swatchSurface: '#F3EDE8',
   swatchAccent: '#E69F86',
   swatchAccentSecondary: '#353B5B',
   css: `
+    /* =======================================================================
+       MATERIAL DUSK (M3 EXPRESSIVE) — SHARED MOTION, SHAPE & TYPE TOKENS
+       ======================================================================= */
+    :root,
+    html[data-theme="material"],
+    html[data-theme="aero"],
+    html[data-theme="dusk"] {
+      /* M3 Expressive Spring-Based Motion Physics (Web CSS Fallbacks) */
+      --md-sys-motion-expressive-fast-spatial: 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90);
+      --md-sys-motion-expressive-default-spatial: 500ms cubic-bezier(0.38, 1.21, 0.22, 1.00);
+      --md-sys-motion-expressive-slow-spatial: 650ms cubic-bezier(0.39, 1.29, 0.35, 0.98);
+      --md-sys-motion-expressive-fast-effects: 150ms cubic-bezier(0.2, 0, 0, 1);
+      --md-sys-motion-expressive-default-effects: 250ms cubic-bezier(0.2, 0, 0, 1);
+      --md-sys-motion-expressive-slow-effects: 400ms cubic-bezier(0.2, 0, 0, 1);
+
+      /* M3 Expressive Shape Scale */
+      --md-sys-shape-corner-none: 0px;
+      --md-sys-shape-corner-extra-small: 4px;
+      --md-sys-shape-corner-small: 8px;
+      --md-sys-shape-corner-medium: 12px;
+      --md-sys-shape-corner-large: 16px;
+      --md-sys-shape-corner-large-increased: 20px;
+      --md-sys-shape-corner-extra-large: 28px;
+      --md-sys-shape-corner-extra-large-increased: 32px;
+      --md-sys-shape-corner-full: 9999px;
+
+      --radius-card: var(--md-sys-shape-corner-extra-large);
+      --radius-pill: var(--md-sys-shape-corner-full);
+      --radius-btn: var(--md-sys-shape-corner-large);
+
+      /* M3 Expressive 30-Style Emphasized Type Scale Tokens */
+      --md-sys-typescale-display-large-size: 3.5625rem;
+      --md-sys-typescale-display-large-weight: 400;
+      --md-sys-typescale-display-large-emphasized-weight: 700;
+      --md-sys-typescale-headline-large-size: 2rem;
+      --md-sys-typescale-headline-large-weight: 500;
+      --md-sys-typescale-headline-large-emphasized-weight: 700;
+      --md-sys-typescale-title-medium-size: 1rem;
+      --md-sys-typescale-title-medium-weight: 500;
+      --md-sys-typescale-title-medium-emphasized-weight: 700;
+      --md-sys-typescale-body-medium-size: 0.875rem;
+      --md-sys-typescale-body-medium-weight: 400;
+      --md-sys-typescale-body-medium-emphasized-weight: 600;
+      --md-sys-typescale-label-large-size: 0.875rem;
+      --md-sys-typescale-label-large-weight: 500;
+      --md-sys-typescale-label-large-emphasized-weight: 700;
+    }
+
     /* =======================================================================
        MATERIAL DUSK — DAY MODE (AERO PORCELAIN PALETTE)
        ======================================================================= */
@@ -67,17 +116,17 @@ export const materialEngine: ThemeEngineDefinition = {
       --bg-surface: var(--md-sys-color-surface-container-low);
       --surface-tonal: var(--md-sys-color-surface-container);
       --bg-surface-hover: var(--md-sys-color-surface-container-high);
-      --bg-elevated: var(--md-sys-color-surface-container-low);
+      --bg-elevated: var(--md-sys-color-surface-container-high);
       --bg-modal: var(--md-sys-color-surface-container-low);
-      --bg-nav: var(--md-sys-color-surface-container);
-      --bg-input: var(--md-sys-color-surface-container);
+      --bg-nav: var(--md-sys-color-surface-container-high);
+      --bg-input: var(--md-sys-color-surface-container-highest);
 
       --glass-opacity: 1;
       --glass-surface-bg: var(--md-sys-color-surface-container-low);
       --glass-specular-opacity: 0;
       --glass-inset-bg: var(--md-sys-color-surface-container);
       --glass-row-bg: var(--md-sys-color-surface-container);
-      --glass-dock-bg: var(--md-sys-color-surface-container);
+      --glass-dock-bg: var(--md-sys-color-surface-container-high);
       --glass-dial-bg: var(--md-sys-color-surface-container-low);
       --glass-glow-mult: 0;
 
@@ -103,17 +152,14 @@ export const materialEngine: ThemeEngineDefinition = {
       --status-danger: #BA3B2E;
 
       --surface-blur: none;
-      --surface-shadow: 0 1px 2px rgba(38, 43, 68, 0.05);
+      --surface-shadow: 0 2px 6px rgba(38, 43, 68, 0.06);
       --surface-gradient: none;
-      --radius-card: 20px;
-      --radius-pill: 9999px;
-      --radius-btn: 12px;
 
       /* Backwards-compatible tokens */
       --zero-bg-primary: #F3EDE8;
       --zero-surface-1: #F8F4F0;
       --zero-surface-2: #EDE6DF;
-      --zero-surface-elevated: #F8F4F0;
+      --zero-surface-elevated: #E7DFD6;
       --zero-ink-primary: #262B44;
       --zero-ink-secondary: #4F5573;
       --zero-ink-muted: rgba(53, 59, 91, 0.66);
@@ -178,9 +224,9 @@ export const materialEngine: ThemeEngineDefinition = {
       --bg-surface: var(--md-sys-color-surface-container);
       --surface-tonal: var(--md-sys-color-surface-container-high);
       --bg-surface-hover: var(--md-sys-color-surface-container-high);
-      --bg-elevated: var(--md-sys-color-surface-container);
+      --bg-elevated: var(--md-sys-color-surface-container-high);
       --bg-modal: var(--md-sys-color-surface-container);
-      --bg-nav: var(--md-sys-color-surface-container);
+      --bg-nav: var(--md-sys-color-surface-container-high);
       --bg-input: var(--md-sys-color-surface-container-lowest);
 
       --glass-opacity: 1;
@@ -188,7 +234,7 @@ export const materialEngine: ThemeEngineDefinition = {
       --glass-specular-opacity: 0;
       --glass-inset-bg: var(--md-sys-color-surface-container-low);
       --glass-row-bg: var(--md-sys-color-surface-container-low);
-      --glass-dock-bg: var(--md-sys-color-surface-container);
+      --glass-dock-bg: var(--md-sys-color-surface-container-high);
       --glass-dial-bg: var(--md-sys-color-surface-container);
       --glass-glow-mult: 0;
 
@@ -214,17 +260,14 @@ export const materialEngine: ThemeEngineDefinition = {
       --status-danger: #F28B82;
 
       --surface-blur: none;
-      --surface-shadow: 0 2px 6px rgba(14, 17, 29, 0.35);
+      --surface-shadow: 0 4px 12px rgba(14, 17, 29, 0.36);
       --surface-gradient: none;
-      --radius-card: 20px;
-      --radius-pill: 9999px;
-      --radius-btn: 12px;
 
       /* Backwards-compatible tokens */
       --zero-bg-primary: #24283F;
       --zero-surface-1: #2C314C;
       --zero-surface-2: #202438;
-      --zero-surface-elevated: #2C314C;
+      --zero-surface-elevated: #343A59;
       --zero-ink-primary: #F3EDE8;
       --zero-ink-secondary: #CAC4C0;
       --zero-ink-muted: rgba(243, 237, 232, 0.64);
@@ -399,7 +442,7 @@ export const materialEngine: ThemeEngineDefinition = {
     }
 
     /* =======================================================================
-       SHARED MATERIAL 3 ROOT, TYPOGRAPHY & SURFACE STYLES
+       M3 EXPRESSIVE ROOT, EMPHASIZED TYPOGRAPHY & SURFACE ARCHITECTURE
        ======================================================================= */
     html[data-theme="material"],
     html[data-theme="material"] body,
@@ -418,6 +461,7 @@ export const materialEngine: ThemeEngineDefinition = {
       -moz-osx-font-smoothing: grayscale;
     }
 
+    /* M3 Expressive Emphasized Display & Headline Typography */
     html[data-theme="material"] h1,
     html[data-theme="material"] h2,
     html[data-theme="material"] h3,
@@ -438,7 +482,9 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="dusk"] .font-display,
     html[data-theme="dusk"] .liquid-metric {
       font-family: var(--custom-font-family, 'Krona One', system-ui, -apple-system, sans-serif) !important;
-      letter-spacing: -0.02em;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
     }
 
     html[data-theme="material"] .font-mono,
@@ -455,7 +501,21 @@ export const materialEngine: ThemeEngineDefinition = {
       color: var(--md-sys-color-on-surface) !important;
     }
 
-    /* M3 Tonal Cards (No glass blur, no decorative glows — pure tonal container separation) */
+    /* Accessible Focus Ring for All Interactive Controls */
+    html[data-theme="material"] button:focus-visible,
+    html[data-theme="material"] [role="button"]:focus-visible,
+    html[data-theme="material"] input:focus-visible,
+    html[data-theme="material"] select:focus-visible,
+    html[data-theme="material"] textarea:focus-visible,
+    html[data-theme="aero"] button:focus-visible,
+    html[data-theme="dusk"] button:focus-visible {
+      outline: 2px solid var(--md-sys-color-primary) !important;
+      outline-offset: 2px !important;
+    }
+
+    /* =======================================================================
+       M3 EXPRESSIVE CONTAINMENT & TONAL CARDS (Extra-Large 28px + Shape Morph)
+       ======================================================================= */
     html[data-theme="material"] .glass-card,
     html[data-theme="material"] .obsidian-card,
     html[data-theme="material"] .liquid-glass,
@@ -476,21 +536,38 @@ export const materialEngine: ThemeEngineDefinition = {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       border: 1px solid var(--md-sys-color-outline-variant) !important;
-      border-radius: 20px !important;
+      border-radius: var(--md-sys-shape-corner-extra-large, 28px) !important;
       box-shadow: var(--surface-shadow) !important;
       color: var(--md-sys-color-on-surface) !important;
+      transition:
+        border-radius var(--md-sys-motion-expressive-fast-spatial),
+        background-color var(--md-sys-motion-expressive-fast-effects),
+        transform var(--md-sys-motion-expressive-fast-spatial) !important;
     }
 
-    /* M3 Navigation Bar (Docked Bottom Material Bar) */
+    html[data-theme="material"] .glass-card[role="button"]:active,
+    html[data-theme="material"] .obsidian-card[role="button"]:active,
+    html[data-theme="material"] .liquid-glass[role="button"]:active,
+    html[data-theme="material"] button.liquid-glass:active {
+      border-radius: var(--md-sys-shape-corner-large-increased, 20px) !important;
+    }
+
+    /* =======================================================================
+       M3 EXPRESSIVE FLOATING NAVIGATION DOCK (Detached Pill Container)
+       ======================================================================= */
     html[data-theme="material"] .liquid-dock,
     html[data-theme="aero"] .liquid-dock,
     html[data-theme="dusk"] .liquid-dock {
-      background-color: var(--md-sys-color-surface-container) !important;
+      background-color: var(--md-sys-color-surface-container-high) !important;
       background-image: none !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       border: 1px solid var(--md-sys-color-outline-variant) !important;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08) !important;
+      border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12) !important;
+      transition:
+        transform var(--md-sys-motion-expressive-default-spatial),
+        background-color var(--md-sys-motion-expressive-fast-effects) !important;
     }
 
     html[data-theme="material"] .liquid-dock-item-active,
@@ -498,10 +575,13 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="dusk"] .liquid-dock-item-active {
       background-color: var(--md-sys-color-primary-container) !important;
       border: none !important;
+      border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
       box-shadow: none !important;
     }
 
-    /* M3 Filter Chips & Tonal Buttons */
+    /* =======================================================================
+       M3 EXPRESSIVE PILLS, BUTTON GROUPS & SHAPE-MORPHING CONTROLS
+       ======================================================================= */
     html[data-theme="material"] .liquid-pill-active,
     html[data-theme="material"] .aero-pill-active,
     html[data-theme="material"] .obsidian-pill-active,
@@ -516,9 +596,25 @@ export const materialEngine: ThemeEngineDefinition = {
       background-color: var(--md-sys-color-primary-container) !important;
       color: var(--md-sys-color-on-primary-container) !important;
       border: 1px solid var(--md-sys-color-outline) !important;
-      border-radius: 8px !important;
+      border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
       box-shadow: none !important;
-      font-weight: 600 !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.01em;
+      transition:
+        border-radius var(--md-sys-motion-expressive-fast-spatial),
+        transform var(--md-sys-motion-expressive-fast-spatial),
+        background-color var(--md-sys-motion-expressive-fast-effects) !important;
+    }
+
+    html[data-theme="material"] .liquid-pill-active:active,
+    html[data-theme="material"] .aero-pill-active:active,
+    html[data-theme="material"] .obsidian-pill-active:active,
+    html[data-theme="material"] .theme-pill-active:active,
+    html[data-theme="material"] .action-pill:active,
+    html[data-theme="aero"] .liquid-pill-active:active,
+    html[data-theme="dusk"] .liquid-pill-active:active {
+      border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+      transform: scale(0.96) !important;
     }
 
     html[data-theme="material"] .liquid-pill-active *,
@@ -548,17 +644,32 @@ export const materialEngine: ThemeEngineDefinition = {
       background-color: var(--md-sys-color-surface-container) !important;
       color: var(--md-sys-color-on-surface-variant) !important;
       border: 1px solid var(--md-sys-color-outline-variant) !important;
-      border-radius: 8px !important;
-      font-weight: 500 !important;
+      border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+      font-weight: 600 !important;
+      transition:
+        border-radius var(--md-sys-motion-expressive-fast-spatial),
+        transform var(--md-sys-motion-expressive-fast-spatial),
+        background-color var(--md-sys-motion-expressive-fast-effects),
+        color var(--md-sys-motion-expressive-fast-effects) !important;
     }
 
     html[data-theme="material"] .liquid-pill-inactive:hover,
     html[data-theme="material"] .obsidian-pill-inactive:hover,
     html[data-theme="material"] .theme-pill:hover,
+    html[data-theme="material"] .action-pill-inactive:hover,
     html[data-theme="aero"] .liquid-pill-inactive:hover,
     html[data-theme="dusk"] .liquid-pill-inactive:hover {
       background-color: var(--md-sys-color-surface-container-high) !important;
       color: var(--md-sys-color-on-surface) !important;
+      border-radius: var(--md-sys-shape-corner-large-increased, 20px) !important;
+    }
+
+    html[data-theme="material"] .liquid-pill-inactive:active,
+    html[data-theme="material"] .obsidian-pill-inactive:active,
+    html[data-theme="material"] .theme-pill:active,
+    html[data-theme="material"] .action-pill-inactive:active {
+      border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+      transform: scale(0.96) !important;
     }
 
     html[data-theme="material"] .rounded-full.liquid-pill-active,
@@ -570,10 +681,12 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="aero"] .rounded-full.liquid-pill-inactive,
     html[data-theme="dusk"] .rounded-full.liquid-pill-active,
     html[data-theme="dusk"] .rounded-full.liquid-pill-inactive {
-      border-radius: 9999px !important;
+      border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
     }
 
-    /* M3 Tonal Insets, List Rows, Inputs & Modals */
+    /* =======================================================================
+       M3 EXPRESSIVE INSETS, LIST ROWS, SQUIRCLES, INPUTS & MODALS
+       ======================================================================= */
     html[data-theme="material"] .obsidian-inset,
     html[data-theme="material"] .liquid-inset,
     html[data-theme="material"] .obsidian-inset-neutral,
@@ -589,7 +702,16 @@ export const materialEngine: ThemeEngineDefinition = {
       background-color: var(--md-sys-color-surface-container) !important;
       border: 1px solid var(--md-sys-color-outline-variant) !important;
       color: var(--md-sys-color-on-surface) !important;
-      border-radius: 12px !important;
+      border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+      transition:
+        background-color var(--md-sys-motion-expressive-fast-effects),
+        border-radius var(--md-sys-motion-expressive-fast-spatial) !important;
+    }
+
+    html[data-theme="material"] .liquid-row:hover,
+    html[data-theme="aero"] .liquid-row:hover,
+    html[data-theme="dusk"] .liquid-row:hover {
+      background-color: var(--md-sys-color-surface-container-high) !important;
     }
 
     html[data-theme="material"] .liquid-squircle,
@@ -602,7 +724,17 @@ export const materialEngine: ThemeEngineDefinition = {
       background-image: none !important;
       border: 1px solid var(--md-sys-color-outline-variant) !important;
       color: var(--md-sys-color-on-primary-container) !important;
+      border-radius: var(--md-sys-shape-corner-large, 16px) !important;
       box-shadow: none !important;
+      transition:
+        border-radius var(--md-sys-motion-expressive-fast-spatial),
+        transform var(--md-sys-motion-expressive-fast-spatial) !important;
+    }
+
+    html[data-theme="material"] .liquid-squircle:hover,
+    html[data-theme="material"] .obsidian-icon-box:hover {
+      border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+      transform: scale(1.04);
     }
 
     html[data-theme="material"] .obsidian-input,
@@ -611,14 +743,69 @@ export const materialEngine: ThemeEngineDefinition = {
       background-color: var(--md-sys-color-surface-container-highest) !important;
       border: 1px solid var(--md-sys-color-outline) !important;
       color: var(--md-sys-color-on-surface) !important;
-      border-radius: 12px !important;
+      border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+      transition:
+        border-radius var(--md-sys-motion-expressive-fast-spatial),
+        border-color var(--md-sys-motion-expressive-fast-effects) !important;
+    }
+
+    html[data-theme="material"] .obsidian-input:focus,
+    html[data-theme="aero"] .obsidian-input:focus,
+    html[data-theme="dusk"] .obsidian-input:focus {
+      border-color: var(--md-sys-color-primary) !important;
+      border-radius: var(--md-sys-shape-corner-large-increased, 20px) !important;
     }
 
     html[data-theme="material"] .obsidian-input::placeholder,
     html[data-theme="aero"] .obsidian-input::placeholder,
     html[data-theme="dusk"] .obsidian-input::placeholder {
       color: var(--md-sys-color-on-surface-variant) !important;
-      opacity: 0.7;
+      opacity: 0.72;
+    }
+
+    /* M3 Expressive Thick-Track Range Sliders (Pill Thumb Morphs on Drag) */
+    html[data-theme="material"] input[type="range"],
+    html[data-theme="aero"] input[type="range"],
+    html[data-theme="dusk"] input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      border-radius: var(--md-sys-shape-corner-full, 9999px);
+      background: var(--md-sys-color-surface-container-highest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      outline: none;
+      cursor: pointer;
+    }
+    html[data-theme="material"] input[type="range"]::-webkit-slider-thumb,
+    html[data-theme="aero"] input[type="range"]::-webkit-slider-thumb,
+    html[data-theme="dusk"] input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 26px;
+      border-radius: var(--md-sys-shape-corner-full, 9999px);
+      background: var(--md-sys-color-primary);
+      border: 2px solid var(--md-sys-color-surface);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      transition:
+        width var(--md-sys-motion-expressive-fast-spatial),
+        transform var(--md-sys-motion-expressive-fast-spatial);
+    }
+    html[data-theme="material"] input[type="range"]:active::-webkit-slider-thumb,
+    html[data-theme="aero"] input[type="range"]:active::-webkit-slider-thumb,
+    html[data-theme="dusk"] input[type="range"]:active::-webkit-slider-thumb {
+      width: 8px;
+      transform: scaleY(1.08);
+    }
+    html[data-theme="material"] input[type="range"]::-moz-range-thumb,
+    html[data-theme="aero"] input[type="range"]::-moz-range-thumb,
+    html[data-theme="dusk"] input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 26px;
+      border-radius: var(--md-sys-shape-corner-full, 9999px);
+      background: var(--md-sys-color-primary);
+      border: 2px solid var(--md-sys-color-surface);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
     }
 
     html[data-theme="material"] .modal-glass,
@@ -629,7 +816,9 @@ export const materialEngine: ThemeEngineDefinition = {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       border: 1px solid var(--md-sys-color-outline-variant) !important;
+      border-radius: var(--md-sys-shape-corner-extra-large-increased, 32px) !important;
       color: var(--md-sys-color-on-surface) !important;
+      box-shadow: 0 12px 32px rgba(14, 17, 29, 0.24) !important;
     }
 
     /* Universal Tailwind Neutral Text Role Adaptation Inside Material Dusk */
@@ -691,6 +880,7 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="dusk"] .liquid-track {
       background-color: var(--md-sys-color-surface-container-highest) !important;
       border: 1px solid var(--md-sys-color-outline-variant) !important;
+      border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
     }
 
     html[data-theme="material"] .liquid-mercury-fill,
@@ -698,8 +888,8 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="dusk"] .liquid-mercury-fill {
       background: var(--md-sys-color-primary) !important;
       box-shadow: none !important;
-      border-radius: 9999px;
-      transition: width 0.28s cubic-bezier(0.05, 0.7, 0.1, 1);
+      border-radius: var(--md-sys-shape-corner-full, 9999px);
+      transition: width var(--md-sys-motion-expressive-default-spatial);
     }
 
     html[data-theme="material"] .liquid-metric,
@@ -714,7 +904,8 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="dusk"] .zn-dock-ticket-badge {
       background: var(--md-sys-color-tertiary-container) !important;
       color: var(--md-sys-color-on-tertiary-container) !important;
-      border: 2px solid var(--md-sys-color-surface-container) !important;
+      border: 2px solid var(--md-sys-color-surface-container-high) !important;
+      border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
       font-weight: 700 !important;
       font-size: 11px !important;
     }
@@ -728,21 +919,37 @@ export const materialEngine: ThemeEngineDefinition = {
     html[data-theme="material"] .theme-text-accent { color: var(--md-sys-color-primary) !important; }
     html[data-theme="material"] .theme-border { border-color: var(--md-sys-color-outline-variant) !important; }
 
-    /* M3 Emphasized Decelerate Interaction Physics */
+    /* M3 Expressive Spatial Spring Interaction Physics */
     .liquid-spring {
       transition:
-        transform 0.22s cubic-bezier(0.05, 0.7, 0.1, 1),
-        opacity 0.18s ease,
-        background-color 0.18s ease,
-        border-color 0.18s ease !important;
+        transform var(--md-sys-motion-expressive-fast-spatial),
+        border-radius var(--md-sys-motion-expressive-fast-spatial),
+        opacity var(--md-sys-motion-expressive-fast-effects),
+        background-color var(--md-sys-motion-expressive-fast-effects),
+        border-color var(--md-sys-motion-expressive-fast-effects),
+        color var(--md-sys-motion-expressive-fast-effects) !important;
     }
     @media (hover: hover) {
       .liquid-spring:hover {
-        transform: perspective(900px) translate3d(0, -1.5px, 0);
+        transform: perspective(900px) translate3d(0, -2px, 0) scale(1.01);
       }
     }
     .liquid-spring:active {
-      transform: scale(0.974) !important;
+      transform: scale(0.96) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html[data-theme="material"] *,
+      html[data-theme="aero"] *,
+      html[data-theme="dusk"] * {
+        --md-sys-motion-expressive-fast-spatial: 120ms linear;
+        --md-sys-motion-expressive-default-spatial: 160ms linear;
+        --md-sys-motion-expressive-slow-spatial: 200ms linear;
+      }
+      .liquid-spring:hover,
+      .liquid-spring:active {
+        transform: none !important;
+      }
     }
   `,
 };

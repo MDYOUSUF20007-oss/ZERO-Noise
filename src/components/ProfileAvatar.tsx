@@ -7,6 +7,7 @@ import {
   type AccentKey,
   type EmblemKey,
 } from '../utils/profileAvatarThemes';
+import { M3ExpressiveShape } from './M3ExpressiveElements';
 
 export type { AccentKey, EmblemKey };
 
@@ -85,7 +86,7 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
   glowHighlighted = false,
   onPulse,
 }) => {
-  const { isBespoke, isFluentGlass, isBrutalist } = useInterfaceStyle();
+  const { isBespoke, isFluentGlass, isBrutalist, isMaterial } = useInterfaceStyle();
   const [pulsing, setPulsing] = useState(false);
   const emblem = AVATAR_ID_TO_EMBLEM[avatarId] || 'Lotus';
 
@@ -211,6 +212,45 @@ export const ProfileAvatar: React.FC<ProfileAvatarProps> = ({
         <ZeroEmblemIcon emblem={emblem} color={bespokeIconColor} size={iconPx} />
       </div>
     );
+  }
+
+  if (isMaterial) {
+    const highlighted = glowHighlighted || pulsing;
+    const boxPx = size === 'lg' ? 56 : size === 'sm' ? 36 : 44;
+    const bgToken = highlighted
+      ? 'var(--md-sys-color-tertiary-container)'
+      : 'var(--md-sys-color-primary-container)';
+    const fgToken = highlighted
+      ? 'var(--md-sys-color-on-tertiary-container)'
+      : 'var(--md-sys-color-on-primary-container)';
+
+    const shapeNode = (
+      <M3ExpressiveShape
+        variant={highlighted ? 'cookie7' : 'squircle'}
+        size={boxPx}
+        color={bgToken}
+        strokeColor="var(--md-sys-color-outline-variant)"
+        strokeWidth={4}
+        className={pulsing ? 'scale-110' : ''}
+      >
+        <ZeroEmblemIcon emblem={emblem} color={fgToken} size={iconPx} />
+      </M3ExpressiveShape>
+    );
+
+    if (interactive) {
+      return (
+        <button
+          type="button"
+          onClick={handleClick}
+          aria-label="Interactive profile emblem"
+          className="inline-flex items-center justify-center shrink-0 cursor-pointer liquid-spring focus-visible:outline-none"
+        >
+          {shapeNode}
+        </button>
+      );
+    }
+
+    return <div className="inline-flex items-center justify-center shrink-0">{shapeNode}</div>;
   }
 
   const boxGlowStyle: React.CSSProperties =

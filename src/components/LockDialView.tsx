@@ -567,26 +567,30 @@ const DialWheelSection = React.memo(function DialWheelSection({
                         backgroundColor: 'var(--md-sys-color-primary-container)',
                         color: 'var(--md-sys-color-on-primary-container)',
                         borderColor: 'var(--md-sys-color-outline)',
+                        transition:
+                          'border-radius 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90), padding 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90), transform 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90), background-color 150ms cubic-bezier(0.2, 0, 0, 1)',
                       }
                     : {
                         backgroundColor: 'var(--md-sys-color-surface-container)',
                         color: 'var(--md-sys-color-on-surface-variant)',
                         borderColor: 'var(--md-sys-color-outline-variant)',
+                        transition:
+                          'border-radius 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90), padding 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90), transform 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90), background-color 150ms cubic-bezier(0.2, 0, 0, 1)',
                       }
                   : undefined
               }
-              className={`min-h-[36px] px-3.5 py-1.5 text-xs font-sans tabular-nums inline-flex items-center justify-center liquid-spring active:scale-[0.98] cursor-pointer ${
+              className={`min-h-[38px] py-1.5 text-xs font-sans tabular-nums inline-flex items-center justify-center liquid-spring active:scale-[0.95] cursor-pointer ${
                 isBrutalist
                   ? isSelected
-                    ? 'rounded-[8px] border-2 font-extrabold'
-                    : 'rounded-[8px] border-2 font-bold'
+                    ? 'px-3.5 rounded-[8px] border-2 font-extrabold'
+                    : 'px-3.5 rounded-[8px] border-2 font-bold'
                   : isMaterial
                   ? isSelected
-                    ? 'rounded-lg border font-semibold'
-                    : 'rounded-lg border font-medium'
+                    ? 'px-5 rounded-full border font-bold'
+                    : 'px-3.5 rounded-[14px] border font-semibold hover:rounded-[18px]'
                   : isSelected
-                  ? 'rounded-full border liquid-pill-active font-semibold'
-                  : 'rounded-full border liquid-pill-inactive font-medium'
+                  ? 'px-3.5 rounded-full border liquid-pill-active font-semibold'
+                  : 'px-3.5 rounded-full border liquid-pill-inactive font-medium'
               }`}
             >
               {preset.label}
@@ -1739,7 +1743,9 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
               isBrutalist
                 ? 'h-13 min-h-[52px] rounded-[10px]'
                 : isMaterial
-                ? 'h-13 min-h-[52px] rounded-2xl'
+                ? isHolding
+                  ? 'h-[56px] min-h-[56px] rounded-[16px]'
+                  : 'h-[56px] min-h-[56px] rounded-full'
                 : 'h-[52px] min-h-[52px] rounded-full'
             }`}
             style={
@@ -1756,6 +1762,8 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                     touchAction: 'none',
                     backgroundColor: 'var(--md-sys-color-primary)',
                     color: 'var(--md-sys-color-on-primary)',
+                    transition:
+                      'border-radius 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90), transform 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90)',
                   }
                 : {
                     touchAction: 'none',

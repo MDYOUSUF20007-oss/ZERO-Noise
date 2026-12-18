@@ -39,6 +39,13 @@ import type { ZeroTubeStudyTab } from './ZeroTubeModal';
 import { CompulsoryStudyAppsCard } from './CompulsoryStudyAppsCard';
 import { ActionRemindersSettingsCard } from './ActionRemindersSettingsCard';
 import { isOvernightSchedule, getScheduleDurationMinutes } from '../utils/routineEngine';
+import {
+  M3ExpressiveShape,
+  M3ExpressiveLoadingIndicator,
+  M3ExpressiveButtonGroup,
+  M3ExpressiveSplitButton,
+  M3ExpressiveSqueezeButtonGroup,
+} from './M3ExpressiveElements';
 
 const CreditsModal = lazy(() =>
   import('./CreditsModal').then((m) => ({ default: m.CreditsModal }))
@@ -919,20 +926,36 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         </>
                       ) : (
                         <>
-                          <div
-                            className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0 bg-[#F3EDE8]"
+                          <M3ExpressiveShape
+                            variant="squircle"
+                            size={15}
+                            color="#F3EDE8"
+                            strokeColor="rgba(53,59,91,0.22)"
+                            strokeWidth={6}
                             title="Warm Porcelain Day"
                           />
-                          <div
-                            className="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0 bg-[#24283F]"
+                          <M3ExpressiveShape
+                            variant="clover"
+                            size={15}
+                            color="#24283F"
+                            strokeColor="rgba(243,237,232,0.25)"
+                            strokeWidth={6}
                             title="Deep Twilight Night"
                           />
-                          <div
-                            className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0 bg-[#353B5B]"
+                          <M3ExpressiveShape
+                            variant="cookie7"
+                            size={15}
+                            color="#353B5B"
+                            strokeColor="rgba(243,237,232,0.22)"
+                            strokeWidth={6}
                             title="Twilight Indigo Ink"
                           />
-                          <div
-                            className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0 bg-[#E69F86]"
+                          <M3ExpressiveShape
+                            variant="burst"
+                            size={15}
+                            color="#E69F86"
+                            strokeColor="rgba(36,40,63,0.18)"
+                            strokeWidth={6}
                             title="Sunset Peach Accent"
                           />
                         </>
@@ -1559,44 +1582,26 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     </span>
                   </div>
 
-                  <div
-                    role="group"
-                    aria-label="Material appearance mode"
-                    className="grid grid-cols-2 p-1 rounded-full bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)]"
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={materialMode === 'light'}
-                      onClick={() => {
-                        haptics.tick(900);
-                        setMaterialMode('light');
-                      }}
-                      className={`min-h-[42px] px-3 py-2 rounded-full flex items-center justify-center gap-2 text-xs font-semibold transition-colors cursor-pointer ${
-                        materialMode === 'light'
-                          ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
-                          : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
-                      }`}
-                    >
-                      <Sun size={14} strokeWidth={2} />
-                      <span>Day · Porcelain</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={materialMode === 'dark'}
-                      onClick={() => {
-                        haptics.tick(900);
-                        setMaterialMode('dark');
-                      }}
-                      className={`min-h-[42px] px-3 py-2 rounded-full flex items-center justify-center gap-2 text-xs font-semibold transition-colors cursor-pointer ${
-                        materialMode === 'dark'
-                          ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
-                          : 'text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-on-surface)]'
-                      }`}
-                    >
-                      <Moon size={14} strokeWidth={2} />
-                      <span>Night · Twilight</span>
-                    </button>
-                  </div>
+                  <M3ExpressiveButtonGroup
+                    ariaLabel="Material appearance mode"
+                    value={materialMode}
+                    onChange={(mode) => {
+                      haptics.tick(900);
+                      setMaterialMode(mode);
+                    }}
+                    options={[
+                      {
+                        value: 'light',
+                        label: 'Day · Porcelain',
+                        icon: <Sun size={14} strokeWidth={2} />,
+                      },
+                      {
+                        value: 'dark',
+                        label: 'Night · Twilight',
+                        icon: <Moon size={14} strokeWidth={2} />,
+                      },
+                    ]}
+                  />
                 </div>
 
                 {/* Material Seed Palette */}
@@ -1660,9 +1665,12 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                           }`}
                         >
                           <div className="flex items-center gap-1.5">
-                            <span
-                              className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/15"
-                              style={{ backgroundColor: p.color }}
+                            <M3ExpressiveShape
+                              variant={isSelected ? 'cookie7' : 'squircle'}
+                              size={16}
+                              color={p.color}
+                              strokeColor="rgba(0,0,0,0.16)"
+                              strokeWidth={5}
                             />
                             <span className="text-xs font-bold truncate">
                               {p.name}
@@ -1681,6 +1689,53 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                       );
                     })}
                   </div>
+                </div>
+
+                {/* M3 Expressive Elements Showcase (Morphing Loader, 35-Shape Library, Split Button) */}
+                <div className="pt-3 border-t border-[var(--md-sys-color-outline-variant)] flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <M3ExpressiveLoadingIndicator contained size={36} label="M3 Expressive shape morphing indicator" />
+                    <div className="min-w-0">
+                      <span className="text-xs font-bold theme-text-primary block">
+                        M3 Expressive Kit
+                      </span>
+                      <div className="flex items-center gap-1.5 mt-0.5 text-[var(--md-sys-color-primary)]">
+                        <M3ExpressiveShape variant="squircle" size={12} title="Squircle" />
+                        <M3ExpressiveShape variant="clover" size={12} title="4-Leaf Clover" />
+                        <M3ExpressiveShape variant="cookie7" size={12} title="7-Sided Cookie" />
+                        <M3ExpressiveShape variant="burst" size={12} title="Burst" />
+                        <M3ExpressiveShape variant="flower" size={12} title="Flower" />
+                        <M3ExpressiveShape variant="arch" size={12} title="Arch" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <M3ExpressiveSplitButton
+                    primaryLabel={materialMode === 'dark' ? 'Switch to Day' : 'Switch to Night'}
+                    primaryIcon={materialMode === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+                    onPrimaryClick={() => {
+                      haptics.tick(900);
+                      setMaterialMode(materialMode === 'dark' ? 'light' : 'dark');
+                    }}
+                    actions={[
+                      {
+                        id: 'reset-peach',
+                        label: 'Reset to Sunset Peach',
+                        onSelect: () => {
+                          haptics.tick(900);
+                          setAeroPalette('orange');
+                        },
+                      },
+                      {
+                        id: 'seed-indigo',
+                        label: 'Use Twilight Navy',
+                        onSelect: () => {
+                          haptics.tick(900);
+                          setAeroPalette('espresso');
+                        },
+                      },
+                    ]}
+                  />
                 </div>
               </div>
             )}
@@ -1702,48 +1757,67 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
               </div>
 
               {/* 6 FPS Pill Selector */}
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { label: '24 FPS', value: 24, note: 'Cinematic' },
-                  { label: '30 FPS', value: 30, note: 'Power Saver' },
-                  { label: '60 FPS', value: 60, note: 'Standard' },
-                  { label: '90 FPS', value: 90, note: 'High Refresh' },
-                  { label: '120 FPS', value: 120, note: 'Flagship' },
-                  { label: 'Native', value: 0, note: 'Display Sync' },
-                ].map((fpsOption) => {
-                  const isActive = targetFps === fpsOption.value;
-                  return (
-                    <button
-                      key={fpsOption.label}
-                      type="button"
-                      onClick={() => {
-                        haptics.tick(isActive ? 500 : 850);
-                        setTargetFps(fpsOption.value);
-                      }}
-                      className={`py-2 px-2 rounded-xl border text-center flex flex-col items-center justify-center transition-all cursor-pointer ${
-                        isActive
-                          ? 'theme-pill-active font-semibold shadow-md'
-                          : 'theme-pill text-zinc-400 hover:text-white'
-                      }`}
-                    >
-                      <span
-                        className={`text-xs font-bold leading-tight ${
-                          isActive ? '' : 'theme-text-primary'
+              {isMaterial ? (
+                <M3ExpressiveSqueezeButtonGroup
+                  ariaLabel="Display Refresh Rate and Target FPS"
+                  value={targetFps}
+                  onChange={(fpsVal) => {
+                    haptics.tick(fpsVal === targetFps ? 500 : 850);
+                    setTargetFps(fpsVal);
+                  }}
+                  options={[
+                    { label: '24 FPS', value: 24, note: 'Cinematic' },
+                    { label: '30 FPS', value: 30, note: 'Power Saver' },
+                    { label: '60 FPS', value: 60, note: 'Standard' },
+                    { label: '90 FPS', value: 90, note: 'High Refresh' },
+                    { label: '120 FPS', value: 120, note: 'Flagship' },
+                    { label: 'Native', value: 0, note: 'Display Sync' },
+                  ]}
+                />
+              ) : (
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { label: '24 FPS', value: 24, note: 'Cinematic' },
+                    { label: '30 FPS', value: 30, note: 'Power Saver' },
+                    { label: '60 FPS', value: 60, note: 'Standard' },
+                    { label: '90 FPS', value: 90, note: 'High Refresh' },
+                    { label: '120 FPS', value: 120, note: 'Flagship' },
+                    { label: 'Native', value: 0, note: 'Display Sync' },
+                  ].map((fpsOption) => {
+                    const isActive = targetFps === fpsOption.value;
+                    return (
+                      <button
+                        key={fpsOption.label}
+                        type="button"
+                        onClick={() => {
+                          haptics.tick(isActive ? 500 : 850);
+                          setTargetFps(fpsOption.value);
+                        }}
+                        className={`py-2 px-2 rounded-xl border text-center flex flex-col items-center justify-center transition-all cursor-pointer ${
+                          isActive
+                            ? 'theme-pill-active font-semibold shadow-md'
+                            : 'theme-pill text-zinc-400 hover:text-white'
                         }`}
                       >
-                        {fpsOption.label}
-                      </span>
-                      <span
-                        className={`text-[10px] leading-tight mt-0.5 ${
-                          isActive ? 'opacity-75' : 'theme-text-muted'
-                        }`}
-                      >
-                        {fpsOption.note}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                        <span
+                          className={`text-xs font-bold leading-tight ${
+                            isActive ? '' : 'theme-text-primary'
+                          }`}
+                        >
+                          {fpsOption.label}
+                        </span>
+                        <span
+                          className={`text-[10px] leading-tight mt-0.5 ${
+                            isActive ? 'opacity-75' : 'theme-text-muted'
+                          }`}
+                        >
+                          {fpsOption.note}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               <div className="flex items-center justify-between text-[10px] theme-text-muted pt-0.5">
                 <span className="flex items-center gap-1.5">

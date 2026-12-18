@@ -232,8 +232,8 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
                       : isMaterial
                       ? {
                           color: iconColor,
-                          transform: active ? 'translate3d(0, -1px, 0) scale(1.06)' : 'translate3d(0, 0, 0) scale(1)',
-                          transition: 'transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.18s ease',
+                          transform: active ? 'translate3d(0, -1px, 0) scale(1.08)' : 'translate3d(0, 0, 0) scale(1)',
+                          transition: 'transform 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90), color 150ms cubic-bezier(0.2, 0, 0, 1)',
                         }
                       : {
                           color: iconColor,
@@ -249,8 +249,8 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
                       style={{
                         backgroundColor: 'var(--md-sys-color-primary-container)',
                         opacity: active ? 1 : 0,
-                        transform: active ? 'scaleX(1)' : 'scaleX(0.55)',
-                        transition: 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease',
+                        transform: active ? 'scaleX(1) scaleY(1)' : 'scaleX(0.48) scaleY(0.85)',
+                        transition: 'transform 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90), opacity 150ms cubic-bezier(0.2, 0, 0, 1)',
                       }}
                     />
                   )}
