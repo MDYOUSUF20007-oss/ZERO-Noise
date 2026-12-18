@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Zero-Noise</string>
-    <string name="title_activity_main">Zero-Noise</string>
+    <string name="app_name">ZERO obex</string>
+    <string name="title_activity_main">ZERO obex</string>
     <string name="package_name">org.zero.detox</string>
     <string name="custom_url_scheme">org.zero.detox</string>
-    <string name="accessibility_description">Zero-Noise focus guard service: blocks YouTube Shorts, enforces Official YouTube Study Mode channel whitelist, and protects active focus sessions.</string>
-    <string name="widget_focus_label">Zero-Noise Focus Heatmap</string>
+    <string name="accessibility_description">ZERO obex focus guard service: blocks YouTube Shorts, enforces Official YouTube Study Mode channel whitelist, and protects active focus sessions.</string>
+    <string name="widget_focus_label">ZERO obex Focus Heatmap</string>
     <string name="widget_focus_description">Shows time saved today, next scheduled focus session, streak, and a 42-day focus heatmap.</string>
-    <string name="widget_compact_label">Zero-Noise Quick Bar</string>
+    <string name="widget_compact_label">ZERO obex Quick Bar</string>
     <string name="widget_compact_description">Compact home screen bar with time saved today, next session countdown, and 7-day activity.</string>
     <string name="quick_settings_tile_label">ZERO: Engage</string>
     <string name="quick_settings_tile_description">One-click immediate deep focus lock without opening the dial</string>

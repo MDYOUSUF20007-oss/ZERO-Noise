@@ -195,7 +195,7 @@ export const OfficialYouTubeGuardCard: React.FC<OfficialYouTubeGuardCardProps> =
             >
               {isStandardWithoutAccessibility
                 ? 'Normal Edition omits Accessibility so anyone can install directly without ADB. Use the in-app ZeroTube feed here, or install ZERO-requires-adb (Strict Edition via ADB / Shizuku) to guard the official YouTube app.'
-                : 'Enable Zero-Noise under Settings → Accessibility → Installed apps. On Android 13–16, if the switch is grayed out ("Restricted setting"), install via ADB / Shizuku or tap App Info → ⋮ → Allow restricted settings.'}
+                : 'Enable ZERO obex under Settings → Accessibility → Installed apps. On Android 13–16, if the switch is grayed out ("Restricted setting"), install via ADB / Shizuku or tap App Info → ⋮ → Allow restricted settings.'}
             </p>
           </div>
           {!isStandardWithoutAccessibility && (

@@ -143,7 +143,7 @@ export function CreditsModal({ isOpen, onClose }: CreditsModalProps) {
                       Credits &amp; Contributors
                     </h2>
                     <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                      The minds behind Zero-Noise
+                      The minds behind ZERO obex
                     </p>
                   </div>
                 </div>
