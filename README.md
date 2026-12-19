@@ -175,6 +175,18 @@ Zero-Noise is 100% free and open-source with zero paywalls. If Zero-Noise has he
 
 ---
 
+## UI Theme Skills
+
+These repolished, ready-to-use `SKILL.md` guides power Zero-Noise's three interface engines and are open for anyone to reuse:
+
+| Theme Skill | Description |
+| :--- | :--- |
+| **[Material 3 Expressive (`SKILL.md`)](./skills/material-3-expressive-ui/SKILL.md)** | Full M3E spec from `m3.material.io`: spring motion physics, web cubic-bezier conversions, 10-level corner radius scale, 35-shape library, 30-style emphasized type scale, 8dp spacing, 5 adaptive breakpoints, and state layers. |
+| **[Fluent Glass (`SKILL.md`)](./skills/fluent-glass-ui/SKILL.md)** | Deep AMOLED obsidian canvas, calibrated multi-layer acrylic opacity, Fresnel specular highlight rims, and GPU-safe ambient radial mesh lighting. |
+| **[Neo-Brutalism (`SKILL.md`)](./skills/neo-brutalism-ui/SKILL.md)** | Crisp `2px` ink borders, hard zero-blur offset poster shadows, Paper & Night modes, 60/30/10 pop palettes, and mechanical press-snap physics. |
+
+---
+
 ## License
 
 Zero-Noise (Zero App) is licensed under the **[MIT License](./LICENSE)**.  

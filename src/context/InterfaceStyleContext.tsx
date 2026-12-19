@@ -258,7 +258,7 @@ function mountIsolatedThemeEngine(
     const palColor = resolvedMode === 'light' ? palEntry.light : palEntry.dark;
     const palRgb = resolvedMode === 'light' ? palEntry.rgbLight : palEntry.rgbDark;
     root.style.setProperty('--aero-palette-color', palColor);
-    root.style.setProperty('--aero-ink-primary', resolvedMode === 'light' ? '#262B44' : '#F3EDE8');
+    root.style.setProperty('--aero-ink-primary', resolvedMode === 'light' ? '#1D1B2E' : '#F2ECF4');
     root.style.setProperty('--accent-primary', palColor);
     root.style.setProperty('--accent-hex', palColor);
     root.style.setProperty('--accent-rgb', palRgb);
@@ -269,7 +269,7 @@ function mountIsolatedThemeEngine(
       window.ZeroNative?.setActiveThemeAccent?.(
         palColor,
         palRgb,
-        resolvedMode === 'light' ? '#F3EDE8' : '#24283F'
+        resolvedMode === 'light' ? '#F6F1EC' : '#151725'
       );
     } catch {}
   } else {

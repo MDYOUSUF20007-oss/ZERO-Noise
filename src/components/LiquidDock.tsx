@@ -46,7 +46,7 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
           isBrutalist
             ? 'p-1.5 rounded-[14px]'
             : isMaterial
-            ? 'p-1.5 rounded-3xl'
+            ? 'p-1.5 rounded-full'
             : 'p-1.5 rounded-full inline-flex'
         }`}
         style={
@@ -176,7 +176,7 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
                 : 'var(--nb-ink-secondary, #27272A)'
               : isMaterial
               ? active
-                ? 'var(--md-sys-color-on-surface)'
+                ? 'var(--md-sys-color-secondary)'
                 : 'var(--md-sys-color-on-surface-variant)'
               : undefined;
 

@@ -69,12 +69,31 @@ export const AmbientBackground: React.FC = memo(() => {
     return (
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none transition-colors duration-200"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden transition-colors duration-200"
         style={{
-          backgroundColor: isLight ? '#F3EDE8' : '#24283F',
+          backgroundColor: 'var(--md-sys-color-surface)',
           contain: 'strict',
         }}
-      />
+      >
+        {/* Subtle M3 Expressive primary tonal wash (top-left editorial warmth, 0 blur cost) */}
+        <div
+          className="absolute -top-32 -left-24 w-[420px] h-[380px] sm:w-[620px] sm:h-[520px] pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse 65% 60% at 40% 35%, var(--md-sys-color-primary-container) 0%, transparent 72%)',
+            opacity: isLight ? 0.55 : 0.28,
+          }}
+        />
+        {/* Subtle M3 Expressive tertiary tonal counterbalance (bottom-right) */}
+        <div
+          className="absolute -bottom-36 -right-24 w-[400px] h-[360px] sm:w-[580px] sm:h-[500px] pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse 62% 58% at 60% 60%, var(--md-sys-color-tertiary-container) 0%, transparent 74%)',
+            opacity: isLight ? 0.42 : 0.24,
+          }}
+        />
+      </div>
     );
   }
 
