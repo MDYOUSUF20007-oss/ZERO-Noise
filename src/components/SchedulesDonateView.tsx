@@ -46,6 +46,7 @@ import {
   M3ExpressiveSplitButton,
   M3ExpressiveSqueezeButtonGroup,
 } from './M3ExpressiveElements';
+import { JitterToggle, JitterSwatchFan } from './JitterElements';
 
 const CreditsModal = lazy(() =>
   import('./CreditsModal').then((m) => ({ default: m.CreditsModal }))
@@ -1003,6 +1004,26 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     </span>
                   </div>
 
+                  {/* Animated Jitter Swatch Fan Preview */}
+                  <div className="flex items-center justify-between gap-2 pb-1">
+                    <JitterSwatchFan
+                      swatches={AMOLED_ACCENTS.map((item) => ({
+                        id: item.id,
+                        color: item.color,
+                        label: item.name,
+                      }))}
+                      selectedId={accent}
+                      onSelect={(id) => {
+                        haptics.tick(950);
+                        setAccent(id as typeof accent);
+                      }}
+                      size="sm"
+                    />
+                    <span className="text-[10px] font-mono theme-text-muted">
+                      Quick Fan
+                    </span>
+                  </div>
+
                   {/* 8 AMOLED Color Card Grid */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     {AMOLED_ACCENTS.map((item, idx) => {
@@ -1258,26 +1279,15 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={gpuThermalSafeguard}
-                      onClick={() => {
-                        haptics.tick(gpuThermalSafeguard ? 600 : 900);
-                        setGpuThermalSafeguard(!gpuThermalSafeguard);
+                    <JitterToggle
+                      checked={gpuThermalSafeguard}
+                      onChange={(next) => {
+                        haptics.tick(next ? 900 : 600);
+                        setGpuThermalSafeguard(next);
                       }}
-                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                        gpuThermalSafeguard ? 'bg-amber-500' : 'bg-zinc-800'
-                      }`}
-                      aria-label="Toggle GPU Battery & Thermal Safeguard"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
-                          gpuThermalSafeguard ? 'translate-x-5' : 'translate-x-0'
-                        }`}
-                      />
-                    </button>
+                      label="Toggle GPU Battery & Thermal Safeguard"
+                      accentColor="#f59e0b"
+                    />
                   </div>
                 </div>
 
@@ -1356,29 +1366,15 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                       Smooth kinetic respiration drift across ambient canvas (44s-60s multi-axis loop)
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={ambientDriftEnabled}
-                    onClick={() => {
-                      haptics.tick(ambientDriftEnabled ? 600 : 900);
-                      setAmbientDriftEnabled(!ambientDriftEnabled);
+                  <JitterToggle
+                    checked={ambientDriftEnabled}
+                    onChange={(next) => {
+                      haptics.tick(next ? 900 : 600);
+                      setAmbientDriftEnabled(next);
                     }}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      ambientDriftEnabled ? '' : 'bg-zinc-800'
-                    }`}
-                    style={{
-                      backgroundColor: ambientDriftEnabled ? 'var(--accent-primary, #f43f5e)' : undefined,
-                    }}
-                    aria-label="Toggle Ambient Mesh Drift"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
-                        ambientDriftEnabled ? 'translate-x-5' : 'translate-x-0'
-                      }`}
-                    />
-                  </button>
+                    label="Toggle Ambient Mesh Drift"
+                    accentColor="var(--accent-primary, #f43f5e)"
+                  />
                 </div>
               </>
             )}
@@ -1539,26 +1535,16 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                       Slow kinetic drift on background geometric poster shapes (44s-60s loop)
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={ambientDriftEnabled}
-                    onClick={() => {
-                      haptics.tick(ambientDriftEnabled ? 600 : 900);
-                      setAmbientDriftEnabled(!ambientDriftEnabled);
+                  <JitterToggle
+                    checked={ambientDriftEnabled}
+                    onChange={(next) => {
+                      haptics.tick(next ? 900 : 600);
+                      setAmbientDriftEnabled(next);
                     }}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-[var(--nb-border-color)] transition-colors duration-200 ease-in-out focus:outline-none ${
-                      ambientDriftEnabled ? 'bg-[var(--nb-pop)]' : 'bg-[var(--nb-surface-alt)]'
-                    }`}
-                    aria-label="Toggle Ambient Poster Drift"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none inline-block h-4 w-4 mt-[2px] ml-[2px] transform rounded-full border border-[var(--nb-border-color)] bg-[var(--nb-surface)] transition duration-200 ease-in-out ${
-                        ambientDriftEnabled ? 'translate-x-5' : 'translate-x-0'
-                      }`}
-                    />
-                  </button>
+                    label="Toggle Ambient Poster Drift"
+                    accentColor="var(--nb-pop)"
+                    className="shrink-0"
+                  />
                 </div>
               </div>
             )}
@@ -2001,90 +1987,21 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                         </div>
                       </div>
 
-                      {/* Mechanical / M3 Switch */}
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={sched.isEnabled}
-                        onClick={() => onToggleSchedule(sched.id)}
-                        aria-label={`Toggle ${sched.name}`}
-                        style={
+                      {/* Liquid Glass / Mechanical Switch */}
+                      <JitterToggle
+                        checked={sched.isEnabled}
+                        onChange={() => onToggleSchedule(sched.id)}
+                        label={`Toggle ${sched.name}`}
+                        size="md"
+                        accentColor={
                           isMaterial
-                            ? sched.isEnabled
-                              ? { backgroundColor: 'var(--md-sys-color-primary)', borderColor: 'var(--md-sys-color-primary)' }
-                              : { backgroundColor: 'var(--md-sys-color-surface-container-highest)', borderColor: 'var(--md-sys-color-outline)' }
-                            : sched.isEnabled
-                            ? isFluentGlass
-                              ? {
-                                  background: 'var(--accent-primary, #E69F86)',
-                                  borderColor: 'rgba(255, 255, 255, 0.45)',
-                                  boxShadow: '0 0 12px var(--liquid-accent-soft-glow)',
-                                }
-                              : isBespoke
-                              ? {
-                                  backgroundColor: '#2563EB',
-                                  borderColor: '#3B82F6',
-                                }
-                              : {
-                                  background:
-                                    'var(--accent-badge-gradient, linear-gradient(135deg, #FFFFFF 0%, #D4D4D8 100%))',
-                                  borderColor: 'rgba(var(--accent-rgb, 255, 255, 255), 0.75)',
-                                }
-                            : undefined
-                        }
-                        className={`relative border shrink-0 toggle-track ${
-                          isMaterial
-                            ? 'w-12 h-6 rounded-full transition-colors'
+                            ? 'var(--md-sys-color-primary)'
                             : isBespoke
-                            ? `w-11 h-6 rounded-sm transition-colors duration-75 ${
-                                sched.isEnabled
-                                  ? ''
-                                  : 'bg-neutral-950 border-neutral-700'
-                              }`
-                            : isFluentGlass
-                            ? `w-12 h-6 rounded-full transition-colors ${
-                                sched.isEnabled
-                                  ? ''
-                                  : 'liquid-track'
-                              }`
-                            : `w-12 h-6 rounded-full transition-colors ${
-                                sched.isEnabled
-                                  ? ''
-                                  : 'obsidian-inset-neutral'
-                              }`
-                        }`}
-                      >
-                        <div
-                          style={
-                            isMaterial
-                              ? { backgroundColor: sched.isEnabled ? 'var(--md-sys-color-on-primary)' : 'var(--md-sys-color-on-surface-variant)' }
-                              : sched.isEnabled
-                              ? {
-                                  backgroundColor: isBespoke || isFluentGlass
-                                    ? '#FFFFFF'
-                                    : 'var(--accent-badge-text, #09090B)',
-                                }
-                              : undefined
-                          }
-                          className={`w-4 h-4 transform toggle-thumb ${
-                            isMaterial
-                              ? `rounded-full transition-transform ${
-                                  sched.isEnabled ? 'translate-x-6' : 'translate-x-1'
-                                }`
-                              : isBespoke
-                              ? `rounded-sm transition-transform duration-75 ${
-                                  sched.isEnabled
-                                    ? 'translate-x-5'
-                                    : 'translate-x-1 bg-neutral-500'
-                                }`
-                              : `rounded-full transition-transform ${
-                                  sched.isEnabled
-                                    ? 'translate-x-6'
-                                    : 'translate-x-1 bg-zinc-500'
-                                }`
-                          }`}
-                        />
-                      </button>
+                            ? '#2563EB'
+                            : 'var(--accent-primary)'
+                        }
+                        className="shrink-0"
+                      />
                     </div>
 
                     {/* Days of Week Indicators */}

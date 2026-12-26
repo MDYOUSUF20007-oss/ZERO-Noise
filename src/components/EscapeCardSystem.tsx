@@ -3,6 +3,7 @@ import { ShieldCheck, Sparkles, X, CreditCard, Check } from '../icons';
 import type { ParachuteMetrics, ZeroProfile } from '../types';
 import { haptics } from '../utils/haptics';
 import { playSfx, preloadSfx } from '../utils/sfx';
+import { JitterGlassButton, JitterTraceButton, JitterProgressRing } from './JitterElements';
 
 export type EscapeCardFinishId = 'obsidian' | 'emerald' | 'crimson' | 'azure' | 'amber';
 
@@ -529,21 +530,34 @@ export const EscapeCardModal: React.FC<EscapeCardModalProps> = ({
 
         {/* Milestone Progress */}
         {activeMetrics && (
-          <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-zinc-400 font-medium">Next Credit Milestone</span>
-              <span className="text-white font-semibold tabular-nums">
-                {progressPct}% · {hoursRemaining}h left
-              </span>
-            </div>
-            <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-emerald-400 transition-all duration-500"
-                style={{ width: `${progressPct}%` }}
-              />
-                </div>
+          <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 flex items-center gap-3.5">
+            <JitterProgressRing
+              value={progressPct}
+              max={100}
+              size={44}
+              strokeWidth={4}
+              dotted
+              showValue
+              color="#34D399"
+              trackColor="rgba(255,255,255,0.12)"
+              label="Next credit milestone progress"
+            />
+            <div className="flex-1 min-w-0 space-y-2">
+              <div className="flex items-center justify-between text-xs gap-2">
+                <span className="text-zinc-400 font-medium truncate">Next Credit Milestone</span>
+                <span className="text-white font-semibold tabular-nums shrink-0">
+                  {hoursRemaining}h left
+                </span>
               </div>
-            )}
+              <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-emerald-400 transition-all duration-500"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
           </>
         )}
 
@@ -606,50 +620,57 @@ export const EscapeCardModal: React.FC<EscapeCardModalProps> = ({
               <ShieldCheck size={15} className="text-emerald-400 shrink-0" />
               <span>35h focus = +1 Credit</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               {!hasClaimedFirstTimeParachute && onOpenProfile && (
-                <button
-                  type="button"
+                <JitterGlassButton
+                  size="sm"
+                  variant="accent"
                   onClick={() => {
                     haptics.tick(650);
                     onOpenProfile();
                   }}
-                  className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/25 transition-colors"
+                  style={{
+                    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                    borderColor: 'rgba(52, 211, 153, 0.35)',
+                    color: '#6EE7B7',
+                  }}
                 >
                   Claim Gift (+1)
-                </button>
+                </JitterGlassButton>
               )}
               {!isZeroSupporter && onOpenSupport && (
-                <button
-                  type="button"
+                <JitterGlassButton
+                  size="sm"
+                  variant="default"
                   onClick={() => {
                     haptics.tick(550);
                     onOpenSupport();
                   }}
-                  className="px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-zinc-200 text-xs font-semibold hover:bg-white/10 transition-colors"
                 >
                   Supporter
-                </button>
+                </JitterGlassButton>
               )}
               {onOpenInsights && (
-                <button
-                  type="button"
+                <JitterGlassButton
+                  size="sm"
+                  variant="default"
                   onClick={() => {
                     haptics.tick(550);
                     onOpenInsights();
                   }}
-                  className="px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-zinc-200 text-xs font-semibold hover:bg-white/10 transition-colors"
                 >
                   Insights
-                </button>
+                </JitterGlassButton>
               )}
-              <button
-                type="button"
+              <JitterTraceButton
+                size="sm"
+                variant="accent"
+                active
                 onClick={onClose}
-                className="px-5 py-2.5 rounded-xl bg-white text-zinc-950 text-xs font-bold hover:bg-zinc-200 transition-colors"
+                traceColor="#34D399"
               >
                 Done
-              </button>
+              </JitterTraceButton>
             </div>
           </div>
         )}

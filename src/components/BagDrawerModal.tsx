@@ -7,6 +7,7 @@ import {
 } from '../utils/bagAppConfig';
 import { BagAppConfigModal } from './BagAppConfigModal';
 import { ObsidianCard } from './ObsidianCard';
+import { JitterSearchReveal } from './JitterElements';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { haptics } from '../utils/haptics';
 import {
@@ -14,7 +15,6 @@ import {
   X,
   Phone,
   MessageSquare,
-  Search,
   Check,
   Plus,
   RefreshCw,
@@ -66,6 +66,7 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
   const { isBespoke, isFluentGlass, isMaterial, isBrutalist } = useInterfaceStyle();
   const isModernFont = isBespoke || isFluentGlass || isMaterial || isBrutalist;
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchExpanded, setSearchExpanded] = useState(true);
   const [editingName, setEditingName] = useState(false);
   const [showNewBagForm, setShowNewBagForm] = useState(false);
   const [newBagName, setNewBagName] = useState('');
@@ -119,6 +120,9 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
   return (
     <>
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Occasion Bags and Rules"
         className={`fixed inset-0 z-50 flex items-center justify-center px-4 zn-backdrop-enter ${
           isBrutalist
             ? 'bg-black/70'
@@ -836,24 +840,14 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
                 {/* Search & Select Installed Apps */}
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <div
-                      className={`flex-1 flex items-center gap-2 px-3 py-2.5 ${
-                        isMaterial
-                          ? 'bg-[var(--md-sys-color-surface-container-highest)] border border-[var(--md-sys-color-outline)] rounded-2xl'
-                          : isBespoke
-                          ? 'obsidian-input rounded-md'
-                          : 'obsidian-input rounded-xl'
-                      }`}
-                    >
-                      <Search size={14} className={isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'} />
-                      <input
-                        type="text"
+                    <div className="flex-1 min-w-0">
+                      <JitterSearchReveal
                         value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onChange={setSearchQuery}
                         placeholder="Search installed apps to configure..."
-                        className={`w-full bg-transparent text-xs outline-none ${
-                          isMaterial ? 'text-[var(--md-sys-color-on-surface)] font-medium' : 'text-white'
-                        }`}
+                        expanded={searchExpanded}
+                        onExpandedChange={setSearchExpanded}
+                        className="w-full"
                       />
                     </div>
                     <button
@@ -861,10 +855,10 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
                       onClick={onRefreshInstalledApps}
                       className={
                         isMaterial
-                          ? 'p-2.5 bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-2xl text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)] transition-colors'
+                          ? 'p-2.5 bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-2xl text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)] transition-transform active:scale-95'
                           : isBespoke
-                          ? 'p-2 bg-neutral-950 border border-neutral-800 hover:border-neutral-700 rounded-md text-neutral-400 hover:text-white transition-colors duration-75'
-                          : 'p-2 obsidian-inset-neutral hover:border-white/25 rounded-xl text-zinc-400 hover:text-white'
+                          ? 'p-2 bg-neutral-950 border border-neutral-800 hover:border-neutral-700 rounded-md text-neutral-400 hover:text-white transition-all duration-75 active:scale-95'
+                          : 'p-2 obsidian-inset-neutral hover:border-white/25 rounded-xl text-zinc-400 hover:text-white transition-transform active:scale-95'
                       }
                       title="Refresh Installed Apps"
                     >
@@ -926,24 +920,24 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
                             onClick={() => openAppRulePanel(app)}
                             className={
                               isMaterial
-                                ? `px-3 py-1.5 rounded-xl border text-[10px] font-bold uppercase shrink-0 transition-colors ${
+                                ? `px-3 py-1.5 rounded-xl border text-[10px] font-bold uppercase shrink-0 transition-transform active:scale-95 ${
                                     isPacked
                                       ? 'bg-[var(--md-sys-color-primary)] border-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
                                       : 'bg-[var(--md-sys-color-surface-container-low)] border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]'
                                   }`
                                 : isBespoke
-                                ? `px-2.5 py-1 rounded-sm border text-[10px] font-semibold uppercase shrink-0 transition-colors duration-75 ${
+                                ? `px-2.5 py-1 rounded-sm border text-[10px] font-semibold uppercase shrink-0 transition-all duration-75 active:scale-95 ${
                                     isPacked
                                       ? 'bg-blue-600 border-blue-500 text-white'
                                       : 'bg-black border-neutral-800 hover:border-neutral-600 text-neutral-200'
                                   }`
                                 : isFluentGlass
-                                ? `px-2.5 py-1 rounded-lg text-[10px] uppercase shrink-0 transition-all ${
+                                ? `px-2.5 py-1 rounded-lg text-[10px] uppercase shrink-0 transition-all liquid-spring active:scale-95 ${
                                     isPacked
                                       ? 'liquid-pill-active font-semibold shadow-[0_0_10px_var(--liquid-accent-soft-glow)]'
                                       : 'liquid-pill text-zinc-300 hover:text-white font-medium'
                                   }`
-                                : `px-2.5 py-1 rounded-lg text-[10px] uppercase shrink-0 transition-all ${
+                                : `px-2.5 py-1 rounded-lg text-[10px] uppercase shrink-0 transition-all active:scale-95 ${
                                     isPacked
                                       ? 'obsidian-pill-active font-black'
                                       : 'obsidian-inset-neutral hover:border-white/25 text-zinc-200 hover:text-white font-bold'

@@ -3,6 +3,7 @@ import { Dumbbell, X, ArrowRight, Volume2, VolumeX } from '../icons';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
 import { ObsidianCard } from './ObsidianCard';
 import { ButtonEdgeDrift } from './ModalAmbientDrift';
+import { JitterNotificationPill } from './JitterElements';
 import { haptics } from '../utils/haptics';
 
 export interface ActionReminderAlertModalProps {
@@ -52,11 +53,19 @@ export const ActionReminderAlertModal: React.FC<ActionReminderAlertModalProps> =
       onClick={handleDismiss}
     >
       <div
-        className={`w-full max-w-sm transition-all duration-200 ${
+        className={`w-full max-w-sm space-y-3 transition-all duration-200 ${
           isVisible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
+        <JitterNotificationPill
+          visible={isVisible}
+          title="Movement Nudge"
+          subtitle={voiceEnabled ? 'Voice cue active' : 'Silent prompt'}
+          timestamp="now"
+          icon={<Dumbbell size={14} strokeWidth={isBrutalist ? 2.4 : 2.1} />}
+          onDismiss={handleDismiss}
+        />
         <ObsidianCard
           ambientGlow={!isBrutalist}
           ambientDrift={!isBrutalist}

@@ -35,6 +35,7 @@ import {
   AchievementBadgePill,
   ZeroSupporterGoldenBadge,
 } from './AchievementBadgeChip';
+import { JitterFrostedCounter, JitterProgressRing } from './JitterElements';
 import {
   Flame,
   Award,
@@ -394,6 +395,24 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
 }) => {
   const { isBespoke, isFluentGlass, isMaterial, isAero, isDusk, isBrutalist } = useInterfaceStyle();
   const isModernFont = isBespoke || isFluentGlass || isMaterial || isBrutalist;
+  const jitterRingColor = isBrutalist
+    ? 'var(--nb-pop, #FFE500)'
+    : isAero || isDusk
+    ? '#E69F86'
+    : isMaterial
+    ? 'var(--md-sys-color-primary)'
+    : isFluentGlass
+    ? 'var(--liquid-accent-tint, var(--accent-primary))'
+    : isBespoke
+    ? '#3B82F6'
+    : 'var(--accent-primary, var(--accent-hex, #FFFFFF))';
+  const jitterTrackColor = isBrutalist
+    ? 'rgba(0, 0, 0, 0.14)'
+    : isAero
+    ? 'rgba(53, 59, 91, 0.16)'
+    : isDusk
+    ? 'rgba(243, 237, 232, 0.18)'
+    : 'var(--border-subtle, rgba(255, 255, 255, 0.14))';
   const [localWidgetsFallback, setLocalWidgetsFallback] = useState<DashboardWidgetsConfig>(
     () => sanitizeWidgetsConfig(widgetsConfig ?? DEFAULT_WIDGETS_CONFIG)
   );
@@ -640,19 +659,20 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                       />
                       <span>{kpiSyncActive ? `${scopedSummary.scopeLabel}` : 'Reclaimed'}</span>
                     </div>
-                    <div
-                      className={`tabular-nums text-2xl ${
+                    <JitterFrostedCounter
+                      value={displayedReclaimedHours}
+                      suffix="h"
+                      size="lg"
+                      className={`!p-0 !bg-transparent !border-0 !backdrop-blur-none ${
                         isMaterial
-                          ? 'font-sans font-bold text-[var(--md-sys-color-on-surface)]'
+                          ? 'font-sans font-bold'
                           : isFluentGlass
                           ? 'liquid-metric font-sans font-bold'
                           : isBespoke
-                          ? 'font-mono font-semibold text-neutral-50'
-                          : 'font-mono font-black text-white'
+                          ? 'font-mono font-semibold'
+                          : 'font-mono font-black'
                       }`}
-                    >
-                      {displayedReclaimedHours}h
-                    </div>
+                    />
                   </div>
                   <div
                     className={
@@ -717,19 +737,20 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                       />
                       <span>Current Streak</span>
                     </div>
-                    <div
-                      className={`tabular-nums text-2xl ${
+                    <JitterFrostedCounter
+                      value={currentStreak}
+                      suffix={currentStreak === 1 ? ' Day' : ' Days'}
+                      size="lg"
+                      className={`!p-0 !bg-transparent !border-0 !backdrop-blur-none ${
                         isMaterial
-                          ? 'font-sans font-bold text-[var(--md-sys-color-on-surface)]'
+                          ? 'font-sans font-bold'
                           : isFluentGlass
                           ? 'liquid-metric font-sans font-bold'
                           : isBespoke
-                          ? 'font-mono font-semibold text-neutral-50'
-                          : 'font-mono font-black text-white'
+                          ? 'font-mono font-semibold'
+                          : 'font-mono font-black'
                       }`}
-                    >
-                      {currentStreak} {currentStreak === 1 ? 'Day' : 'Days'}
-                    </div>
+                    />
                   </div>
                   <div
                     className={
@@ -792,40 +813,40 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                       />
                       <span>Completion</span>
                     </div>
-                    <div
-                      className={`tabular-nums text-2xl ${
+                    <JitterFrostedCounter
+                      value={displayedCompletionRate}
+                      suffix="%"
+                      size="lg"
+                      className={`!p-0 !bg-transparent !border-0 !backdrop-blur-none ${
                         isMaterial
-                          ? 'font-sans font-bold text-[var(--md-sys-color-on-surface)]'
+                          ? 'font-sans font-bold'
                           : isFluentGlass
                           ? 'liquid-metric font-sans font-bold'
                           : isBespoke
-                          ? 'font-mono font-semibold text-neutral-50'
-                          : 'font-mono font-black text-white'
+                          ? 'font-mono font-semibold'
+                          : 'font-mono font-black'
                       }`}
-                    >
-                      {displayedCompletionRate}%
-                    </div>
+                    />
                   </div>
-                  <div
-                    className={
-                      isMaterial
-                        ? 'w-8 h-8 rounded-xl bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] flex items-center justify-center text-[var(--md-sys-color-on-surface)] shrink-0'
-                        : isFluentGlass
-                        ? 'liquid-squircle'
-                        : `w-8 h-8 obsidian-inset flex items-center justify-center shrink-0 ${
-                            isBespoke ? 'rounded-md' : 'rounded-xl'
-                          }`
-                    }
+                  <JitterProgressRing
+                    value={displayedCompletionRate}
+                    max={100}
+                    size={42}
+                    strokeWidth={4}
+                    dotted
+                    color={jitterRingColor}
+                    trackColor={jitterTrackColor}
+                    label={`Completion rate ${displayedCompletionRate}%`}
                   >
                     <TrendingUp
-                      size={isFluentGlass ? 16 : 14}
+                      size={isFluentGlass ? 14 : 13}
                       strokeWidth={isBrutalist ? 2.4 : isFluentGlass || isMaterial ? 1.75 : 2}
                       className={
                         isMaterial ? 'text-[var(--md-sys-color-primary)]' : isFluentGlass ? 'text-zinc-100' : isBespoke ? 'text-blue-500' : undefined
                       }
                       style={isMaterial || isModernFont ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
                     />
-                  </div>
+                  </JitterProgressRing>
                 </div>
               }
               footerContent={
@@ -874,19 +895,20 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                       />
                       <span>Avg Session</span>
                     </div>
-                    <div
-                      className={`tabular-nums text-2xl ${
+                    <JitterFrostedCounter
+                      value={displayedAvgMins}
+                      suffix="m"
+                      size="lg"
+                      className={`!p-0 !bg-transparent !border-0 !backdrop-blur-none ${
                         isMaterial
-                          ? 'font-sans font-bold text-[var(--md-sys-color-on-surface)]'
+                          ? 'font-sans font-bold'
                           : isFluentGlass
                           ? 'liquid-metric font-sans font-bold'
                           : isBespoke
-                          ? 'font-mono font-semibold text-neutral-50'
-                          : 'font-mono font-black text-white'
+                          ? 'font-mono font-semibold'
+                          : 'font-mono font-black'
                       }`}
-                    >
-                      {displayedAvgMins}m
-                    </div>
+                    />
                   </div>
                   <div
                     className={
@@ -1776,6 +1798,16 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                   <span>Badges &amp; Achievements</span>
                 </div>
                 <div className="flex items-center gap-2">
+                  <JitterProgressRing
+                    value={badgeSummary.unlockedBadges.length}
+                    max={Math.max(1, badgeSummary.badges.length)}
+                    size={26}
+                    strokeWidth={3}
+                    dotted
+                    color={jitterRingColor}
+                    trackColor={jitterTrackColor}
+                    label={`${badgeSummary.unlockedBadges.length} of ${badgeSummary.badges.length} badges earned`}
+                  />
                   <span
                     className={
                       isMaterial
@@ -1808,15 +1840,20 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {badgeSummary.badges.map((badge) => (
-                  <AchievementBadgeCard
+                {badgeSummary.badges.map((badge, badgeIdx) => (
+                  <div
                     key={badge.id}
-                    badge={badge}
-                    isSelected={selectedBadgeId === badge.id}
-                    onSelect={() =>
-                      setSelectedBadgeId((prev) => (prev === badge.id ? null : badge.id))
-                    }
-                  />
+                    className="zn-stagger-item"
+                    style={{ '--zn-stagger-idx': badgeIdx } as CSSProperties}
+                  >
+                    <AchievementBadgeCard
+                      badge={badge}
+                      isSelected={selectedBadgeId === badge.id}
+                      onSelect={() =>
+                        setSelectedBadgeId((prev) => (prev === badge.id ? null : badge.id))
+                      }
+                    />
+                  </div>
                 ))}
               </div>
             </>
@@ -2520,40 +2557,41 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                   </div>
                 </div>
 
-                {/* Target Box */}
-                <div
-                  className={
-                    isMaterial
-                      ? 'flex-shrink-0 px-3 py-2 rounded-xl bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] text-center'
-                      : isFluentGlass
-                      ? 'flex-shrink-0 px-3 py-2 liquid-inset rounded-xl text-center'
-                      : `flex-shrink-0 px-2.5 py-2 obsidian-inset text-center ${
-                          isBespoke ? 'rounded-md' : 'rounded-xl'
-                        }`
-                  }
-                >
-                  <div
-                    className={`text-xs tabular-nums leading-none ${
-                      isMaterial
-                        ? 'font-sans font-bold text-[var(--md-sys-color-primary)]'
-                        : isFluentGlass
-                        ? 'font-sans font-bold'
-                        : isBespoke
-                        ? 'font-mono font-semibold text-blue-500'
-                        : 'font-mono font-extrabold'
-                    }`}
-                    style={
-                      isFluentGlass
-                        ? { color: 'var(--liquid-accent-tint, var(--accent-primary))' }
-                        : isModernFont
-                        ? undefined
-                        : { color: 'var(--accent-hex, #FFFFFF)' }
-                    }
+                {/* Daily Goal Progress Ring */}
+                <div className="flex-shrink-0 flex flex-col items-center gap-1">
+                  <JitterProgressRing
+                    value={dailyGoalPct}
+                    max={100}
+                    size={52}
+                    strokeWidth={4.5}
+                    dotted
+                    color={jitterRingColor}
+                    trackColor={jitterTrackColor}
+                    label={`Daily goal ${dailyGoalPct}% complete`}
                   >
-                    {profile.dailyGoalHours}h/day
-                  </div>
-                  <div className={`mt-1 text-[10px] font-sans tracking-[0.16em] uppercase ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'}`}>
-                    TARGET
+                    <span
+                      className={`text-[10px] tabular-nums leading-none ${
+                        isMaterial
+                          ? 'font-sans font-bold text-[var(--md-sys-color-primary)]'
+                          : isFluentGlass
+                          ? 'font-sans font-bold'
+                          : isBespoke
+                          ? 'font-mono font-semibold text-blue-400'
+                          : 'font-mono font-extrabold'
+                      }`}
+                      style={
+                        isFluentGlass
+                          ? { color: 'var(--liquid-accent-tint, var(--accent-primary))' }
+                          : isModernFont
+                          ? undefined
+                          : { color: 'var(--accent-hex, #FFFFFF)' }
+                      }
+                    >
+                      {dailyGoalPct}%
+                    </span>
+                  </JitterProgressRing>
+                  <div className={`text-[9px] font-sans tracking-[0.14em] uppercase ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'}`}>
+                    {profile.dailyGoalHours}h GOAL
                   </div>
                 </div>
               </div>
@@ -2844,56 +2882,36 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                     Emergency Escape Credits
                   </div>
                   <div className="text-3xl flex items-baseline gap-2">
-                    <span
-                      className={`tabular-nums ${
+                    <JitterFrostedCounter
+                      value={parachuteMetrics.currentBalance}
+                      size="lg"
+                      className={`!p-0 !bg-transparent !border-0 !backdrop-blur-none ${
                         isMaterial
-                          ? 'font-sans font-bold text-[var(--md-sys-color-on-surface)]'
+                          ? 'font-sans font-bold'
                           : isFluentGlass
                           ? 'liquid-metric font-sans font-bold'
-                          : 'font-mono font-semibold text-white'
+                          : 'font-mono font-semibold'
                       }`}
-                    >
-                      {parachuteMetrics.currentBalance}
-                    </span>
+                    />
                     <span className={`text-xs font-sans font-normal ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'}`}>
                       {parachuteMetrics.currentBalance === 1 ? 'Credit Ready' : 'Credits Ready'}
                     </span>
                   </div>
                 </div>
               </div>
-              <div
-                className={
-                  isMaterial
-                    ? 'px-3 py-1.5 bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] rounded-xl text-center shrink-0'
-                    : isFluentGlass
-                    ? 'px-3 py-1.5 liquid-inset rounded-xl text-center shrink-0'
-                    : `px-2.5 py-1.5 obsidian-inset text-center shrink-0 ${
-                        isBespoke ? 'rounded-md' : 'rounded-xl'
-                      }`
-                }
-              >
+              <div className="flex flex-col items-center gap-1 shrink-0">
+                <JitterProgressRing
+                  value={parachuteMetrics.progressPercentage}
+                  max={100}
+                  size={54}
+                  strokeWidth={4.5}
+                  showValue
+                  color={jitterRingColor}
+                  trackColor={jitterTrackColor}
+                  label={`Escape credit progress ${parachuteMetrics.progressPercentage}%`}
+                />
                 <div
-                  className={`text-xs tabular-nums leading-none ${
-                    isMaterial
-                      ? 'font-sans font-bold text-[var(--md-sys-color-on-surface)]'
-                      : isFluentGlass
-                      ? 'font-sans font-bold'
-                      : isBespoke
-                      ? 'font-mono font-semibold text-blue-500'
-                      : 'font-mono font-extrabold'
-                  }`}
-                  style={
-                    isFluentGlass
-                      ? { color: 'var(--liquid-accent-tint, var(--accent-primary))' }
-                      : isModernFont
-                      ? undefined
-                      : { color: 'var(--accent-hex, #FFFFFF)' }
-                  }
-                >
-                  {parachuteMetrics.progressPercentage}%
-                </div>
-                <div
-                  className={`mt-1 text-[10px] tracking-wider uppercase ${
+                  className={`text-[9px] tracking-wider uppercase ${
                     isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-neutral-400'
                   } ${isModernFont ? 'font-sans' : 'font-mono'}`}
                 >

@@ -132,7 +132,7 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
               className="absolute top-0 left-0 w-12 h-12 pointer-events-none"
               style={{
                 transform: `translate3d(${activeIdx * 54}px, 0, 0)`,
-                transition: 'transform 0.28s cubic-bezier(0.34, 1.4, 0.64, 1)',
+                transition: 'transform 0.34s cubic-bezier(0.22, 1.45, 0.36, 1)',
               }}
             >
               <div
@@ -145,7 +145,7 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
                 }}
               />
               <div
-                className="relative w-full h-full rounded-full"
+                className="relative w-full h-full rounded-full overflow-hidden"
                 style={{
                   background:
                     'linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 52%, rgba(255, 255, 255, 0.13) 100%)',
@@ -153,7 +153,9 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
                   boxShadow:
                     'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.10), 0 4px 16px -2px rgba(0, 0, 0, 0.45)',
                 }}
-              />
+              >
+                <span className="jitter-sheen-layer" aria-hidden="true" />
+              </div>
             </div>
           )}
 
@@ -191,12 +193,12 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
                 aria-label={tab.label}
                 title={tab.label}
                 aria-current={active ? 'page' : undefined}
-                className={`relative z-10 flex items-center justify-center cursor-pointer focus-visible:outline-none liquid-spring ${
+                className={`relative z-10 flex items-center justify-center cursor-pointer focus-visible:outline-none liquid-spring transition-transform duration-150 ${
                   isBrutalist
-                    ? 'min-h-[48px] flex-col py-1.5 px-0.5 rounded-[9px]'
+                    ? 'min-h-[48px] flex-col py-1.5 px-0.5 rounded-[9px] active:translate-y-[1px]'
                     : isMaterial
-                    ? 'min-h-[48px] flex-col py-1.5 px-0.5 rounded-2xl'
-                    : `w-12 h-12 rounded-full ${active ? 'text-white' : 'text-white/75 hover:text-white'}`
+                    ? 'min-h-[48px] flex-col py-1.5 px-0.5 rounded-2xl active:scale-[0.94]'
+                    : `w-12 h-12 rounded-full hover:-translate-y-[1px] active:scale-[0.92] ${active ? 'text-white' : 'text-white/75 hover:text-white'}`
                 }`}
                 style={
                   isBrutalist && active
@@ -233,12 +235,12 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
                       ? {
                           color: iconColor,
                           transform: active ? 'translate3d(0, -1px, 0) scale(1.08)' : 'translate3d(0, 0, 0) scale(1)',
-                          transition: 'transform 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90), color 150ms cubic-bezier(0.2, 0, 0, 1)',
+                          transition: 'transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1), color 150ms cubic-bezier(0.2, 0, 0, 1)',
                         }
                       : {
                           color: iconColor,
-                          transform: active ? 'translate3d(0, -0.5px, 0) scale(1.08)' : 'translate3d(0, 0, 0) scale(1)',
-                          transition: 'transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.18s ease',
+                          transform: active ? 'translate3d(0, -1px, 0) scale(1.1)' : 'translate3d(0, 0, 0) scale(1)',
+                          transition: 'transform 0.3s cubic-bezier(0.22, 1.45, 0.36, 1), color 0.18s ease',
                         }
                   }
                 >

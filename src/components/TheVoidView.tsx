@@ -18,6 +18,7 @@ import { computeThemeRuntime, DEFAULT_THEME_CONFIG, hexToRgba } from '../utils/t
 import { AppFrictionModal } from './AppFrictionModal';
 import { EscapeTicketDockButton, EscapeTicketModal } from './EscapeTicketSystem';
 import { GlassAlarmClock } from './GlassAlarmClock';
+import { JitterGlassButton, JitterProgressRing, JitterTraceButton } from './JitterElements';
 import { ZeroSuiteAppBadge } from './zerosuite/ZeroSuiteAppBadge';
 import {
   getZeroSuiteShortcuts,
@@ -2162,7 +2163,18 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
           <div className={`relative z-10 mt-3.5 pt-2 ${isBrutalist ? 'border-t-2 border-[var(--nb-border-color)]' : isMaterial ? 'border-t border-[var(--md-sys-color-outline-variant)]' : 'border-t border-white/[0.08]'}`}>
             <div className={`flex items-center justify-between text-[11px] font-sans font-medium mb-1.5 tabular-nums ${isBrutalist ? 'text-[var(--nb-ink-secondary)] font-bold' : isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : isLightMode ? 'text-stone-600' : 'text-zinc-400'}`}>
               <span>{Math.floor(activeLock.elapsedSeconds / 60)}m completed</span>
-              <span className={`font-semibold ${isBrutalist ? 'text-[var(--nb-ink)] font-extrabold' : isMaterial ? 'text-[var(--md-sys-color-on-surface)]' : isLightMode ? 'text-stone-900' : 'text-zinc-200'}`}>{progressPct}%</span>
+              <span className="inline-flex items-center gap-1.5">
+                <JitterProgressRing
+                  value={progressPct}
+                  max={100}
+                  size={18}
+                  strokeWidth={2.5}
+                  color={isBrutalist ? 'var(--nb-ink, #111111)' : isMaterial ? 'var(--md-sys-color-primary)' : activeAccent}
+                  trackColor={isBrutalist ? 'rgba(17,17,17,0.18)' : isMaterial ? 'var(--md-sys-color-surface-container-highest)' : isLightMode ? 'rgba(0,0,0,0.15)' : 'rgba(255,255,255,0.16)'}
+                  label="Focus session progress"
+                />
+                <span className={`font-semibold ${isBrutalist ? 'text-[var(--nb-ink)] font-extrabold' : isMaterial ? 'text-[var(--md-sys-color-on-surface)]' : isLightMode ? 'text-stone-900' : 'text-zinc-200'}`}>{progressPct}%</span>
+              </span>
               <span>{Math.ceil(activeLock.remainingSeconds / 60)}m left</span>
             </div>
             <div className={`w-full overflow-hidden ${isBrutalist ? 'h-2.5 rounded-[5px] bg-[var(--nb-surface-alt)] border-2 border-[var(--nb-border-color)]' : `h-1.5 rounded-full p-0.5 ${isMaterial ? 'bg-[var(--md-sys-color-surface-container-highest)]' : isLightMode ? 'bg-stone-300/60' : 'bg-white/[0.08]'}`}`}>
@@ -2804,34 +2816,48 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
                       : 'rounded-xl focus:ring-1 focus:ring-[#D87255] bg-[#202438] border border-[rgba(243,237,232,0.12)] text-[#F3EDE8] placeholder-[rgba(243,237,232,0.45)]'
                   }`}
                 />
-                <button
-                  type="button"
-                  disabled={!emergencyNumber.trim()}
-                  onClick={() => handleEmergencyCall(emergencyNumber)}
-                  className={`px-4 py-2 disabled:opacity-40 text-xs font-bold uppercase transition-colors cursor-pointer ${
-                    isBrutalist
-                      ? 'rounded-[8px] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] font-extrabold'
-                      : 'rounded-xl bg-[#D87255] hover:bg-[#C85A3F] text-[#F3EDE8]'
-                  }`}
-                >
-                  Dial
-                </button>
+                {isBrutalist ? (
+                  <button
+                    type="button"
+                    disabled={!emergencyNumber.trim()}
+                    onClick={() => handleEmergencyCall(emergencyNumber)}
+                    className="px-4 py-2 disabled:opacity-40 text-xs font-extrabold uppercase transition-colors cursor-pointer rounded-[8px] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]"
+                  >
+                    Dial
+                  </button>
+                ) : (
+                  <JitterTraceButton
+                    size="sm"
+                    variant="accent"
+                    active
+                    disabled={!emergencyNumber.trim()}
+                    traceColor="#D87255"
+                    onClick={() => handleEmergencyCall(emergencyNumber)}
+                  >
+                    Dial
+                  </JitterTraceButton>
+                )}
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowEmergencyModal(false)}
-              className={`w-full py-2.5 font-medium text-xs cursor-pointer transition-colors ${
-                isBrutalist
-                  ? 'rounded-[10px] bg-[var(--nb-surface-alt)] text-[var(--nb-ink)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] hover:bg-[var(--nb-pop-soft)] font-bold'
-                  : isMaterial
-                  ? 'rounded-xl bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)] hover:bg-[var(--md-sys-color-surface-container-high)]'
-                  : 'rounded-xl bg-[#202438] text-[#F3EDE8] hover:bg-[#282E47]'
-              }`}
-            >
-              Dismiss
-            </button>
+            {isBrutalist ? (
+              <button
+                type="button"
+                onClick={() => setShowEmergencyModal(false)}
+                className="w-full py-2.5 text-xs cursor-pointer transition-colors rounded-[10px] bg-[var(--nb-surface-alt)] text-[var(--nb-ink)] border-2 border-[var(--nb-border-color)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] hover:bg-[var(--nb-pop-soft)] font-bold"
+              >
+                Dismiss
+              </button>
+            ) : (
+              <JitterGlassButton
+                size="sm"
+                variant="default"
+                onClick={() => setShowEmergencyModal(false)}
+                className="w-full py-2.5 text-xs"
+              >
+                Dismiss
+              </JitterGlassButton>
+            )}
           </div>
         </div>
       )}
@@ -2946,13 +2972,14 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
             </div>
 
             <div className="pt-2">
-              <button
-                type="button"
+              <JitterGlassButton
+                size="sm"
+                variant="default"
                 onClick={() => setShowParkingLot(false)}
-                className="w-full py-2.5 liquid-pill text-zinc-300 font-medium text-xs rounded-xl hover:text-white cursor-pointer"
+                className="w-full py-2.5 text-xs"
               >
                 Close &amp; Keep Flowing
-              </button>
+              </JitterGlassButton>
             </div>
           </div>
         </div>
@@ -3091,13 +3118,14 @@ export const TheVoidView: React.FC<TheVoidViewProps> = ({
               </div>
             </div>
 
-            <button
-              type="button"
+            <JitterGlassButton
+              size="sm"
+              variant="default"
               onClick={() => setShowPaymentModal(false)}
-              className="w-full py-2.5 liquid-pill text-zinc-300 font-medium text-xs rounded-xl hover:text-white cursor-pointer"
+              className="w-full py-2.5 text-xs"
             >
               Back to Void
-            </button>
+            </JitterGlassButton>
           </div>
         </div>
       )}

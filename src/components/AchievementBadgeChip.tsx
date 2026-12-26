@@ -107,7 +107,7 @@ export const ZeroSupporterGoldenBadge: React.FC<{
     return (
       <span
         data-gold-badge="true"
-        className={`inline-flex items-center gap-1 rounded-[6px] font-mono font-extrabold uppercase tracking-wider shrink-0 ${
+        className={`relative overflow-hidden inline-flex items-center gap-1 rounded-[6px] font-mono font-extrabold uppercase tracking-wider shrink-0 transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.96] will-change-transform ${
           compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[10px]'
         }`}
         style={{
@@ -127,7 +127,7 @@ export const ZeroSupporterGoldenBadge: React.FC<{
     return (
       <span
         data-gold-badge="true"
-        className={`inline-flex items-center gap-1 rounded-full font-sans font-semibold uppercase tracking-wider ${
+        className={`jitter-glass-btn inline-flex items-center gap-1 rounded-full font-sans font-semibold uppercase tracking-wider ${
           isDeveloper
             ? 'bg-gradient-to-r from-purple-500/25 via-cyan-400/25 to-sky-400/30 text-cyan-100 border border-purple-400/40 shadow-[0_0_12px_rgba(168,85,247,0.35)]'
             : 'bg-gradient-to-r from-white/15 via-cyan-300/15 to-sky-400/20 text-cyan-100 border border-cyan-300/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
@@ -135,8 +135,9 @@ export const ZeroSupporterGoldenBadge: React.FC<{
           compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[10px]'
         }`}
       >
-        <Crown size={compact ? 10 : 11} strokeWidth={1.75} className={`shrink-0 ${isDeveloper ? 'text-purple-300' : 'text-cyan-300'}`} />
-        <span>{badgeLabel}</span>
+        <span className="jitter-sheen-layer" aria-hidden="true" />
+        <Crown size={compact ? 10 : 11} strokeWidth={1.75} className={`relative z-10 shrink-0 ${isDeveloper ? 'text-purple-300' : 'text-cyan-300'}`} />
+        <span className="relative z-10">{badgeLabel}</span>
       </span>
     );
   }
@@ -145,7 +146,7 @@ export const ZeroSupporterGoldenBadge: React.FC<{
     return (
       <span
         data-gold-badge="true"
-        className={`inline-flex items-center gap-1 rounded-sm font-mono font-semibold uppercase tracking-wider bg-neutral-950 ${
+        className={`relative overflow-hidden inline-flex items-center gap-1 rounded-sm font-mono font-semibold uppercase tracking-wider bg-neutral-950 transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.96] will-change-transform ${
           isDeveloper ? 'text-purple-400 border border-purple-500' : 'text-blue-400 border border-blue-500'
         } shrink-0 ${
           compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[10px]'
@@ -160,7 +161,7 @@ export const ZeroSupporterGoldenBadge: React.FC<{
   return (
     <span
       data-gold-badge="true"
-      className={`inline-flex items-center gap-1 rounded-full font-mono font-black uppercase tracking-wider ${
+      className={`jitter-glass-btn inline-flex items-center gap-1 rounded-full font-mono font-black uppercase tracking-wider ${
         isDeveloper
           ? 'bg-gradient-to-r from-purple-400 via-amber-300 to-cyan-300 text-black border border-purple-200 shadow-[0_0_16px_rgba(168,85,247,0.65)]'
           : 'bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 text-black border border-amber-100 shadow-[0_0_16px_rgba(251,191,36,0.55)]'
@@ -168,8 +169,9 @@ export const ZeroSupporterGoldenBadge: React.FC<{
         compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[10px]'
       }`}
     >
-      <Crown size={compact ? 10 : 11} className="shrink-0" />
-      <span>{badgeLabel}</span>
+      <span className="jitter-sheen-layer" aria-hidden="true" />
+      <Crown size={compact ? 10 : 11} className="relative z-10 shrink-0" />
+      <span className="relative z-10">{badgeLabel}</span>
     </span>
   );
 };
@@ -183,7 +185,7 @@ export const AchievementBadgePill: React.FC<{
   if (isBrutalist) {
     return (
       <span
-        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] font-mono text-[10px] font-extrabold uppercase tracking-wide"
+        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] font-mono text-[10px] font-extrabold uppercase tracking-wide transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.96] will-change-transform"
         style={
           badge.unlocked
             ? {
@@ -208,7 +210,7 @@ export const AchievementBadgePill: React.FC<{
   if (isFluentGlass) {
     return (
       <span
-        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-sans text-[10px] font-semibold uppercase tracking-wide border ${
+        className={`jitter-glass-btn inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-sans text-[10px] font-semibold uppercase tracking-wide border ${
           badge.unlocked
             ? badge.tierColor === 'gold'
               ? 'bg-gradient-to-r from-white/15 via-cyan-300/15 to-sky-400/20 text-cyan-100 border-cyan-300/40'
@@ -216,8 +218,11 @@ export const AchievementBadgePill: React.FC<{
             : 'bg-white/[0.04] text-zinc-400 border-white/[0.08]'
         }`}
       >
-        {badge.unlocked ? renderBadgeIcon(badge.id, 10) : <Lock size={9} strokeWidth={1.75} />}
-        <span>{badge.title}</span>
+        {badge.unlocked && <span className="jitter-sheen-layer" aria-hidden="true" />}
+        <span className="relative z-10 inline-flex items-center gap-1">
+          {badge.unlocked ? renderBadgeIcon(badge.id, 10) : <Lock size={9} strokeWidth={1.75} />}
+          <span>{badge.title}</span>
+        </span>
       </span>
     );
   }
@@ -225,7 +230,7 @@ export const AchievementBadgePill: React.FC<{
   if (isBespoke) {
     return (
       <span
-        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm font-mono text-[10px] font-semibold uppercase tracking-wide border ${
+        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm font-mono text-[10px] font-semibold uppercase tracking-wide border transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.96] will-change-transform ${
           badge.unlocked
             ? 'bg-neutral-950 text-blue-400 border-blue-500/70'
             : 'bg-neutral-950 text-neutral-500 border-neutral-800'
@@ -239,7 +244,7 @@ export const AchievementBadgePill: React.FC<{
 
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[10px] font-black uppercase tracking-wide ${
+      className={`jitter-glass-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[10px] font-black uppercase tracking-wide ${
         badge.unlocked
           ? badge.tierColor === 'gold'
             ? style.pill
@@ -256,8 +261,11 @@ export const AchievementBadgePill: React.FC<{
           : undefined
       }
     >
-      {badge.unlocked ? renderBadgeIcon(badge.id, 10) : <Lock size={9} />}
-      <span>{badge.title}</span>
+      {badge.unlocked && <span className="jitter-sheen-layer" aria-hidden="true" />}
+      <span className="relative z-10 inline-flex items-center gap-1">
+        {badge.unlocked ? renderBadgeIcon(badge.id, 10) : <Lock size={9} />}
+        <span>{badge.title}</span>
+      </span>
     </span>
   );
 };
@@ -276,7 +284,7 @@ export const AchievementBadgeCard: React.FC<{
       <button
         type="button"
         onClick={onSelect}
-        className="w-full text-left p-3 rounded-[10px] font-mono space-y-2 liquid-spring cursor-pointer"
+        className="w-full text-left p-3 rounded-[10px] font-mono space-y-2 liquid-spring cursor-pointer transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98] will-change-transform"
         style={{
           backgroundColor: badge.unlocked ? 'var(--nb-surface)' : 'var(--nb-surface-alt)',
           border: '2px solid var(--nb-border-color)',
@@ -377,12 +385,13 @@ export const AchievementBadgeCard: React.FC<{
       <button
         type="button"
         onClick={onSelect}
-        className={`w-full text-left p-3.5 rounded-2xl liquid-spring font-sans space-y-2.5 ${
+        className={`jitter-glass-btn w-full text-left p-3.5 rounded-2xl liquid-spring font-sans space-y-2.5 ${
           badge.unlocked
             ? 'liquid-inset'
             : 'liquid-row opacity-90 hover:brightness-110'
         } ${isSelected ? 'ring-1 ring-cyan-300/50' : ''}`}
       >
+        {badge.unlocked && <span className="jitter-sheen-layer" aria-hidden="true" />}
         <div className="flex items-start justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
@@ -446,7 +455,7 @@ export const AchievementBadgeCard: React.FC<{
       <button
         type="button"
         onClick={onSelect}
-        className={`w-full text-left p-4 rounded-md border transition-colors duration-75 font-sans space-y-2.5 ${
+        className={`w-full text-left p-4 rounded-md border transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98] will-change-transform font-sans space-y-2.5 ${
           badge.unlocked
             ? 'bg-black border-neutral-700 hover:border-neutral-500'
             : 'bg-neutral-950 border-neutral-800 hover:border-neutral-600'
@@ -514,7 +523,7 @@ export const AchievementBadgeCard: React.FC<{
     <button
       type="button"
       onClick={onSelect}
-      className={`w-full text-left p-3 rounded-2xl border transition-all font-mono space-y-2 active:scale-[0.99] ${
+      className={`jitter-glass-btn w-full text-left p-3 rounded-2xl border font-mono space-y-2 ${
         badge.unlocked
           ? isGoldUnlocked
             ? style.unlockedBox
@@ -522,6 +531,7 @@ export const AchievementBadgeCard: React.FC<{
           : 'obsidian-inset-neutral hover:border-white/25 opacity-90'
       } ${isSelected ? 'ring-1 ring-white/50' : ''}`}
     >
+      {badge.unlocked && <span className="jitter-sheen-layer" aria-hidden="true" />}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <div

@@ -439,3 +439,383 @@ html[data-gpu-safeguard="true"] .zn-glass-aurora-drift {
   content: none !important;
   box-shadow: none !important;
 }
+
+/* ==========================================================================
+   JITTER UI MOTION PRIMITIVES
+   (120Hz Compositor-Only: transform, opacity, stroke-dashoffset)
+   ========================================================================== */
+@keyframes jitterTraceSpin {
+  0% {
+    transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) rotate(360deg);
+  }
+}
+
+@keyframes jitterSheenSweep {
+  0% {
+    transform: translate3d(-135%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes jitterCounterIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 7px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes jitterSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes jitterStrokeDraw {
+  0% {
+    stroke-dashoffset: 32;
+    opacity: 0.3;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes jitterBarWave {
+  0%, 100% {
+    transform: scaleY(0.32);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes jitterPillEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes jitterPillExit {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.95);
+  }
+}
+
+@keyframes jitterRingPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+}
+
+@keyframes jitterCheckPop {
+  0% {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes jitterToggleStretch {
+  0% {
+    transform: scaleX(1) scaleY(1);
+  }
+  45% {
+    transform: scaleX(1.18) scaleY(0.88);
+  }
+  100% {
+    transform: scaleX(1) scaleY(1);
+  }
+}
+
+/* Trace button rim rotator */
+.jitter-trace-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 180ms var(--spring-snappy, cubic-bezier(0.2, 0.9, 0.25, 1)),
+    opacity 160ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.jitter-trace-btn:active:not(:disabled) {
+  transform: scale(0.965);
+}
+
+.jitter-trace-rim {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 220ms var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1));
+  z-index: 0;
+}
+
+.jitter-trace-btn:hover .jitter-trace-rim,
+.jitter-trace-btn:focus-visible .jitter-trace-rim,
+.jitter-trace-btn[data-active="true"] .jitter-trace-rim {
+  opacity: 1;
+}
+
+.jitter-trace-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240%;
+  height: 240%;
+  min-width: 180px;
+  min-height: 180px;
+  transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 230deg,
+    var(--jitter-trace-color, var(--accent-primary)) 315deg,
+    rgba(255, 255, 255, 0.85) 348deg,
+    transparent 360deg
+  );
+  animation: jitterTraceSpin 2.6s linear infinite;
+  will-change: transform;
+}
+
+/* Frosted glass button + specular sheen sweep */
+.jitter-glass-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    transform 190ms var(--spring-bounce, cubic-bezier(0.34, 1.56, 0.64, 1)),
+    opacity 160ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.jitter-glass-btn:hover:not(:disabled) {
+  transform: translate3d(0, -1px, 0);
+}
+
+.jitter-glass-btn:active:not(:disabled) {
+  transform: scale(0.955);
+  transition-duration: 90ms;
+}
+
+.jitter-sheen-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 48%,
+    rgba(255, 255, 255, 0.08) 60%,
+    transparent 100%
+  );
+  transform: translate3d(-135%, 0, 0) skewX(-20deg);
+  opacity: 0;
+  z-index: 1;
+}
+
+.jitter-glass-btn:hover:not(:disabled) .jitter-sheen-layer,
+.jitter-glass-btn:focus-visible:not(:disabled) .jitter-sheen-layer {
+  animation: jitterSheenSweep 0.72s var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+}
+
+/* Toggle spring squash/stretch */
+.jitter-toggle-thumb {
+  transition: transform 260ms var(--spring-bounce, cubic-bezier(0.34, 1.56, 0.64, 1));
+  will-change: transform;
+}
+
+.jitter-toggle-stretch {
+  animation: jitterToggleStretch 260ms var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* Progress ring */
+.jitter-ring-progress {
+  transition: stroke-dashoffset 420ms var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1));
+  will-change: stroke-dashoffset;
+}
+
+.jitter-ring-pulse {
+  animation: jitterRingPulse 2.8s ease-in-out infinite;
+}
+
+/* Counter vertical slide */
+.jitter-counter-digit {
+  display: inline-block;
+  animation: jitterCounterIn 220ms var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  will-change: transform, opacity;
+}
+
+/* Spinner & success/error morph */
+.jitter-spinner-arc {
+  transform-origin: center;
+  animation: jitterSpin 0.85s linear infinite;
+  will-change: transform;
+}
+
+.jitter-check-draw {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: jitterStrokeDraw 320ms var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+}
+
+.jitter-check-pop {
+  transform-origin: center;
+  animation: jitterCheckPop 260ms var(--spring-bounce, cubic-bezier(0.34, 1.56, 0.64, 1)) forwards;
+}
+
+/* Loading bars */
+.jitter-loading-bar {
+  transform-origin: center bottom;
+  animation: jitterBarWave 0.9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Notification pill */
+.jitter-notification-pill-enter {
+  animation: jitterPillEnter 280ms var(--spring-bounce, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
+  will-change: transform, opacity;
+}
+
+.jitter-notification-pill-exit {
+  animation: jitterPillExit 180ms ease-in forwards;
+  will-change: transform, opacity;
+}
+
+/* Search reveal */
+.jitter-search-reveal {
+  transform-origin: right center;
+  transition:
+    transform 240ms var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity 180ms ease,
+    border-color 180ms ease;
+}
+
+/* Swatch fan */
+.jitter-swatch-item {
+  transform-origin: 50% 85%;
+  transition:
+    transform 260ms var(--spring-bounce, cubic-bezier(0.34, 1.56, 0.64, 1)),
+    opacity 180ms ease;
+  will-change: transform;
+}
+
+.jitter-swatch-fan:hover .jitter-swatch-item,
+.jitter-swatch-fan:focus-within .jitter-swatch-item,
+.jitter-swatch-fan[data-expanded="true"] .jitter-swatch-item {
+  transform: translate3d(var(--jitter-fan-x, 0px), var(--jitter-fan-y, -4px), 0)
+    rotate(var(--jitter-fan-deg, 0deg));
+}
+
+.jitter-swatch-item[data-selected="true"] {
+  z-index: 20;
+}
+
+/* Morph arrow */
+.jitter-morph-arrow {
+  transition: transform 220ms var(--spring-smooth, cubic-bezier(0.16, 1, 0.3, 1));
+  will-change: transform;
+}
+
+/* Reduced motion & GPU Safeguard disables */
+@media (prefers-reduced-motion: reduce) {
+  .jitter-trace-spinner,
+  .jitter-sheen-layer,
+  .jitter-toggle-stretch,
+  .jitter-ring-pulse,
+  .jitter-counter-digit,
+  .jitter-spinner-arc,
+  .jitter-check-draw,
+  .jitter-check-pop,
+  .jitter-loading-bar,
+  .jitter-notification-pill-enter,
+  .jitter-notification-pill-exit {
+    animation: none !important;
+  }
+
+  .jitter-trace-btn,
+  .jitter-glass-btn,
+  .jitter-trace-rim,
+  .jitter-toggle-thumb,
+  .jitter-ring-progress,
+  .jitter-search-reveal,
+  .jitter-swatch-item,
+  .jitter-morph-arrow {
+    transition: none !important;
+  }
+
+  .jitter-check-draw {
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
+}
+
+html[data-gpu-safeguard="true"] .jitter-trace-spinner,
+html[data-gpu-safeguard="true"] .jitter-sheen-layer,
+html[data-gpu-safeguard="true"] .jitter-toggle-stretch,
+html[data-gpu-safeguard="true"] .jitter-ring-pulse,
+html[data-gpu-safeguard="true"] .jitter-counter-digit,
+html[data-gpu-safeguard="true"] .jitter-spinner-arc,
+html[data-gpu-safeguard="true"] .jitter-check-draw,
+html[data-gpu-safeguard="true"] .jitter-check-pop,
+html[data-gpu-safeguard="true"] .jitter-loading-bar,
+html[data-gpu-safeguard="true"] .jitter-notification-pill-enter,
+html[data-gpu-safeguard="true"] .jitter-notification-pill-exit {
+  animation: none !important;
+}
+
+html[data-gpu-safeguard="true"] .jitter-check-draw {
+  stroke-dashoffset: 0 !important;
+  opacity: 1 !important;
+}

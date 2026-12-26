@@ -20,6 +20,7 @@ import { ObsidianCard } from './ObsidianCard';
 import { getZeroRankFromHours } from '../utils/parachuteRewardsPolicy';
 import { evaluateBadges } from '../utils/achievements';
 import { ZeroSupporterGoldenBadge } from './AchievementBadgeChip';
+import { JitterTraceButton, JitterFrostedCounter, JitterProgressRing } from './JitterElements';
 
 const IntentionRitualModal = lazy(() =>
   import('./IntentionRitualModal').then((m) => ({ default: m.IntentionRitualModal }))
@@ -579,7 +580,7 @@ const DialWheelSection = React.memo(function DialWheelSection({
                       }
                   : undefined
               }
-              className={`min-h-[38px] py-1.5 text-xs font-sans tabular-nums inline-flex items-center justify-center liquid-spring active:scale-[0.95] cursor-pointer ${
+              className={`min-h-[38px] py-1.5 text-xs font-sans tabular-nums inline-flex items-center justify-center liquid-spring hover:-translate-y-[1px] active:scale-[0.93] transition-transform cursor-pointer ${
                 isBrutalist
                   ? isSelected
                     ? 'px-3.5 rounded-[8px] border-2 font-extrabold'
@@ -955,18 +956,17 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <div
-                    className="w-8 rounded-full h-1.5 hidden sm:block overflow-hidden"
-                    style={{ backgroundColor: 'var(--md-sys-color-surface-container-highest)' }}
-                  >
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${dailyGoalPct}%`,
-                        backgroundColor: 'var(--md-sys-color-primary)',
-                      }}
-                    />
-                  </div>
+                  <JitterProgressRing
+                    value={dailyGoalPct}
+                    max={100}
+                    size={28}
+                    strokeWidth={3}
+                    showValue={false}
+                    color="var(--md-sys-color-primary)"
+                    trackColor="var(--md-sys-color-surface-container-highest)"
+                    label="Daily goal progress"
+                    className="hidden sm:inline-flex"
+                  />
                   <span
                     className="text-[11px] font-semibold"
                     style={{ color: 'var(--md-sys-color-primary)' }}
@@ -1029,12 +1029,16 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <div className="w-8 liquid-track rounded-full h-1.5 hidden sm:block overflow-hidden">
-                        <div
-                          className="h-full liquid-mercury-fill"
-                          style={{ width: `${dailyGoalPct}%` }}
-                        />
-                      </div>
+                      <JitterProgressRing
+                        value={dailyGoalPct}
+                        max={100}
+                        size={28}
+                        strokeWidth={3}
+                        color="var(--accent-primary, #f43f5e)"
+                        trackColor="rgba(255,255,255,0.14)"
+                        label="Daily goal progress"
+                        className="hidden sm:inline-flex"
+                      />
                       <span className="text-[11px] text-zinc-400 group-hover:text-white font-medium transition-colors duration-75">
                         Edit
                       </span>
@@ -1163,12 +1167,11 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
               <Ticket size={14} strokeWidth={2} />
             </div>
             <div className="flex flex-col text-left leading-none">
-              <span
-                className="text-xs font-bold font-mono tabular-nums"
-                style={{ color: 'var(--md-sys-color-on-surface)' }}
-              >
-                {parachuteMetrics.currentBalance}
-              </span>
+              <JitterFrostedCounter
+                value={parachuteMetrics.currentBalance}
+                size="sm"
+                className="border-0 bg-transparent px-0 py-0 backdrop-blur-none"
+              />
               <span
                 className="text-[10px] font-medium mt-0.5"
                 style={{ color: 'var(--md-sys-color-on-surface-variant)' }}
@@ -1359,9 +1362,12 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                   </div>
 
                   {onOneTapUpload && (
-                    <button
-                      type="button"
+                    <JitterTraceButton
+                      size="sm"
+                      variant="accent"
+                      active
                       disabled={isCloudBusy}
+                      traceColor="#4FACFE"
                       onClick={async () => {
                         haptics.tick(860);
                         const res = await onOneTapUpload();
@@ -1370,7 +1376,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                           setTimeout(() => setCloudBannerMsg(''), 4500);
                         }
                       }}
-                      className="w-full py-2.5 px-3 rounded-xl liquid-pill-active font-semibold text-[11px] uppercase tracking-wide flex items-center justify-center gap-1.5 disabled:opacity-60 liquid-spring active:scale-[0.98]"
+                      className="w-full"
                     >
                       {isCloudBusy ? (
                         <Loader2 size={12} strokeWidth={isBrutalist ? 2.4 : 1.75} className="animate-spin" />
@@ -1378,7 +1384,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                         <CloudUpload size={12} strokeWidth={isBrutalist ? 2.4 : 1.75} />
                       )}
                       <span>Upload Stats to Cloud</span>
-                    </button>
+                    </JitterTraceButton>
                   )}
 
                   {(onOneTapSave || onExportZbakData || onOpenManualBackup) && (
@@ -1738,6 +1744,8 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
             onTouchEnd={cancelHold}
             onTouchCancel={cancelHold}
             className={`group relative w-full py-3 font-display font-bold text-[15px] tracking-tight overflow-hidden select-none flex items-center justify-center cursor-pointer liquid-spring transition-transform duration-200 ${
+              !isBrutalist && !isMaterial ? 'jitter-trace-btn' : ''
+            } ${
               isHolding ? 'scale-[0.98]' : 'hover:-translate-y-[1px] active:scale-[0.98]'
             } ${
               isBrutalist
@@ -1780,6 +1788,10 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
           >
             {!isBrutalist && !isMaterial && (
               <>
+                {/* Animated Trace Border Sheen */}
+                <span className="jitter-trace-rim" aria-hidden="true">
+                  <span className="jitter-trace-spinner" />
+                </span>
                 {/* Internal Glass Aurora Mesh */}
                 <div
                   aria-hidden="true"
