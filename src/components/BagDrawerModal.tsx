@@ -72,6 +72,7 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
   const [newBagName, setNewBagName] = useState('');
   const [newBagNote, setNewBagNote] = useState('');
   const [configuringApp, setConfiguringApp] = useState<BagApp | null>(null);
+  const [expandedAppPkg, setExpandedAppPkg] = useState<string | null>(null);
 
   const selectedBag = bags.find((b) => b.id === activeBagId) || bags[0];
 
@@ -904,15 +905,34 @@ export const BagDrawerModal: React.FC<BagDrawerModalProps> = ({
                         >
                           <button
                             type="button"
-                            onClick={() => openAppRulePanel(app)}
+                            onClick={() =>
+                              setExpandedAppPkg((prev) =>
+                                prev === app.packageName ? null : app.packageName
+                              )
+                            }
                             className="flex-1 min-w-0 text-left"
                           >
-                            <div className={`text-xs truncate ${isMaterial ? 'font-bold text-[var(--md-sys-color-on-surface)]' : 'text-white font-semibold'}`}>
-                              {app.appName}
+                            <div className="flex items-center gap-2">
+                              <span className={`text-xs truncate ${isMaterial ? 'font-bold text-[var(--md-sys-color-on-surface)]' : 'text-white font-semibold'}`}>
+                                {app.appName}
+                              </span>
+                              {rule && (
+                                <span
+                                  className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-md shrink-0 ${
+                                    isMaterial
+                                      ? 'bg-[var(--md-sys-color-surface-container-highest)] text-[var(--md-sys-color-on-surface-variant)]'
+                                      : 'bg-white/10 text-zinc-300'
+                                  }`}
+                                >
+                                  {rule.mode === 'hard_block' ? 'BLOCKED' : rule.mode === 'controlled' ? 'RULES' : 'OPEN'}
+                                </span>
+                              )}
                             </div>
-                            <div className={`text-[10px] font-mono truncate mt-0.5 ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-zinc-400'}`}>
-                              {rule ? `${rule.mode.toUpperCase()} · ${app.packageName}` : app.packageName}
-                            </div>
+                            {expandedAppPkg === app.packageName && (
+                              <div className={`text-[10px] font-mono break-all mt-1 leading-relaxed ${isMaterial ? 'text-[var(--md-sys-color-on-surface-variant)]' : 'text-zinc-400'}`}>
+                                {rule ? `${formatRuleSummary(rule)} · ${app.packageName}` : app.packageName}
+                              </div>
+                            )}
                           </button>
 
                           <button

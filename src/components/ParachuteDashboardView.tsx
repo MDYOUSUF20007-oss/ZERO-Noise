@@ -431,6 +431,8 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
   const [showWidgetCustomizer, setShowWidgetCustomizer] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [selectedBadgeId, setSelectedBadgeId] = useState<AchievementBadgeId | null>(null);
+  const [showLockedBadges, setShowLockedBadges] = useState(false);
+  const [isTagBreakdownExpanded, setIsTagBreakdownExpanded] = useState(false);
   const [heatmapTimeframe, setHeatmapTimeframe] = useState<HeatmapTimeframe>(
     safeWidgets.defaultTimeframe
   );
@@ -1753,6 +1755,10 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
     }
 
     if (widgetId === 'badges') {
+      const unlockedBadges = badgeSummary.badges.filter((b) => b.unlocked);
+      const lockedBadges = badgeSummary.badges.filter((b) => !b.unlocked);
+      const visibleBadges = showLockedBadges ? badgeSummary.badges : unlockedBadges;
+
       return (
         <ObsidianCard
           key="badges"
@@ -1839,23 +1845,60 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {badgeSummary.badges.map((badge, badgeIdx) => (
-                  <div
-                    key={badge.id}
-                    className="zn-stagger-item"
-                    style={{ '--zn-stagger-idx': badgeIdx } as CSSProperties}
+              {visibleBadges.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {visibleBadges.map((badge, badgeIdx) => (
+                    <div
+                      key={badge.id}
+                      className="zn-stagger-item"
+                      style={{ '--zn-stagger-idx': badgeIdx } as CSSProperties}
+                    >
+                      <AchievementBadgeCard
+                        badge={badge}
+                        isSelected={selectedBadgeId === badge.id}
+                        onSelect={() =>
+                          setSelectedBadgeId((prev) => (prev === badge.id ? null : badge.id))
+                        }
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {lockedBadges.length > 0 && (
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  {unlockedBadges.length === 0 && !showLockedBadges && (
+                    <span
+                      className={`text-[11px] ${
+                        isMaterial
+                          ? 'text-[var(--md-sys-color-on-surface-variant)]'
+                          : 'text-zinc-400'
+                      }`}
+                    >
+                      No badges unlocked yet.
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      haptics.tick(760);
+                      setShowLockedBadges((prev) => !prev);
+                    }}
+                    aria-expanded={showLockedBadges}
+                    className={`ml-auto text-[11px] font-semibold px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
+                      isMaterial
+                        ? 'bg-[var(--md-sys-color-surface-container)] border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)]'
+                        : isFluentGlass
+                        ? 'liquid-pill-inactive text-zinc-200'
+                        : isBespoke
+                        ? 'bg-neutral-950 border-neutral-800 text-neutral-200 hover:border-neutral-600'
+                        : 'obsidian-inset text-zinc-200'
+                    }`}
                   >
-                    <AchievementBadgeCard
-                      badge={badge}
-                      isSelected={selectedBadgeId === badge.id}
-                      onSelect={() =>
-                        setSelectedBadgeId((prev) => (prev === badge.id ? null : badge.id))
-                      }
-                    />
-                  </div>
-                ))}
-              </div>
+                    {showLockedBadges ? 'Hide locked' : `Show locked (${lockedBadges.length})`}
+                  </button>
+                </div>
+              )}
             </>
           }
           footerContent={
@@ -1891,40 +1934,75 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
         }
         headerContent={
           <>
-            <div className="flex items-center justify-between gap-2">
-              <div
-                className={`text-xs uppercase tracking-wider ${
-                  isMaterial
-                    ? 'font-sans text-[var(--md-sys-color-on-surface)] font-bold'
-                    : isModernFont
-                    ? 'font-sans text-neutral-100 font-semibold'
-                    : 'font-mono text-zinc-200 font-bold'
-                }`}
-              >
-                Focus Time by Tag
-              </div>
-              {kpiSyncActive && (
-                <span
-                  className={
+            <button
+              type="button"
+              onClick={() => {
+                haptics.tick(760);
+                setIsTagBreakdownExpanded((prev) => !prev);
+              }}
+              aria-expanded={isTagBreakdownExpanded}
+              className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-2">
+                <ChevronRight
+                  size={14}
+                  className={`transition-transform duration-200 ${
+                    isTagBreakdownExpanded ? 'rotate-90' : ''
+                  } ${
                     isMaterial
-                      ? 'text-[10px] font-sans px-2.5 py-0.5 rounded-full bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] font-bold uppercase'
-                      : isFluentGlass
-                      ? 'text-[10px] font-sans px-2.5 py-0.5 rounded-full liquid-row font-semibold uppercase'
-                      : isBespoke
-                      ? 'text-[10px] font-mono px-2 py-0.5 rounded-sm bg-neutral-950 border border-neutral-800 text-neutral-100 font-semibold uppercase'
-                      : 'text-[10px] font-mono px-2 py-0.5 rounded-md obsidian-inset text-white font-bold uppercase'
-                  }
-                  style={
-                    isFluentGlass
-                      ? { color: 'var(--liquid-accent-tint, var(--accent-primary))' }
-                      : undefined
-                  }
+                      ? 'text-[var(--md-sys-color-on-surface-variant)]'
+                      : 'text-zinc-400'
+                  }`}
+                />
+                <div
+                  className={`text-xs uppercase tracking-wider ${
+                    isMaterial
+                      ? 'font-sans text-[var(--md-sys-color-on-surface)] font-bold'
+                      : isModernFont
+                      ? 'font-sans text-neutral-100 font-semibold'
+                      : 'font-mono text-zinc-200 font-bold'
+                  }`}
                 >
-                  {scopedSummary.scopeLabel}
+                  Focus Time by Tag
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                {kpiSyncActive && (
+                  <span
+                    className={
+                      isMaterial
+                        ? 'text-[10px] font-sans px-2.5 py-0.5 rounded-full bg-[var(--md-sys-color-surface-container)] border border-[var(--md-sys-color-outline-variant)] text-[var(--md-sys-color-on-surface)] font-bold uppercase'
+                        : isFluentGlass
+                        ? 'text-[10px] font-sans px-2.5 py-0.5 rounded-full liquid-row font-semibold uppercase'
+                        : isBespoke
+                        ? 'text-[10px] font-mono px-2 py-0.5 rounded-sm bg-neutral-950 border border-neutral-800 text-neutral-100 font-semibold uppercase'
+                        : 'text-[10px] font-mono px-2 py-0.5 rounded-md obsidian-inset text-white font-bold uppercase'
+                    }
+                    style={
+                      isFluentGlass
+                        ? { color: 'var(--liquid-accent-tint, var(--accent-primary))' }
+                        : undefined
+                    }
+                  >
+                    {scopedSummary.scopeLabel}
+                  </span>
+                )}
+                <span
+                  className={`text-[10px] tabular-nums font-medium ${
+                    isMaterial
+                      ? 'text-[var(--md-sys-color-on-surface-variant)]'
+                      : 'text-zinc-400'
+                  }`}
+                >
+                  {isTagBreakdownExpanded
+                    ? 'Hide'
+                    : displayedTagBreakdown.length > 0
+                    ? `${displayedTagBreakdown.length} ${displayedTagBreakdown.length === 1 ? 'tag' : 'tags'}`
+                    : 'Expand'}
                 </span>
-              )}
-            </div>
-            {displayedTagBreakdown.length === 0 ? (
+              </div>
+            </button>
+            {isTagBreakdownExpanded && (displayedTagBreakdown.length === 0 ? (
               <p
                 className={`text-xs py-1 ${
                   isMaterial ? 'font-sans text-[var(--md-sys-color-on-surface-variant)]' : isModernFont ? 'font-sans text-neutral-400' : 'text-[11px] font-mono text-zinc-400'
@@ -1998,7 +2076,7 @@ export const ParachuteDashboardView: React.FC<ParachuteDashboardViewProps> = Rea
                   </div>
                 ))}
               </div>
-            )}
+            ))}
           </>
         }
         footerContent={

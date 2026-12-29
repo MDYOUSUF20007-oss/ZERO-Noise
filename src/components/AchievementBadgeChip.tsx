@@ -312,12 +312,12 @@ export const AchievementBadgeCard: React.FC<{
             </div>
             <div className="min-w-0">
               <div
-                className="text-[11px] font-extrabold uppercase tracking-wide truncate"
+                className="text-[11px] font-extrabold uppercase tracking-wide leading-snug break-words"
                 style={{ color: badge.unlocked ? 'var(--nb-ink)' : 'var(--nb-ink-secondary)' }}
               >
                 {badge.title}
               </div>
-              <div className="text-[10px] truncate" style={{ color: 'var(--nb-ink-muted)' }}>
+              <div className="text-[10px] leading-snug break-words" style={{ color: 'var(--nb-ink-muted)' }}>
                 {badge.requirementLabel}
               </div>
             </div>
@@ -409,13 +409,13 @@ export const AchievementBadgeCard: React.FC<{
             </div>
             <div className="min-w-0">
               <div
-                className={`text-xs font-semibold uppercase tracking-wide truncate ${
+                className={`text-xs font-semibold uppercase tracking-wide leading-snug break-words ${
                   badge.unlocked ? 'text-white' : 'text-zinc-300'
                 }`}
               >
                 {badge.title}
               </div>
-              <div className="text-[11px] text-zinc-400 truncate mt-0.5">
+              <div className="text-[11px] text-zinc-400 leading-snug break-words mt-0.5">
                 {badge.requirementLabel}
               </div>
             </div>
@@ -474,13 +474,13 @@ export const AchievementBadgeCard: React.FC<{
             </div>
             <div className="min-w-0">
               <div
-                className={`text-xs font-semibold uppercase tracking-wide truncate ${
+                className={`text-xs font-semibold uppercase tracking-wide leading-snug break-words ${
                   badge.unlocked ? 'text-white' : 'text-neutral-300'
                 }`}
               >
                 {badge.title}
               </div>
-              <div className="font-mono text-[10px] text-neutral-400 truncate mt-0.5">
+              <div className="font-mono text-[10px] text-neutral-400 leading-snug break-words mt-0.5">
                 {badge.requirementLabel}
               </div>
             </div>
@@ -547,7 +547,7 @@ export const AchievementBadgeCard: React.FC<{
           </div>
           <div className="min-w-0">
             <div
-              className={`text-[11px] font-black uppercase tracking-wide truncate ${
+              className={`text-[11px] font-black uppercase tracking-wide leading-snug break-words ${
                 badge.unlocked
                   ? isGoldUnlocked
                     ? style.label
@@ -562,7 +562,7 @@ export const AchievementBadgeCard: React.FC<{
             >
               {badge.title}
             </div>
-            <div className="text-[10px] text-zinc-400 truncate">
+            <div className="text-[10px] text-zinc-400 leading-snug break-words">
               {badge.requirementLabel}
             </div>
           </div>

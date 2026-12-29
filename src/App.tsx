@@ -1,10 +1,11 @@
-import { Suspense, lazy, useState, useEffect, useRef } from 'react';
+import { Suspense, lazy, useState, useEffect, useRef, type ReactNode } from 'react';
 import { useZeroStore } from './store/useZeroStore';
 import { LockDialView } from './components/LockDialView';
 import { ObsidianCard } from './components/ObsidianCard';
 import { AmbientBackground } from './components/AmbientBackground';
 import { LiquidDock, type ZeroNavTab } from './components/LiquidDock';
 import { InterfaceStyleProvider } from './context/InterfaceStyleContext';
+import { getBetaUiEnabled, subscribeBetaUiEnabled } from './beta-ui/betaPrefs';
 import { IntegrityEngine } from './core/integrity/IntegrityEngine';
 import { checkForAppUpdate, isUpdatePromptDue, recordUpdatePromptShown } from './utils/autoUpdater';
 import { checkAndEnforceRoutines } from './utils/routineEngine';
@@ -17,6 +18,7 @@ import {
   shouldTriggerReminder,
   triggerActionReminder,
 } from './utils/actionReminders';
+import type { BetaNavigationRequest } from './beta-ui/BetaController';
 import type { AppUpdateReleaseInfo, HabitCalibrationProfile, RecurringSchedule, OccasionBag } from './types';
 import { BellRing, X, AlertTriangle, Download, Upload } from './icons';
 
@@ -71,9 +73,118 @@ const AetherialController = lazy(() =>
 const AetherialVoidView = lazy(() =>
   import('./aetherial/AetherialVoidView').then((m) => ({ default: m.AetherialVoidView }))
 );
+const BetaController = lazy(() =>
+  import('./beta-ui/BetaController').then((m) => ({ default: m.BetaController }))
+);
+const BetaVoidView = lazy(() =>
+  import('./beta-ui/BetaVoidView').then((m) => ({ default: m.BetaVoidView }))
+);
+const BetaEscapeCardModal = lazy(() =>
+  import('./beta-ui/BetaEscapeCardModal').then((m) => ({ default: m.BetaEscapeCardModal }))
+);
+
+function renderInlineMarkdown(text: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let key = 0;
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    if (token.startsWith('**') && token.endsWith('**')) {
+      parts.push(
+        <strong key={key++} className="font-semibold text-white">
+          {token.slice(2, -2)}
+        </strong>
+      );
+    } else if (token.startsWith('`') && token.endsWith('`')) {
+      parts.push(
+        <code
+          key={key++}
+          className="px-1 py-0.5 rounded bg-zinc-800 text-zinc-200 font-mono text-[11px] break-all"
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    } else {
+      const linkMatch = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
+      if (linkMatch) {
+        parts.push(
+          <span key={key++} className="underline decoration-zinc-500 underline-offset-2 text-zinc-200">
+            {linkMatch[1]}
+          </span>
+        );
+      } else {
+        parts.push(token);
+      }
+    }
+    lastIndex = match.index + token.length;
+  }
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+  return parts;
+}
+
+function renderReleaseNotes(notes: string): ReactNode {
+  const lines = notes.replace(/\r\n/g, '\n').split('\n');
+  return lines.map((rawLine, idx) => {
+    const line = rawLine.trim();
+    if (!line) return <div key={idx} className="h-1" />;
+    const headingMatch = /^(#{1,4})\s+(.+)$/.exec(line);
+    if (headingMatch) {
+      return (
+        <p key={idx} className="text-[11px] font-bold text-white pt-1.5 first:pt-0 break-words">
+          {renderInlineMarkdown(headingMatch[2])}
+        </p>
+      );
+    }
+    const bulletMatch = /^[-*•]\s+(.+)$/.exec(line);
+    if (bulletMatch) {
+      return (
+        <div key={idx} className="flex items-start gap-2 pl-1 min-w-0">
+          <span className="text-zinc-500 shrink-0 leading-relaxed" aria-hidden="true">
+            •
+          </span>
+          <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] leading-relaxed">
+            {renderInlineMarkdown(bulletMatch[1])}
+          </span>
+        </div>
+      );
+    }
+    return (
+      <p key={idx} className="break-words [overflow-wrap:anywhere] leading-relaxed">
+        {renderInlineMarkdown(line)}
+      </p>
+    );
+  });
+}
+
+const TAB_ORDER: ZeroNavTab[] = ['dial', 'dashboard', 'zerotube', 'schedules', 'support'];
+
+function shouldIgnoreSwipeTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  if (target.closest('.zero-dial-surface, input, textarea, select')) return true;
+  let el: Element | null = target;
+  while (el && el !== document.body) {
+    if (el.scrollWidth > el.clientWidth + 4) {
+      const overflowX = window.getComputedStyle(el).overflowX;
+      if (overflowX === 'auto' || overflowX === 'scroll') {
+        return true;
+      }
+    }
+    el = el.parentElement;
+  }
+  return false;
+}
 
 export function App() {
   const store = useZeroStore();
+  const [betaUiEnabled, setBetaUiEnabled] = useState<boolean>(getBetaUiEnabled);
+  const [betaNavigationRequest, setBetaNavigationRequest] = useState<BetaNavigationRequest | null>(null);
   const [activeTab, setActiveTab] = useState<ZeroNavTab>('dial');
   const [showZeroTubeModal, setShowZeroTubeModal] = useState(false);
   const [rulesSectionOverride, setRulesSectionOverride] = useState<{
@@ -108,13 +219,133 @@ export function App() {
   const lastBackPressRef = useRef<number>(0);
   const hasAutoPromptedRef = useRef(false);
   const onBackActionRef = useRef<() => void>(() => {});
+  const shellRef = useRef<HTMLDivElement>(null);
+  const swipeStartRef = useRef<{ x: number; y: number; active: boolean }>({ x: 0, y: 0, active: false });
+  const swipeBlockedRef = useRef<boolean>(false);
+  const activeTabRef = useRef<ZeroNavTab>(activeTab);
   const isLockedRef = useRef<boolean>(store.activeLock.isLocked);
+  const isOnboardingActive =
+    (showOnboardingWizard || !store.onboardingComplete) && !suppressOnboardingForRestore;
+  const isReminderSuppressedRef = useRef<boolean>(
+    store.activeLock.isLocked || isOnboardingActive || showInteractiveTour
+  );
+  useEffect(() => {
+    return subscribeBetaUiEnabled(setBetaUiEnabled);
+  }, []);
+
+  useEffect(() => {
+    activeTabRef.current = activeTab;
+  }, [activeTab]);
+  useEffect(() => {
+    swipeBlockedRef.current =
+      store.activeLock.isLocked ||
+      showZeroTubeModal ||
+      showBagModal ||
+      showPermissionModal ||
+      showProfileModal ||
+      showTicketModal ||
+      showSessionFlexModal ||
+      showOnboardingWizard ||
+      showInteractiveTour ||
+      Boolean(globalReminderAlert) ||
+      showUpdateModal;
+  }, [
+    store.activeLock.isLocked,
+    showZeroTubeModal,
+    showBagModal,
+    showPermissionModal,
+    showProfileModal,
+    showTicketModal,
+    showSessionFlexModal,
+    showOnboardingWizard,
+    showInteractiveTour,
+    globalReminderAlert,
+    showUpdateModal,
+  ]);
+
+  useEffect(() => {
+    const shell = shellRef.current;
+    if (!shell) return;
+
+    const startGesture = (x: number, y: number, target: EventTarget | null) => {
+      if (swipeBlockedRef.current || shouldIgnoreSwipeTarget(target)) {
+        swipeStartRef.current.active = false;
+        return;
+      }
+      swipeStartRef.current = { x, y, active: true };
+    };
+
+    const endGesture = (x: number, y: number) => {
+      if (!swipeStartRef.current.active) return;
+      const dx = x - swipeStartRef.current.x;
+      const dy = y - swipeStartRef.current.y;
+      swipeStartRef.current.active = false;
+      if (swipeBlockedRef.current) return;
+      const absDx = Math.abs(dx);
+      const absDy = Math.abs(dy);
+      if (absDx >= 64 && absDx > absDy * 1.4) {
+        const currentIdx = TAB_ORDER.indexOf(activeTabRef.current);
+        if (currentIdx === -1) return;
+        const nextIdx = dx < 0 ? currentIdx + 1 : currentIdx - 1;
+        if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
+          setActiveTab(TAB_ORDER[nextIdx]);
+        }
+      }
+    };
+
+    const cancelGesture = () => {
+      swipeStartRef.current.active = false;
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) {
+        cancelGesture();
+        return;
+      }
+      const t = e.touches[0];
+      startGesture(t.clientX, t.clientY, e.target);
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.changedTouches.length !== 1) return;
+      const t = e.changedTouches[0];
+      endGesture(t.clientX, t.clientY);
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' || e.button !== 0) return;
+      startGesture(e.clientX, e.clientY, e.target);
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      endGesture(e.clientX, e.clientY);
+    };
+
+    shell.addEventListener('touchstart', onTouchStart, { passive: true });
+    shell.addEventListener('touchend', onTouchEnd, { passive: true });
+    shell.addEventListener('touchcancel', cancelGesture, { passive: true });
+    shell.addEventListener('pointerdown', onPointerDown, { passive: true });
+    shell.addEventListener('pointerup', onPointerUp, { passive: true });
+    shell.addEventListener('pointercancel', cancelGesture, { passive: true });
+
+    return () => {
+      shell.removeEventListener('touchstart', onTouchStart);
+      shell.removeEventListener('touchend', onTouchEnd);
+      shell.removeEventListener('touchcancel', cancelGesture);
+      shell.removeEventListener('pointerdown', onPointerDown);
+      shell.removeEventListener('pointerup', onPointerUp);
+      shell.removeEventListener('pointercancel', cancelGesture);
+    };
+  }, []);
   useEffect(() => {
     isLockedRef.current = store.activeLock.isLocked;
-    if (store.activeLock.isLocked && globalReminderAlert) {
+    isReminderSuppressedRef.current =
+      store.activeLock.isLocked || isOnboardingActive || showInteractiveTour;
+    if ((store.activeLock.isLocked || isOnboardingActive || showInteractiveTour) && globalReminderAlert) {
       setGlobalReminderAlert(null);
     }
-  }, [store.activeLock.isLocked, globalReminderAlert]);
+  }, [store.activeLock.isLocked, isOnboardingActive, showInteractiveTour, globalReminderAlert]);
 
   useEffect(() => {
     if (!showProfileModal && suppressOnboardingForRestore) {
@@ -132,7 +363,7 @@ export function App() {
       if (e.detail) setGlobalReminderConfig(e.detail);
     };
     const handleAlert = (e: CustomEvent<{ text: string }>) => {
-      if (isLockedRef.current) return;
+      if (isLockedRef.current || isReminderSuppressedRef.current) return;
       if (e.detail?.text) {
         setGlobalReminderAlert(e.detail.text);
       }
@@ -141,7 +372,7 @@ export function App() {
     window.addEventListener('zero:action_reminder_alert', handleAlert as EventListener);
 
     const interval = setInterval(() => {
-      if (!store.activeLock.isLocked) {
+      if (!isReminderSuppressedRef.current) {
         const current = getActionReminderConfig();
         if (shouldTriggerReminder(current)) {
           triggerActionReminder(undefined, current);
@@ -417,7 +648,16 @@ export function App() {
         setThemeConfig={store.setThemeConfig}
       >
         <Suspense fallback={<div className="min-h-screen bg-black" />}>
-          {isAetherial ? (
+          {betaUiEnabled ? (
+            <BetaVoidView
+              activeLock={store.activeLock}
+              parachuteMetrics={store.parachuteMetrics}
+              activeBag={store.activeBag}
+              profile={store.profile}
+              onDeployParachute={store.deployParachute}
+              onExtendLock={store.extendLock}
+            />
+          ) : isAetherial ? (
             <AetherialVoidView
               activeLock={store.activeLock}
               parachuteMetrics={store.parachuteMetrics}
@@ -459,7 +699,30 @@ export function App() {
       themeConfig={store.themeConfig}
       setThemeConfig={store.setThemeConfig}
     >
-      {isAetherial ? (
+      {betaUiEnabled ? (
+        <Suspense fallback={<div className="min-h-screen bg-[#0c1028]" />}>
+          <BetaController
+            store={store}
+            navigationRequest={betaNavigationRequest}
+            onOpenProfileModal={openInteractiveProfile}
+            onOpenBagDrawer={() => {
+              store.refreshInstalledApps();
+              setShowBagModal(true);
+            }}
+            onOpenTicketModal={() => setShowTicketModal(true)}
+            onOpenPermissionGate={() => {
+              store.refreshPermissions();
+              setShowPermissionModal(true);
+            }}
+            onRestoreSuccess={handleCloudRestoreSuccess}
+            onRecalibrateHabitProfile={() => setShowOnboardingWizard(true)}
+            tipSkipRemaining={store.tipSkipRemaining}
+            onResetTipPromptBlock={store.resetTipPromptBlock}
+            isDeveloper={store.isDeveloper}
+            nextCloudReminderInfo={store.nextCloudReminderInfo}
+          />
+        </Suspense>
+      ) : isAetherial ? (
         <Suspense fallback={<div className="min-h-screen bg-[#11131b]" />}>
           <AetherialController
             store={store}
@@ -477,7 +740,7 @@ export function App() {
           />
         </Suspense>
       ) : (
-        <div className="min-h-screen zero-app-shell flex flex-col justify-between relative selection:bg-white selection:text-black">
+        <div ref={shellRef} className="min-h-screen zero-app-shell flex flex-col justify-between relative selection:bg-white selection:text-black">
           <AmbientBackground />
 
           {/* Top Status Bar Safe-Area Scrim */}
@@ -828,30 +1091,50 @@ export function App() {
           />
         )}
 
-        {showTicketModal && (
-          <EscapeTicketModal
-            isOpen={showTicketModal}
-            ticketCount={store.parachuteMetrics.currentBalance}
-            parachuteMetrics={store.parachuteMetrics}
-            profile={store.profile}
-            isZeroSupporter={store.isZeroSupporter}
-            hasClaimedFirstTimeParachute={store.hasClaimedFirstTimeParachute}
-            hasClaimedFirstDonationParachute={store.hasClaimedFirstDonationParachute}
-            onClose={() => setShowTicketModal(false)}
-            onOpenProfile={() => {
-              setShowTicketModal(false);
-              openInteractiveProfile();
-            }}
-            onOpenSupport={() => {
-              setShowTicketModal(false);
-              setActiveTab('support');
-            }}
-            onOpenInsights={() => {
-              setShowTicketModal(false);
-              setActiveTab('dashboard');
-            }}
-          />
-        )}
+        {showTicketModal &&
+          (betaUiEnabled ? (
+            <BetaEscapeCardModal
+              isOpen={showTicketModal}
+              ticketCount={store.parachuteMetrics.currentBalance}
+              parachuteMetrics={store.parachuteMetrics}
+              onClose={() => setShowTicketModal(false)}
+              onOpenProfile={() => {
+                setShowTicketModal(false);
+                openInteractiveProfile();
+              }}
+              onOpenSupport={() => {
+                setShowTicketModal(false);
+                setBetaNavigationRequest({ target: 'support', key: Date.now() });
+              }}
+              onOpenInsights={() => {
+                setShowTicketModal(false);
+                setBetaNavigationRequest({ target: 'insights', key: Date.now() });
+              }}
+            />
+          ) : (
+            <EscapeTicketModal
+              isOpen={showTicketModal}
+              ticketCount={store.parachuteMetrics.currentBalance}
+              parachuteMetrics={store.parachuteMetrics}
+              profile={store.profile}
+              isZeroSupporter={store.isZeroSupporter}
+              hasClaimedFirstTimeParachute={store.hasClaimedFirstTimeParachute}
+              hasClaimedFirstDonationParachute={store.hasClaimedFirstDonationParachute}
+              onClose={() => setShowTicketModal(false)}
+              onOpenProfile={() => {
+                setShowTicketModal(false);
+                openInteractiveProfile();
+              }}
+              onOpenSupport={() => {
+                setShowTicketModal(false);
+                setActiveTab('support');
+              }}
+              onOpenInsights={() => {
+                setShowTicketModal(false);
+                setActiveTab('dashboard');
+              }}
+            />
+          ))}
 
         {(showZeroTubeModal || activeTab === 'zerotube') && (
           <ZeroTubeModal
@@ -944,7 +1227,7 @@ export function App() {
         )}
 
         {/* Global In-App Movement Reminder Alert */}
-        {globalReminderAlert && (
+        {globalReminderAlert && !isOnboardingActive && !showInteractiveTour && (
           <ActionReminderAlertModal
             text={globalReminderAlert}
             voiceEnabled={globalReminderConfig.voiceEnabled}
@@ -1008,15 +1291,15 @@ export function App() {
       {/* Auto-Updater Release Prompt Modal */}
       {showUpdateModal && updateInfo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="max-w-md w-full bg-zinc-950 border border-zinc-700 rounded-2xl p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-blue-500/20 text-blue-400">
+          <div className="max-w-md w-full bg-zinc-950 border border-zinc-700 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 overflow-hidden">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="p-2 rounded-xl bg-blue-500/20 text-blue-400 shrink-0">
                   <Download size={18} />
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white">Update Available: v{updateInfo.latestVersion}</h3>
-                  <p className="text-[11px] text-zinc-400">Current version: v{updateInfo.currentVersion}</p>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-bold text-white truncate">Update Available: v{updateInfo.latestVersion}</h3>
+                  <p className="text-[11px] text-zinc-400 truncate">Current version: v{updateInfo.currentVersion}</p>
                 </div>
               </div>
               <button
@@ -1025,15 +1308,16 @@ export function App() {
                   recordUpdatePromptShown();
                   setShowUpdateModal(false);
                 }}
-                className="p-1 text-zinc-400 hover:text-white"
+                aria-label="Close update modal"
+                className="p-1 text-zinc-400 hover:text-white shrink-0"
               >
                 <X size={16} />
               </button>
             </div>
-            <div className="text-xs text-zinc-300 max-h-40 overflow-y-auto space-y-1.5 p-3 rounded-xl bg-zinc-900 border border-zinc-800 whitespace-pre-wrap font-mono">
-              {updateInfo.releaseNotes}
+            <div className="text-xs text-zinc-300 max-h-44 overflow-y-auto overflow-x-hidden space-y-1 p-3 rounded-xl bg-zinc-900 border border-zinc-800 font-sans break-words">
+              {renderReleaseNotes(updateInfo.releaseNotes || '')}
             </div>
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => {

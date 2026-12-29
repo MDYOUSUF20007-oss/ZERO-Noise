@@ -162,6 +162,8 @@ const DialTickRing = React.memo(function DialTickRing({
   );
 });
 
+const DEFAULT_PRESET_LABELS = new Set(['15m', '25m', '45m', '1h', '2h']);
+
 const DialWheelSection = React.memo(function DialWheelSection({
   durationSeconds,
   onSelectDuration,
@@ -173,6 +175,7 @@ const DialWheelSection = React.memo(function DialWheelSection({
   isMaterial?: boolean;
   isBrutalist?: boolean;
 }) {
+  const [showAllPresets, setShowAllPresets] = useState(false);
   const dialRef = useRef<HTMLDivElement>(null);
   const arcRef = useRef<SVGCircleElement>(null);
   const knobLayerRef = useRef<HTMLDivElement>(null);
@@ -537,7 +540,12 @@ const DialWheelSection = React.memo(function DialWheelSection({
         className="flex items-center justify-center flex-wrap max-w-sm gap-2 mt-5 zn-stagger-item"
         style={{ '--zn-stagger-idx': 1 } as React.CSSProperties}
       >
-        {PRESET_DURATIONS.map((preset) => {
+        {PRESET_DURATIONS.filter(
+          (preset) =>
+            showAllPresets ||
+            DEFAULT_PRESET_LABELS.has(preset.label) ||
+            durationSeconds === preset.seconds
+        ).map((preset) => {
           const isSelected = durationSeconds === preset.seconds;
           return (
             <button
@@ -598,6 +606,39 @@ const DialWheelSection = React.memo(function DialWheelSection({
             </button>
           );
         })}
+        <button
+          type="button"
+          onClick={() => {
+            haptics.tick(760);
+            setShowAllPresets((prev) => !prev);
+          }}
+          aria-expanded={showAllPresets}
+          style={
+            isBrutalist
+              ? {
+                  backgroundColor: 'var(--nb-surface-alt)',
+                  color: 'var(--nb-ink)',
+                  borderColor: 'var(--nb-border-color)',
+                  boxShadow: '2px 2px 0 0 var(--nb-shadow-color)',
+                }
+              : isMaterial
+              ? {
+                  backgroundColor: 'transparent',
+                  color: 'var(--md-sys-color-primary)',
+                  borderColor: 'var(--md-sys-color-outline-variant)',
+                }
+              : undefined
+          }
+          className={`min-h-[38px] px-3 py-1.5 text-xs font-sans inline-flex items-center justify-center liquid-spring hover:-translate-y-[1px] active:scale-[0.93] transition-transform cursor-pointer ${
+            isBrutalist
+              ? 'rounded-[8px] border-2 font-extrabold'
+              : isMaterial
+              ? 'rounded-full border font-semibold'
+              : 'rounded-full border liquid-pill-inactive font-medium text-zinc-300'
+          }`}
+        >
+          {showAllPresets ? 'Less' : 'More'}
+        </button>
       </div>
     </div>
   );
@@ -943,7 +984,7 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                       </span>{' '}
                       •
                     </span>
-                    <span className="truncate max-w-full">#{profile.primaryMission}</span>
+                    <span className="whitespace-nowrap">#{profile.primaryMission}</span>
                     {badgeSummary.unlockedBadges.length > 0 && (
                       <span
                         className="inline-flex items-center gap-0.5 shrink-0 font-mono tabular-nums font-semibold"
@@ -1010,13 +1051,11 @@ export const LockDialView: React.FC<LockDialViewProps> = React.memo(function Loc
                         </span>
                         {isZeroSupporter && <ZeroSupporterGoldenBadge compact />}
                       </div>
-                      <div className="truncate mt-0.5 flex items-center gap-1.5 text-[11px] font-medium text-zinc-300">
-                        <span>
-                          <span className="font-mono tabular-nums">
-                            {todayReclaimedHours}h / {profile.dailyGoalHours}h
-                          </span>{' '}
-                          • #{profile.primaryMission}
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight font-medium text-zinc-300">
+                        <span className="font-mono tabular-nums whitespace-nowrap">
+                          {todayReclaimedHours}h / {profile.dailyGoalHours}h
                         </span>
+                        <span className="whitespace-nowrap">#{profile.primaryMission}</span>
                         {badgeSummary.unlockedBadges.length > 0 && (
                           <span
                             className="inline-flex items-center gap-0.5 shrink-0 font-mono tabular-nums font-semibold"

@@ -56,6 +56,11 @@ const ZeroTubeModal = lazy(() =>
 );
 import { haptics } from '../utils/haptics';
 import {
+  getBetaUiEnabled,
+  setBetaUiEnabled,
+  subscribeBetaUiEnabled,
+} from '../beta-ui/betaPrefs';
+import {
   Plus,
   Trash2,
   Bell,
@@ -330,9 +335,15 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
   const [showUPIQR, setShowUPIQR] = useState(false);
   const [upiQrUrl, setUpiQrUrl] = useState<string>('');
   const [confirmingDonationClaim, setConfirmingDonationClaim] = useState(false);
+  const [showAllAccents, setShowAllAccents] = useState(false);
   const [confirmingBurnTickets, setConfirmingBurnTickets] = useState(false);
   const [burnTicketsNotice, setBurnTicketsNotice] = useState<{ ok: boolean; message: string } | null>(null);
   const [backupNotice, setBackupNotice] = useState<{ ok: boolean; message: string } | null>(null);
+  const [betaUiEnabled, setBetaUiEnabledState] = useState<boolean>(() => getBetaUiEnabled());
+
+  useEffect(() => {
+    return subscribeBetaUiEnabled(setBetaUiEnabledState);
+  }, []);
 
   useEffect(() => {
     if (!showUPIQR || upiQrUrl) return;
@@ -801,7 +812,9 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     Interface Style
                   </h2>
                   <p className="text-[11px] theme-text-muted">
-                    {isBrutalist
+                    {betaUiEnabled
+                      ? 'New Minimal UI • Beta'
+                      : isBrutalist
                       ? `Neo-Brutalism • ${brutalistMode === 'night' ? 'Night (Carbon Ink)' : 'Day (Cream Paper)'}`
                       : isMaterial
                       ? `Material Dusk • ${materialMode === 'dark' ? 'Night (Twilight)' : 'Day (Porcelain)'}`
@@ -816,14 +829,52 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
 
             {/* Interface Style Choice Grid */}
             <div className="grid grid-cols-1 gap-3">
+              {/* New Minimal UI (Beta) — directly above Fluent Glass */}
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tick(920);
+                  setBetaUiEnabled(true);
+                }}
+                className={`w-full p-3.5 text-left border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                  isBrutalist ? 'rounded-[10px]' : 'rounded-2xl'
+                } ${
+                  betaUiEnabled
+                    ? 'border-indigo-400/70 bg-indigo-500/15 shadow-[0_0_20px_rgba(99,102,241,0.22)]'
+                    : 'theme-border theme-bg-secondary/40 hover:theme-bg-secondary/70'
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-white">New Minimal UI</span>
+                    <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-400/20 text-indigo-200 border border-indigo-300/35">
+                      Beta
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-zinc-400 mt-0.5">
+                    Atmospheric gradient, dot-matrix timer, liquid glow dock &amp; Beta Void.
+                  </p>
+                </div>
+                <span
+                  className={`text-[10px] font-semibold uppercase px-2.5 py-1 rounded-full shrink-0 border ${
+                    betaUiEnabled
+                      ? 'bg-indigo-400 text-[#0b0e22] border-indigo-300'
+                      : 'bg-white/5 text-zinc-400 border-white/10'
+                  }`}
+                >
+                  {betaUiEnabled ? 'Active' : 'Try Beta'}
+                </span>
+              </button>
+
               {availableThemes.map((engineDef) => {
-                const isSelected = engineDef.id === 'material' ? isMaterial : theme === engineDef.id;
+                const isSelected = !betaUiEnabled && (engineDef.id === 'material' ? isMaterial : theme === engineDef.id);
                 return (
                   <button
                     key={engineDef.id}
                     type="button"
                     onClick={() => {
                       haptics.tick(900);
+                      setBetaUiEnabled(false);
                       setTheme(engineDef.id);
                     }}
                     className={`w-full p-3.5 text-left border transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
@@ -834,11 +885,19 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                           ? 'border-[2.5px] border-[var(--nb-border-color)] bg-[var(--nb-pop)] text-[var(--nb-pop-ink)] shadow-[3px_3px_0_0_var(--nb-shadow-color)]'
                           : isMaterial
                           ? 'border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
-                          : 'border-[var(--accent-primary,#f43f5e)] bg-[var(--accent-soft,rgba(244,63,94,0.16))] shadow-[0_0_16px_var(--liquid-accent-soft-glow)]'
+                          : 'border-[var(--accent-primary)] bg-[var(--accent-soft)] shadow-[0_0_16px_var(--liquid-accent-soft-glow)]'
                         : isBrutalist
                         ? 'border-2 border-[var(--nb-border-color)] bg-[var(--nb-surface-alt)] shadow-[2px_2px_0_0_var(--nb-shadow-color)] hover:bg-[var(--nb-pop-soft)]'
                         : 'theme-border theme-bg-secondary/40 hover:theme-bg-secondary/70'
                     }`}
+                    style={
+                      isSelected && !isBrutalist && !isMaterial
+                        ? {
+                            borderColor: 'var(--accent-primary)',
+                            backgroundColor: 'var(--accent-soft)',
+                          }
+                        : undefined
+                    }
                   >
                     <div className="flex items-center justify-between gap-2 w-full">
                       <div
@@ -875,11 +934,17 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     </div>
 
                     <p
-                      className={`text-[11px] leading-relaxed line-clamp-2 ${
+                      className={`text-[11px] leading-relaxed ${
                         isSelected && isBrutalist ? 'text-[#111111]/85 font-medium' : 'theme-text-muted'
                       }`}
                     >
-                      {engineDef.description}
+                      {engineDef.id === 'fluent'
+                        ? 'Deep AMOLED canvas with frosted acrylic glass and live accent refraction.'
+                        : engineDef.id === 'brutalist'
+                        ? 'Crisp poster borders, high-contrast ink, and tactile print shadows.'
+                        : engineDef.id === 'material'
+                        ? 'Expressive tonal surfaces with soft elevation and dusk palettes.'
+                        : engineDef.description}
                     </p>
 
                     <div className="flex items-center gap-1.5 pt-1">
@@ -1004,7 +1069,7 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                     </span>
                   </div>
 
-                  {/* Animated Jitter Swatch Fan Preview */}
+                  {/* Animated Jitter Swatch Fan Preview + Progressive Disclosure Toggle */}
                   <div className="flex items-center justify-between gap-2 pb-1">
                     <JitterSwatchFan
                       swatches={AMOLED_ACCENTS.map((item) => ({
@@ -1019,61 +1084,78 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
                       }}
                       size="sm"
                     />
-                    <span className="text-[10px] font-mono theme-text-muted">
-                      Quick Fan
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        haptics.tick(720);
+                        setShowAllAccents((prev) => !prev);
+                      }}
+                      className="text-[11px] font-semibold px-2.5 py-1 rounded-full border theme-border theme-bg-secondary/50 hover:theme-bg-secondary/80 theme-text-primary transition-colors cursor-pointer shrink-0"
+                    >
+                      {showAllAccents ? 'Hide accents' : 'All accents'}
+                    </button>
                   </div>
 
-                  {/* 8 AMOLED Color Card Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {AMOLED_ACCENTS.map((item, idx) => {
-                      const isSelected = accent === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            haptics.tick(950);
-                            setAccent(item.id);
-                          }}
-                          style={{ '--zn-stagger-idx': idx * 0.45 } as React.CSSProperties}
-                          className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between gap-2 liquid-spring zn-hover-float zn-stagger-item ${
-                            isSelected
-                              ? 'border-[var(--accent-primary,#f43f5e)] bg-[var(--accent-soft,rgba(244,63,94,0.16))] shadow-[0_0_18px_var(--liquid-accent-soft-glow)] ring-1 ring-[var(--accent-primary,#f43f5e)]'
-                              : 'theme-border theme-bg-secondary/40 hover:theme-bg-secondary/80'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2 w-full">
-                            <span
-                              className="w-4 h-4 rounded-full shrink-0 border border-white/25 transition-transform"
-                              style={{
-                                backgroundColor: item.color,
-                                boxShadow: isSelected
-                                  ? `0 0 12px ${item.color}, 0 0 4px #ffffff`
-                                  : `0 0 6px ${item.color}88`,
-                                transform: isSelected ? 'scale(1.12)' : 'scale(1)',
-                              }}
-                            />
-                            {isSelected && (
+                  {/* 8 AMOLED Color Card Grid (Progressive Disclosure) */}
+                  {showAllAccents && (
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {AMOLED_ACCENTS.map((item, idx) => {
+                        const isSelected = accent === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              haptics.tick(950);
+                              setAccent(item.id);
+                            }}
+                            style={{
+                              '--zn-stagger-idx': idx * 0.45,
+                              ...(isSelected
+                                ? {
+                                    borderColor: item.color,
+                                    boxShadow: `0 0 14px ${item.color}33`,
+                                  }
+                                : {}),
+                            } as React.CSSProperties}
+                            className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between gap-2 liquid-spring zn-hover-float zn-stagger-item ${
+                              isSelected
+                                ? 'bg-white/[0.06]'
+                                : 'theme-border theme-bg-secondary/40 hover:theme-bg-secondary/80'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 w-full">
                               <span
-                                className="w-1.5 h-1.5 rounded-full shrink-0 animate-pulse"
-                                style={{ backgroundColor: item.color, boxShadow: `0 0 6px ${item.color}` }}
+                                className="w-4 h-4 rounded-full shrink-0 border border-white/25 transition-transform"
+                                style={{
+                                  backgroundColor: item.color,
+                                  boxShadow: isSelected
+                                    ? `0 0 12px ${item.color}, 0 0 4px #ffffff`
+                                    : `0 0 6px ${item.color}88`,
+                                  transform: isSelected ? 'scale(1.12)' : 'scale(1)',
+                                }}
                               />
-                            )}
-                          </div>
+                              {isSelected && (
+                                <span
+                                  className="w-1.5 h-1.5 rounded-full shrink-0 animate-pulse"
+                                  style={{ backgroundColor: item.color, boxShadow: `0 0 6px ${item.color}` }}
+                                />
+                              )}
+                            </div>
 
-                          <div className="min-w-0 w-full space-y-0.5">
-                            <span className="text-[11px] font-bold theme-text-primary leading-tight block truncate">
-                              {item.name}
-                            </span>
-                            <span className="text-[10px] theme-text-muted leading-tight font-mono block truncate">
-                              {item.subtitle}
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+                            <div className="min-w-0 w-full space-y-0.5">
+                              <span className="text-[11px] font-bold theme-text-primary leading-tight block">
+                                {item.name}
+                              </span>
+                              <span className="text-[10px] theme-text-muted leading-tight font-mono block">
+                                {item.subtitle}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 {/* Ambient Glow Intensity Slider */}
@@ -2164,6 +2246,66 @@ export const SchedulesDonateView: React.FC<SchedulesDonateViewProps> = ({
       {/* SECTION 2: BACKUP & RESTORE EVERYTHING, DISCIPLINE RULES & PROFILE */}
       {effectiveSection === 'settings' && (
         <div className={isBespoke ? 'space-y-5' : 'space-y-4'}>
+          {/* OPT-IN: NEW MINIMAL UI (BETA) */}
+          <ObsidianCard
+            ambientGlow={!isBespoke}
+            className={isModernFont ? 'font-sans' : 'font-mono'}
+            headerClassName={isModernFont ? 'p-4 sm:p-5' : 'p-4'}
+            headerContent={
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className={
+                      isFluentGlass
+                        ? 'liquid-squircle text-indigo-200'
+                        : `w-9 h-9 obsidian-icon-box flex items-center justify-center shrink-0 ${
+                            isBespoke ? 'rounded-md text-indigo-400' : 'rounded-xl'
+                          }`
+                    }
+                  >
+                    <Sparkles
+                      size={16}
+                      strokeWidth={1.75}
+                      style={isModernFont ? undefined : { color: 'var(--accent-hex, #FFFFFF)' }}
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-white font-semibold uppercase tracking-wider">
+                        New Minimal UI (Beta)
+                      </span>
+                      <span
+                        className={`text-[9px] font-semibold uppercase px-1.5 py-0.5 border shrink-0 ${
+                          isBespoke ? 'rounded-sm' : 'rounded-full font-black'
+                        } ${
+                          betaUiEnabled
+                            ? isBespoke
+                              ? 'bg-indigo-500/20 border-indigo-400/50 text-indigo-200'
+                              : 'obsidian-pill-active'
+                            : 'obsidian-inset-neutral text-zinc-400'
+                        }`}
+                      >
+                        {betaUiEnabled ? 'ON' : 'OFF'}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-zinc-400 leading-snug mt-0.5">
+                      Optional bloat-free Focus screen. Turn off anytime to return to the Classic UI.
+                    </div>
+                  </div>
+                </div>
+                <JitterToggle
+                  checked={betaUiEnabled}
+                  onChange={(next) => {
+                    haptics.tick(next ? 900 : 600);
+                    setBetaUiEnabled(next);
+                  }}
+                  label="Toggle New Minimal UI (Beta)"
+                  size="md"
+                />
+              </div>
+            }
+          />
+
           {/* CONSOLIDATED CARD #1: BACKUP & RESTORE EVERYTHING */}
           <ObsidianCard
             ambientGlow={!isBespoke}

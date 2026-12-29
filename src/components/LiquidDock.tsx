@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Timer, Heart, Settings, BarChart3, GraduationCap } from '../icons';
 import { haptics } from '../utils/haptics';
 import { useInterfaceStyle } from '../context/interfaceStyleStore';
@@ -19,6 +19,8 @@ const TABS: Array<{ id: ZeroNavTab; label: string }> = [
   { id: 'support', label: 'Support' },
 ];
 
+const DOCK_AUTO_HIDE_MS = 3200;
+
 export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidDock({
   activeTab,
   ticketCount: _ticketCount,
@@ -30,19 +32,88 @@ export const LiquidDock: React.FC<LiquidDockProps> = React.memo(function LiquidD
     0,
     TABS.findIndex((t) => t.id === activeTab)
   );
+  const navRef = useRef<HTMLElement>(null);
+  const hideTimerRef = useRef<number | null>(null);
+  const [isHidden, setIsHidden] = useState(false);
+
+  useEffect(() => {
+    const clearHideTimer = () => {
+      if (hideTimerRef.current !== null) {
+        window.clearTimeout(hideTimerRef.current);
+        hideTimerRef.current = null;
+      }
+    };
+
+    const scheduleHide = () => {
+      clearHideTimer();
+      hideTimerRef.current = window.setTimeout(() => {
+        if (navRef.current && navRef.current.contains(document.activeElement)) {
+          return;
+        }
+        setIsHidden(true);
+      }, DOCK_AUTO_HIDE_MS);
+    };
+
+    const revealDock = () => {
+      setIsHidden(false);
+      scheduleHide();
+    };
+
+    const onFocusIn = () => {
+      setIsHidden(false);
+      clearHideTimer();
+    };
+
+    const onFocusOut = () => {
+      scheduleHide();
+    };
+
+    revealDock();
+
+    const navEl = navRef.current;
+    const opts: AddEventListenerOptions = { passive: true };
+    window.addEventListener('touchstart', revealDock, opts);
+    window.addEventListener('touchmove', revealDock, opts);
+    window.addEventListener('pointerdown', revealDock, opts);
+    window.addEventListener('pointermove', revealDock, opts);
+    window.addEventListener('scroll', revealDock, { capture: true, passive: true });
+    window.addEventListener('keydown', revealDock, opts);
+    navEl?.addEventListener('focusin', onFocusIn);
+    navEl?.addEventListener('focusout', onFocusOut);
+
+    return () => {
+      clearHideTimer();
+      window.removeEventListener('touchstart', revealDock);
+      window.removeEventListener('touchmove', revealDock);
+      window.removeEventListener('pointerdown', revealDock);
+      window.removeEventListener('pointermove', revealDock);
+      window.removeEventListener('scroll', revealDock, { capture: true });
+      window.removeEventListener('keydown', revealDock);
+      navEl?.removeEventListener('focusin', onFocusIn);
+      navEl?.removeEventListener('focusout', onFocusOut);
+    };
+  }, [activeTab]);
 
   return (
     <nav
+      ref={navRef}
       aria-label="Primary Navigation"
       className={
         isFlatDock
-          ? 'fixed left-3 right-3 z-40 max-w-md mx-auto pointer-events-auto'
+          ? `fixed left-3 right-3 z-40 max-w-md mx-auto ${isHidden ? 'pointer-events-none' : 'pointer-events-auto'}`
           : 'fixed left-0 right-0 z-40 flex justify-center pointer-events-none'
       }
-      style={{ bottom: 'calc(16px + var(--zero-safe-bottom))' }}
+      style={{
+        bottom: 'calc(16px + var(--zero-safe-bottom))',
+        transform: isHidden ? 'translate3d(0, 140%, 0)' : 'translate3d(0, 0, 0)',
+        opacity: isHidden ? 0 : 1,
+        transition: 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease',
+      }}
     >
       <div
-        className={`liquid-dock relative overflow-hidden pointer-events-auto ${
+        className={`liquid-dock relative overflow-hidden ${
+          isHidden ? 'pointer-events-none' : 'pointer-events-auto'
+        } ${
           isBrutalist
             ? 'p-1.5 rounded-[14px]'
             : isMaterial

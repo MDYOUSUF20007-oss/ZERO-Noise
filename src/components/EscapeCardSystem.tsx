@@ -3,7 +3,7 @@ import { ShieldCheck, Sparkles, X, CreditCard, Check } from '../icons';
 import type { ParachuteMetrics, ZeroProfile } from '../types';
 import { haptics } from '../utils/haptics';
 import { playSfx, preloadSfx } from '../utils/sfx';
-import { JitterGlassButton, JitterTraceButton, JitterProgressRing } from './JitterElements';
+import { JitterGlassButton, JitterProgressRing } from './JitterElements';
 
 export type EscapeCardFinishId = 'obsidian' | 'emerald' | 'crimson' | 'azure' | 'amber';
 
@@ -530,29 +530,29 @@ export const EscapeCardModal: React.FC<EscapeCardModalProps> = ({
 
         {/* Milestone Progress */}
         {activeMetrics && (
-          <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 flex items-center gap-3.5">
+          <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3 flex items-center gap-3">
             <JitterProgressRing
               value={progressPct}
               max={100}
-              size={44}
-              strokeWidth={4}
+              size={40}
+              strokeWidth={3.5}
               dotted
               showValue
-              color="#34D399"
+              color="var(--accent-primary)"
               trackColor="rgba(255,255,255,0.12)"
               label="Next credit milestone progress"
             />
-            <div className="flex-1 min-w-0 space-y-2">
+            <div className="flex-1 min-w-0 space-y-1.5">
               <div className="flex items-center justify-between text-xs gap-2">
-                <span className="text-zinc-400 font-medium truncate">Next Credit Milestone</span>
-                <span className="text-white font-semibold tabular-nums shrink-0">
+                <span className="text-zinc-300 font-medium whitespace-nowrap">Next credit</span>
+                <span className="text-white font-semibold tabular-nums whitespace-nowrap">
                   {hoursRemaining}h left
                 </span>
               </div>
               <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-emerald-400 transition-all duration-500"
-                  style={{ width: `${progressPct}%` }}
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{ width: `${progressPct}%`, backgroundColor: 'var(--accent-primary)' }}
                 />
               </div>
             </div>
@@ -617,7 +617,7 @@ export const EscapeCardModal: React.FC<EscapeCardModalProps> = ({
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div className="flex items-center gap-2 text-xs text-zinc-400">
-              <ShieldCheck size={15} className="text-emerald-400 shrink-0" />
+              <ShieldCheck size={15} className="shrink-0" style={{ color: 'var(--accent-primary)' }} />
               <span>35h focus = +1 Credit</span>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -630,9 +630,9 @@ export const EscapeCardModal: React.FC<EscapeCardModalProps> = ({
                     onOpenProfile();
                   }}
                   style={{
-                    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                    borderColor: 'rgba(52, 211, 153, 0.35)',
-                    color: '#6EE7B7',
+                    backgroundColor: 'var(--accent-soft)',
+                    borderColor: 'var(--accent-border)',
+                    color: 'var(--accent-primary)',
                   }}
                 >
                   Claim Gift (+1)
@@ -662,15 +662,18 @@ export const EscapeCardModal: React.FC<EscapeCardModalProps> = ({
                   Insights
                 </JitterGlassButton>
               )}
-              <JitterTraceButton
-                size="sm"
-                variant="accent"
-                active
+              <button
+                type="button"
                 onClick={onClose}
-                traceColor="#34D399"
+                className="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                style={{
+                  backgroundColor: 'var(--accent-primary)',
+                  color: 'var(--text-on-accent)',
+                  boxShadow: '0 4px 14px -2px var(--liquid-accent-soft-glow)',
+                }}
               >
                 Done
-              </JitterTraceButton>
+              </button>
             </div>
           </div>
         )}

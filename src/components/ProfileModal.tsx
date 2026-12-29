@@ -182,7 +182,10 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center px-4 zn-backdrop-enter ${
+      role="dialog"
+      aria-modal="true"
+      aria-label={initialProfile ? 'Interactive Zero Profile' : 'Create Interactive Profile'}
+      className={`fixed inset-0 z-50 flex items-center justify-center px-3 sm:px-4 overflow-x-hidden zn-backdrop-enter ${
         isBrutalist
           ? 'bg-black/70'
           : isMaterial
@@ -200,13 +203,13 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
         onSubmit={handleSubmit}
         ambientGlow={!isBespoke && !isMaterial && !isBrutalist}
         ambientDrift={!isBespoke && !isMaterial && !isBrutalist}
-        className={`w-full max-w-md max-h-full zn-modal-enter ${isModernFont ? 'font-sans' : 'font-mono'}`}
+        className={`w-full max-w-md max-h-full min-w-0 zn-modal-enter ${isModernFont ? 'font-sans' : 'font-mono'}`}
         headerClassName={
           isModernFont
-            ? 'p-5 flex-1 min-h-0 overflow-y-auto space-y-5'
-            : 'p-5 flex-1 min-h-0 overflow-y-auto space-y-4'
+            ? 'p-4 sm:p-5 flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden space-y-4 sm:space-y-5'
+            : 'p-4 sm:p-5 flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden space-y-4'
         }
-        footerClassName={isModernFont ? 'p-5 flex flex-col gap-2.5' : 'p-4 flex flex-col gap-2'}
+        footerClassName={isModernFont ? 'p-4 sm:p-5 flex flex-col gap-2.5' : 'p-4 flex flex-col gap-2'}
         headerContent={
           <>
             {/* Header */}
@@ -480,8 +483,8 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
             />
 
             {/* Name & Handle */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
+              <div className="min-w-0">
                 <label
                   className={
                     isBrutalist
@@ -520,7 +523,7 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                   }
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label
                   className={
                     isBrutalist
@@ -725,7 +728,7 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                   );
                 })}
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 min-w-0">
                 <input
                   type="text"
                   value={customTagInput}
@@ -740,14 +743,14 @@ const ProfileModalInner: React.FC<ProfileModalProps> = ({
                   placeholder="Custom #hashtag (e.g. GatePrep)"
                   className={
                     isBrutalist
-                      ? 'flex-1 rounded-[10px] bg-[var(--nb-surface)] border-2 border-[var(--nb-border-color)] px-3 py-1.5 font-mono text-xs font-semibold text-[var(--nb-ink)] placeholder:text-[var(--nb-ink-muted)] outline-none focus:bg-[var(--nb-surface-alt)]'
+                      ? 'min-w-0 flex-1 rounded-[10px] bg-[var(--nb-surface)] border-2 border-[var(--nb-border-color)] px-3 py-1.5 font-mono text-xs font-semibold text-[var(--nb-ink)] placeholder:text-[var(--nb-ink-muted)] outline-none focus:bg-[var(--nb-surface-alt)]'
                       : isMaterial
-                      ? 'flex-1 obsidian-input rounded-xl px-3 py-1.5 font-sans text-xs outline-none transition-colors'
+                      ? 'min-w-0 flex-1 obsidian-input rounded-xl px-3 py-1.5 font-sans text-xs outline-none transition-colors'
                       : isFluentGlass
-                      ? 'flex-1 obsidian-input rounded-xl px-3 py-1.5 font-sans text-xs text-white outline-none'
+                      ? 'min-w-0 flex-1 obsidian-input rounded-xl px-3 py-1.5 font-sans text-xs text-white outline-none'
                       : isBespoke
-                      ? 'flex-1 bg-neutral-950 border border-neutral-800 focus:border-blue-500 rounded-md px-3 py-1.5 font-mono text-xs text-white outline-none transition-colors duration-75'
-                      : 'flex-1 obsidian-input rounded-xl px-3 py-1.5 text-xs text-white outline-none'
+                      ? 'min-w-0 flex-1 bg-neutral-950 border border-neutral-800 focus:border-blue-500 rounded-md px-3 py-1.5 font-mono text-xs text-white outline-none transition-colors duration-75'
+                      : 'min-w-0 flex-1 obsidian-input rounded-xl px-3 py-1.5 text-xs text-white outline-none'
                   }
                 />
                 <button
